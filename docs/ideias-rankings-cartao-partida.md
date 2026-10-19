@@ -1,6 +1,6 @@
 # Cartão de partida e rankings entre amigos — proposta revista, 19/10/2026
 
-**Estado atual: cartão implementado localmente em DeviceTests no âmbito abaixo; validação nativa e metadados de uma exportação real ainda pendentes. Rankings continuam apenas em proposta, sem autorização de implementação.** Não há migrações novas. Ver [verificação e roteiro manual](validacao-cartao-devicetests.md). A implementação atual prevalece sobre as alternativas visuais descritas como futuras neste documento. As maquetas recuperadas da pasta temporária foram revistas; [ver composição revista, editor único e casos extremos](mockups/cartao-rankings/refinamento-v2/proposta.html). São exemplos fictícios, não capturas de contas de validação.
+**Estado atual: cartão implementado localmente em DeviceTests no âmbito abaixo; validação nativa e metadados de uma exportação real ainda pendentes. Rankings aprovados e implementados apenas em DeviceTests; validação nativa pendente.** A migração aditiva dos rankings foi aplicada apenas em DeviceTests. Ver [verificação e roteiro dos rankings](validacao-rankings-devicetests.md). Ver [verificação e roteiro manual](validacao-cartao-devicetests.md). A implementação atual prevalece sobre as alternativas visuais descritas como futuras neste documento. As maquetas recuperadas da pasta temporária foram revistas; [ver composição revista, editor único e casos extremos](mockups/cartao-rankings/refinamento-v2/proposta.html). São exemplos fictícios, não capturas de contas de validação.
 
 A preparação de integração e QA mantém os seus limites: API para `develop` (publicação automática em QA), app para `main`. Esta proposta não autoriza integração, publicação ou mudanças BGG. A bateria anterior (11 suites, 31 verificadores, 403 testes e TypeScript) mantém-se como referência da integração anterior. As verificações desta alteração funcional estão no roteiro do cartão; os 31 verificadores anteriores não foram repetidos indiscriminadamente. O roteiro do iPhone continua separado; não se recriam nem removem dados.
 
@@ -79,7 +79,7 @@ A minha preferência para a primeira versão é o editor único e a composição
 
 ## Rankings entre amigos por jogo — proposta consolidada
 
-**Apenas proposta, sem implementação autorizada.** Esta revisão substitui as alternativas anteriores dos rankings. O cartão mantém-se concluído em DeviceTests, com validação nativa pendente, sem repetir testes. Integração e publicação continuam pendentes.
+**Proposta aprovada e implementada apenas em DeviceTests.** Estas regras substituem as alternativas anteriores dos rankings; [verificação e roteiro](validacao-rankings-devicetests.md). O cartão mantém-se concluído em DeviceTests, com validação nativa pendente, sem repetir testes. Integração e publicação continuam pendentes.
 
 [Percurso visual a 402 × 874 pontos, escala de iPhone](mockups/rankings-amigos/proposta.html). Dados exclusivamente fictícios; HTML estático sem ligação à API, contas ou base de dados. As imagens ilustram uma proposta, não uma validação nativa.
 
@@ -198,7 +198,7 @@ A retenção de um estado mínimo de contestação por resolver sem identidade p
 | Base de dados | Migração aditiva futura: preferência default Desligado; declaração de participação por pessoa/partida; revisão de resultado e declaração por pessoa/revisão; contestação da partida ligada à revisão, motivos e respetivas resoluções/retiradas explícitas, com histórico mínimo, timestamps e índices/unicidade. Nada se infere ou preenche nos registos antigos. Rever cascatas existentes de eliminação e retenção do estado de integridade. Começar por consultas agregadas indexadas, sem tabela de pontuação de habilidade nem job global. |
 | App | Página do jogo → ranking com abas/períodos; adesão Desligado/Só eu/Amigos; uma explicação geral de totais privados e vitórias declaradas, com ajuda acessível quando necessária; destaque próprio, empates, zero, vazio, carregamento e erro com repetir. Faixa de declaração no detalhe e opção explícita junto do Guardar, resumo concreto de revisão, seleção/revisão de histórico em lote, contestação/correção/resolução/retirada apenas no detalhe e na ajuda, sem repetição nas linhas da lista. Texto ampliado em linhas com altura variável, lista rolável e sem cortar nomes; ações com área mínima de 44 pontos. |
 
-Mesmo simplificada, a funcionalidade exige novos estados e regras transacionais; não é apenas ordenar os contadores atuais. Antes de implementar, aprovar esta escolha de confiança e validar as cascatas de eliminação. Nenhuma migração, endpoint, ecrã funcional ou alteração a contas foi feita nesta etapa.
+Mesmo simplificada, a funcionalidade exige novos estados e regras transacionais; não é apenas ordenar os contadores atuais. A escolha de confiança foi aprovada e as cascatas/invalidações foram verificadas em DeviceTests com contas descartáveis. A implementação não autoriza publicação nem migrações noutros ambientes.
 
 ### Visual consolidado com a app atual
 
@@ -214,4 +214,4 @@ O caso de **texto ampliado a 1,35× e nomes compridos** usa o limiar atual `isLa
 
 ### Opinião
 
-Recomendo manter estas duas medidas simples, declarações individuais sem corroboração obrigatória e contestações resolvidas pela mesa. A perda de uma vitória sem resolução é um compromisso consciente, não um erro a contornar com prazo, reafirmação ou administração. Uma seleção explícita em lote dá utilidade ao histórico sem obrigar a abrir cada partida nem inventar confirmações. Esta revisão retira os mecanismos anteriores de sete dias e reafirmação, sem os substituir por novos. Rankings continuam apenas em proposta; cartão concluído em DeviceTests e validação nativa pendente, sem repetir testes.
+Recomendo manter estas duas medidas simples, declarações individuais sem corroboração obrigatória e contestações resolvidas pela mesa. A perda de uma vitória sem resolução é um compromisso consciente, não um erro a contornar com prazo, reafirmação ou administração. Uma seleção explícita em lote dá utilidade ao histórico sem obrigar a abrir cada partida nem inventar confirmações. Esta revisão retira os mecanismos anteriores de sete dias e reafirmação, sem os substituir por novos. Rankings implementados apenas em DeviceTests; cartão concluído em DeviceTests e validação nativa pendente, sem repetir os testes do cartão.
