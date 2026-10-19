@@ -77,76 +77,141 @@ O editor é uma página rolável: com texto ampliado, as escolhas ficam numa col
 
 A minha preferência para a primeira versão é o editor único e a composição sem pontuações. A continuação resolve os extremos com honestidade, mas acrescenta trabalho de exportação; se tornar a primeira entrega demasiado pesada, limitar explicitamente a exportação a resumo/«Só a minha» e adiar «Todos», em vez de cortar uma lista prometida. A fotografia mantém-se opcional, com o aviso e a revisão aprovados.
 
-## Rankings: só entre amigos, depois do lançamento
+## Rankings entre amigos por jogo — proposta consolidada
 
-Entrada na página do jogo. Duas listas separadas, **Mais partidas** e **Mais vitórias**. Períodos: **30 dias**, **Este ano** (inicial), **Sempre**. Usar a data da partida, não a data da confirmação: 30 dias móveis até agora; este ano desde 1 de janeiro no fuso da conta; limites calculados de forma consistente pela API e apresentados na app. Sem mundial, habilidade, recordes ou taxas nesta versão.
+**Apenas proposta, sem implementação autorizada.** Esta revisão substitui as alternativas anteriores dos rankings. O cartão mantém-se concluído em DeviceTests, com validação nativa pendente, sem repetir testes. Integração e publicação continuam pendentes.
 
-**Os sinais atuais são insuficientes.** `MatchPlayer` tem resultado/pontuação/posição mas não confirmação individual versionada. Aceitar uma sessão confirma presença prevista nessa sessão, não participação em todas as suas partidas. Ter/criar um diário, avaliar, publicar ou registar a partida não equivale a confirmar o resultado. Não converter registos antigos automaticamente em confirmações.
+[Percurso visual a 402 × 874 pontos, escala de iPhone](mockups/rankings-amigos/proposta.html). Dados exclusivamente fictícios; HTML estático sem ligação à API, contas ou base de dados. As imagens ilustram uma proposta, não uma validação nativa.
 
-### Confirmação explícita simples — possibilidade futura, por decidir
+### Recomendação para a primeira versão
 
-No detalhe: «Jogaste esta partida?» → **Joguei / Não joguei**. Em separado, mostrar o resumo do resultado de todos os participantes e **Confirmar resultado / Há um erro**. Pode haver «Confirmar ambos», desde que diga claramente que confirma participação e aquele resumo; são dois estados guardados, não um consentimento implícito. Cada pessoa só confirma por si. Sem notificações insistentes ou aceitação em lote por sessão.
+Um ranking informal de amigos, baseado em **declarações individuais**, sem exigir confirmação de toda a mesa nem uma segunda pessoa. A confiança vem da relação entre amigos e da possibilidade de corrigir/contestar, não de uma certificação. A interface deve dizer «Resultados declarados pelos próprios». A regra de duas confirmações fica como alternativa futura, sem ser implementada nem apresentada como garantia atual.
 
-- **Participação:** pendente, confirmada ou recusada; revogável. Conta uma vez por pessoa e partida em «Mais partidas», mesmo sem resultado. Inclui **solo, cooperativo e competitivo**, com essa informação visível na explicação da lista.
-- **Resultado:** pendente, confirmado ou contestado, ligado a uma **revisão do resultado**. Regista quem confirmou e quando. Participação e resultado são independentes; confirmar resultado requer participação confirmada.
-- **Competitivo em Mais vitórias — possibilidade em avaliação:** para cada pessoa a contar, exige-se a sua participação e o seu resultado explicitamente confirmados, mais **pelo menos um outro participante distinto** que confirmou participação e o resumo completo da mesma revisão. Não basta duas pessoas terem confirmado se a pessoa cuja vitória se quer contar não confirmou. Não se exige resposta de todos; qualquer contestação explícita ao resultado suspende a elegibilidade da partida para vitórias até resolução e nova revisão confirmada. Resultado individual explícito `Win` conta uma vitória; vitória partilhada explícita conta uma para cada vencedor. Empate, derrota ou desconhecido não contam como vitória. Mostrar «V vitórias em N partidas com resultado confirmado», incluindo derrotas/empates no N.
-- **Modos separados:** nesta primeira versão, «Mais vitórias · Competitivo» é a única lista de vitórias. Solo e cooperativo ficam fora dela, incluindo o denominador; não se misturam objetivos pessoais/equipa com vitórias sobre adversários. Listas próprias futuras exigem decisão separada. Modo desconhecido não entra em vitórias.
-- **Edições:** mudar resultado, pontuação, posição ou modo cria nova revisão e invalida todas as confirmações de resultado. Vitórias saem imediatamente até reconfirmação; participação pode manter-se. Alterar jogo, data ou participantes exige também reconfirmar participação, porque muda a própria partida/atribuição ao período; os agregados são recalculados. Não invalidar por alterar uma nota privada.
-- **Recusa/contestação:** retira a elegibilidade correspondente, mostra «A aguardar confirmação» ou «Resultado por rever», sem expor a amigos quem contestou. Partida eliminada deixa de contar. Nenhuma correção reescreve o histórico de confirmações.
-
-### Compromisso de confirmação: disponibilidade e confiança
-
-A exigência anterior de confirmação de todos era demasiado restritiva para um diário de partidas presenciais. Numa mesa de seis pessoas, uma única pessoa que nunca responde mantém a partida inteira fora de «Mais vitórias», mesmo que as outras cinco tenham confirmado. Abandonar a app teria o mesmo efeito para resultados pendentes; qualquer correção posterior voltaria a exigir essa pessoa. Esperar não prova concordância. Não recomendo converter silêncio em aceitação após um prazo.
-
-| Regra possível | Vantagem | Custo |
+| Medida | O que significa | O que não permite concluir |
 | --- | --- | --- |
-| Todos confirmam | Maior acordo declarado da mesa | Um ausente bloqueia todos; favorece mesas pequenas/ativas; não elimina conluio. |
-| **Pessoa em causa + outro participante confirmam a mesma revisão** | Não deixa uma mesa grande dependente de todos; mantém uma segunda confirmação | Duas pessoas podem combinar resultados falsos; não é arbitragem nem prova independente. **Possibilidade para amigos, por decidir.** |
-| Só a própria pessoa declara o resultado | Abrange quase todo o histórico legítimo | Resultado sem corroboração. Poderia chamar-se «vitórias declaradas», mas não deve misturar-se numa lista apresentada como confirmada. Não é a escolha recomendada nesta revisão. |
+| Mais partidas | Quantidade de partidas cuja participação a própria pessoa declarou | Não mede vitórias nem experiência fora do histórico registado. |
+| Mais vitórias | Número absoluto de vitórias competitivas explicitamente declaradas pela própria pessoa, sem contestação por resolver | Favorece quem joga mais; não mede habilidade, percentagem de sucesso ou qualidade dos adversários. |
+| Habilidade | Fora desta versão | Sem Elo, pontos de habilidade, ranking mundial ou inferência pelas pontuações. |
 
-**Casos concretos desta possibilidade futura:**
+Não chamaria «confirmadas pela mesa» a estas vitórias. Se for indispensável uma garantia desse tipo, será preciso aceitar menor cobertura e mais confirmações; não a simular com silêncio ou passagem do tempo.
 
-- **Nunca responde:** não confirma a própria participação e não entra por essa partida. Não bloqueia as restantes pessoas se a condição de duas confirmações estiver satisfeita para cada vitória. «Mais partidas» só depende da confirmação pessoal; não exige consenso do grupo.
-- **Abandona a app sem eliminar conta:** as confirmações explícitas já feitas mantêm validade para a mesma revisão, mesmo sem abrir a app de novo. Uma alteração posterior invalida-as; se ninguém mais disponível confirmar a nova revisão, a vitória fica pendente. Não se reaproveita uma confirmação antiga para um resultado novo.
-- **Elimina a conta:** sai do ranking e perde qualquer visibilidade. A proposta conservadora é remover as confirmações ligadas à conta, recalcular o quórum e **não** reduzir automaticamente o mínimo. Se ainda existirem a própria pessoa e outro confirmante elegível, a vitória dos restantes mantém-se; se ficarem sem a segunda confirmação, sai da contagem e fica por confirmar no histórico do próprio. Não guardar identidade ou um aval anónimo persistente sem uma política de retenção aprovada. A eliminação dos dados pessoais e a retenção da partida dos restantes têm de seguir as regras existentes; esta proposta não autoriza alterá-las.
-- **Participação recusada:** não é simples silêncio. A composição da mesa precisa de correção pelo responsável; a partida deixa de ser elegível para vitórias enquanto se resolve, evitando contar contra alguém que diz não ter jogado. Corrigir a lista cria nova revisão e exige as confirmações aplicáveis.
-- **Resultado contestado:** suspender vitórias da partida até haver correção ou resolução explícita. A pessoa que contesta não é identificada aos amigos pelo ranking. Um pedido legítimo de correção não deve ser vencido por maioria silenciosamente.
-- **Resultado antigo legítimo, só uma pessoa ativa:** permanece no diário e nas estatísticas pessoais segundo as suas regras atuais, mas não entra em «Mais vitórias confirmadas» sem segunda confirmação. Mostrar ao próprio «X resultados por confirmar» e um acesso ao detalhe; não mostrar pendências dos amigos nem fingir zero vitórias jogadas. Nenhuma regra de confirmação consegue provar esse passado sem evidência adicional.
+### Entrada, períodos e composição
 
-O estado vazio passa a explicar «Ainda não há vitórias com duas confirmações neste período», com alternativa para «Mais partidas», sem ocultar a existência do diário pessoal. Não enviar lembretes repetidos nem criar aprovações automáticas para povoar o ranking. A segunda confirmação é da mesma mesa, não de um amigo qualquer. Essa pessoa não precisa de aderir ao ranking nem de ser amiga de quem consulta; confirmar não autoriza exposição. O ranking não identifica quem confirmou. Um bloqueio retira pessoas da comparação, mas não revoga por si uma confirmação factual; eliminação/revogação seguem as regras acima. A lista continua limitada a amigos que aderiram e aos modos definidos; a adesão a rankings e a confirmação de partidas permanecem decisões separadas.
+Página do jogo → **Rankings entre amigos** → «Mais partidas» / «Mais vitórias». Preferência global de adesão para os rankings entre amigos por jogo; não é preciso aderir novamente em cada jogo. Link «Visibilidade» sempre disponível.
 
-Este quórum reduz o risco de listas vazias sem dar uma garantia antifraude. Entre amigos, aceito esse compromisso para uma lista com nome honesto e totais visíveis. Não usaria estes números para prémios, ranking mundial ou pontuação de habilidade. Não recomendo um limite diário arbitrário que descarte partidas legítimas.
+Períodos: **30 dias**, **Este ano** (inicial), **Sempre**. A API fixa um instante de referência por consulta. 30 dias são as 720 horas anteriores; Este ano começa em 1 de janeiro no fuso da conta; Sempre abrange todo o histórico elegível. Usa-se a data da partida, não a da declaração. Mostrar o intervalo concreto na ajuda; API calcula limites e devolve-os para evitar divergências entre páginas. Futuros registos não contam. Cada `GameId` é separado; não agregar expansões ou edições automaticamente.
 
-**Impacto da simplificação:** mantém as tabelas de confirmação/revisão e a privacidade já propostas; não elimina esse trabalho. A API passa a calcular elegibilidade por pessoa e revisão em vez de unanimidade, com suspensão por recusa/contestação e recálculo em eliminação/revogação/edição. A app explica «tu + outra pessoa», mostra pendências apenas ao próprio e suporta estados de perda de confirmação. Índices/consultas e testes devem cobrir especialmente exclusão de conta, versões concorrentes e invalidação dos agregados. Nenhuma migração ou alteração de dados foi executada.
+- Mais partidas inclui solo, cooperativo e competitivo, uma vez por pessoa/partida, mesmo sem resultado. A ajuda diz explicitamente que inclui partidas a solo.
+- Mais vitórias usa apenas **Competitivo**, explicitamente registado. Solo e cooperativo ficam fora, tanto das vitórias como do total apresentado nesta lista. Não oferecer um filtro de modos sem utilidade: a legenda fixa «Só competitivo» basta na primeira versão.
+- Vitória individual ou partilhada explicitamente `Win` vale uma vitória por vencedor; `Draw`, derrota e desconhecido não valem vitórias. Não deduzir vitória de pontos, posição ou `IsWinner` legado sem resultado explícito.
+- Cada linha de Mais partidas mostra N partidas. Cada linha de Mais vitórias mostra V vitórias, **N partidas competitivas** com participação declarada e, separadamente, R com resultado declarado elegível. Exemplo: «5 vitórias · 12 partidas · 10 com resultado». Não apresentar N como se todos os resultados fossem conhecidos; R inclui vitórias, derrotas e empates.
+- Entram pessoas com N > 0; em Mais vitórias podem ter V = 0. Quem só tem partidas sem resultado aparece com zero e «Sem resultados declarados», sem inventar derrotas.
+- Empates partilham posição **1, 2, 2, 4**, pelo total da medida selecionada; número de partidas não desempata vitórias. Nome e identificador estável só ordenam a apresentação dentro do empate.
+- Linha própria destacada e resumo próprio sempre acessível, mesmo fora da página carregada; mesma comparação e filtros. Sem partidas elegíveis: «0 partidas · Sem posição». Mostrar o número de pessoas efetivamente comparadas.
 
-### O que significa «Só eu»
+### Adesão e visibilidade
 
-Definição separada da comunidade, com **Desligado** por omissão, **Só eu** e **Amigos**; sem «Público» nesta fase.
+Desligada por omissão. Preferência explícita e revogável; confirmar partidas não ativa rankings. Ao aderir, explicar que se partilham totais por jogo/período que podem incluir partidas privadas, sem abrir essas partidas. Um total pequeno pode permitir deduções; é uma escolha de divulgação, não anonimização.
 
-| Minha escolha | Comparação que posso consultar | Quem me vê |
+| Escolha | O que posso comparar | Quem vê os meus totais |
 | --- | --- | --- |
-| Desligado | Sem ranking pessoal; convite a ativar | Ninguém |
-| Só eu | Eu + amigos aceites cuja escolha seja Amigos | Só eu |
-| Amigos | Eu + amigos aceites cuja escolha seja Amigos | Meus amigos que ativaram Só eu ou Amigos |
+| Desligado | Ecrã de apresentação; sem lista de pessoas | Ninguém através dos rankings |
+| Só eu | Eu + amigos aceites que escolheram Amigos | Só eu |
+| Amigos | Eu + amigos aceites que escolheram Amigos | Amigos aceites que ativaram Só eu ou Amigos |
 
-Um amigo em «Só eu» ou «Desligado» não entra na minha lista, no total comparado ou no cálculo da minha posição. Nunca vejo a posição privada dele, nem um lugar vazio que revele que existe. «Só eu» não dá acesso extra aos dados dos outros. Cada comparação é pessoal e pode ter posições diferentes das vistas por outro amigo.
+«Só eu» **não** mostra amigos que escolheram Só eu/Desligado e não permite consultar os seus totais privados. Não existem posições vazias ou contagens ocultas que revelem essas pessoas. **Cada pessoa compara-se com os seus próprios amigos elegíveis**, não com uma liga única partilhada. Exemplo: eu vejo Ana e Bruno; Ana vê-me a mim e à Carla, se todos tiverem visibilidade adequada. Posso estar em 2.º na minha lista e em 3.º na dela, mesmo no mesmo jogo e período. O meu cartão de posição usa sempre a minha comparação. A lista diz «Os teus amigos elegíveis» e a ajuda explica esta comparação pessoal; uma posição não é universal nem se transporta entre listas. Nome/avatar apenas quando já permitidos pelo perfil; totais não dão acesso a partidas, datas, adversários, pontuações ou diários. Na primeira versão, linhas sem navegação para partidas de terceiros.
 
-Vejo apenas nome/avatar já permitidos pelo perfil, posição e os totais agregados elegíveis por jogo/período. Não há acesso às partidas, datas, adversários, pontuações, diários ou resultados individuais dos amigos através do ranking. A adesão a «Amigos» deve explicar que os totais incluem também partidas privadas, sem as abrir. Confirmar uma partida não altera a sua visibilidade. Amigos sem totais elegíveis ficam fora; eu posso ver «0 · Sem posição». Sem outro amigo elegível, mostrar estado vazio explicativo.
+Amizade aceite, contas ativas e ausência de bloqueio em ambos os sentidos são obrigatórias a cada leitura. Desfazer amizade, bloquear, desligar adesão, suspender ou eliminar remove imediatamente a pessoa da comparação, incluindo cache e paginação. Sem outro amigo elegível, mostrar estado vazio e o resumo próprio, sem fingir uma competição de uma pessoa nem revelar quem optou por privacidade. Zero vitórias não torna um amigo inelegível se tem partidas competitivas declaradas.
 
-Amizades têm de estar aceites. Bloqueio em qualquer sentido, suspensão, eliminação e retirada da adesão removem a pessoa da comparação imediatamente, inclusive caches e respostas paginadas. Não mostram vestígios ou contagens de pessoas ocultas. O resultado confirmado de uma partida só continua a contar para os restantes se o quórum definido acima se mantiver, sem revelar a pessoa removida. Toda a autorização é na API.
+### Participação e resultado: dois estados, um gesto quando possível
 
-Empates no total partilham posição **1, 2, 2, 4**; ordenar dentro do empate por nome e identificador estável apenas para apresentação. Linha própria destacada, mesmo fora da primeira página, calculada sobre a mesma comparação e filtros. Mostrar o tamanho da comparação visível.
+Os sinais atuais não chegam: aceitar uma sessão não confirma cada partida; criar/ter diário, avaliar, publicar, ser autor ou aparecer na lista também não confirma participação nem resultado. Não converter histórico automaticamente.
 
-### Impacto adicional para uma implementação futura
+**Fluxo proposto:** no detalhe, um resumo «O que vou declarar» mostra o **jogo completo, data e hora no fuso indicado, modo, participantes já visíveis a quem tem acesso e o meu resultado explícito**, ou «Resultado não definido». Junto da ação: «Declaro que joguei esta partida e que o meu resultado acima está correto». Não declarar pontos, posições, duração ou os resultados dos outros; não são necessários a estas medidas. As escolhas **«Confirmar que joguei»** e **«Confirmar o meu resultado»** são distintas. Podem ser revistas juntas e guardadas num único gesto «Confirmar», sem dois ecrãs nem respostas da mesa. Pode confirmar-se apenas que se jogou. Se resultado desconhecido, permitir apenas participação; se cooperativo/solo, explicar que conta a partida, mas não as vitórias competitivas.
 
-| Área | Trabalho necessário |
+Ao registar/editar, oferecer as mesmas duas escolhas junto do Guardar, desmarcadas inicialmente e ligadas ao resumo que se está a guardar. Uma operação atómica guarda as escolhas explícitas e declara apenas por essa pessoa. Confirmar não ativa rankings. Não exigir confirmação para guardar, fechar diário ou continuar a usar a app, nem enviar pedidos repetidos à mesa.
+
+**Privacidade junto da confirmação:** «Não publica avaliações, notas ou fotografias, nem dá acesso à partida privada. Só os teus totais poderão aparecer conforme a visibilidade que escolheste.» Resultados de outros participantes nunca são declarados em seu nome. A pré-visualização e a autorização da API só usam dados da partida a que já tenho acesso; o ranking não abre uma via de acesso nova.
+
+Estados independentes: participação pendente / declarada / recusada; declaração de resultado ausente / válida / por rever, associada à revisão. Uma disputa tem ciclo próprio (aberta / resolvida / retirada) e não se confunde com esses estados. Confirmar resultado exige participação declarada.
+
+### Partidas antigas: revisão explícita em lote
+
+Acesso «Rever partidas antigas» na lista e na área pessoal. Escolher jogo/período e ver apenas partidas próprias ainda sem declaração ou com revisão pendente. Nenhuma selecionada inicialmente. Cada linha mostra jogo, data/hora e fuso, modo, participantes já autorizados, **o meu resultado concreto** e o efeito: «Conta partida + vitória», «Conta partida; empate», «Conta partida; resultado desconhecido» ou «Conta partida; solo/cooperativo». Título completo e detalhes roláveis, sem cortes.
+
+1. Rever e marcar linhas, podendo escolher só «Confirmar que joguei» em cada uma. Atalho explícito «Selecionar as 8 desta página»; nunca seleciona páginas não vistas ou partidas que só correspondem a um filtro. Seleção mantém-se ao paginar, com contador visível e possibilidade de remover cada linha.
+2. «Rever 8 selecionadas» abre a lista completa das linhas escolhidas, os resultados concretos e a indicação «8 participações · 6 resultados · 3 vitórias competitivas». O total sozinho não substitui os dados. O botão final é «Confirmar estas 8 partidas». Sem caixas pré-selecionadas, inferência por diário/sessão ou inclusão de partidas carregadas depois.
+3. A confirmação envia IDs e revisões vistas, por pessoa autenticada, com chave idempotente. Limite proposto de 50 partidas por lote para revisão utilizável; há paginação, não é preciso abrir cada detalhe. Pré-validação/execução transacional: se alguma mudou, foi eliminada ou perdeu autorização, **nenhuma é confirmada**; destacar as linhas afetadas, conservar seleção válida e pedir nova revisão. Nunca guardar parcialmente sem o dizer.
+4. Partidas contestadas ficam fora da ação combinada em lote: pode declarar-se participação, mas o resultado fica indisponível até correção e resolução explícita. Assim o lote não ultrapassa uma contestação.
+
+Depois da confirmação, dar acesso a «Rever declarações» para retirar participação ou apenas resultado, individualmente ou por seleção explícita. Retirar participação retira o próprio resultado; retirar só resultado conserva quantidade. Não altera o diário, adesão ou visibilidade. A partida antiga entra no período da **data da partida**, não na data da confirmação. Não contar duplicados por diário, convite, repetição de pedido ou múltiplas declarações do mesmo registo.
+
+### Alterações: quando pedir nova declaração
+
+Só alterações efetivas, normalizadas, com impacto no que foi declarado. Guardar os mesmos valores, mudar idioma/fuso de apresentação ou editar campos privados não cria uma revisão de ranking.
+
+| Alteração efetiva | Participação | Resultado / efeito |
+| --- | --- | --- |
+| Meu resultado ou resultado competitivo da mesa; vitória partilhada | Mantém-se | Nova revisão do resultado da mesa; invalida declarações de resultado de todos. Retira vitórias até nova declaração; não deduzir resultados de pontuações. |
+| Adicionar/remover/substituir jogadores | Mantém-se para quem permanece; novos pendentes; removidos deixam de contar | Nova revisão; todos os resultados por redeclarar, porque muda a composição competitiva. Não exigir presença de quem foi removido para corrigir. Uma contestação já aberta não desaparece com essa remoção. |
+| Jogo (`GameId`) | Por redeclarar para todos | Resultados por redeclarar; sai do agregado anterior. Corrigir o nome de catálogo do mesmo jogo não equivale a mudar GameId. |
+| Modo (solo/cooperativo/competitivo) | Mantém-se | Resultados por redeclarar; recalcular elegibilidade de vitórias. |
+| Data/hora efetiva da partida | Por redeclarar para todos | Resultados por redeclarar; não mover totais automaticamente para outro período. Uma mudança apenas de fuso de apresentação não invalida. |
+| Pontos ou posições, sem mudar resultados explícitos | Mantém-se | Mantém-se: estas listas não usam pontos/posições e a declaração não os abrange. Se a edição mudar também o resultado explícito, aplica-se a primeira linha. |
+| Notas, avaliações, fotografias, local, duração, publicação ou diário | Mantém-se | Mantém-se: não afetam estas medidas nem publicam conteúdo pela declaração. |
+| Eliminação da partida | Deixa de contar | Deixa de contar em todas as listas. |
+
+Mostrar antes de guardar uma alteração relevante: «Esta alteração retira [participações/resultados afetados] dos rankings até nova declaração». O autor pode declarar por si no mesmo Guardar, com o resumo novo explícito; nunca pelos outros. Toda a edição relevante valida revisão/concorrência. Mudanças de privacidade e relações filtram a comparação imediatamente, sem apagar declarações válidas.
+
+### Contestação: criar, corrigir, resolver ou retirar
+
+**Sem prazos, reafirmação ou arbitragem administrativa.** Um resultado contestado fica fora de «Mais vitórias» enquanto não houver correção e resolução explícita. A participação declarada continua em «Mais partidas» e no total N de partidas competitivas; o resultado não integra R. Um desacordo sem resolução pode deixar a vitória fora do ranking indefinidamente. Este é o limite assumido para a primeira versão; nunca se transforma silêncio, abandono ou passagem do tempo em concordância.
+
+1. **Criar:** só uma conta ativa que seja participante registado dessa partida e já tenha acesso ao detalhe. Não exige amizade, adesão ou declaração anterior; alguém de fora não pode contestar a partir de um ranking. «Contestar resultado» mostra jogo, data, modo, jogadores e resultado concreto; pede motivo (resultado / modo / jogadores incorretos), com explicação e correção proposta opcionais, só para participantes autorizados. Antes de enviar, explica que os resultados dessa partida deixam de contar para vitórias. «Não joguei» é uma recusa pessoal distinta, sem suspender a mesa inteira.
+2. **Efeito imediato:** abre uma contestação da partida, ligada à revisão contestada, e retira todos os resultados dessa partida de R e as respetivas vitórias de V. As participações declaradas e N mantêm-se. Invalidar declarações de resultado antigas; não as repor automaticamente. Outros motivos agregam-se à mesma contestação e cada pessoa responde apenas pelo seu. Amigos de fora só veem totais elegíveis, sem motivo, identidade ou contagem de disputas.
+3. **Corrigir:** quem já tem permissão para editar pode guardar a correção de resultado, jogadores, modo ou outro campo relevante. Contestar não dá permissão de edição nova. Mostrar antes/depois aos participantes autorizados e guardar a revisão. Alterar a partida não resolve a contestação sozinho, nem a apaga ao remover um contestante.
+4. **Resolver:** cada contestante vê os dados atuais e escolhe «A correção resolveu o problema» ou «O problema mantém-se». O motivo só fica resolvido por ação explícita do próprio contestante sobre a revisão corrigida. Com todos os motivos ativos resolvidos/retirados, a contestação fica encerrada. Depois, cada pessoa pode «Confirmar o meu resultado» atual; aceitar uma correção não declara o resultado nem a participação por outras pessoas. Uma nova edição relevante volta a invalidar declarações conforme a tabela, mesmo depois da resolução.
+5. **Retirar por engano:** cada contestante pode escolher «Retirar a minha contestação», sem precisar de uma correção artificial. É uma retirada explícita da objeção, distinta de afirmar que houve correção. Se não houver outro motivo ativo, encerra-se a contestação; os resultados continuam a exigir nova confirmação individual. Não é permitido ao autor da partida retirar objeções alheias. Uma contestação legítima mantida exige correção e resolução; o autor não pode substituir esse percurso por reafirmação.
+6. **Sem resolução:** o diário continua utilizável e a participação conta. Não há voto da maioria, decisão da administração, prazo de expiração, confirmação de toda a mesa nem ação para forçar a vitória de volta. Uma contestação pode permanecer aberta sem resposta. Bloquear, retirar adesão, eliminar uma conta ou remover um jogador não limpa a disputa nem restaura vitórias. Com vários motivos ativos, todos têm de ser explicitamente resolvidos/retirados; isto aplica-se apenas à partida contestada. Sem contestação, continuam a bastar as declarações individuais.
+
+Na app, os detalhes e as ações de contestação aparecem apenas no detalhe da partida e na ajuda, não em cada linha do ranking. «Resultado por resolver» informa os participantes; a lista de amigos não revela dados da partida privada. Histórico mínimo de criação/correção/resolução/retirada, com controlo de concorrência para não resolver uma revisão que já mudou. Nenhum novo canal de moderação ou processo administrativo é proposto.
+
+### Pessoas ausentes, eliminadas ou suspensas
+
+| Situação | Efeito proposto |
 | --- | --- |
-| API | Autorização por participante; comandos idempotentes para confirmar/recusar/revogar e contestar por revisão, com controlo de concorrência; revisão/invalidação transacional nas edições; preferência de adesão; consultas agregadas por jogo/período com amizade/bloqueios, empates e posição própria; invalidação de caches e testes de privacidade. Sem alterações ao AutoMapper nesta proposta. |
-| Base de dados | Migração aditiva para preferência (default Desligado), confirmações de participação por pessoa/partida, revisões do resultado e respetivas confirmações/auditoria, timestamps e índices. Unicidade por pessoa/partida/revisão. Sem preencher confirmações históricas por inferência; rever retenção/eliminação em cascata e agregados antes de autorizar. |
-| App | Privacidade/adesão com explicação; dois atos de confirmação no detalhe e resumo revisto, estados pendentes/erro/revogação, tratamento de revisão concorrente; página do jogo → listas/filtros, posição própria, empates e vazios. Sem expor o diário como evidência. |
+| Nunca responde | Não entra com aquela partida em nome próprio. Não bloqueia as declarações dos outros; silêncio não é confirmação. |
+| Abandona a app | Declarações válidas mantêm-se enquanto conta, adesão e amizade forem elegíveis; não exigir renovação periódica. Uma revisão posterior deixa os seus resultados pendentes. |
+| Desliga rankings / deixa de ser amigo / bloqueia | Sai da comparação relevante. As declarações dos outros não dependem dela; nenhuma identidade ou agregado seu continua visível por cache. |
+| Elimina a conta | Sai dos rankings e perde identificadores/declarações conforme a política de eliminação. Partidas preservadas no histórico dos restantes só contam se continuam válidas após a eliminação; nunca recriar dados removidos. Não há quórum a perder. |
+| Fica suspenso | Não aparece nem pode declarar enquanto suspenso. Os restantes mantêm as próprias participações/resultados válidos. Ao terminar, reavaliar autorização, sem criar novas declarações. |
+| Contestou e desaparece, elimina a conta ou fica suspenso | A contestação mantém-se por resolver, sem transformar ausência em acordo nem guardar dados pessoais apagados. Se não for possível corrigir e obter resolução/retirada explícita dos motivos ativos, as vitórias continuam fora; participações válidas dos restantes mantêm-se. Não há substituição pela administração. |
+| Partida eliminada | Deixa de contar em todas as listas. |
 
-## Opinião sobre a primeira versão
+A retenção de um estado mínimo de contestação por resolver sem identidade precisa de desenho explícito na futura migração/eliminação; não é autorização para conservar dados pessoais apagados. Se o fluxo existente eliminar a própria partida, prevalece a eliminação. Não prometer preservação de totais que dependam de registos removidos.
 
-Começaria pelo cartão 9:16 sem capa, pontuações desligadas, fundo MeepleBoard e editor único; a fotografia opcional cabe na proposta mas traz revisão de privacidade e contraste. Adiaria formatos adicionais. A numeração cronológica é útil como escolha pessoal, com cálculo completo e estável.
+### Impacto para eventual implementação
 
-Para os rankings, a confirmação da pessoa em causa e de outro participante da mesma mesa, sobre a mesma revisão e sem contestações, continua como possibilidade futura a avaliar em vez de unanimidade, não uma regra aprovada para implementação. Continuam em proposta. Já não são apenas uma consulta sobre os dados atuais: precisam de confirmação explícita e versionada. Faria primeiro esse mecanismo e a privacidade, e só depois «Mais partidas» e «Mais vitórias · Competitivo», entre amigos. A proposta anterior subestimava este custo e confundia aceitação de sessão/diário com confirmação. Não recomendo implementá-los antes do lançamento.
+| Área | Alteração necessária |
+| --- | --- |
+| API | Preferência de adesão; agregado autenticado por jogo, medida e período; amizade/bloqueios/suspensão em cada leitura; posição própria e empates calculados sobre toda a comparação antes de paginar; limites temporais e instante de referência. Comandos idempotentes individuais e de lote com revisão otimista/execução atómica; recusa/revogação, contestação por partida/revisão, correção e resolução/retirada autorizada de cada motivo. Nenhum prazo, reafirmação, tarefa automática de reposição ou arbitragem administrativa. Invalidar agregados em alterações, eliminação e privacidade; respostas não incluem dados das partidas de terceiros. Sem mudar AutoMapper. |
+| Base de dados | Migração aditiva futura: preferência default Desligado; declaração de participação por pessoa/partida; revisão de resultado e declaração por pessoa/revisão; contestação da partida ligada à revisão, motivos e respetivas resoluções/retiradas explícitas, com histórico mínimo, timestamps e índices/unicidade. Nada se infere ou preenche nos registos antigos. Rever cascatas existentes de eliminação e retenção do estado de integridade. Começar por consultas agregadas indexadas, sem tabela de pontuação de habilidade nem job global. |
+| App | Página do jogo → ranking com abas/períodos; adesão Desligado/Só eu/Amigos; uma explicação geral de totais privados e vitórias declaradas, com ajuda acessível quando necessária; destaque próprio, empates, zero, vazio, carregamento e erro com repetir. Faixa de declaração no detalhe e opção explícita junto do Guardar, resumo concreto de revisão, seleção/revisão de histórico em lote, contestação/correção/resolução/retirada apenas no detalhe e na ajuda, sem repetição nas linhas da lista. Texto ampliado em linhas com altura variável, lista rolável e sem cortar nomes; ações com área mínima de 44 pontos. |
+
+Mesmo simplificada, a funcionalidade exige novos estados e regras transacionais; não é apenas ordenar os contadores atuais. Antes de implementar, aprovar esta escolha de confiança e validar as cascatas de eliminação. Nenhuma migração, endpoint, ecrã funcional ou alteração a contas foi feita nesta etapa.
+
+### Visual consolidado com a app atual
+
+A proposta visual usa **os componentes atuais**, importados de `src/ui`: `ScreenHeader`, `ScreenScroll`, `Card`, `Row`, `Segmented`, `FilterChips`, `PrimaryButton`, `Disclosure` e os tokens de `theme.ts`. Fundo `#FBFBF8`, cartões brancos, destaque lavanda e verde para a pessoa/seleção; sem um tema creme paralelo ou cabeçalho inventado com o nome da marca. O desenho continua limitado a ficheiros de maquetas, sem rota ou funcionalidade na app.
+
+A entrada é uma única linha «Rankings entre amigos» após o bloco **A tua experiência**, na área **Sobre** da página real do jogo (`GameDetailsScreen`). A captura renderiza esse ecrã e os seus componentes atuais com dados locais fictícios, acrescentando a linha apenas à cópia em memória da maqueta. Capa/placeholder, avaliações BGG/MeepleBoard, ficha, ações, descrição, experiência, Companhia, campanhas, durações, experiências, amigos e expansões conservam-se; não se substitui a página por um resumo novo. Há uma captura do topo e outra deslocada até à entrada. Não há chamadas à API nem utilização de contas preparadas.
+
+As listas mostram filtros, número de pessoas, nomes, totais, posição própria destacada e empates. **Uma explicação geral**, acessível em «Como funciona», reúne privacidade, comparação com amigos próprios, declarações e elegibilidade. No ecrã normal basta «Os teus amigos elegíveis · Como funciona». Não repetir avisos de confiança em cada pessoa. «Visibilidade» e «Rever partidas antigas» são linhas de ação separadas, sem alterar os totais.
+
+Linguagem: «Confirmar que joguei» e «Confirmar o meu resultado»; resultado ausente não é derrota. Os dois atos podem ser guardados juntos, mas têm escolhas independentes e um resumo concreto comum. Confirmar resultado exige participação confirmada ou a escolha explícita de a confirmar no mesmo gesto.
+
+O caso de **texto ampliado a 1,35× e nomes compridos** usa o limiar atual `isLarge`: linhas com altura variável, nomes completos em várias linhas, totais numa segunda linha e filtros que se reorganizam. Não reduzir a letra para caber nem usar reticências nos nomes. A lista desloca-se para alcançar todas as pessoas; duas capturas mostram o topo e a continuação do mesmo exemplo. São renderizações WebKit dos componentes partilhados, não validação nativa de Dynamic Type ou VoiceOver.
+
+### Opinião
+
+Recomendo manter estas duas medidas simples, declarações individuais sem corroboração obrigatória e contestações resolvidas pela mesa. A perda de uma vitória sem resolução é um compromisso consciente, não um erro a contornar com prazo, reafirmação ou administração. Uma seleção explícita em lote dá utilidade ao histórico sem obrigar a abrir cada partida nem inventar confirmações. Esta revisão retira os mecanismos anteriores de sete dias e reafirmação, sem os substituir por novos. Rankings continuam apenas em proposta; cartão concluído em DeviceTests e validação nativa pendente, sem repetir testes.
