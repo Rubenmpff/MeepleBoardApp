@@ -1,5 +1,6 @@
 // Proposal only: real shared components with local display data and inert actions.
 import * as React from 'react';
+// @ts-expect-error Browser-only documentation renderer; react-dom has no declarations in the native app.
 import {createRoot} from 'react-dom/client';
 import {Provider} from 'react-redux';
 import {View,Text,TouchableOpacity} from 'react-native';

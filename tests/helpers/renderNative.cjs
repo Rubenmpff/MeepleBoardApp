@@ -10,7 +10,7 @@ const i18next = require('i18next');
 const root = path.resolve(__dirname, '../..');
 
 async function renderNative(source, exportName, props = {}, options = {}) {
-  const resources = Object.fromEntries(['pt', 'en'].map(lang => [lang, Object.fromEntries(['games', 'library', 'common', 'matches', 'campaigns', 'friends', 'settings', 'auth', 'navigation', 'statistics'].map(ns => [ns,
+  const resources = Object.fromEntries(['pt', 'en'].map(lang => [lang, Object.fromEntries(['games', 'library', 'common', 'matches', 'campaigns', 'friends', 'settings', 'auth', 'navigation', 'statistics', 'friendRankings'].map(ns => [ns,
     JSON.parse(fs.readFileSync(path.join(root, `src/i18n/locales/${lang}/${ns}.json`), 'utf8')),
   ]))]));
   const i18n = i18next.createInstance();
@@ -131,7 +131,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
       if (!options.realReportHook && id.endsWith('/hooks/useReport')) return { __esModule:true, default: (key) => { calls.push(['reportKey',key]); return { data: options.statisticsReport || null, busy:!!options.reportBusy, error:!!options.reportError, refresh:()=>calls.push(['refreshReport']) }; } };
       if (!options.realStatisticsHook && id.endsWith('/hooks/useStatistics')) return { __esModule: true, default: query => { calls.push(['statisticsQuery',query]); return { data: options.statisticsSummary || null, loading: !!options.statisticsLoading, error: !!options.statisticsError, refetch: () => calls.push(['refetchStatistics']) }; } };
       if (id.includes('/hooks/') && hooks[hook]) return { [hook]: hooks[hook], invalidateFriendsCache: () => calls.push(['invalidateFriendsCache']) };
-      if (id.includes('/services/')) {
+      if (id.includes('/services/') || id.includes('/friend-rankings/service') || (id==='./service' && filename.includes('/friend-rankings/'))) {
         const services = Object.fromEntries(Object.entries(options.services || {}).map(([method, result]) => [method, async (...args) => {
           calls.push([method, ...args]);
           if (result instanceof Error) throw result;
@@ -141,6 +141,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
         return { __esModule: true, ...services, authService: services, tokenService: services, default: {
         getById: async id => { calls.push(['getById', id]); return options.game || null; },
         isShareCardAvailable: async () => false,
+        available: async () => false,
         getHistoryByGame: async id => { calls.push(['getHistoryByGame', id]); return []; },
         getUserRatingForGame: async () => null,
         getByGame: async id => { calls.push(['getByGame', id]); return []; },

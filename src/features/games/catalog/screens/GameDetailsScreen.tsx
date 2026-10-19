@@ -18,7 +18,7 @@ import Toast from "react-native-toast-message";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import ScreenScroll from "@/src/ui/Screen";
-import { Button, Glyph, Section, Segmented } from "@/src/ui/components";
+import { Button, Glyph, Section, Segmented, Card, Row } from "@/src/ui/components";
 import { colors, isLarge, radius, space, strong, touch, type } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 import { RootState } from "@/src/store/store";
@@ -33,6 +33,7 @@ import { useGameResources } from "@/src/features/games/resources/hooks/useGameRe
 import { useResourceLanguage } from "@/src/features/games/resources/hooks/useResourceLanguage";
 import resourceService from "@/src/features/games/resources/services/resourceService";
 import gameService, { GameFriendOwner } from "../services/gameService";
+import friendRankingsService from "@/src/features/games/friend-rankings/service";
 import GameHero, { GameFacts } from "../components/GameHero";
 import GameExperience from "../components/GameExperience";
 import GameDurationsSection, { bggDuration } from "@/src/features/games/durations/components/GameDurationsSection";
@@ -93,6 +94,8 @@ export default function GameDetailsScreen() {
   const [friendsError, setFriendsError] = useState(false);
   // Scrolled: 0 at the top, 1 past the cover (a bar with the name), 2 past the areas (the bar also holds them).
   const [pinned, setPinned] = useState(0);
+  const [friendRankingsAvailable,setFriendRankingsAvailable]=useState(false);
+  useEffect(()=>{let active=true;friendRankingsService.available().then(v=>{if(active)setFriendRankingsAvailable(v)});return()=>{active=false}},[]);
   const tabsY = useRef(0);
   const offset = useRef(0);
   const scroll = useRef<ScrollView | null>(null);
@@ -198,6 +201,8 @@ export default function GameDetailsScreen() {
       onOpenCampaign={campaignId => router.push(`/(app)/games/campaigns/${campaignId}`)}
       onNewCampaign={() => router.push(`/(app)/games/campaigns/create?gameId=${game.id}&gameName=${encodeURIComponent(game.name)}`)}
       company={period ? { limited: period.limited, onOpen: openCompany } : undefined} />
+
+    {friendRankingsAvailable && <Card><Row first title={i18n.t("friendRankings:entry")} onPress={()=>router.push({pathname:"/games/friend-rankings",params:{id:game.id,name:game.name}} as never)}/></Card>}
 
     <GameDurationsSection game={game} onOpenDetails={() => router.push({ pathname: ROUTES.GAME_DURATIONS, params: { id: game.id, name: game.name, bgg: bggDuration(game) ?? "" } } as never)} />
 

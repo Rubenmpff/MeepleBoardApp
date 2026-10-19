@@ -30,6 +30,9 @@ import enLibrary from "./locales/en/library.json";
 import enCampaigns from "./locales/en/campaigns.json";
 import enFriends from "./locales/en/friends.json";
 
+import ptFriendRankings from "./locales/pt/friendRankings.json";
+import enFriendRankings from "./locales/en/friendRankings.json";
+
 const LANGUAGE_STORAGE_KEY =
   "@meepleboard:language";
 
@@ -40,6 +43,7 @@ export type AppLanguage =
 
 const resources = {
   pt: {
+    friendRankings: ptFriendRankings,
     statistics: ptStatistics,
     common: ptCommon,
     navigation: ptNavigation,
@@ -54,6 +58,7 @@ const resources = {
   },
 
   en: {
+    friendRankings: enFriendRankings,
     statistics: enStatistics,
     common: enCommon,
     navigation: enNavigation,

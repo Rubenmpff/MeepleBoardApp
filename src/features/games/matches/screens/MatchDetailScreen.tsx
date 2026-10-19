@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import { SafeAreaView } from "react-native-safe-area-context";
+import friendRankingsService from "@/src/features/games/friend-rankings/service";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import ScreenScroll from "@/src/ui/Screen";
@@ -68,6 +69,8 @@ export default function MatchDetailScreen() {
   const scrollWhenMeasured = useRef(false);
   const firstFocus = useRef(true);
   const [shareAvailable, setShareAvailable] = useState(false);
+  const [friendRankingsAvailable,setFriendRankingsAvailable]=useState(false);
+  useEffect(()=>{let active=true;friendRankingsService.available().then(v=>{if(active)setFriendRankingsAvailable(v)});return()=>{active=false}},[]);
   useEffect(() => {
     let active = true;
     matchService.isShareCardAvailable().then(value => { if (active) setShareAvailable(value); }).catch(() => {});
@@ -181,6 +184,7 @@ export default function MatchDetailScreen() {
           <Text style={[type.head, styles.flex]}>{matchResultText(match, t)}</Text>
         </Hero>
 
+        {participant && friendRankingsAvailable && <Card><Row first title={i18n.t("friendRankings:confirmTitle")} subtitle={i18n.t("friendRankings:noRating")} onPress={()=>router.push({pathname:"/games/friend-rankings/match",params:{id:match.id}} as never)}/></Card>}
         {participant && shareAvailable && <PrimaryButton title={t('shareCard.open')} onPress={() => router.push({ pathname: '/games/matches/[id]/share', params: { id: match.id } } as never)} />}
 
         {participant && entries && <RatingCard rated={rated} value={value} notes={myEntry?.notes ?? null} publishLine={publishLine} hidden={!!publication?.hidden}

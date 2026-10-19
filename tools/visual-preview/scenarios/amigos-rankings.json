@@ -1,0 +1,21 @@
+{
+ "name":"amigos-rankings",
+ "account":"a",
+ "defaults":{"wait":1400},
+ "screens":[
+  {"id":"01-jogo-topo","route":"/games/details/{{fixture:gameId}}"},
+  {"id":"02-jogo-entrada","route":"/games/details/{{fixture:gameId}}","steps":[{"scrollTo":"Rankings entre amigos","offset":450}]},
+  {"id":"03-partidas","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"}},
+  {"id":"04-vitorias-empate","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"steps":[{"click":"Mais vitórias","wait":900}]},
+  {"id":"05-texto-ampliado","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"fontScale":1.35},
+  {"id":"06-visibilidade-amigos","route":"/games/friend-rankings/visibility","steps":[{"click":"Amigos"}]},
+  {"id":"07-historico","route":"/games/friend-rankings/history","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}","period":"all"}},
+  {"id":"08-rever-lote","route":"/games/friend-rankings/history","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}","period":"all"},"steps":[{"click":"Selecionar as 3 desta página"},{"scrollTo":"Rever 3 selecionadas"},{"click":"Rever 3 selecionadas"}]},
+  {"id":"09-confirmar-empate","route":"/games/friend-rankings/match","params":{"id":"{{fixture:draw}}"}},
+  {"id":"10-antigo-desconhecido","route":"/games/friend-rankings/match","params":{"id":"{{fixture:legacy}}"}},
+  {"id":"11-en","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"lang":"en"},
+  {"id":"12-contestado","route":"/games/friend-rankings/match","params":{"id":"{{fixture:coop}}"},"fixtureStage":"contested"},
+  {"id":"13-sem-amigos","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"fixtureStage":"empty"},
+  {"id":"14-desligado","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"fixtureStage":"off"}
+ ]
+}
