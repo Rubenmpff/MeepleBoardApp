@@ -1,0 +1,94 @@
+{
+  "name": "cartao-partida",
+  "account": "autor",
+  "screens": [
+    {
+      "id": "01-editor",
+      "route": "/games/matches/{{fixture:normal}}/share"
+    },
+    {
+      "id": "02-desconhecido",
+      "route": "/games/matches/{{fixture:unknown}}/share"
+    },
+    {
+      "id": "03-empate",
+      "route": "/games/matches/{{fixture:draw}}/share"
+    },
+    {
+      "id": "04-cooperativo",
+      "route": "/games/matches/{{fixture:cooperative}}/share"
+    },
+    {
+      "id": "05-zero",
+      "route": "/games/matches/{{fixture:zero}}/share",
+      "steps": [
+        {
+          "click": "A minha pontuação"
+        }
+      ]
+    },
+    {
+      "id": "06-sem-duracao",
+      "route": "/games/matches/{{fixture:noDuration}}/share"
+    },
+    {
+      "id": "07-estimada",
+      "route": "/games/matches/{{fixture:estimated}}/share"
+    },
+    {
+      "id": "08-titulo-comprido",
+      "route": "/games/matches/{{fixture:longTitle}}/share",
+      "fontScale": 1.35
+    },
+    {
+      "id": "09-numero",
+      "route": "/games/matches/{{fixture:normal}}/share",
+      "steps": [
+        {
+          "click": "Número da partida"
+        }
+      ]
+    },
+    {
+      "id": "10-legado",
+      "route": "/games/matches/{{fixture:legacy}}/share"
+    },
+    {
+      "id": "11-titulo-completo-todos-os-dados",
+      "route": "/games/matches/{{fixture:longTitle}}/share",
+      "fontScale": 1.35,
+      "steps": [
+        {
+          "click": "A minha pontuação"
+        },
+        {
+          "click": "Número da partida"
+        }
+      ]
+    },
+    {
+      "id": "12-so-titulo",
+      "route": "/games/matches/{{fixture:normal}}/share",
+      "steps": [
+        {
+          "click": "Resultado"
+        },
+        {
+          "click": "Data"
+        },
+        {
+          "click": "Duração"
+        }
+      ]
+    },
+    {
+      "id": "13-acesso-pelo-detalhe",
+      "route": "/games/matches/{{fixture:normal}}",
+      "steps": [
+        {
+          "click": "Partilhar"
+        }
+      ]
+    }
+  ]
+}

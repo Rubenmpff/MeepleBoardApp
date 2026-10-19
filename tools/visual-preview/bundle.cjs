@@ -99,7 +99,7 @@ fs.mkdirSync(out, { recursive: true });
 routeTable();
 const entry = path.join(here, 'app.tsx');
 add(entry);
-let bundle = `(function(){var process={env:{NODE_ENV:'production'}};window.process=process;window.__DEV__=false;var __defs={},__cache={};
+let bundle = `(function(){var process={env:{NODE_ENV:'production',EXPO_PUBLIC_API_MODE:'local',EXPO_PUBLIC_API_PORT:'5099'}};window.process=process;window.__DEV__=false;var __defs={},__cache={};
 function __missing(n){return new Proxy(function(){}, {get:function(t,k){return k==='__esModule'?true:function(){return null}}})}
 function __req(id,part){var m=__cache[id];if(!m){m=__cache[id]={exports:{}};__defs[id].call(m.exports,m,m.exports);}return part?m.exports[part]:m.exports;}\n`;
 for (const [file, m] of modules) bundle += `__defs[${m.id}]=function(module,exports){var require=__req;\n${m.code}\n};//${path.relative(app, file)}\n`;

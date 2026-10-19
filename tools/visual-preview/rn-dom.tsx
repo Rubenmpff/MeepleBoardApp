@@ -11,9 +11,9 @@ export function flatten(style: any): any {
   return { ...style };
 }
 const kebab = (k: string) => k.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
-export function css(input: any, text = false): React.CSSProperties {
+export function css(input: any, text = false, fontScale?: number): React.CSSProperties {
   const s = flatten(input), o: any = {};
-  const fs = W.__fontScale || 1;
+  const fs = fontScale ?? (W.__fontScale || 1);
   const px = (k: string, v: any) => (typeof v === 'number' && !unitless.has(k) ? v + 'px' : v);
   for (let [k, v] of Object.entries(s)) {
     if (v == null) continue;
@@ -42,7 +42,7 @@ export function css(input: any, text = false): React.CSSProperties {
 const viewBase: React.CSSProperties = { display: 'flex', flexDirection: 'column', position: 'relative', boxSizing: 'border-box', minWidth: 0, minHeight: 0, flexShrink: 0, alignItems: 'stretch', alignContent: 'flex-start', border: '0 solid black', margin: 0, padding: 0 };
 const a11y = (p: any) => ({ 'data-label': p.accessibilityLabel, 'data-role': p.accessibilityRole, 'data-test': p.testID, 'aria-hidden': p.accessibilityElementsHidden || p.importantForAccessibility === 'no-hide-descendants' ? true : undefined, 'data-selected': p.accessibilityState?.selected ? '1' : undefined, 'data-expanded': p.accessibilityState?.expanded ? '1' : undefined });
 function useLayout(p: any, ref: React.RefObject<HTMLElement | null>) {
-  React.useEffect(() => { if (p.onLayout && ref.current) { const r = ref.current.getBoundingClientRect(); p.onLayout({ nativeEvent: { layout: { x: r.x, y: r.y, width: r.width, height: r.height } } }); } });
+  React.useEffect(() => { if (p.onLayout && ref.current) { const r = ref.current.getBoundingClientRect(); p.onLayout({ nativeEvent: { layout: { x: r.x, y: r.y, width: ref.current.offsetWidth, height: ref.current.offsetHeight } } }); } });
 }
 export const View = React.forwardRef((p: any, ref: any) => {
   const own = React.useRef<HTMLDivElement>(null); useLayout(p, own);
@@ -52,7 +52,7 @@ export const View = React.forwardRef((p: any, ref: any) => {
 const TextCtx = React.createContext(false);
 export const Text = (p: any) => {
   const nested = React.useContext(TextCtx);
-  const st = css(p.style, true);
+  const st = css(p.style, true, p.allowFontScaling === false ? 1 : undefined);
   const clamp = p.numberOfLines ? { display: '-webkit-box', WebkitLineClamp: p.numberOfLines, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as any : {};
   const press = p.onPress ? { 'data-hit': '1', onClick: (e: any) => { e.stopPropagation(); p.onPress({ stopPropagation() { } }); } } : {};
   if (nested) return <span {...press} style={st}>{p.children}</span>;
@@ -78,7 +78,7 @@ export const ActivityIndicator = (p: any) => <div style={{ width: 20, height: 20
 export const Image = (p: any) => {
   const src = typeof p.source === 'string' ? p.source : p.source?.uri;
   const st = css(p.style);
-  return <img alt="" src={src} style={{ display: 'block', boxSizing: 'border-box', flexShrink: 0, objectFit: p.resizeMode === 'contain' ? 'contain' : 'cover', ...st }} />;
+  return <img alt="" src={src} onLoad={p.onLoad} onError={p.onError} style={{ display: 'block', boxSizing: 'border-box', flexShrink: 0, objectFit: p.resizeMode === 'contain' ? 'contain' : p.resizeMode === 'stretch' ? 'fill' : 'cover', ...st }} />;
 };
 export const TextInput = (p: any) => {
   const [value, setValue] = React.useState<string | undefined>(undefined);
@@ -125,3 +125,6 @@ class AnimatedValue { constructor(public v: number) { } setValue(v: number) { th
 export const Animated = { Value: AnimatedValue, timing: anim, spring: anim, loop: anim, sequence: anim, parallel: anim, delay: anim, View, Text, ScrollView, FlatList: (p: any) => <FlatList {...p} />, Image: (p: any) => <Image {...p} />, event: () => () => { } };
 export const Easing = new Proxy({}, { get: () => () => (t: number) => t });
 export const RefreshControl = () => null;
+
+// Preview density is separate from the fixed logical canvas, as on native iOS.
+export const PixelRatio = { get: () => W.devicePixelRatio || 2 };

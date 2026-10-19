@@ -24,7 +24,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
     ScrollView: p => { nativeViews.push(['scroll', p]); return React.createElement(host, p); },
     KeyboardAvoidingView: p => { nativeViews.push(['keyboard', p]); return React.createElement(host, p); },
     InputAccessoryView: p => React.createElement(host, p),
-    Platform: { OS: options.platform || 'ios' }, Image: p => { images.push(p); return null; }, ActivityIndicator: () => null,
+    Platform: { OS: options.platform || 'ios' }, PixelRatio: { get: () => options.pixelRatio || 3 }, Image: p => { images.push(p); return null; }, ActivityIndicator: () => null,
     Switch: p => { switches.push(p); return null; },
     Linking: { openURL: async url => calls.push(['openURL', url]) },
     BackHandler: { addEventListener: (name, callback) => { calls.push(['backHandler', name, callback]); return { remove: () => calls.push(['removeBackHandler']) }; } },
@@ -140,6 +140,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
         }]));
         return { __esModule: true, ...services, authService: services, tokenService: services, default: {
         getById: async id => { calls.push(['getById', id]); return options.game || null; },
+        isShareCardAvailable: async () => false,
         getHistoryByGame: async id => { calls.push(['getHistoryByGame', id]); return []; },
         getUserRatingForGame: async () => null,
         getByGame: async id => { calls.push(['getByGame', id]); return []; },

@@ -67,6 +67,12 @@ export default function MatchDetailScreen() {
   const othersY = useRef<number | null>(null);
   const scrollWhenMeasured = useRef(false);
   const firstFocus = useRef(true);
+  const [shareAvailable, setShareAvailable] = useState(false);
+  useEffect(() => {
+    let active = true;
+    matchService.isShareCardAvailable().then(value => { if (active) setShareAvailable(value); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -174,6 +180,8 @@ export default function MatchDetailScreen() {
           <Glyph name={players.some(won) ? "trophy" : "flag-checkered"} size={22} color={colors.primary} />
           <Text style={[type.head, styles.flex]}>{matchResultText(match, t)}</Text>
         </Hero>
+
+        {participant && shareAvailable && <PrimaryButton title={t('shareCard.open')} onPress={() => router.push({ pathname: '/games/matches/[id]/share', params: { id: match.id } } as never)} />}
 
         {participant && entries && <RatingCard rated={rated} value={value} notes={myEntry?.notes ?? null} publishLine={publishLine} hidden={!!publication?.hidden}
           ratedCount={ratedCount} total={players.length} onOpenJournal={openJournal} onOpenNote={openNote} onShowOthers={scrollToOthers} onPublish={() => router.push({ pathname: ROUTES.MATCH_PUBLISH, params: { id: match.id } } as never)} />}
