@@ -1,10 +1,19 @@
 # Cartão de partida e rankings entre amigos — proposta revista, 19/10/2026
 
-**Estado: proposta para revisão, sem autorização de implementação.** Não há alterações funcionais, migrações ou dados novos. As maquetas recuperadas da pasta temporária foram revistas; [ver composição revista, editor único e casos extremos](mockups/cartao-rankings/refinamento-v2/proposta.html). São exemplos fictícios, não capturas de contas de validação.
+**Estado atual: cartão implementado localmente em DeviceTests no âmbito abaixo; validação nativa e metadados de uma exportação real ainda pendentes. Rankings continuam apenas em proposta, sem autorização de implementação.** Não há migrações novas. Ver [verificação e roteiro manual](validacao-cartao-devicetests.md). A implementação atual prevalece sobre as alternativas visuais descritas como futuras neste documento. As maquetas recuperadas da pasta temporária foram revistas; [ver composição revista, editor único e casos extremos](mockups/cartao-rankings/refinamento-v2/proposta.html). São exemplos fictícios, não capturas de contas de validação.
 
-A preparação de integração e QA mantém os seus limites: API para `develop` (publicação automática em QA), app para `main`. Esta proposta não autoriza integração, publicação ou mudanças BGG. A bateria anterior (11 suites, 31 verificadores, 403 testes e TypeScript) não foi repetida para documentação/metadados. O roteiro do iPhone continua separado; não se recriam nem removem dados.
+A preparação de integração e QA mantém os seus limites: API para `develop` (publicação automática em QA), app para `main`. Esta proposta não autoriza integração, publicação ou mudanças BGG. A bateria anterior (11 suites, 31 verificadores, 403 testes e TypeScript) mantém-se como referência da integração anterior. As verificações desta alteração funcional estão no roteiro do cartão; os 31 verificadores anteriores não foram repetidos indiscriminadamente. O roteiro do iPhone continua separado; não se recriam nem removem dados.
 
-## Cartão: primeira versão recomendada
+## Cartão: âmbito autorizado e implementado em DeviceTests
+
+- **Uma única imagem 9:16 por partilha**, sem listas de outros jogadores nem folhas de continuação.
+- Editor único; fundo MeepleBoard ou fotografia própria opcional, com enquadramento e revisão antes da folha do sistema.
+- Resultado explícito, data e duração selecionáveis; **apenas a minha pontuação**, desligada por omissão; número cronológico opcional.
+- Na imagem: **«O meu resultado»**. Sem capa, identidades de outros, local ou notas privadas. Sem publicar nem tornar a partida pública.
+- Endpoint restrito a DeviceTests e a participantes; modelo de exportação reduzido. Sem alterações ao AutoMapper, BGG ou configurações QA/produção.
+- A regra de duas confirmações dos rankings é apenas uma possibilidade a avaliar posteriormente; não foi implementada.
+
+As alternativas de listas, formatos adicionais e continuação abaixo são material de proposta para uma fase futura, não capacidades desta entrega.
 
 Acesso **Partilhar** no detalhe de uma partida em que participo → **pré-visualização e escolhas no mesmo ecrã** → folha de partilha do sistema. Uma imagem **9:16**, desenhada no telemóvel, sem publicação na comunidade e sem tornar o histórico público. O ficheiro temporário deve ser libertado quando deixar de ser necessário, incluindo cancelamento/erro, sem o apagar enquanto a folha ainda o usa.
 
@@ -12,7 +21,7 @@ Acesso **Partilhar** no detalhe de uma partida em que participo → **pré-visua
 | --- | --- | --- |
 | Nome do jogo e marca MeepleBoard | Ligados | Sem capa até confirmação dos direitos de exportação. |
 | Meu resultado | Ligado | Só resultado explícito. Desconhecido mostra «Resultado não definido»; pode desligar-se. |
-| Pontuações | **Desligadas** | Ativar permite «Só a minha» (escolha inicial) ou «Todos, sem nomes». Só valores existentes; zero é pontuação válida. |
+| Pontuações | **Desligadas** | Ativar mostra apenas a minha pontuação. Só valores existentes; zero é pontuação válida. «Todos» está fora do âmbito atual. |
 | Data | Ligada | Dia, mês e ano; nunca hora ou local. |
 | Duração | Ligada se existir | «70 min · medida», «≈ 70 min · estimada» ou «70 min · origem não indicada» em registos antigos sem método. Não se converte ausência em zero. |
 | Número da minha partida | **Desligado** | Optativo; definição cronológica abaixo. |
@@ -33,7 +42,7 @@ O cálculo exige o histórico completo elegível, não apenas a página carregad
 - Sem resultado: «Resultado não definido»; valores, se escolhidos, não permitem inferir vencedor ou derrota.
 - Sem pontuações: controlo indisponível, «Esta partida não tem pontuações»; a imagem não mostra tabela vazia nem zeros inventados. Com dados parciais, «—» significa «sem pontuação registada».
 
-Quando se escolhem todos os valores, os outros são «Jogador A», «Jogador B»… pela ordem da lista da partida, omitindo-me da atribuição das letras. Usam marcadores neutros sem iniciais. A posição de «Tu» mantém a ordem da lista. Sem ordem estável disponível no contrato, será necessário fornecê-la; nunca substituir por classificação. Resultados por linha só quando explícitos.
+**Fase futura, não implementada:** se vier a ser autorizada a escolha de todos os valores, os outros são «Jogador A», «Jogador B»… pela ordem da lista da partida, omitindo-me da atribuição das letras. Usam marcadores neutros sem iniciais. A posição de «Tu» mantém a ordem da lista. Sem ordem estável disponível no contrato, será necessário fornecê-la; nunca substituir por classificação. Resultados por linha só quando explícitos.
 
 **Fotografia:** aviso «Confirma que esta fotografia não mostra outras pessoas nem dados pessoais. Revê o enquadramento antes de partilhar.» O cartão deve permitir voltar/cancelar; não promete deteção automática. A versão sem fotografia continua sempre disponível. Mesmo valores anónimos podem permitir reconhecer o grupo: esse aviso acompanha a opção de todos os valores, com acesso imediato a «Só a minha».
 
@@ -51,9 +60,11 @@ O logótipo é o PNG original `assets/MeepleBoardLogo.png`, com proporção e co
 
 O editor é uma página rolável: com texto ampliado, as escolhas ficam numa coluna, sem abreviações novas nem altura fixa nas linhas. O botão de partilha fica fora da área rolável e cresce com o texto. A pré-visualização pode sair da área visível durante a deslocação; é possível voltar ao topo ou ampliá-la. Não fixar uma pré-visualização grande que deixe as escolhas sem espaço. As maquetas simulam um iPhone de 402 × 874 pontos; a validação com Dynamic Type/VoiceOver e outros tamanhos de iPhone continua pendente para uma eventual implementação.
 
-### Nome longo, muitos jogadores e texto ampliado
+### Nome longo, muitos jogadores e texto ampliado — alternativas futuras de lista
 
-Não é possível garantir um número arbitrário de linhas legíveis dentro de uma única imagem 9:16. A proposta mantém **uma imagem por omissão**, sem pontuações; se a pessoa pedir todos os valores e não couberem, cria **folhas de continuação também 9:16**, com número de página e pré-visualização de todas elas. Esta é uma ampliação explícita da proposta inicial de imagem única, ainda para aprovação. Não há corte silencioso, reticências na lista, «+N» a substituir pessoas nem redução automática até caber.
+**Âmbito atual:** não se exporta a lista. Independentemente do número de jogadores, só pode aparecer a minha pontuação. O título completo quebra em linhas e a composição fica mais compacta para títulos compridos, sem reticências. Uma medição recusa partilhar se a composição exceder a área, em vez de cortar conteúdo. O texto do editor acompanha a acessibilidade do sistema; a tipografia da imagem tem tamanho próprio.
+
+**Proposta posterior, não implementada:** não é possível garantir um número arbitrário de linhas legíveis dentro de uma única imagem 9:16. A proposta mantém **uma imagem por omissão**, sem pontuações; se a pessoa pedir todos os valores e não couberem, cria **folhas de continuação também 9:16**, com número de página e pré-visualização de todas elas. Esta é uma ampliação explícita da proposta inicial de imagem única, ainda para aprovação. Não há corte silencioso, reticências na lista, «+N» a substituir pessoas nem redução automática até caber.
 
 - Título completo, com quebra de linha. Tipo base definido por composição, sem reduzir à medida que chegam jogadores. Nos exemplos, título longo a 33–34 pontos e linhas dos jogadores a 24 pontos, nas coordenadas de um cartão de 360 × 640; a exportação ilustrativa multiplica tudo por três. O tamanho da miniatura no editor não é o tamanho da letra exportada.
 - A área disponível é medida **depois** de compor título, marca e rodapé no tamanho escolhido; linhas inteiras transitam para a folha seguinte. A capacidade é variável, não um limite universal de três jogadores. Não se encurta o nome para caber mais uma pessoa.
@@ -72,13 +83,13 @@ Entrada na página do jogo. Duas listas separadas, **Mais partidas** e **Mais vi
 
 **Os sinais atuais são insuficientes.** `MatchPlayer` tem resultado/pontuação/posição mas não confirmação individual versionada. Aceitar uma sessão confirma presença prevista nessa sessão, não participação em todas as suas partidas. Ter/criar um diário, avaliar, publicar ou registar a partida não equivale a confirmar o resultado. Não converter registos antigos automaticamente em confirmações.
 
-### Confirmação explícita simples
+### Confirmação explícita simples — possibilidade futura, por decidir
 
 No detalhe: «Jogaste esta partida?» → **Joguei / Não joguei**. Em separado, mostrar o resumo do resultado de todos os participantes e **Confirmar resultado / Há um erro**. Pode haver «Confirmar ambos», desde que diga claramente que confirma participação e aquele resumo; são dois estados guardados, não um consentimento implícito. Cada pessoa só confirma por si. Sem notificações insistentes ou aceitação em lote por sessão.
 
 - **Participação:** pendente, confirmada ou recusada; revogável. Conta uma vez por pessoa e partida em «Mais partidas», mesmo sem resultado. Inclui **solo, cooperativo e competitivo**, com essa informação visível na explicação da lista.
 - **Resultado:** pendente, confirmado ou contestado, ligado a uma **revisão do resultado**. Regista quem confirmou e quando. Participação e resultado são independentes; confirmar resultado requer participação confirmada.
-- **Competitivo em Mais vitórias — recomendação revista:** para cada pessoa a contar, exige-se a sua participação e o seu resultado explicitamente confirmados, mais **pelo menos um outro participante distinto** que confirmou participação e o resumo completo da mesma revisão. Não basta duas pessoas terem confirmado se a pessoa cuja vitória se quer contar não confirmou. Não se exige resposta de todos; qualquer contestação explícita ao resultado suspende a elegibilidade da partida para vitórias até resolução e nova revisão confirmada. Resultado individual explícito `Win` conta uma vitória; vitória partilhada explícita conta uma para cada vencedor. Empate, derrota ou desconhecido não contam como vitória. Mostrar «V vitórias em N partidas com resultado confirmado», incluindo derrotas/empates no N.
+- **Competitivo em Mais vitórias — possibilidade em avaliação:** para cada pessoa a contar, exige-se a sua participação e o seu resultado explicitamente confirmados, mais **pelo menos um outro participante distinto** que confirmou participação e o resumo completo da mesma revisão. Não basta duas pessoas terem confirmado se a pessoa cuja vitória se quer contar não confirmou. Não se exige resposta de todos; qualquer contestação explícita ao resultado suspende a elegibilidade da partida para vitórias até resolução e nova revisão confirmada. Resultado individual explícito `Win` conta uma vitória; vitória partilhada explícita conta uma para cada vencedor. Empate, derrota ou desconhecido não contam como vitória. Mostrar «V vitórias em N partidas com resultado confirmado», incluindo derrotas/empates no N.
 - **Modos separados:** nesta primeira versão, «Mais vitórias · Competitivo» é a única lista de vitórias. Solo e cooperativo ficam fora dela, incluindo o denominador; não se misturam objetivos pessoais/equipa com vitórias sobre adversários. Listas próprias futuras exigem decisão separada. Modo desconhecido não entra em vitórias.
 - **Edições:** mudar resultado, pontuação, posição ou modo cria nova revisão e invalida todas as confirmações de resultado. Vitórias saem imediatamente até reconfirmação; participação pode manter-se. Alterar jogo, data ou participantes exige também reconfirmar participação, porque muda a própria partida/atribuição ao período; os agregados são recalculados. Não invalidar por alterar uma nota privada.
 - **Recusa/contestação:** retira a elegibilidade correspondente, mostra «A aguardar confirmação» ou «Resultado por rever», sem expor a amigos quem contestou. Partida eliminada deixa de contar. Nenhuma correção reescreve o histórico de confirmações.
@@ -90,10 +101,10 @@ A exigência anterior de confirmação de todos era demasiado restritiva para um
 | Regra possível | Vantagem | Custo |
 | --- | --- | --- |
 | Todos confirmam | Maior acordo declarado da mesa | Um ausente bloqueia todos; favorece mesas pequenas/ativas; não elimina conluio. |
-| **Pessoa em causa + outro participante confirmam a mesma revisão** | Não deixa uma mesa grande dependente de todos; mantém uma segunda confirmação | Duas pessoas podem combinar resultados falsos; não é arbitragem nem prova independente. **Recomendação para amigos.** |
+| **Pessoa em causa + outro participante confirmam a mesma revisão** | Não deixa uma mesa grande dependente de todos; mantém uma segunda confirmação | Duas pessoas podem combinar resultados falsos; não é arbitragem nem prova independente. **Possibilidade para amigos, por decidir.** |
 | Só a própria pessoa declara o resultado | Abrange quase todo o histórico legítimo | Resultado sem corroboração. Poderia chamar-se «vitórias declaradas», mas não deve misturar-se numa lista apresentada como confirmada. Não é a escolha recomendada nesta revisão. |
 
-**Casos concretos com a regra recomendada:**
+**Casos concretos desta possibilidade futura:**
 
 - **Nunca responde:** não confirma a própria participação e não entra por essa partida. Não bloqueia as restantes pessoas se a condição de duas confirmações estiver satisfeita para cada vitória. «Mais partidas» só depende da confirmação pessoal; não exige consenso do grupo.
 - **Abandona a app sem eliminar conta:** as confirmações explícitas já feitas mantêm validade para a mesma revisão, mesmo sem abrir a app de novo. Uma alteração posterior invalida-as; se ninguém mais disponível confirmar a nova revisão, a vitória fica pendente. Não se reaproveita uma confirmação antiga para um resultado novo.
@@ -138,4 +149,4 @@ Empates no total partilham posição **1, 2, 2, 4**; ordenar dentro do empate po
 
 Começaria pelo cartão 9:16 sem capa, pontuações desligadas, fundo MeepleBoard e editor único; a fotografia opcional cabe na proposta mas traz revisão de privacidade e contraste. Adiaria formatos adicionais. A numeração cronológica é útil como escolha pessoal, com cálculo completo e estável.
 
-Para os rankings recomendo agora a confirmação da pessoa em causa e de outro participante da mesma mesa, com a mesma revisão e sem contestações, em vez de unanimidade. Continuam em proposta. Já não são apenas uma consulta sobre os dados atuais: precisam de confirmação explícita e versionada. Faria primeiro esse mecanismo e a privacidade, e só depois «Mais partidas» e «Mais vitórias · Competitivo», entre amigos. A proposta anterior subestimava este custo e confundia aceitação de sessão/diário com confirmação. Não recomendo implementá-los antes do lançamento.
+Para os rankings, a confirmação da pessoa em causa e de outro participante da mesma mesa, sobre a mesma revisão e sem contestações, continua como possibilidade futura a avaliar em vez de unanimidade, não uma regra aprovada para implementação. Continuam em proposta. Já não são apenas uma consulta sobre os dados atuais: precisam de confirmação explícita e versionada. Faria primeiro esse mecanismo e a privacidade, e só depois «Mais partidas» e «Mais vitórias · Competitivo», entre amigos. A proposta anterior subestimava este custo e confundia aceitação de sessão/diário com confirmação. Não recomendo implementá-los antes do lançamento.
