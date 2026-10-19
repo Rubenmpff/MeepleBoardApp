@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {AppState,ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {usePreventRemove} from 'expo-router/react-navigation';
@@ -12,7 +12,7 @@ import Sheet from '@/src/ui/Sheet';
 import {Card,Disclosure,FilterChips,Glyph,Row,Section,Segmented} from '@/src/ui/components';
 import {colors,isLarge,space,type} from '@/src/ui/theme';
 import service from './service';
-import {canConfirmResult,selectedCounts,Choice,Metric,Outcome,Period,Ranking,RankingRow,Review,Visibility} from './model';
+import {canConfirmResult,selectedCounts,Choice,Metric,Outcome,Period,Ranking,RankingRow,Review,Visibility,RankingScope} from './model';
 
 const zone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
 const route=(view:string,id:string,name?:string,period?:string)=>({pathname:`/games/friend-rankings/${view}`,params:{id,name,period}} as never);
@@ -28,21 +28,24 @@ function ReviewSummary({review}:{review:Review}){const {t,i18n}=useWords();retur
 function Rankings(){
  const {id,name}=useLocalSearchParams<{id:string;name:string}>();const {t,i18n}=useWords();const router=useRouter();const {width,fontScale}=useWindowDimensions();const large=isLarge(width,fontScale);
  const [metric,setMetric]=useState<Metric>('matches'),[period,setPeriod]=useState<Period>('year'),[data,setData]=useState<Ranking|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(false),[offset,setOffset]=useState(0),[help,setHelp]=useState(false);const sequence=useRef(0);
- const load=useCallback(async(skip=0)=>{const request=++sequence.current;setLoading(true);setError(false);setData(null);try{const next=await service.ranking(id,metric,period,zone(),skip);if(request===sequence.current){setData(next);setOffset(skip)}}catch{if(request===sequence.current)setError(true)}finally{if(request===sequence.current)setLoading(false)}},[id,metric,period]);
- useFocusEffect(useCallback(()=>{void load();return()=>{sequence.current++}},[load]));
+ const [scope,setScope]=useState<RankingScope>('friends'),[pageChanged,setPageChanged]=useState(false);const pages=useRef<(string|undefined)[]>([undefined]);
+ const load=useCallback(async(skip=0)=>{const request=++sequence.current;setLoading(true);setError(false);setPageChanged(false);setData(null);try{const next=await service.ranking(id,metric,period,zone(),skip,scope,scope==='world'?pages.current[skip]:undefined);if(request===sequence.current){setData(next);setOffset(skip)}}catch(e:any){if(request===sequence.current){setError(true);setPageChanged(e?.response?.status===409);pages.current=[undefined];setOffset(0)}}finally{if(request===sequence.current)setLoading(false)}},[id,metric,period,scope]);
+ useFocusEffect(useCallback(()=>{pages.current=[undefined];void load();return()=>{sequence.current++;setData(null)}},[load]));
+ useEffect(()=>{const sub=AppState.addEventListener('change',state=>{sequence.current++;setData(null);if(state==='active'){pages.current=[undefined];void load()}});return()=>sub.remove()},[load]);
  const draw=(r:RankingRow,first=false)=><View key={r.userId} style={r.isMe?{backgroundColor:colors.primarySoft,borderRadius:12}:{}}><Row first={first} title={r.isMe?t('me'):r.name} strongTitle={r.isMe} end="none" lead={<Text style={[type.head,{width:30,color:r.isMe?colors.primary:colors.friend,textAlign:'center'}]}>{r.position??'—'}</Text>} value={large?undefined:String(metric==='wins'?r.wins:r.matches)}
  subtitle={large?(metric==='wins'?t('winCount',{count:r.wins}):t('matchCount',{count:r.matches})):metric==='wins'?`${t('matchCount',{count:r.matches})} · ${t('resultCount',{count:r.results})}`:undefined}
- detail={large&&metric==='wins'?<Caption>{t('matchCount',{count:r.matches})} · {t('resultCount',{count:r.results})}</Caption>:r.position===null?<Caption>{t('noPosition')}</Caption>:undefined}/></View>;
+ detail={<>{large&&metric==='wins'&&<Caption>{t('matchCount',{count:r.matches})} · {t('resultCount',{count:r.results})}</Caption>}{r.position===null&&<Caption>{t('noPosition')}</Caption>}</>}/></View>;
  const off=data?.visibility==='Off';
- return <Frame title={t('title')} help={()=>setHelp(true)}>{loading?<ScreenState loading message={t('loading')}/>:error||!data?<Fail retry={()=>void load(offset)}/>:<ScreenScroll>
+ return <Frame title={t('title')} help={()=>setHelp(true)}>{loading?<ScreenState loading message={t('loading')}/>:error||!data?<><Fail retry={()=>void load(0)}/>{pageChanged&&<Caption>{t('listChanged')}</Caption>}</>:<ScreenScroll>
   <Text style={type.title}>{name}</Text>
   {off?<><View style={{backgroundColor:colors.hero,borderRadius:16,padding:16,gap:12}}><Glyph name="podium" size={32} color={colors.friend}/><Text style={type.title}>{t('offTitle')}</Text><Body>{t('offText')}</Body></View><Caption>{t('trust')}</Caption><PrimaryButton title={t('chooseVisibility')} onPress={()=>router.push(route('visibility',id,name))}/></>:<>
-   <Caption>{t('friends')}</Caption><View style={{gap:space.sm}}><Segmented items={(['matches','wins'] as Metric[]).map(key=>({key,label:t(key)}))} value={metric} onChange={setMetric}/><FilterChips items={(['30days','year','all'] as Period[]).map(key=>({key,label:t(key)}))} value={period} onChange={setPeriod}/></View>
-   {!data.items.some(r=>r.isMe)&&data.myRow&&<Section title={t('own')}><Card>{draw(data.myRow,true)}</Card></Section>}
-   {data.empty?<View style={{gap:space.md,paddingVertical:space.lg}}><Glyph name="account-group-outline" size={32} color={colors.empty}/><Text style={type.title}>{t('empty')}</Text><Body>{t('emptyText')}</Body></View>:<Section title={t('people',{count:data.total})} note={t(metric==='wins'?'competitive':'allModes')}><Card>{data.items.map((r,i)=>draw(r,i===0))}</Card></Section>}
-   {offset>0&&<PrimaryButton title={t('backList')} variant="secondary" onPress={()=>void load(Math.max(0,offset-30))}/>}
-   {offset+data.items.length<data.total&&<PrimaryButton title={t('more')} variant="secondary" onPress={()=>void load(offset+30)}/>}
-   <Caption>{data.start?t('interval',{start:new Date(data.start).toLocaleDateString(i18n.language),end:new Date(data.endExclusive).toLocaleDateString(i18n.language)}):t('allTime',{end:new Date(data.endExclusive).toLocaleDateString(i18n.language)})}</Caption>
+   <Caption>{t('trust')}</Caption><Segmented items={(['friends','world'] as RankingScope[]).map(key=>({key,label:t(key==='friends'?'Friends':'world')}))} value={scope} onChange={setScope}/><View style={{gap:space.sm}}><Segmented items={(['matches','wins'] as Metric[]).map(key=>({key,label:t(key)}))} value={metric} onChange={setMetric}/><FilterChips items={(['30days','year','all'] as Period[]).map(key=>({key,label:t(key)}))} value={period} onChange={setPeriod}/></View>
+   {!(scope==='world'&&data.visibility!=='Public')&&!data.items.some(r=>r.isMe)&&data.myRow&&<Section title={t('own')}><Card>{draw(data.myRow,true)}</Card></Section>}
+   {data.empty?<View style={{gap:space.md,paddingVertical:space.lg}}><Glyph name="account-group-outline" size={32} color={colors.empty}/><Text style={type.title}>{t(scope==='world'?'worldEmpty':'empty')}</Text><Body>{t(scope==='world'?'worldEmptyText':'emptyText')}</Body></View>:<Section title={scope==='world'?t('worldPosition'):t('people',{count:data.total??0})} note={t(metric==='wins'?'competitive':'allModes')}><Card>{data.items.map((r,i)=>draw(r,i===0))}</Card></Section>}
+   {scope==='world'&&data.visibility!=='Public'&&data.myRow&&<Section title={t('privateOwn')}><Card>{draw(data.myRow,true)}</Card></Section>}
+   {offset>0&&<PrimaryButton title={t('backList')} variant="secondary" onPress={()=>void load(Math.max(0,offset-(scope==='world'?1:30)))}/>}
+   {(scope==='world'?!!data.nextCursor:offset+data.items.length<(data.total??0))&&<PrimaryButton title={t('more')} variant="secondary" onPress={()=>{if(scope==='world'){pages.current[offset+1]=data.nextCursor??undefined;void load(offset+1)}else void load(offset+30)}}/>}
+   <Caption>{data.start?t('interval',{start:new Date(data.start).toLocaleDateString(i18n.language,{timeZone:scope==='world'?'UTC':zone()}),end:new Date(data.endExclusive).toLocaleDateString(i18n.language,{timeZone:scope==='world'?'UTC':zone()})}):t('allTime',{end:new Date(data.endExclusive).toLocaleDateString(i18n.language,{timeZone:scope==='world'?'UTC':zone()})})}</Caption>
   </>}
   <Card><Row first title={t('visibility')} value={t(data.visibility)} onPress={()=>router.push(route('visibility',id,name))}/><Row title={t('history')} onPress={()=>router.push(route('history',id,name,period))}/></Card>
  </ScreenScroll>}<Help visible={help} onClose={()=>setHelp(false)}/></Frame>;
@@ -53,7 +56,7 @@ function VisibilityScreen(){const {t}=useWords();const router=useRouter();const 
  async function load(){setLoading(true);setError(false);setLoadFailed(false);try{setDraft(await service.preference())}catch{setLoadFailed(true)}finally{setLoading(false)}}useEffect(()=>{void load()},[]);
  useEffect(()=>{if(saved&&!busy)router.back()},[saved,busy]);
  async function save(){if(saving.current)return;saving.current=true;setBusy(true);setError(false);try{await service.savePreference(draft);setSaved(true)}catch{setError(true)}finally{saving.current=false;setBusy(false)}}
- return <Frame title={t('visibility')}>{loading?<ScreenState loading message={t('loading')}/>:loadFailed?<Fail retry={()=>void load()}/>:<ScreenScroll><Card>{(['Off','Private','Friends'] as Visibility[]).map((v,i)=><Row key={v} first={i===0} title={t(v)} end="check" selected={draft===v} onPress={busy?undefined:()=>setDraft(v)}/>)}</Card><Card padded><Body>{t(`scope${draft}`)}</Body></Card><Caption>{t('noRating')}</Caption>{error&&<Caption>{t('saveError')}</Caption>}<PrimaryButton title={t('save')} loading={busy} onPress={()=>void save()}/></ScreenScroll>}</Frame>;
+ return <Frame title={t('visibility')}>{loading?<ScreenState loading message={t('loading')}/>:loadFailed?<Fail retry={()=>void load()}/>:<ScreenScroll><Card>{(['Off','Private','Friends','Public'] as Visibility[]).map((v,i)=><Row key={v} first={i===0} title={t(v)} end="check" selected={draft===v} onPress={busy?undefined:()=>setDraft(v)}/>)}</Card><Card padded>{draft==='Public'&&<Text style={type.head}>{t('publicTitle')}</Text>}<Body>{t(`scope${draft}`)}</Body></Card><Caption>{t(draft==='Public'?'publicDetails':'noRating')}</Caption>{error&&<Caption>{t('saveError')}</Caption>}<PrimaryButton title={t(draft==='Public'?'savePublic':'save')} loading={busy} onPress={()=>void save()}/></ScreenScroll>}</Frame>;
 }
 export function FriendRankingsVisibilityScreen(){return <Gate><VisibilityScreen/></Gate>}
 

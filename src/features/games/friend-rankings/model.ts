@@ -1,9 +1,10 @@
-export type Visibility = 'Off' | 'Private' | 'Friends';
+export type RankingScope = 'friends' | 'world';
+export type Visibility = 'Off' | 'Private' | 'Friends' | 'Public';
 export type Metric = 'matches' | 'wins';
 export type Period = '30days' | 'year' | 'all';
 export type Outcome = 'Win' | 'Loss' | 'Draw' | 'Undefined';
 export interface RankingRow {userId:string;name:string;matches:number;results:number;wins:number;position:number|null;isMe:boolean}
-export interface Ranking {visibility:Visibility;items:RankingRow[];myRow:RankingRow|null;total:number;empty:boolean;start:string|null;endExclusive:string;asOf:string}
+export interface Ranking {visibility:Visibility;items:RankingRow[];myRow:RankingRow|null;total:number|null;scope?:RankingScope;nextCursor?:string|null;empty:boolean;start:string|null;endExclusive:string;asOf:string}
 export interface Review {matchId:string;gameId:string;gameName:string;matchDate:string;gameMode:string|null;ownOutcome:Outcome;result:Outcome;sharedVictoryAllowed:boolean;
  players:{userId:string;name:string;outcome:Outcome|null}[];participationRevision:number;resultRevision:number;participationConfirmed:boolean;resultConfirmed:boolean;contested:boolean;canCorrect:boolean;
  contests:{id:string;reason:string;detail:string|null;openedRevision:number;isMine:boolean;canResolve:boolean}[]}

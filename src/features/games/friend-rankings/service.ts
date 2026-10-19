@@ -1,6 +1,6 @@
 import api from '@/src/services/api';
 import getEnvVars from '@/src/constants/env';
-import type {Ranking,Review,Visibility,Metric,Period,Choice} from './model';
+import type {Ranking,Review,Visibility,Metric,Period,Choice,RankingScope} from './model';
 import {confirmation} from './model';
 const base='/friend-rankings';
 function local(){const {API_MODE,API_URL}=getEnvVars();return API_MODE==='local'&&new URL(API_URL).port==='5099'}
@@ -10,8 +10,8 @@ const service={
  if(h?.environment!=='DeviceTests'||h?.database!=='MeepleBoard_DeviceTests'||h?.externalDelivery!==false)return false;
  return (await api.get(base+'/availability')).data?.available===true;}catch{return false}},
  async preference():Promise<Visibility>{guard();return (await api.get(base+'/preferences')).data.visibility},
- async savePreference(visibility:Visibility){guard();await api.put(base+'/preferences',{visibility})},
- async ranking(gameId:string,metric:Metric,period:Period,timeZone:string,offset=0):Promise<Ranking>{guard();return (await api.get(`${base}/games/${gameId}`,{params:{metric,period,timeZone,offset,limit:30}})).data},
+ async savePreference(visibility:Visibility){guard();await api.put(base+'/preferences',{visibility,...(visibility==='Public'?{consentVersion:'public-v1'}:{})})},
+ async ranking(gameId:string,metric:Metric,period:Period,timeZone:string,offset=0,scope:RankingScope='friends',cursor?:string):Promise<Ranking>{guard();return (await api.get(`${base}/games/${gameId}`,{params:{metric,period,timeZone,offset:scope==='world'?0:offset,scope,cursor,limit:30}})).data},
  async history(gameId:string,period:Period,timeZone:string,offset=0,includeConfirmed=false):Promise<{items:Review[];total:number}>{guard();return (await api.get(base+'/history',{params:{gameId,period,timeZone,offset,limit:20,includeConfirmed}})).data},
  async review(id:string):Promise<Review>{guard();return (await api.get(`${base}/matches/${id}`)).data},
  async confirm(choices:Choice[]){guard();await api.post(base+'/confirmations',{items:choices.map(confirmation)})},

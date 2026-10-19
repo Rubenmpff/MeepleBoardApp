@@ -1,5 +1,7 @@
 # Cartão de partida e rankings entre amigos — proposta revista, 19/10/2026
 
+**Extensão atual dos rankings:** [Amigos / Mundial e Público, implementados apenas em DeviceTests](validacao-rankings-mundiais-devicetests.md). A descrição histórica da primeira versão entre amigos abaixo mantém-se como referência.
+
 **Estado atual: cartão implementado localmente em DeviceTests no âmbito abaixo; validação nativa e metadados de uma exportação real ainda pendentes. Rankings aprovados e implementados apenas em DeviceTests; validação nativa pendente.** A migração aditiva dos rankings foi aplicada apenas em DeviceTests. Ver [verificação e roteiro dos rankings](validacao-rankings-devicetests.md). Ver [verificação e roteiro manual](validacao-cartao-devicetests.md). A implementação atual prevalece sobre as alternativas visuais descritas como futuras neste documento. As maquetas recuperadas da pasta temporária foram revistas; [ver composição revista, editor único e casos extremos](mockups/cartao-rankings/refinamento-v2/proposta.html). São exemplos fictícios, não capturas de contas de validação.
 
 A preparação de integração e QA mantém os seus limites: API para `develop` (publicação automática em QA), app para `main`. Esta proposta não autoriza integração, publicação ou mudanças BGG. A bateria anterior (11 suites, 31 verificadores, 403 testes e TypeScript) mantém-se como referência da integração anterior. As verificações desta alteração funcional estão no roteiro do cartão; os 31 verificadores anteriores não foram repetidos indiscriminadamente. O roteiro do iPhone continua separado; não se recriam nem removem dados.
@@ -216,6 +218,6 @@ O caso de **texto ampliado a 1,35× e nomes compridos** usa o limiar atual `isLa
 
 Recomendo manter estas duas medidas simples, declarações individuais sem corroboração obrigatória e contestações resolvidas pela mesa. A perda de uma vitória sem resolução é um compromisso consciente, não um erro a contornar com prazo, reafirmação ou administração. Uma seleção explícita em lote dá utilidade ao histórico sem obrigar a abrir cada partida nem inventar confirmações. Esta revisão retira os mecanismos anteriores de sete dias e reafirmação, sem os substituir por novos. Rankings implementados apenas em DeviceTests; cartão concluído em DeviceTests e validação nativa pendente, sem repetir os testes do cartão.
 
-## Extensão em avaliação: Amigos e Mundial
+## Extensão aprovada e implementada em DeviceTests: Amigos e Mundial
 
-A [proposta de âmbito Mundial e visibilidade Público](proposta-rankings-mundial.md) é uma extensão futura, ainda sem autorização de implementação. Não altera o âmbito implementado em DeviceTests nem as preferências existentes. Inclui maquetas offline com os componentes da app, divulgação explícita de agregados e os limites dos resultados autodeclarados.
+A [extensão Mundial e visibilidade Público](proposta-rankings-mundial.md) foi aprovada e implementada apenas em DeviceTests. Não converte preferências existentes nem confirma histórico automaticamente. [Resultado da validação e roteiro nativo pendente](validacao-rankings-mundiais-devicetests.md). Conservam-se as maquetas aprovadas e os limites dos resultados autodeclarados.

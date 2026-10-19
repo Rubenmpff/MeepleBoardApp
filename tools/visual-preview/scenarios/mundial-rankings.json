@@ -1,0 +1,14 @@
+{
+ "name":"mundial-rankings","account":"a","defaults":{"wait":1500},
+ "screens":[
+  {"id":"01-entrada","route":"/games/details/{{fixture:gameId}}","steps":[{"scrollTo":"Rankings","offset":450}]},
+  {"id":"02-amigos-inicial","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"}},
+  {"id":"03-mundial","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"steps":[{"click":"Mundial","wait":1200}]},
+  {"id":"04-vitorias","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"steps":[{"click":"Mundial","wait":1000},{"click":"Mais vitórias","wait":1000}]},
+  {"id":"05-publico-antes-guardar","route":"/games/friend-rankings/visibility"},
+  {"id":"06-texto-ampliado","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"fontScale":1.35,"steps":[{"click":"Mundial","wait":1200}]},
+  {"id":"07-resumo-privado","fixtureStage":"private","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"steps":[{"click":"Mundial","wait":1200}]},
+  {"id":"08-bloqueios-sem-renumerar","fixtureStage":"blocked","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"steps":[{"click":"Mundial","wait":1200}]},
+  {"id":"09-sem-publicos","fixtureStage":"empty","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"steps":[{"click":"Mundial","wait":1200}]}
+ ]
+}

@@ -1,5 +1,7 @@
 # Rankings entre amigos — verificação e roteiro curto
 
+**Extensão posterior:** [Amigos / Mundial e Público](validacao-rankings-mundiais-devicetests.md), implementados apenas em DeviceTests. O documento abaixo conserva o relatório da primeira entrega.
+
 Implementados apenas em DeviceTests, seguindo a composição aprovada no commit `3dbc7ad`. Commits locais de implementação: API `701bee7`; app `6896a93`. Integração e publicação continuam pendentes. A validação nativa do cartão de partilha continua pendente e não foi repetida.
 
 ## Resultado

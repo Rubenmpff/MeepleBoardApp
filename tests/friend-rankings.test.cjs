@@ -76,3 +76,26 @@ test('a stale individual correction closes its draft and reloads the concrete cu
  const r=review({canCorrect:true});const v=await render('FriendRankingsMatchScreen',{1:r,2:false,4:true,5:true,10:true,14:'COMPETITIVE'},{services:{confirm:stale,review:review({resultRevision:10})}});
  await v.press('Confirmar');await flush();assert.ok(v.updates.some(([i,value])=>i===10&&value===false));assert.ok(v.updates.some(([i,value])=>i===1&&value?.resultRevision===10));assert.equal(v.calls.filter(c=>c[0]==='confirm').length,1);
 });
+test('Public opt-in explains concrete all-game and profile scope before its explicit Save, without auto-saving',async()=>{
+ const v=await render('FriendRankingsVisibilityScreen',{1:'Public',2:false},{services:{savePreference:null}});
+ assert.match(v.html,/TODOS os jogos/);assert.match(v.html,/partidas privadas/);assert.match(v.html,/nome de apresentação/);assert.match(v.html,/desconhecidos/);assert.match(v.html,/Não publicas a imagem de perfil/);assert.match(v.html,/inferir atividade/);
+ assert.equal(v.calls.some(c=>c[0]==='savePreference'),false);await v.press('Guardar como Público');await flush();assert.deepEqual(v.calls.filter(c=>c[0]==='savePreference'),[['savePreference','Public']]);
+});
+test('World keeps server gaps and ties, never shows a global person count, and separates an unranked private summary',async()=>{
+ const own={userId:'me',name:'Tu',position:null,matches:12,results:10,wins:5,isMe:true};
+ const data={scope:'world',visibility:'Private',items:[{...own,userId:'f',name:'Maria Leonor de Albuquerque e Vasconcelos',isMe:false,position:3}],myRow:own,total:null,empty:false,nextCursor:'opaque',start:null,endExclusive:'2026-10-19T12:00:00Z'};
+ const v=await render('FriendRankingsScreen',{1:'wins',3:data,4:false,8:'world'},{fontScale:1.35});
+ assert.match(v.html,/Só para ti · fora do Mundial/);assert.match(v.html,/Sem posição/);assert.match(v.html,/Posição mundial/);assert.match(v.html,/Maria Leonor de Albuquerque e Vasconcelos/);assert.doesNotMatch(v.html,/null pessoas|0 pessoas/);assert.match(v.html,/Totais declarados pelos utilizadores/);
+});
+test('scope starts at Friends, and changing scope does not save or upgrade visibility',async()=>{
+ const own={userId:'me',name:'Tu',position:1,matches:12,results:10,wins:5,isMe:true};const data={visibility:'Friends',items:[own],myRow:own,total:1,empty:false,start:null,endExclusive:'2026-10-19T12:00:00Z'};
+ const v=await render('FriendRankingsScreen',{3:data,4:false});await v.press('Mundial');assert.ok(v.updates.some(([i,value])=>i===8&&value==='world'));assert.equal(v.calls.some(c=>c[0]==='savePreference'),false);
+});
+test('service sends consent only for explicit Public saves and uses opaque world continuation instead of offsets',async()=>{
+ const calls=[],mod={exports:{}};const api={get:async(path,options)=>{calls.push(['get',path,options]);return {data:{items:[]}}},put:async(path,body)=>calls.push(['put',path,body])};
+ const js=ts.transpileModule(fs.readFileSync('src/features/games/friend-rankings/service.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+ vm.runInNewContext(js,{module:mod,exports:mod.exports,URL,require:id=>id.includes('/services/api')?{__esModule:true,default:api}:id.includes('/constants/env')?{__esModule:true,default:()=>({API_MODE:'local',API_URL:'http://127.0.0.1:5099/MeepleBoard'})}:model});
+ await mod.exports.default.savePreference('Friends');await mod.exports.default.savePreference('Public');await mod.exports.default.ranking('g','wins','all','UTC',3,'world','opaque');
+ assert.deepEqual(JSON.parse(JSON.stringify(calls[0][2])),{visibility:'Friends'});assert.deepEqual(JSON.parse(JSON.stringify(calls[1][2])),{visibility:'Public',consentVersion:'public-v1'});
+ assert.equal(calls[2][2].params.offset,0);assert.equal(calls[2][2].params.cursor,'opaque');assert.equal(calls[2][2].params.scope,'world');
+});

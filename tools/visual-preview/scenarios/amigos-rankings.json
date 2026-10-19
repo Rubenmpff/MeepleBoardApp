@@ -4,7 +4,7 @@
  "defaults":{"wait":1400},
  "screens":[
   {"id":"01-jogo-topo","route":"/games/details/{{fixture:gameId}}"},
-  {"id":"02-jogo-entrada","route":"/games/details/{{fixture:gameId}}","steps":[{"scrollTo":"Rankings entre amigos","offset":450}]},
+  {"id":"02-jogo-entrada","route":"/games/details/{{fixture:gameId}}","steps":[{"scrollTo":"Rankings","offset":450}]},
   {"id":"03-partidas","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"}},
   {"id":"04-vitorias-empate","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"steps":[{"click":"Mais vitórias","wait":900}]},
   {"id":"05-texto-ampliado","route":"/games/friend-rankings","params":{"id":"{{fixture:gameId}}","name":"{{fixture:gameName}}"},"fontScale":1.35},
