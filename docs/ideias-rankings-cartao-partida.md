@@ -215,3 +215,7 @@ O caso de **texto ampliado a 1,35× e nomes compridos** usa o limiar atual `isLa
 ### Opinião
 
 Recomendo manter estas duas medidas simples, declarações individuais sem corroboração obrigatória e contestações resolvidas pela mesa. A perda de uma vitória sem resolução é um compromisso consciente, não um erro a contornar com prazo, reafirmação ou administração. Uma seleção explícita em lote dá utilidade ao histórico sem obrigar a abrir cada partida nem inventar confirmações. Esta revisão retira os mecanismos anteriores de sete dias e reafirmação, sem os substituir por novos. Rankings implementados apenas em DeviceTests; cartão concluído em DeviceTests e validação nativa pendente, sem repetir os testes do cartão.
+
+## Extensão em avaliação: Amigos e Mundial
+
+A [proposta de âmbito Mundial e visibilidade Público](proposta-rankings-mundial.md) é uma extensão futura, ainda sem autorização de implementação. Não altera o âmbito implementado em DeviceTests nem as preferências existentes. Inclui maquetas offline com os componentes da app, divulgação explícita de agregados e os limites dos resultados autodeclarados.
