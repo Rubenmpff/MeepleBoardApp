@@ -270,7 +270,7 @@ Uma palavra-passe sem minúsculas passa na app e é recusada pelo servidor. A li
 
 O ecrã proposto para a recuperação usa um texto neutro: «Se ana@exemplo.pt tiver uma conta confirmada, vais receber uma ligação…». Assim, **não acrescenta nenhuma revelação**. Mas a revelação que já existe nas respostas de erro mantém-se, até haver uma decisão própria:
 
-- **S1 (segurança, por decidir):** a recuperação e o reenvio passam a responder da mesma forma, exista ou não a conta. Pode fazer-se na app, mostrando o estado neutro também para «não encontrado» e «por confirmar», ou na API. Recomendo na API, porque a app sozinha não impede quem chama o pedido diretamente.
+- **S1 (aprovada a 2026-10-22; preparada em ramos à parte, `seguranca/s1-recuperacao-neutra` na API `e7fad2b` e na app `894de8f`, só locais; descrição em `MeepleBoardApi/docs/recuperacao-neutra-s1.md` nesse ramo):** a recuperação e o reenvio passam a responder da mesma forma, exista ou não a conta. Pode fazer-se na app, mostrando o estado neutro também para «não encontrado» e «por confirmar», ou na API. Recomendo na API, porque a app sozinha não impede quem chama o pedido diretamente.
 
 Não altero isto sem autorização.
 
@@ -298,17 +298,19 @@ Todos os destinos já existem. Não há rotas novas.
 
 A única mudança de destino é «Ver as N partidas», que passa de lista dentro da página para o histórico filtrado. O resto é ordem e resumo.
 
-### D5 — sem botão em cada cartão da Biblioteca (aprovada)
+### D5 — sem botões de registo nos cartões da Biblioteca (decidida a 2026-10-22)
 
-O espaço do botão em cada cartão tem três textos (`CollectionGridCard.tsx:37-41`):
+O espaço do botão em cada cartão (`CollectionGridCard.tsx:37-41`) tem três textos. A decisão aplica-se a cada um de forma diferente:
 
-- «Jogar novamente»;
-- «Registar primeira partida»;
-- «Adicionar à coleção», nos jogos em Quero.
+| Texto no cartão | Decisão |
+| --- | --- |
+| «Jogar novamente» (jogo já jogado) | **Sai.** Registar continua em ⋯ › «Registar partida» e na página do jogo, onde é a ação principal |
+| «Registar primeira partida» (jogo nunca jogado) | **Sai.** Continua em ⋯ › «Registar primeira partida» e na página do jogo |
+| «Adicionar à coleção» (jogo em Quero) | **Fica como está.** Não é um registo de partida; mudá-lo exige uma decisão própria |
 
-**Proponho retirar o botão inteiro, nos três casos.** Cada um destes acessos continua no menu ⋯ do cartão («Registar partida» / «Registar primeira partida», «Adicionar à coleção»; `CollectionGameActionsSheet.tsx`, captura `antes/b10-biblioteca-acoes.png`) e na página do jogo, onde «Registar partida» é a ação principal.
+**Pesquisa (Descobrir jogos):** o botão direto «+ Adicionar à biblioteca» em cada resultado **mantém-se como ação principal**. Ali, a tarefa é acrescentar o jogo. Nos cartões da Biblioteca, o jogo já lá está e a ação habitual é abri-lo. Os dois contextos não se misturam.
 
-Confirma se a decisão se estende aos outros dois textos. Se não, retira-se só «Jogar novamente» e os outros dois ficam.
+Na maqueta, a Biblioteca da conta autor tem 0 jogos em Quero. Por isso nenhum cartão mostra «Adicionar à coleção», e o botão continua a existir onde se aplica.
 
 ### D6 — «Não definido» vs registo antigo, só com evidência nos dados
 
@@ -329,30 +331,62 @@ Alterar o contrato só se justificaria se o cartão tivesse de abrir sem passar 
 
 ### D7 — «Jogar» mantém-se nesta ronda
 
-### D8 — consentimento (pendente; existente e proposta)
+### D8 — aceitação dos Termos e Regras, informação de privacidade (aprovada no princípio; impacto antes de implementar)
 
-**Hoje:**
+**Decisão (2026-10-22):**
 
-1. **Boas-vindas:** «Ao criares uma conta, concordas com os seguintes documentos:», com três ligações que abrem: Termos de Serviço, Política de Privacidade e Regras da Comunidade.
+- as Regras da Comunidade entram na aceitação, junto dos Termos;
+- a aceitação fica registada no servidor, com a versão de cada documento e a data;
+- **a privacidade não é agrupada** na mesma aceitação.
+
+**Hoje** (verificado):
+
+1. **Boas-vindas:** «Ao criares uma conta, concordas com os seguintes documentos:», com as ligações Termos, Privacidade e Regras.
 2. **Criar conta:** um interruptor obrigatório com «Aceito os Termos de Serviço e a Política de Privacidade.».
-   - Sem ele, aparece um toast «Termos não aceites» e a conta não é criada.
-   - As palavras sublinhadas **não abrem** os documentos. O texto está marcado `accessible={false}` e tocar nele só muda o interruptor (`signup/index.tsx:212`).
-3. **Servidor:** o pedido de registo não envia nenhum campo de consentimento (`RegisterDto`: nome, email, palavra-passe, `IsMobile`). A aceitação existe só na app e não fica registada. Registo isto como facto e não proponho alterar.
+   - As ligações não abrem (`signup/index.tsx:212`).
+   - As Regras não estão incluídas.
+   - Termos e privacidade aparecem juntos, como um único consentimento.
+3. **Servidor:** o `RegisterDto` não recebe nenhuma aceitação, e nada fica registado. O login externo (`ExternalLoginAsync`) e a criação de contas pelo administrador (`UserController`) também criam contas sem aceitação.
 
-**Proposta concreta, nesta ronda** (sem mudar o que é aceite):
+**Proposta para o ecrã de registo** (a maqueta é atualizada quando a composição for aprovada):
 
-- O texto passa a «Li e aceito os Termos de Serviço e a Política de Privacidade.».
-- **Termos de Serviço** e **Política de Privacidade** passam a ligações próprias: abrem o documento (`LEGAL_URLS`, como nas boas-vindas) e o VoiceOver anuncia-as como ligações.
-- Uma caixa de verificação ou o interruptor atual, com o mesmo rótulo acessível, continua obrigatório.
-- O erro aparece junto da caixa (D1).
-- As boas-vindas mantêm as três ligações, sem a frase de consentimento implícito.
+- **Caixa obrigatória:** «Li e aceito os [Termos de Serviço] e as [Regras da Comunidade].» Cada documento abre a sua página. A caixa tem o próprio rótulo acessível.
+- **Linha informativa, sem caixa:** «Para saberes que dados tratamos e porquê, lê a [Política de Privacidade].»
+  - **Não é um consentimento.** Regista-se apenas a versão que foi mostrada (informação prestada).
+  - Os consentimentos específicos que já existem continuam separados e opcionais, com a explicação do alcance antes de confirmar: duração da comunidade, ranking público e privacidade da coleção.
+- **Boas-vindas:** mantêm as três ligações, sem a frase de consentimento implícito.
 
-**Fica pendente para ti:**
+**Impacto técnico (estimativa; nada implementado):**
 
-- incluir as Regras da Comunidade na aceitação;
-- guardar a aceitação no servidor, com versão e data.
+| Área | Alteração | Notas |
+| --- | --- | --- |
+| Esquema | Tabela nova `LegalAcceptances`: `Id`, `UserId` (FK), `Document` (`terms`, `guidelines`, `privacy-notice`), `Version`, `RecordedAt` (UTC), `Source` (`register`, `update`) | Só acrescenta registos: guarda o histórico quando os documentos mudam. O ranking público já tem um precedente (`PublicConsentVersion` / `PublicConsentAt`). Uma migração, com o script SQL idempotente para QA/produção como nas anteriores |
+| Versões atuais | Configuração única na API (por exemplo, `terms: 2026-11-v1`) e `GET /legal/current` anónimo, com as versões e os endereços | As páginas públicas têm de mostrar a versão e a data. Depende das páginas públicas, ainda pendentes (`lancamento-lojas.md`) |
+| Registo | O `RegisterDto` passa a enviar as versões aceites e a versão da privacidade mostrada. O servidor recusa versões diferentes das atuais, com um código estável (`legal_version_outdated`). Utilizador e registos são gravados na mesma transação | Sem aceitação, não há conta, como hoje (agora também no servidor) |
+| Outras criações de conta | Login externo e criação pelo administrador: a conta fica com a aceitação **pendente** e passa pelo mesmo ecrã na primeira entrada | Nunca se regista uma aceitação que a pessoa não fez |
+| App | O registo envia as versões. Novo ecrã «Termos atualizados», mostrado quando a aceitação está em falta ou desatualizada | Respostas da API com códigos estáveis, não com frases |
+| Eliminação de conta | Os registos de aceitação ficam ligados ao identificador anonimizado (sem email nem nome), como prova, durante o prazo a definir na política de privacidade | **Decisão de retenção:** tua e do texto legal |
+| DeviceTests e verificadores | As contas fictícias e as descartáveis criadas pelos fixtures passam a receber aceitação nos fixtures. Os verificadores de registo enviam versões | **Não se escreve nada nas contas do roteiro sem autorização** (ver «Contas existentes») |
+| Testes | Isolados: registo com e sem versões, versão desatualizada, transação, pendência no login externo, ecrã de atualização. SQL: migração e registos | — |
 
-São questões legais e de produto.
+**Esforço estimado:** API cerca de 1 dia; app cerca de 1 dia; fixtures, verificadores e script SQL cerca de 0,5–1 dia. Fora disto ficam as páginas públicas com versões.
+
+**Contas existentes** (sem nenhum registo hoje). Nenhuma aceitação é inventada nem preenchida por migração. Opções:
+
+1. **Recomendada: pedir na próxima entrada.**
+   - Um ecrã bloqueante «Atualizámos os Termos e as Regras», com a mesma caixa e a linha de privacidade.
+   - Quem não aceitar pode **Sair** ou **Eliminar conta**, e não usa a app até aceitar.
+   - A API passa a exigir a aceitação em vigor em todos os pedidos autenticados, exceto ler a própria conta, aceitar, eliminar a conta e terminar sessão. Responde com o código `legal_acceptance_required`.
+2. **Pedir sem bloquear** durante um período e bloquear depois. É mais suave, mas durante esse período há contas sem aceitação registada.
+3. **Não pedir às contas existentes.** Não recomendo: a decisão foi registar a aceitação.
+
+**No DeviceTests:** as quatro contas do roteiro e as outras contas fictícias passam a ver o ecrã no iPhone. Aceitar no iPhone é uma escrita nessas contas, por isso precisa da tua autorização no momento, tal como os fixtures que as atualizem.
+
+**Antes de implementar, preciso que decidas:**
+
+- a opção para as contas existentes;
+- a retenção dos registos depois da eliminação;
+- quem define as versões e os textos finais dos três documentos.
 
 ### D9 — regra para abrir Sessões
 
@@ -375,7 +409,21 @@ Ao abrir Sessões vindo de outro ecrã (separador Jogar, Início, ligações), o
 
 **Exemplo** (conta autor, hoje): 0 a decorrer, 0 convites e 13 agendadas → abre em «Agendadas» (`comparacao-4-sessoes.png`).
 
-**Observação, não verificada:** várias agendadas têm datas já passadas (19 e 20 out.). Parecem resíduos de verificadores. Fica por confirmar se uma sessão agendada e não iniciada deve continuar como «Agendada» depois da data.
+**Sessões «Agendadas» com datas já passadas (verificado a 2026-10-22, só leitura; nada foi alterado):**
+
+- **Origem:** os nomes têm o instante de criação.
+  - «Rule pending 1792218973956» = 2026-10-17 06:36 UTC;
+  - «Rule pending 1792217250941» e «Amizade SQL 1792217250089» = 06:07 UTC.
+
+  Foram criadas pelas versões antigas de `verify-session-required-friend.cjs` e `verify-session-invite-friends.cjs` com as contas do roteiro, com início marcado para 2 dias depois. Desde `e0cbf77` (2026-10-18), estes verificadores usam pessoas descartáveis. As sessões já existiam na fotografia do roteiro (2026-10-18 07:47 UTC), por isso não entraram na limpeza desse dia, que só cobriu 08:30–08:33.
+- **Comportamento esperado:**
+  - sem nenhum convidado aceite, uma sessão nunca passa a decorrer (`sessoes-encerramento-automatico.md`);
+  - em produção, o `SessionCleanupJob` (Hangfire, de hora a hora) apaga-a quando passa o prazo (`EffectiveDeadline` = prazo de resposta ou hora marcada);
+  - o anfitrião DeviceTests só corre o fecho automático (`DeviceSessionAutoClose`), não a limpeza, e por isso estas sessões ficam «Agendadas».
+
+  É uma diferença do ambiente de testes, não um defeito da app. Em produção, uma sessão destas pode aparecer como «Agendada» até 1 hora depois da hora marcada.
+- **Possível melhoria de texto** (por decidir; não altera regras): mostrar «Sem confirmações · será cancelada» numa agendada que já passou da hora.
+
 
 ### Também incluído na proposta
 
@@ -390,7 +438,7 @@ Ao abrir Sessões vindo de outro ecrã (separador Jogar, Início, ligações), o
 | `friendRankings.json:4` (PT/EN) | «Rankings disponíveis apenas em DeviceTests.» | «Os rankings de jogadores ainda não estão disponíveis.» |
 | `matches.json` `shareCard.loadError` (PT/EN) | «Cartão indisponível. Confirma a ligação a DeviceTests e o acesso à partida.» | «Não foi possível preparar o cartão. Verifica a ligação e tenta novamente.» |
 | `library.json:51` (PT/EN) | «…não tem um ID válido.» | «Não é possível gerir este jogo agora. Tenta novamente mais tarde.» |
-| Respostas de autenticação da API | Em português, a app mostra o texto do servidor tal como vem (`authService.ts`, `showServerText`). O `AuthService` escreve em inglês: «User not found.», «Email is already registered.», «Please wait 42 seconds…» e os erros do Identity («Passwords must have at least one lowercase…») | A app usa os seus próprios textos traduzidos para cada caso de autenticação e nunca mostra o texto inglês do servidor. Os códigos continuam a ser detetados como hoje |
+| Respostas de autenticação da API | Em português, a app mostra o texto do servidor tal como vem (`authService.ts`, `showServerText`). O `AuthService` escreve em inglês: «User not found.», «Email is already registered.», «Please wait 42 seconds…» e os erros do Identity («Passwords must have at least one lowercase…») | Recuperação e reenvio: **feito no ramo S1**, com os códigos estáveis `email_request_accepted` e `too_many_requests` e os textos da própria app. Falta o mesmo para o registo («Email is already registered.», erros do Identity) e para o aviso de email por confirmar no login, que ainda compara frases. Proponho códigos estáveis da API para esses casos, numa etapa à parte |
 
 **Mantêm-se**, por serem créditos e avisos obrigatórios:
 
