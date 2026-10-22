@@ -138,7 +138,7 @@ Antes: capturas da versão atual (DeviceTests, conta autor, 22 out. 2026, pré-v
 <h3 class="side">Depois</h3>
 <figure><div class="phone" data-s="welcome"></div><figcaption><b>Boas-vindas</b>Duas ações; documentos acessíveis sem consentimento implícito<span class="tag t">TEXTO</span></figcaption></figure>
 <figure><div class="phone" data-s="signup" data-v="empty" data-y="0"></div><figcaption><b>Criar conta · topo (vazio)</b>Título com o nome da tarefa; o que acontece a seguir; email primeiro<span class="tag n">ORGANIZAÇÃO</span></figcaption></figure>
-<figure><div class="phone" data-s="signup" data-v="empty" data-y="250"></div><figcaption><b>Criar conta · continuação (vazio)</b>Mesmo ecrã após scroll: consentimento atual com ligações que abrem<span class="tag t">LIGAÇÕES</span></figcaption></figure>
+<figure><div class="phone" data-s="signup" data-v="empty" data-y="250"></div><figcaption><b>Criar conta · continuação (vazio)</b>Mesmo ecrã após scroll: aceitação dos Termos e Regras; privacidade como informação, com ligação<span class="tag d">D8</span></figcaption></figure>
 <figure><div class="phone" data-s="signup" data-v="typing" data-y="0"></div><figcaption><b>Criar conta · a escrever</b>Requisitos efetivos verificados ao escrever: os da app e a minúscula que o servidor já exige<span class="tag d">D1 aprovada</span></figcaption></figure>
 <figure><div class="phone" data-s="signup" data-v="error" data-y="0"></div><figcaption><b>Criar conta · topo com erros</b>Os mesmos dados do antes; o campo com erro fica assinalado<span class="tag d">D1 aprovada</span></figcaption></figure>
 <figure><div class="phone" data-s="signup" data-v="error" data-y="250"></div><figcaption><b>Criar conta · continuação com erros</b>Mesmo ecrã após scroll: todos os erros junto do campo, de uma vez<span class="tag d">D1 aprovada</span></figcaption></figure>
@@ -225,8 +225,9 @@ signup(v,y){
  ${field('Palavra-passe',empty?'':(typing?'••••••••':'•••'),{eye:true,bad:err?'Faltam os requisitos assinalados.':''})}
  ${pw}
  ${field('Confirmar palavra-passe','',{eye:true,bad:err?'Repete a palavra-passe.':''})}
- <div class="check"><span class="box ${err?'bad':''}"></span><span class="p" style="color:var(--ink)">Li e aceito os <span class="link">Termos de Serviço</span> e a <span class="link">Política de Privacidade</span>.</span></div>
- ${err?'<span class="err">⚠ Para criar a conta, aceita os Termos e a Política de Privacidade.</span>':''}
+ <div class="check"><span class="box ${err?'bad':''}"></span><span class="p" style="color:var(--ink)">Li e aceito os <span class="link">Termos de Serviço</span> e as <span class="link">Regras da Comunidade</span>.</span></div>
+ ${err?'<span class="err">⚠ Para criar a conta, aceita os Termos de Serviço e as Regras da Comunidade.</span>':''}
+ <span class="s">Para saberes que dados tratamos e porquê, lê a <span class="link">Política de Privacidade</span>.</span>
  <div class="btn fill">Criar conta</div>
  ${err?'<span class="s" style="text-align:center">3 campos por corrigir</span>':''}
  <div class="p" style="text-align:center;color:var(--ink)">Já tens conta? <span class="link">Entrar</span></div></div>`;
