@@ -1,0 +1,12 @@
+{
+ "name": "revisao-clareza-decisoes",
+ "account": "autor",
+ "defaults": {"wait": 1400},
+ "screens": [
+  {"id": "f10-sessoes-agendadas", "route": "/games/sessions", "steps": [{"click": "Agendadas 13", "wait": 800}]},
+  {"id": "f11-sessoes-agendadas-fim", "route": "/games/sessions", "steps": [{"click": "Agendadas 13", "wait": 800}, {"scroll": 520}]},
+  {"id": "b10-biblioteca-acoes", "route": "/library", "steps": [{"scroll": 420}, {"click": "Ações para Meeple Teste Competitivo", "wait": 700}]},
+  {"id": "c07-jogo-duracoes", "route": "/games/durations/{{game}}"},
+  {"id": "c08-jogo-experiencias", "route": "/games/experiences/{{game}}"}
+ ]
+}

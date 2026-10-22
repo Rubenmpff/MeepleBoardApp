@@ -1,0 +1,346 @@
+{
+ "name": "revisao-clareza-registo",
+ "screens": [
+  {
+   "id": "01-jogo",
+   "route": "/games/register-match"
+  },
+  {
+   "id": "04-resumo",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "type": [
+      "Pesquisar no catálogo ou na biblioteca",
+      "meeple"
+     ],
+     "wait": 1800
+    },
+    {
+     "click": "Meeple Teste Cooperativo, Jogo base",
+     "wait": 600
+    },
+    {
+     "click": "Continuar",
+     "wait": 1800
+    }
+   ]
+  },
+  {
+   "id": "05-jogadores",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "type": [
+      "Pesquisar no catálogo ou na biblioteca",
+      "meeple"
+     ],
+     "wait": 1800
+    },
+    {
+     "click": "Meeple Teste Cooperativo, Jogo base",
+     "wait": 600
+    },
+    {
+     "click": "Continuar",
+     "wait": 1800
+    },
+    {
+     "click": "Competitivo",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 1200
+    },
+    {
+     "click": "Adicionar Teste-participante",
+     "wait": 600
+    }
+   ]
+  },
+  {
+   "id": "06-resultado",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "type": [
+      "Pesquisar no catálogo ou na biblioteca",
+      "meeple"
+     ],
+     "wait": 1800
+    },
+    {
+     "click": "Meeple Teste Cooperativo, Jogo base",
+     "wait": 600
+    },
+    {
+     "click": "Continuar",
+     "wait": 1800
+    },
+    {
+     "click": "Competitivo",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 1200
+    },
+    {
+     "click": "Adicionar Teste-participante",
+     "wait": 600
+    },
+    {
+     "click": "Continuar",
+     "wait": 800
+    },
+    {
+     "click": "Com pontuação",
+     "wait": 300
+    },
+    {
+     "type": [
+      "Pontuação de Teste-participante",
+      "64"
+     ]
+    },
+    {
+     "type": [
+      "Pontuação de Teste-participante",
+      "-3"
+     ]
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 500
+    }
+   ]
+  },
+  {
+   "id": "08-avaliacao",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "type": [
+      "Pesquisar no catálogo ou na biblioteca",
+      "meeple"
+     ],
+     "wait": 1800
+    },
+    {
+     "click": "Meeple Teste Cooperativo, Jogo base",
+     "wait": 600
+    },
+    {
+     "click": "Continuar",
+     "wait": 1800
+    },
+    {
+     "click": "Competitivo",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 1200
+    },
+    {
+     "click": "Adicionar Teste-participante",
+     "wait": 600
+    },
+    {
+     "click": "Continuar",
+     "wait": 800
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 800
+    },
+    {
+     "click": "Mais meio ponto",
+     "wait": 100
+    },
+    {
+     "type": [
+      "Horas da partida",
+      "1"
+     ]
+    },
+    {
+     "type": [
+      "Minutos da partida",
+      "05"
+     ],
+     "wait": 500
+    }
+   ]
+  },
+  {
+   "id": "09-sem-resposta",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "type": [
+      "Pesquisar no catálogo ou na biblioteca",
+      "meeple"
+     ],
+     "wait": 1800
+    },
+    {
+     "click": "Meeple Teste Cooperativo, Jogo base",
+     "wait": 600
+    },
+    {
+     "click": "Continuar",
+     "wait": 1800
+    },
+    {
+     "click": "Competitivo",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 1200
+    },
+    {
+     "click": "Adicionar Teste-participante",
+     "wait": 600
+    },
+    {
+     "click": "Continuar",
+     "wait": 800
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 800
+    },
+    {
+     "click": "Mais meio ponto",
+     "wait": 100
+    },
+    {
+     "click": "Rever partida",
+     "wait": 800
+    }
+   ]
+  },
+  {
+   "id": "10-rever",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "type": [
+      "Pesquisar no catálogo ou na biblioteca",
+      "meeple"
+     ],
+     "wait": 1800
+    },
+    {
+     "click": "Meeple Teste Cooperativo, Jogo base",
+     "wait": 600
+    },
+    {
+     "click": "Continuar",
+     "wait": 1800
+    },
+    {
+     "click": "Competitivo",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 1200
+    },
+    {
+     "click": "Adicionar Teste-participante",
+     "wait": 600
+    },
+    {
+     "click": "Continuar",
+     "wait": 800
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 800
+    },
+    {
+     "click": "Mais meio ponto",
+     "wait": 100
+    },
+    {
+     "click": "Não sei",
+     "wait": 200
+    },
+    {
+     "click": "Rever partida",
+     "wait": 800
+    }
+   ]
+  },
+  {
+   "id": "11-texto-grande",
+   "route": "/games/register-match",
+   "fontScale": 1.35,
+   "steps": [
+    {
+     "type": [
+      "Pesquisar no catálogo ou na biblioteca",
+      "meeple"
+     ],
+     "wait": 1800
+    },
+    {
+     "click": "Meeple Teste Cooperativo, Jogo base",
+     "wait": 600
+    },
+    {
+     "click": "Continuar",
+     "wait": 1800
+    },
+    {
+     "click": "Competitivo",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 1200
+    },
+    {
+     "click": "Adicionar Teste-participante",
+     "wait": 600
+    },
+    {
+     "click": "Continuar",
+     "wait": 800
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 800
+    },
+    {
+     "type": [
+      "Minutos da partida",
+      "48"
+     ],
+     "wait": 400
+    }
+   ]
+  }
+ ],
+ "account": "autor"
+}
