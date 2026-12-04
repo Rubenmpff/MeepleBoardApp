@@ -22,7 +22,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | SEG13 | `logout-all` revoga as sessões mas não limpa o token de push (a app não o usa) |
 | SEG14 | Terminar sessão sem Internet só limpa o telemóvel: o refresh token fica válido no servidor até expirar e o token de push continua associado até outra conta o registar |
 | SEG04 | Feito a 2026-12-04: `GET /game` e `GET /game/rankings` com páginas de 1 a 50 e total contado em SQL (`verify-game-paging.cjs`) |
-| SEG05 | `TokenAutoRefreshMiddleware` corre depois da autenticação e converte exceções em 500 de texto |
+| SEG05 | Feito a 2026-12-04: `TokenAutoRefreshMiddleware` removido (não servia a app e escondia erros); exceções não tratadas respondem 500 em JSON genérico (`ErrorHandling.Tests`) |
 | SEG06 | Mensagens internas de exceções nas respostas |
 | SEG07 | `Task.Run` com repositório do pedido em `MatchService.GetLastMatchForUserAsync` |
 | SEG08 | Rever a duração de 24 horas do JWT |
