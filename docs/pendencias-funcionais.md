@@ -21,7 +21,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | SEG03 | Rotas do rate limiting corrigidas, tentativas de entrada falhadas limitadas por endereço e cliente sem permitir bloquear a dona da conta, `X-Forwarded-For` só do proxy de confiança: feito e verificado a 2026-12-04 (`LoginProtection.Tests`, `verify-login-protection.cjs`). Falta confirmar no QA com `ReverseProxy__TrustForwardedHeaders` (ver publicação) |
 | SEG13 | `logout-all` revoga as sessões mas não limpa o token de push (a app não o usa) |
 | SEG14 | Terminar sessão sem Internet só limpa o telemóvel: o refresh token fica válido no servidor até expirar e o token de push continua associado até outra conta o registar |
-| SEG04 | `GET /game` anónimo carrega a tabela inteira; `pageSize` sem limite |
+| SEG04 | Feito a 2026-12-04: `GET /game` e `GET /game/rankings` com páginas de 1 a 50 e total contado em SQL (`verify-game-paging.cjs`) |
 | SEG05 | `TokenAutoRefreshMiddleware` corre depois da autenticação e converte exceções em 500 de texto |
 | SEG06 | Mensagens internas de exceções nas respostas |
 | SEG07 | `Task.Run` com repositório do pedido em `MatchService.GetLastMatchForUserAsync` |
