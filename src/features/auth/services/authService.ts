@@ -5,6 +5,29 @@ import axios, { AxiosError } from "axios";
 
 import { tokenService } from "@/src/services/tokenService";
 import { pushTokenState } from "@/src/services/pushTokenState";
+import { refreshTokenHash } from "@/src/services/tokenHash";
+
+// Terminar sessão feito sem Internet, por enviar: só o hash do refresh token
+// (não serve para renovar) e o token de push deste dispositivo.
+const PENDING_LOGOUTS_KEY = "pending_offline_logouts";
+const MAX_PENDING_LOGOUTS = 5;
+
+type PendingLogout = { refreshTokenHash: string; expoPushToken: string | null };
+
+async function readPendingLogouts(): Promise<PendingLogout[]> {
+  try {
+    const raw = await SecureStore.getItemAsync(PENDING_LOGOUTS_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writePendingLogouts(list: PendingLogout[]): Promise<void> {
+  if (list.length === 0) await SecureStore.deleteItemAsync(PENDING_LOGOUTS_KEY);
+  else await SecureStore.setItemAsync(PENDING_LOGOUTS_KEY, JSON.stringify(list.slice(-MAX_PENDING_LOGOUTS)));
+}
 import { store } from "@/src/store/store";
 import { setToken } from "@/src/features/auth/store/authSlice";
 
@@ -439,19 +462,34 @@ export const authService = {
        * Sem rede, a sessão local termina na mesma.
        * A limpeza fica centralizada no tokenService.
        */
-      try {
-        const refreshToken =
-          await tokenService.getRefreshToken();
+      const refreshToken =
+        await tokenService.getRefreshToken();
+      const expoPushToken = pushTokenState.get();
 
+      try {
         await api.post(
           "/auth/logout",
           {
             refreshToken,
-            expoPushToken: pushTokenState.get(),
+            expoPushToken,
           },
           { timeout: 5000 }
         );
       } catch (error) {
+        // Sem resposta (sem rede): a revogação fica para quando houver ligação,
+        // guardando só o hash do refresh token, nunca o token.
+        if (refreshToken && !(error as AxiosError)?.response) {
+          try {
+            const pending = await readPendingLogouts();
+            await writePendingLogouts([
+              ...pending,
+              { refreshTokenHash: refreshTokenHash(refreshToken), expoPushToken },
+            ]);
+          } catch {
+            // Sem armazenamento: a sessão local termina na mesma.
+          }
+        }
+
         if (__DEV__) {
           console.warn(
             "Não foi possível terminar a sessão no servidor.",
@@ -461,6 +499,34 @@ export const authService = {
       } finally {
         pushTokenState.set(null);
         await tokenService.clearAll();
+      }
+    },
+
+  // ====================================================
+  // TERMINAR SESSÃO FEITO SEM INTERNET
+  // ====================================================
+  //
+  // Chamado no arranque: envia as revogações pendentes.
+  // Fica pendente só o que não chegou ao servidor (sem rede).
+
+  sendPendingLogouts:
+    async (): Promise<void> => {
+      const pending = await readPendingLogouts();
+      if (pending.length === 0) return;
+
+      const left: PendingLogout[] = [];
+      for (const item of pending) {
+        try {
+          await api.post("/auth/offline-logout", item, { timeout: 5000 });
+        } catch (error) {
+          if (!(error as AxiosError)?.response) left.push(item);
+        }
+      }
+
+      try {
+        await writePendingLogouts(left);
+      } catch {
+        // Tenta de novo no próximo arranque.
       }
     },
 

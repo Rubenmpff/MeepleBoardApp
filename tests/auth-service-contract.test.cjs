@@ -7,9 +7,10 @@ const path = require('node:path');
 const Module = require('node:module');
 const ts = require('typescript');
 
-function loadAuthService(responseData, refusal, pushToken = 'ExponentPushToken[fixture]') {
+function loadAuthService(responseData, refusal, pushToken = 'ExponentPushToken[fixture]', stored = {}) {
   const calls = [];
   const answer = async (...args) => {
+    if (refusal === 'network') throw new (require('axios').AxiosError)('Network Error', 'ERR_NETWORK', {}, {});
     if (refusal) throw new (require('axios').AxiosError)('refused', 'ERR_BAD_REQUEST', {}, {}, { status: refusal.status, data: refusal.data, headers: {}, config: {}, statusText: '' });
     return { data: responseData };
   };
@@ -22,7 +23,12 @@ function loadAuthService(responseData, refusal, pushToken = 'ExponentPushToken[f
     }, isTechnicalText: text => /request failed|status code|exception/i.test(text) };
     if (id === 'i18next') return { __esModule: true, default: { language: 'pt', t: key => key } };
     if (id === 'axios') return require('axios');
-    if (id === 'expo-secure-store') return { setItemAsync: async (...args) => calls.push(['secureStore', ...args]) };
+    if (id === 'expo-secure-store') return {
+      setItemAsync: async (...args) => { calls.push(['secureStore', ...args]); stored[args[0]] = args[1]; },
+      getItemAsync: async key => stored[key] ?? null,
+      deleteItemAsync: async key => { calls.push(['secureStoreDelete', key]); delete stored[key]; },
+    };
+    if (id === '@/src/services/tokenHash') return { refreshTokenHash: token => 'sha256:' + token.length };
     if (id === '@/src/services/tokenService') return { tokenService: {
       storeTokens: async (...args) => calls.push(['storeTokens', ...args]),
       getRefreshToken: async () => 'refresh-fixture',
@@ -36,7 +42,7 @@ function loadAuthService(responseData, refusal, pushToken = 'ExponentPushToken[f
   module._compile('const __DEV__ = false;\n' + ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
   }).outputText, filename);
-  return { service: module.exports.authService, calls };
+  return { service: module.exports.authService, calls, stored };
 }
 for (const rememberMe of [false, true]) {
   test(`Login retains storage delegation and rememberMe=${rememberMe}`, async () => {
@@ -108,4 +114,28 @@ test('Logout still ends the local session when the API cannot be reached', async
   const r = loadAuthService(null, { status: 503, data: 'unavailable' });
   await r.service.logout();
   assert.deepEqual(r.calls.slice(1), [['pushTokenState', null], ['clearAll']]);
+});
+
+test('Logout without Internet ends the local session and keeps only the refresh token hash for later', async () => {
+  const r = loadAuthService(null, 'network');
+  await r.service.logout();
+  const pending = JSON.parse(r.stored.pending_offline_logouts);
+  assert.deepEqual(pending, [{ refreshTokenHash: 'sha256:15', expoPushToken: 'ExponentPushToken[fixture]' }]);
+  assert.ok(!JSON.stringify(r.stored).includes('refresh-fixture'), 'the refresh token itself is never kept');
+  assert.deepEqual(r.calls.slice(-2), [['pushTokenState', null], ['clearAll']]);
+});
+test('A logout the server answered (even with an error) leaves nothing pending', async () => {
+  const r = loadAuthService(null, { status: 401, data: {} });
+  await r.service.logout();
+  assert.equal(r.stored.pending_offline_logouts, undefined);
+});
+test('Pending logouts are sent on start and cleared once the server answers; kept while offline', async () => {
+  const item = { refreshTokenHash: 'sha256:15', expoPushToken: null };
+  const offline = loadAuthService(null, 'network', undefined, { pending_offline_logouts: JSON.stringify([item]) });
+  await offline.service.sendPendingLogouts();
+  assert.deepEqual(JSON.parse(offline.stored.pending_offline_logouts), [item]);
+  const online = loadAuthService(null, undefined, undefined, { pending_offline_logouts: JSON.stringify([item]) });
+  await online.service.sendPendingLogouts();
+  assert.deepEqual(online.calls[0], ['post', '/auth/offline-logout', item, { timeout: 5000 }]);
+  assert.equal(online.stored.pending_offline_logouts, undefined);
 });

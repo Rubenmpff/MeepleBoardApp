@@ -90,6 +90,7 @@ test('sign-in of a suspended account: a stable code with the end date (or until 
       if (id === 'expo-secure-store') return {};
       if (id === '@/src/services/tokenService') return { tokenService: {} };
       if (id === '@/src/services/pushTokenState') return { pushTokenState: { get: () => null, set() {} } };
+      if (id === '@/src/services/tokenHash') return { refreshTokenHash: () => '' };
       if (id === '@/src/store/store') return { store: { dispatch() {} } };
       if (id === '@/src/features/auth/store/authSlice') return { setToken: () => ({}) };
       throw new Error('Unexpected dependency: ' + id);

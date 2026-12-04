@@ -15,6 +15,7 @@ import {
 } from "react-redux";
 
 import StartupState from "@/src/ui/StartupState";
+import { authService } from "@/src/features/auth/services/authService";
 import { setToken } from "@/src/features/auth/store/authSlice";
 import { initializeLanguage } from "@/src/i18n";
 import { store } from "@/src/store/store";
@@ -37,6 +38,9 @@ function AppBootstrapper({
         ]);
 
         dispatch(setToken(token ?? null));
+
+        // Revogações de sessões terminadas sem Internet; não atrasa o arranque.
+        void authService.sendPendingLogouts().catch(() => undefined);
       } catch (error) {
         console.error(
           "Erro ao inicializar a aplicação:",
