@@ -28,7 +28,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | SEG08 | Feito a 2026-12-04: access token de 30 minutos; renovação com rotação atómica (pedidos simultâneos: só um renova) (`verify-token-lifetime.cjs`) |
 | SEG09 | Feito a 2026-12-04: `UserService.cs` e `IGameService.cs` convertidos para UTF-8, com o mesmo texto; todos os ficheiros de texto dos dois repositórios estão em UTF-8 |
 | SEG10 | Feito a 2026-12-04: presença online só entre amigos aceites (`verify-online-visibility.cjs`) |
-| SEG11 | A CI publica no QA sem correr testes |
+| SEG11 | Feito a 2026-12-04: a CI corre os testes isolados e o deploy para o QA depende deles; confirmar no primeiro run do GitHub |
 | SEG12 | Dependências: `npm audit` com o SDK 58.1.1 (2026-12-04): 9 avisos (2 críticos, 3 altos, 4 moderados) em `shell-quote`, `cross-spawn`, `ws`, `terser`, `brace-expansion`, `minimatch` (ferramentas de desenvolvimento e compilação) e `follow-redirects` (via `axios`, só no adaptador Node; confirmar que não entra na app); `decode-uri-component` resolvido pelo SDK 58. Avaliar overrides um a um, com compatibilidade e risco real, sem correções automáticas; pacotes ASP.NET Core 2.x antigos; fornecedor Apple (`IdentityModel` 7.0.3); AutoMapper 14 (mitigado, decisão de 2026-10-17: manter) |
 | PR02 | Fotografias antigas do tipo `upload` podem continuar públicas no Cloudinary: inventário, conversão, invalidação da CDN |
 | A01–A08 | Fluxos de conta (secção 6) |
