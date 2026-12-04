@@ -26,7 +26,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | SEG06 | Feito a 2026-12-04: as respostas só levam mensagens escritas pelo código do MeepleBoard; as internas passam a texto genérico e ficam no registo (`ErrorHandling.Tests`) |
 | SEG07 | Feito a 2026-12-04: a capa em falta é pedida por um job do Hangfire (`GameImageRefreshJob`), pelo ID do jogo, uma vez a cada 6 horas por jogo (`MatchShare.Tests`) |
 | SEG08 | Rever a duração de 24 horas do JWT |
-| SEG09 | Ficheiros em ISO-8859 (`UserService.cs`, `IGameService.cs`) |
+| SEG09 | Feito a 2026-12-04: `UserService.cs` e `IGameService.cs` convertidos para UTF-8, com o mesmo texto; todos os ficheiros de texto dos dois repositórios estão em UTF-8 |
 | SEG10 | Presença online visível a qualquer pessoa: limitar a amigos |
 | SEG11 | A CI publica no QA sem correr testes |
 | SEG12 | Dependências: `npm audit` com o SDK 58.1.1 (2026-12-04): 9 avisos (2 críticos, 3 altos, 4 moderados) em `shell-quote`, `cross-spawn`, `ws`, `terser`, `brace-expansion`, `minimatch` (ferramentas de desenvolvimento e compilação) e `follow-redirects` (via `axios`, só no adaptador Node; confirmar que não entra na app); `decode-uri-component` resolvido pelo SDK 58. Avaliar overrides um a um, com compatibilidade e risco real, sem correções automáticas; pacotes ASP.NET Core 2.x antigos; fornecedor Apple (`IdentityModel` 7.0.3); AutoMapper 14 (mitigado, decisão de 2026-10-17: manter) |
