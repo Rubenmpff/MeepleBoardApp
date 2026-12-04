@@ -331,6 +331,7 @@ export const authService = {
           message:
             response.data?.message ??
             response.data?.Message,
+          code: response.data?.code,
         };
       } catch (error) {
         return handleError(
@@ -367,6 +368,7 @@ export const authService = {
           message:
             response.data?.message ??
             response.data?.Message,
+          code: response.data?.code,
         };
       } catch (error) {
         return handleError(
@@ -535,6 +537,15 @@ function handleError(
       responseData?.errors
     );
 
+  // Recovery and resend limits: a stable code, the same whether or not the address has an account.
+  if (responseData?.code === "too_many_requests") {
+    return {
+      success: false,
+      code: "too_many_requests",
+      message: i18n.t("auth:errors.tooManyEmailRequests"),
+    };
+  }
+
   // Administrative suspension: a stable code from the server; the app writes its own translated text.
   if (responseData?.code === "account_suspended") {
     return {
@@ -563,7 +574,9 @@ function handleError(
     errors?.[0] ??
     serverMessage;
 
+  // Recovery and resend never show the server's text: it is English and must not tell accounts apart.
   const showServerText =
+    !OWN_TEXT_ACTIONS.has(action) &&
     !!serverText &&
     (i18n.language ?? "").startsWith("pt") &&
     !isTechnicalText(serverText);
@@ -650,6 +663,12 @@ function handleError(
     errors,
   };
 }
+
+// Actions whose messages always come from the app's own texts.
+const OWN_TEXT_ACTIONS = new Set([
+  "forgotPassword",
+  "resendConfirmationEmail",
+]);
 
 // ======================================================
 // DEFAULT ERROR MESSAGES

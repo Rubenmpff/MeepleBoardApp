@@ -7,13 +7,17 @@ const path = require('node:path');
 const Module = require('node:module');
 const ts = require('typescript');
 
-function loadAuthService(responseData) {
+function loadAuthService(responseData, refusal) {
   const calls = [];
+  const answer = async (...args) => {
+    if (refusal) throw new (require('axios').AxiosError)('refused', 'ERR_BAD_REQUEST', {}, {}, { status: refusal.status, data: refusal.data, headers: {}, config: {}, statusText: '' });
+    return { data: responseData };
+  };
   const filename = path.resolve('src/features/auth/services/authService.ts');
   const module = new Module(filename);
   module.require = id => {
     if (id.endsWith('/services/api')) return { __esModule: true, default: {
-      post: async (...args) => { calls.push(['post', ...args]); return { data: responseData }; },
+      post: async (...args) => { calls.push(['post', ...args]); return answer(); },
       get: async (...args) => { calls.push(['get', ...args]); return { data: responseData }; },
     }, isTechnicalText: text => /request failed|status code|exception/i.test(text) };
     if (id === 'i18next') return { __esModule: true, default: { language: 'pt', t: key => key } };
@@ -69,4 +73,22 @@ test('Confirmation, resend, recovery and reset retain their existing request con
     ['post', '/auth/forgot-password', { email: 'test@example.org', isMobile: true }],
     ['post', '/auth/reset-password', { email: 'test@example.org', token: 'test+value', password: 'Example1!', confirmPassword: 'Example1!' }],
   ]);
+});
+
+test('Recovery and resend decide by the stable codes and never show the server text', async () => {
+  const accepted = loadAuthService({ message: 'If this address can receive the email, it is on its way.', code: 'email_request_accepted' });
+  for (const call of ['forgotPassword', 'resendConfirmationEmail']) {
+    const response = await accepted.service[call]('test@example.org');
+    assert.equal(response.success, true);
+    assert.equal(response.code, 'email_request_accepted');
+  }
+  for (const call of ['forgotPassword', 'resendConfirmationEmail']) {
+    const limited = loadAuthService(null, { status: 429, data: { message: 'Too many requests for this address. Please try again later.', code: 'too_many_requests' } });
+    const response = await limited.service[call]('test@example.org');
+    assert.deepEqual([response.success, response.code, response.message], [false, 'too_many_requests', 'auth:errors.tooManyEmailRequests']);
+    const refused = loadAuthService(null, { status: 400, data: { isSuccess: false, errors: ['Email is required.'] } });
+    const other = await refused.service[call]('test@example.org');
+    assert.equal(other.success, false);
+    assert.equal(other.message, 'auth:errors.' + call, 'the English server text reached the person');
+  }
 });

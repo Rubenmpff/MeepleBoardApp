@@ -124,9 +124,13 @@ test('Recovery retains email validation, normalization, failure message and succ
   await r.press('Enviar ligação para recuperar a palavra-passe');
   assert.deepEqual(r.calls.find(x => x[0] === 'forgotPassword'), ['forgotPassword', 'test@example.org']);
   assert.deepEqual(r.routes, [['replace', '/signin']]);
-  const failed = await render('forgot-password', { states: { 0: 'test@example.org' }, services: { forgotPassword: { success: false, message: 'Email not confirmed' } } });
+  // A refusal (here the request limit) shows the service's translated text; nothing says whether the account exists.
+  const failed = await render('forgot-password', { states: { 0: 'test@example.org' }, services: { forgotPassword: { success: false, code: 'too_many_requests', message: 'Já fizeste vários pedidos para este email.' } } });
   await failed.press('Enviar ligação para recuperar a palavra-passe');
-  assert.equal(failed.calls.find(x => x[0] === 'toast')[1].text1, 'Email não confirmado');
+  const toast = failed.calls.find(x => x[0] === 'toast')[1];
+  assert.equal(toast.text1, 'Não foi possível enviar');
+  assert.equal(toast.text2, 'Já fizeste vários pedidos para este email.');
+  assert.deepEqual(failed.routes, []);
 });
 test('Reset retains first array params, token handling, password trimming and success destination', async () => {
   const r = await render('reset-password', { params: { token: [linkParams.token, 'unused'], email: [linkParams.email, 'unused'] },

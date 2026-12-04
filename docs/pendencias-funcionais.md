@@ -16,7 +16,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 
 | ID | Pendência |
 | --- | --- |
-| SEG01 | Integrar S1: recuperação e reenvio com respostas neutras (ramos `seguranca/s1-recuperacao-neutra`, API `e7fad2b`, app `894de8f`) |
+| SEG01 | S1, recuperação e reenvio com respostas neutras: integrado em `integracao/2026-10` a 2026-12-04; falta confirmar no DeviceTests (API reiniciada) e no iPhone |
 | SEG02 | Terminar sessão: revogar o refresh token e limpar o token de push; retirar o token de push de outra conta que o tenha |
 | SEG03 | Rate limiting com nomes de rotas errados (`/auth/resetpassword`, `/auth/confirmemail`; recuperação sem regra); sem bloqueio por tentativas na conta; `X-Forwarded-For` atrás do App Service |
 | SEG04 | `GET /game` anónimo carrega a tabela inteira; `pageSize` sem limite |

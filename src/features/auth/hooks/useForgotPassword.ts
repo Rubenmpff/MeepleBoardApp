@@ -83,28 +83,7 @@ export const useForgotPassword = () => {
         return;
       }
 
-      const normalizedMessage =
-        response.message?.toLowerCase() ??
-        "";
-
-      if (
-        normalizedMessage.includes(
-          "confirm"
-        )
-      ) {
-        Toast.show({
-          type: "error",
-          text1: t(
-            "forgotPasswordValidation.emailNotConfirmedTitle"
-          ),
-          text2: t(
-            "forgotPasswordValidation.emailNotConfirmedDescription"
-          ),
-        });
-
-        return;
-      }
-
+      // The answer never says whether the address has an account; a limit comes as a stable code.
       Toast.show({
         type: "error",
         text1: t(
