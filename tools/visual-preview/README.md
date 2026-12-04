@@ -16,7 +16,7 @@ Não substitui o iPhone: o layout é feito pelo flexbox do WebKit seguindo as re
 node tools/visual-preview/run.mjs tools/visual-preview/scenarios/survey.json            # todos os ecrãs
 node tools/visual-preview/run.mjs tools/visual-preview/scenarios/statistics.json --only 00-resumo-topo
 node tools/visual-preview/run.mjs scenarios.json --account participante                 # outra conta de testes
-node tools/visual-preview/run.mjs --extract docs/mockups/.../proposta.html out/dir     # um PNG por .phone de uma maqueta
+node tools/visual-preview/run.mjs --extract <caminho>/proposta.html out/dir     # um PNG por .phone de uma maqueta
 node tools/visual-preview/compare.mjs comparacao.json                                   # página lado a lado
 tools/visual-preview/out/bin/sheet folha.png 4 a.png b.png c.png d.png                  # folha de contacto
 ```

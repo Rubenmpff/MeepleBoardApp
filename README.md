@@ -1,50 +1,45 @@
-# Welcome to your Expo app 👋
+# MeepleBoard
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App para registar partidas de jogos de tabuleiro, gerir a coleção, combinar sessões e campanhas com amigos e consultar estatísticas. A API está no repositório `MeepleBoardApi`; os dois devem ficar lado a lado na mesma pasta.
 
-## Get started
+Expo com React Native e TypeScript, Expo Router, Redux Toolkit e i18next (PT e EN). `integracao/2026-10` está no Expo SDK 57; a migração para o SDK 58 está no ramo `chore/expo-sdk-58`.
 
-1. Install dependencies
+## Começar
 
-   ```bash
-   npm install
-   ```
+Requisitos: Node 22.14.0 com npm 10.9.2 e o Expo Go no iPhone. A API de testes (DeviceTests) tem de estar a correr.
 
-2. Start the app
-
-   ```bash
-    npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm ci
+./scripts/start-device-test-expo.sh <IPv4-do-Mac>     # Metro na porta 8082, ligado à API de testes
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+No Windows: `scripts/start-device-test-expo.ps1 -ApiHost <IPv4>`. Instalação completa, ambientes (desenvolvimento, DeviceTests, QA, produção), arranque e paragem: [docs/ambientes.md](docs/ambientes.md).
 
-## Learn more
+## Testes
 
-To learn more about developing your project with Expo, look at the following resources:
+```sh
+npx tsc --noEmit
+npm test
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Documentação
 
-## Join the community
+| Documento | Conteúdo |
+| --- | --- |
+| [docs/ambientes.md](docs/ambientes.md) | Ambientes, instalação em macOS e Windows, arrancar, parar e testar |
+| [docs/ordem-de-trabalho.md](docs/ordem-de-trabalho.md) | Plano único, regras de trabalho, ramos e pontos de recuperação |
+| [docs/pendencias-funcionais.md](docs/pendencias-funcionais.md) | Inventário único: obrigatórias, por validar, aprovadas, propostas, decisões e defeitos |
+| [docs/funcionalidades.md](docs/funcionalidades.md) | O que a app faz hoje |
+| [docs/decisoes.md](docs/decisoes.md) | Decisões aprovadas, incluindo a direção visual |
+| [docs/arquitetura.md](docs/arquitetura.md) | Organização do código, navegação, estado e testes |
+| [docs/lancamento-lojas.md](docs/lancamento-lojas.md) | Requisitos da App Store e do Google Play |
+| `tools/visual-preview/README.md` | Pré-visualização dos ecrãs em WebKit |
 
-Join our community of developers creating universal apps.
+Na API: regras de negócio, arquitetura, DeviceTests (contas de teste) e publicação, em `MeepleBoardApi/docs/`.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Regras do repositório
+
+- Nenhuma credencial ou segredo no Git. As variáveis `EXPO_PUBLIC_*` vão no bundle e nunca contêm segredos. As credenciais de teste ficam em `MeepleBoardApi/.device-tests/`.
+- Maquetas, capturas e ficheiros temporários ficam fora do repositório.
+- Commits sem atribuição automática a ferramentas de IA.
+- Design, funcionalidades, segurança e atualizações do SDK em ramos e commits separados.

@@ -1,5 +1,7 @@
 # Preparação para lançamento — App Store e Google Play
 
+Requisitos das lojas e evidência. **Estado revisto a 2026-12-04:** F1, F3 (sem os prazos dos fornecedores), F7, F8 e F9 estão implementados no DeviceTests; o resto continua por fazer. As tarefas e o seu estado atual estão em [pendencias-funcionais.md](pendencias-funcionais.md) e a ordem na etapa 8 de [ordem-de-trabalho.md](ordem-de-trabalho.md). A migração para o Expo SDK 58 (React Native 0.88.1) muda a base de V2–V4 e da triagem npm; rever na etapa 2.
+
 **Auditoria só de leitura** de 2026-10-17, revista no mesmo dia. Não foi implementado nem publicado nada. As contas das lojas, o EAS, o Azure e a produção não foram consultados nem alterados. O DeviceTests não foi usado para escrever dados.
 
 **Base:**
@@ -22,13 +24,13 @@
 | --- | --- | --- | --- | --- |
 | F1 | Não há eliminação da própria conta na app. **Implementada em DeviceTests a 2026-10-17; falta validar no iPhone e levar para produção.** | Não há ecrã nem rota da conta autenticada. Só um administrador elimina contas (`DELETE /MeepleBoard/users/{id}`). CONTA01. | Apple 5.1.1(v). Google: eliminação de conta. | **Sim** (ambas) |
 | F2 | Não há página web para pedir a eliminação. **A API da ligação de uso único já existe; falta a página pública e o endereço de apoio.** | Não existe página. | Google: link na Segurança dos dados, funcional e que permita o pedido sem a app. | **Sim** (Google) |
-| F3 | A eliminação no servidor não trata todos os dados partilhados nem os fornecedores. **Tratados em DeviceTests a 2026-10-17; faltam os prazos dos fornecedores na política.** | Ver [proposta-eliminacao-conta.md](proposta-eliminacao-conta.md). | Apple e Google: apagar o que não é obrigatório guardar e descrever o que se guarda. | **Sim**, até estar decidido e descrito |
+| F3 | A eliminação no servidor não trata todos os dados partilhados nem os fornecedores. **Tratados em DeviceTests a 2026-10-17; faltam os prazos dos fornecedores na política.** | Ver «Eliminação de conta» em `MeepleBoardApi/docs/regras-de-negocio.md`. | Apple e Google: apagar o que não é obrigatório guardar e descrever o que se guarda. | **Sim**, até estar decidido e descrito |
 | F4 | Os links legais não abrem | `welcome/index.tsx` aponta para `meepleboard.com/terms`, `/privacy` e `/guidelines`. O domínio não está registado (whois: «No match», 2026-10-17). | Apple 5.1.1(i) e Google: política acessível na ficha e na app. | **Sim** |
 | F5 | Não há texto da política de privacidade, dos termos nem das regras | Não há rascunho no projeto. | Apple 5.1.1(i): dados, usos, terceiros, retenção, eliminação e revogação. | **Sim** |
 | F6 | Não há contacto nem URL de apoio | Nada na app nem no projeto. | Apple 1.2 e URL de apoio obrigatório. Google: e-mail de contacto obrigatório. | **Sim** |
-| F7 | Não é possível bloquear utilizadores | `FriendshipStatus.Blocked` existe no domínio, sem endpoint nem ecrã. | Apple 1.2. Google: apps públicas bloqueiam utilizadores. | **Sim** |
-| F8 | Não é possível denunciar perfis | Só há denúncia de publicações (`ReportSheet.tsx`) e de recursos. | Apple 1.2. Google: «report users and content». | **Sim** |
-| F9 | Não há filtro de conteúdo à entrada | Nenhum filtro em comentários, etiquetas, nomes de sessões e campanhas, nem em nomes de utilizador. Só ocultação automática por número de denúncias. | Apple 1.2 («method for filtering»). | **Sim** (risco alto) |
+| F7 | Não é possível bloquear utilizadores. **Implementado em DeviceTests a 2026-10-18.** | `UserBlocks`, ecrã «Pessoas bloqueadas». | Apple 1.2. Google: apps públicas bloqueiam utilizadores. | **Sim** |
+| F8 | Não é possível denunciar perfis. **Implementado em DeviceTests a 2026-10-18** (pessoas e fotografias). | `UserReports`, `PhotoReports`, moderação. | Apple 1.2. Google: «report users and content». | **Sim** |
+| F9 | Não há filtro de conteúdo à entrada. **Filtro inicial PT/EN implementado em DeviceTests a 2026-10-18.** | `ContentFilter` no servidor. | Apple 1.2 («method for filtering»). | **Sim** (risco alto) |
 | F10 | Permissões iOS com texto genérico e inúteis | Introspeção: «Allow $(PRODUCT_NAME) to access your photos», em inglês. Câmara, microfone e Face ID declarados sem uso. | Apple 5.1.1: o texto explica o uso. | **Sim** provável |
 | F11 | Modo de API por omissão em HTTP local | `env.ts`: sem `EXPO_PUBLIC_API_MODE`, usa `http://<host>:5000`. Um build sem as variáveis de produção falha em silêncio. | Funcionamento. | **Sim**, se as variáveis faltarem (ver V6) |
 | F12 | Permissões Android desnecessárias | `RECORD_AUDIO`, `READ_EXTERNAL_STORAGE` e `WRITE_EXTERNAL_STORAGE` vêm do image picker. A app só escolhe fotografias da galeria. | Google: só o necessário; constam na Segurança dos dados. | Não |
@@ -168,28 +170,9 @@ O `npm audit` conta 37 ocorrências (1 crítica, 24 altas, 12 moderadas). A maio
 5. **Cloudinary:** se as cópias de segurança de ficheiros estão ativas, porque guardam ficheiros apagados.
 6. **Brevo:** prazo de conservação dos registos de envio.
 
-## 8. Ordem mínima para lançar a versão atual
+## 8. Ordem
 
-Sem funcionalidades do roadmap e sem redesenhar ecrãs.
-
-1. **Eliminação da própria conta (F1–F3):** proposta em [proposta-eliminacao-conta.md](proposta-eliminacao-conta.md). As decisões vêm antes da implementação.
-2. **Proteções da comunidade (F7–F9) e contacto de apoio (F6).**
-3. **Páginas públicas e textos legais (F4, F5)**, alojadas como na secção 4, e e-mail de apoio.
-4. **Configuração de distribuição (F10–F14):**
-   - textos das permissões em PT e EN;
-   - retirar câmara, microfone e Face ID;
-   - permissões Android mínimas;
-   - FCM;
-   - nome «MeepleBoard»;
-   - variáveis de produção.
-5. **Segurança antes de produção:**
-   - fluxos de conta A01–A08 (V16);
-   - fotografias públicas antigas, PR02 (V17);
-   - overrides de patch da secção 6.
-6. **Builds de produção, com verificação de V1–V9.**
-7. **Testes:** TestFlight, validação no iPhone e teste fechado da Google (V11).
-8. **Contas, formulários e fichas (V10–V15, F15, F16, V18).**
-9. **Submissão,** com notas de revisão sobre moderação, denúncia, bloqueio e eliminação de conta.
+A ordem de trabalho para lançar está na etapa 8 de [ordem-de-trabalho.md](ordem-de-trabalho.md). Na submissão, juntar notas de revisão sobre moderação, denúncia, bloqueio e eliminação de conta.
 
 ## Fontes (consultadas a 2026-10-17)
 
