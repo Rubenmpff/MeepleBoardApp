@@ -25,7 +25,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | SEG05 | Feito a 2026-12-04: `TokenAutoRefreshMiddleware` removido (não servia a app e escondia erros); exceções não tratadas respondem 500 em JSON genérico (`ErrorHandling.Tests`) |
 | SEG06 | Feito a 2026-12-04: as respostas só levam mensagens escritas pelo código do MeepleBoard; as internas passam a texto genérico e ficam no registo (`ErrorHandling.Tests`) |
 | SEG07 | Feito a 2026-12-04: a capa em falta é pedida por um job do Hangfire (`GameImageRefreshJob`), pelo ID do jogo, uma vez a cada 6 horas por jogo (`MatchShare.Tests`) |
-| SEG08 | Rever a duração de 24 horas do JWT |
+| SEG08 | Feito a 2026-12-04: access token de 30 minutos; renovação com rotação atómica (pedidos simultâneos: só um renova) (`verify-token-lifetime.cjs`) |
 | SEG09 | Feito a 2026-12-04: `UserService.cs` e `IGameService.cs` convertidos para UTF-8, com o mesmo texto; todos os ficheiros de texto dos dois repositórios estão em UTF-8 |
 | SEG10 | Presença online visível a qualquer pessoa: limitar a amigos |
 | SEG11 | A CI publica no QA sem correr testes |
