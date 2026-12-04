@@ -24,7 +24,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | SEG04 | Feito a 2026-12-04: `GET /game` e `GET /game/rankings` com páginas de 1 a 50 e total contado em SQL (`verify-game-paging.cjs`) |
 | SEG05 | Feito a 2026-12-04: `TokenAutoRefreshMiddleware` removido (não servia a app e escondia erros); exceções não tratadas respondem 500 em JSON genérico (`ErrorHandling.Tests`) |
 | SEG06 | Feito a 2026-12-04: as respostas só levam mensagens escritas pelo código do MeepleBoard; as internas passam a texto genérico e ficam no registo (`ErrorHandling.Tests`) |
-| SEG07 | `Task.Run` com repositório do pedido em `MatchService.GetLastMatchForUserAsync` |
+| SEG07 | Feito a 2026-12-04: a capa em falta é pedida por um job do Hangfire (`GameImageRefreshJob`), pelo ID do jogo, uma vez a cada 6 horas por jogo (`MatchShare.Tests`) |
 | SEG08 | Rever a duração de 24 horas do JWT |
 | SEG09 | Ficheiros em ISO-8859 (`UserService.cs`, `IGameService.cs`) |
 | SEG10 | Presença online visível a qualquer pessoa: limitar a amigos |
