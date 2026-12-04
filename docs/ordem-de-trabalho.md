@@ -35,9 +35,8 @@ Plano único da app e da API, aprovado a 2026-12-04. Uma etapa de cada vez: cada
 | App | `integracao/2026-10` (`7138efd`) | Ramo de trabalho, Expo SDK 58; à frente de `origin/main` |
 | App | `chore/expo-sdk-58` | Igual a `integracao/2026-10`; pode ser removido |
 | API | `integracao/2026-10` (`c008d69`) | Ramo de trabalho; 5 commits por enviar |
-| App e API | `seguranca/s1-recuperacao-neutra` (app `894de8f`, API `e7fad2b`) | S1, só local, por integrar |
 | API | `origin/develop` (`3af0f8b`) | O que está no QA |
 
-Ramos locais removidos a 2026-12-04 (recuperáveis pelo SHA enquanto o Git os guardar): app `feat/app-redesign` `45a5387`, `feat/game-resources-session-autoclose` `c64c272`, `feat/session-invitation-experience` `c824f05`; API `feat/game-resources-session-autoclose` `c997cb9`, `fix/session-invite-accepted-friends` `eebbab1`, `tools/verify-library-statuses` `6588fa5` (substituído por `tools/DeviceTestApi/verify-library-statuses.cjs`). Os ramos remotos e as tags não foram tocados.
+Ramos locais removidos a 2026-12-04 (recuperáveis pelo SHA enquanto o Git os guardar): app `feat/app-redesign` `45a5387`, `feat/game-resources-session-autoclose` `c64c272`, `feat/session-invitation-experience` `c824f05`; API `feat/game-resources-session-autoclose` `c997cb9`, `fix/session-invite-accepted-friends` `eebbab1`, `tools/verify-library-statuses` `6588fa5` (substituído por `tools/DeviceTestApi/verify-library-statuses.cjs`). Removidos depois de integrados: `seguranca/s1-recuperacao-neutra` (app `894de8f`, API `e7fad2b`). Os ramos remotos e as tags não foram tocados.
 
 Cópias fora dos repositórios: `~/Projects/MeepleBoard-backups/` (`2026-10-15-limpeza-atribuicao-ia`, `2026-10-17-statistics-por-commitar` e `maquetas/2026-12-04`, com as maquetas que estavam em `docs/mockups`, o protótipo C evoluído e as direções anteriores; integridade em `SHA256SUMS`). Dados de teste recuperáveis: ver «Proteção dos dados do roteiro» e «Fotografias em quarentena» em `MeepleBoardApi/docs/devicetests.md`.
