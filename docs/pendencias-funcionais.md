@@ -19,7 +19,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | SEG01 | S1, recuperação e reenvio com respostas neutras: integrado e verificado no DeviceTests com pedidos reais (`verify-auth-recovery.cjs`) a 2026-12-04; falta ver os ecrãs no iPhone |
 | SEG02 | Terminar sessão revoga o refresh token e limpa o token de push; o token de push passa a pertencer a uma só conta. Feito e verificado no DeviceTests (`verify-logout-push.cjs`) a 2026-12-04; falta confirmar no iPhone |
 | SEG03 | Rotas do rate limiting corrigidas, tentativas de entrada falhadas limitadas por endereço e cliente sem permitir bloquear a dona da conta, `X-Forwarded-For` só do proxy de confiança: feito e verificado a 2026-12-04 (`LoginProtection.Tests`, `verify-login-protection.cjs`). Falta confirmar no QA com `ReverseProxy__TrustForwardedHeaders` (ver publicação) |
-| SEG13 | `logout-all` revoga as sessões mas não limpa o token de push (a app não o usa) |
+| SEG13 | Feito a 2026-12-04: `logout-all` revoga todos os refresh tokens, recusa logo os access tokens e retira o token de push da conta (`verify-logout-all.cjs`) |
 | SEG14 | Terminar sessão sem Internet só limpa o telemóvel: o refresh token fica válido no servidor até expirar e o token de push continua associado até outra conta o registar |
 | SEG04 | Feito a 2026-12-04: `GET /game` e `GET /game/rankings` com páginas de 1 a 50 e total contado em SQL (`verify-game-paging.cjs`) |
 | SEG05 | Feito a 2026-12-04: `TokenAutoRefreshMiddleware` removido (não servia a app e escondia erros); exceções não tratadas respondem 500 em JSON genérico (`ErrorHandling.Tests`) |
