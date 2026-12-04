@@ -2,7 +2,7 @@
 
 App para registar partidas de jogos de tabuleiro, gerir a coleção, combinar sessões e campanhas com amigos e consultar estatísticas. A API está no repositório `MeepleBoardApi`; os dois devem ficar lado a lado na mesma pasta.
 
-Expo com React Native e TypeScript, Expo Router, Redux Toolkit e i18next (PT e EN). `integracao/2026-10` está no Expo SDK 57; a migração para o SDK 58 está no ramo `chore/expo-sdk-58`.
+Expo com React Native e TypeScript, Expo Router, Redux Toolkit e i18next (PT e EN). Expo SDK 58.
 
 ## Começar
 

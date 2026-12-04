@@ -29,7 +29,7 @@ Modos da app (`src/constants/env.ts`): `local` usa o anfitrião do Metro com `EX
 
 Os scripts recusam outra versão de Node. A shell pode ter outra versão por omissão; os scripts usam `~/.nvm/versions/node/v22.14.0/bin` (ou `MEEPLE_TEST_NODE_DIR`).
 
-**Versão do Expo:** `integracao/2026-10` está no Expo SDK 57 (React Native 0.86.3). A migração para o SDK 58 (React Native 0.88.1, React 19.3, Expo Router 58) está no ramo `chore/expo-sdk-58`, por fazer commit. O Expo Go no iPhone tem de corresponder ao SDK do ramo em uso.
+**Versão do Expo:** `integracao/2026-10` está no Expo SDK 58 (React Native 0.88.1, React 19.3, Expo Router 58). O Expo Go no iPhone tem de corresponder ao SDK do ramo em uso.
 
 ## Instalação
 

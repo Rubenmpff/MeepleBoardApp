@@ -24,7 +24,7 @@ Barra inferior com cinco lugares: Início, Jogos, Novo (＋), Jogar e Perfil.
 - **Jogos:** «A minha biblioteca» e «Descobrir jogos» (pesquisa no catálogo e jogos mais bem avaliados).
 - **Jogar:** Sessões, Campanhas e Partidas (histórico completo).
 - **Perfil:** o teu ano, amigos (a lista completa é uma subpágina, `/people`), avaliações pendentes, Definições.
-- O separador inicial é definido por `unstable_settings.anchor` (SDK 58) ou `initialRouteName` (SDK 57) em `src/app/(app)/(tabs)/_layout.tsx`.
+- O separador inicial é definido por `unstable_settings.anchor` em `src/app/(app)/(tabs)/_layout.tsx`.
 - Ecrãs de topo sem seta de regresso; subpáginas regressam ao contexto anterior e, sem histórico, ao Início. Formulários mostram Cancelar.
 - O separador Jogar fica montado por baixo do detalhe, por isso filtros, páginas carregadas e posição mantêm-se ao regressar.
 

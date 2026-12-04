@@ -7,7 +7,7 @@ Plano único da app e da API, aprovado a 2026-12-04. Uma etapa de cada vez: cada
 | Etapa | Conteúdo | Para fechar |
 | --- | --- | --- |
 | **1 · Limpeza e organização** ✔ | Ramos integrados e worktrees removidos; pasta-mãe limpa; capturas regeneráveis removidas; documentação consolidada; maquetas e protótipo C copiados para fora e retirados do repositório; quarentena de fotografias mantida; verificadores PowerShell mantidos para Windows | Fechada a 2026-12-04 |
-| **2 · Expo SDK 58** | Rever e fazer commit da migração (ramo `chore/expo-sdk-58`); correções 58.1.x; testes e `tsc`; validação no iPhone (gestos, cartões com view-shot 6, seletor de datas, folhas); build nativo (BUILD01); integrar | Expo Doctor, testes, bundle iOS, iPhone |
+| **2 · Expo SDK 58** ✔ | Expo 58.1.1, React Native 0.88.1, React 19.3.0 (`7138efd`); Expo Doctor 20/20, 437 testes, exportações iOS e Android; validado no iPhone; integrado em `integracao/2026-10`. O build nativo (BUILD01) fica para a etapa 8 | Fechada a 2026-12-04 |
 | **3 · Segurança** | SEG01–SEG12, PR02, A01–A08 | Testes HTTP isolados, verificadores, revisão |
 | **4 · Fundações do design** | Tokens claro e escuro (C10); cores por pessoa (C3); tipografia (C9); ícones; kit da direção C; temas antigos absorvidos em `src/ui`; `userInterfaceStyle` automático só com o escuro completo; arte final da marca (P1) e nome «MeepleBoard» | iPhone claro e escuro, texto a 135 %, contraste |
 | **5 · Registo e expansões** | Avaliação e duração adiáveis (C5); expansões por partida (EXP01); registo rápido e completo no novo design; encontros de campanha (P2); D6 | Testes de regras (modos, empates, partilhada, sessão, campanha), iPhone |
@@ -15,7 +15,7 @@ Plano único da app e da API, aprovado a 2026-12-04. Uma etapa de cada vez: cada
 | **7 · Rankings e restantes** | RK01; FILT-CLASS01, FILT-TOTAL01, FILT-MATCH01; etiquetas pessoais (por confirmar); QUAL01 | Testes, carga dos rankings, iPhone |
 | **8 · Validação final e publicação** | Pendências das lojas; BGG01; P3; MIG-QA01 e QA01; sequência QA; produção; contas e fichas; TestFlight e teste fechado da Google (12 pessoas, 14 dias); validação completa em iPhone e Android | Checklist das lojas sem falhas |
 
-**Estado (2026-12-04):** etapa 1 fechada. Em curso: etapa 2.
+**Estado (2026-12-04):** etapas 1 e 2 fechadas. Em curso: etapa 3, a começar pela integração do S1 (SEG01).
 
 ## Regras de trabalho
 
@@ -32,9 +32,9 @@ Plano único da app e da API, aprovado a 2026-12-04. Uma etapa de cada vez: cada
 
 | Repositório | Ramo ou referência | Estado |
 | --- | --- | --- |
-| App | `integracao/2026-10` (`262cdbb`) | Ramo de trabalho, Expo SDK 57; à frente de `origin/main` |
-| App | `chore/expo-sdk-58` | Migração para o SDK 58 por fazer commit (21 ficheiros) |
-| API | `integracao/2026-10` (`b875207`) | Ramo de trabalho; 4 commits por enviar |
+| App | `integracao/2026-10` (`7138efd`) | Ramo de trabalho, Expo SDK 58; à frente de `origin/main` |
+| App | `chore/expo-sdk-58` | Igual a `integracao/2026-10`; pode ser removido |
+| API | `integracao/2026-10` (`c008d69`) | Ramo de trabalho; 5 commits por enviar |
 | App e API | `seguranca/s1-recuperacao-neutra` (app `894de8f`, API `e7fad2b`) | S1, só local, por integrar |
 | API | `origin/develop` (`3af0f8b`) | O que está no QA |
 

@@ -27,7 +27,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | SEG09 | Ficheiros em ISO-8859 (`UserService.cs`, `IGameService.cs`) |
 | SEG10 | Presença online visível a qualquer pessoa: limitar a amigos |
 | SEG11 | A CI publica no QA sem correr testes |
-| SEG12 | Dependências: overrides de patch npm (`shell-quote`, `brace-expansion`, `compression`, `source-map-js`); confirmar `decode-uri-component` com o SDK 58; pacotes ASP.NET Core 2.x antigos; fornecedor Apple (`IdentityModel` 7.0.3); AutoMapper 14 (mitigado, decisão de 2026-10-17: manter) |
+| SEG12 | Dependências: `npm audit` com o SDK 58.1.1 (2026-12-04): 9 avisos (2 críticos, 3 altos, 4 moderados) em `shell-quote`, `cross-spawn`, `ws`, `terser`, `brace-expansion`, `minimatch` (ferramentas de desenvolvimento e compilação) e `follow-redirects` (via `axios`, só no adaptador Node; confirmar que não entra na app); `decode-uri-component` resolvido pelo SDK 58. Avaliar overrides um a um, com compatibilidade e risco real, sem correções automáticas; pacotes ASP.NET Core 2.x antigos; fornecedor Apple (`IdentityModel` 7.0.3); AutoMapper 14 (mitigado, decisão de 2026-10-17: manter) |
 | PR02 | Fotografias antigas do tipo `upload` podem continuar públicas no Cloudinary: inventário, conversão, invalidação da CDN |
 | A01–A08 | Fluxos de conta (secção 6) |
 
