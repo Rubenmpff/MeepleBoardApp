@@ -19,9 +19,12 @@ const items: { name: string | null; label: string; icon: Glyph; activeIcon: Glyp
 // Routes without their own tab highlight the place they belong to.
 const owner: Record<string, string> = { "(friends)": "(me)", "(more)": "(me)" };
 
+// Expo Router 58: the initial tab is set here instead of on <Tabs>.
+export const unstable_settings = { anchor: "(home)" };
+
 export default function MainTabsLayout() {
   return (
-    <Tabs initialRouteName="(home)" screenOptions={{ headerShown: false }} tabBar={props => <MainBottomBar {...props} />}>
+    <Tabs screenOptions={{ headerShown: false }} tabBar={props => <MainBottomBar {...props} />}>
       <Tabs.Screen name="(home)" />
       <Tabs.Screen name="(library)" />
       <Tabs.Screen name="(play)" />
@@ -34,7 +37,7 @@ export default function MainTabsLayout() {
 }
 
 type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>["tabBar"]>>[0];
-function MainBottomBar({ state, navigation }: TabBarProps) {
+function MainBottomBar({ state, emitter, navigateToTab }: TabBarProps) {
   const { t } = useTranslation("navigation");
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
@@ -45,8 +48,8 @@ function MainBottomBar({ state, navigation }: TabBarProps) {
     if (!name) { setSheet(true); return; }
     const route = state.routes.find(item => item.name === name);
     if (!route) return;
-    const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-    if (!event.defaultPrevented) navigation.navigate(name);
+    const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+    if (!event.defaultPrevented) navigateToTab(route.key);
   }
   return <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8), paddingLeft: insets.left + 4, paddingRight: insets.right + 4 }]}>
     {items.map(item => {

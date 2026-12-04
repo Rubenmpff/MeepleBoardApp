@@ -1,7 +1,7 @@
 import { formatDate } from '@/src/ui/format';
 import {useStatisticsWorkspace} from '../components/Workspace';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Keyboard,KeyboardAvoidingView,Platform,ScrollView,StyleSheet,Text,TouchableOpacity,View,useWindowDimensions} from 'react-native';
+import {ActivityIndicator,Keyboard,KeyboardAvoidingView,Platform,ScrollView,ScrollViewInstance,StyleSheet,Text,TouchableOpacity,View,useWindowDimensions} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {useTranslation} from 'react-i18next';
@@ -27,7 +27,7 @@ export default function CompanyScreen(){
  const [groupContext,setGroupContext]=useState<GroupContext>((value('groupContext') as GroupContext)||'all');
  const [friendSearch,setFriendSearch]=useState('');
  const report=useReport<CompanyReport>(JSON.stringify({kind:'company',query,friendId,groupContext}),signal=>service.company(query,friendId,signal,groupContext));
- const summary=useStatistics(query);const data=report.data;const scroll=useRef<ScrollView|null>(null);
+ const summary=useStatistics(query);const data=report.data;const scroll=useRef<ScrollViewInstance|null>(null);
  const listScroll=useRef(0),restoreListScroll=useRef(false);
  // Names stay known while the next report loads, so the identity card never flickers.
  const names=useRef<Record<string,string>>({});

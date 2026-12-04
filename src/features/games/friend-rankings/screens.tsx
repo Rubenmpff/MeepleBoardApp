@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {AppState,ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {AppState,ScrollView,ScrollViewInstance,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {usePreventRemove} from 'expo-router/react-navigation';
@@ -62,7 +62,7 @@ export function FriendRankingsVisibilityScreen(){return <Gate><VisibilityScreen/
 
 function HistoryScreen(){
  const {id,name,period:input}=useLocalSearchParams<{id:string;name:string;period:string}>();const {t}=useWords();const router=useRouter();const [period,setPeriod]=useState<Period>(['30days','year','all'].includes(input)?input as Period:'all');
- const [page,setPage]=useState<Review[]>([]),[total,setTotal]=useState(0),[offset,setOffset]=useState(0),[selected,setSelected]=useState<Record<string,Choice>>({}),[reviewing,setReviewing]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[includeConfirmed,setIncludeConfirmed]=useState(false),[error,setError]=useState('');const sequence=useRef(0),saving=useRef(false),historyScroll=useRef<ScrollView|null>(null);usePreventRemove(busy,()=>{});
+ const [page,setPage]=useState<Review[]>([]),[total,setTotal]=useState(0),[offset,setOffset]=useState(0),[selected,setSelected]=useState<Record<string,Choice>>({}),[reviewing,setReviewing]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[includeConfirmed,setIncludeConfirmed]=useState(false),[error,setError]=useState('');const sequence=useRef(0),saving=useRef(false),historyScroll=useRef<ScrollViewInstance|null>(null);usePreventRemove(busy,()=>{});
  const load=useCallback(async(skip=0)=>{const request=++sequence.current;setLoading(true);try{const data=await service.history(id,period,zone(),skip,includeConfirmed);if(request===sequence.current){setPage(data.items);setTotal(data.total);setOffset(skip)}}catch{if(request===sequence.current)setError(t('error'))}finally{if(request===sequence.current)setLoading(false)}},[id,period,includeConfirmed,t]);
  useEffect(()=>{setSelected({});setReviewing(false);void load();return()=>{sequence.current++}},[load]);
  useEffect(()=>{if(reviewing)historyScroll.current?.scrollTo({y:0,animated:false})},[reviewing]);

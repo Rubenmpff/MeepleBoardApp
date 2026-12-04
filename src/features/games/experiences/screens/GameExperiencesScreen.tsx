@@ -45,7 +45,7 @@ export default function GameExperiencesScreen() {
       ItemSeparatorComponent={() => <View style={{ height: space.md }} />}
       renderItem={({ item }) => <ExperienceCard item={item} onMore={menu(item)} onPhoto={url => setViewing({ url, name: item.authorName, mine: item.isMine })} />}
       onEndReached={() => { if (items.length < total) void load(items.length); }}
-      ListFooterComponent={items.length < total ? <ActivityIndicator color={colors.primary} /> : null} />
+      ListFooterComponent={items.length < total ? <ActivityIndicator color={colors.primary} /> : undefined} />
     <PublicPhotoViewer photo={viewing} reporting={reportingPhoto} onView={setViewing} onReport={setReportingPhoto} onReported={() => { void load(); }} />
     <ReportSheet experienceId={reporting} onClose={() => setReporting(null)} onReported={() => { setReporting(null); Alert.alert(t("experiences.reportTitle"), t("experiences.reported")); void load(); }} />
   </ScreenLayout>;

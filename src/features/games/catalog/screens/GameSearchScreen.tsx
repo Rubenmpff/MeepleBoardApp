@@ -1717,11 +1717,11 @@ export default function GameSearchScreen() {
                 COLORS.primary
               }
             />
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={showFirstPageLoader ? (
           <ScreenState loading message={t("search.searching")} />
-        ) : suggestionsError && isOnline ? null :
+        ) : suggestionsError && isOnline ? undefined :
           normalizedQuery.length >=
             1 &&
             !loadingSuggestions ? (
@@ -1745,7 +1745,7 @@ export default function GameSearchScreen() {
                     )}
               </Text>
             </View>
-          ) : null
+          ) : undefined
         }
       />
 

@@ -15,7 +15,7 @@ import DialogSurface from "@/src/ui/DialogSurface";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View, Text, TextInput, TouchableOpacity, Alert,
-  ActivityIndicator, Image, Platform, StyleSheet, ScrollView, Modal,
+  ActivityIndicator, Image, Platform, StyleSheet, ScrollView, ScrollViewInstance, Modal,
   KeyboardAvoidingView, Keyboard,
 } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -80,7 +80,7 @@ type Notice = { kind: "mode" | "result"; mode?: GameMode; snapshot: Snapshot } |
 
 export default function RegisterMatchForm({ sessionId, currentUser, disableScroll = false, onRegistered, initialGame }: Props) {
   const { t, i18n } = useTranslation("matches");
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const isSessionMatch = !!sessionId;
 
   const steps = useMemo(() => [t("steps.game"), t("steps.players"), t("steps.result"), t("steps.ratingDate"), t("steps.review")], [t]);

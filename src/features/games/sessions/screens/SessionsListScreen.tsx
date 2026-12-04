@@ -149,7 +149,7 @@ export default function SessionsListScreen() {
         keyExtractor={(i) => i.id}
         renderItem={renderCard}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} colors={[COLORS.primary]} tintColor={COLORS.primary} />}
-        ListEmptyComponent={loadError ? null : (search.trim() || planned !== undefined) && sessions.length > 0
+        ListEmptyComponent={loadError ? undefined : (search.trim() || planned !== undefined) && sessions.length > 0
           ? <NoResults detail={t("sessions.list.noneFound")} onAdjust={() => setFiltersVisible(true)} onClear={() => { setSearch(""); setPlanned(undefined); }} />
           : <ScreenState message={t("sessions.empty." + tab)} />}
         keyboardDismissMode="on-drag"

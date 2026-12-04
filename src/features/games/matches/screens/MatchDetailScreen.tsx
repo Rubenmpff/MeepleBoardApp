@@ -8,7 +8,7 @@
  * holds your own. The duration shows how it was obtained; the match creator can correct it (same permission as editing the match).
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, LayoutChangeEvent, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, LayoutChangeEvent, ScrollView, ScrollViewInstance, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
@@ -63,7 +63,7 @@ export default function MatchDetailScreen() {
   const [viewingPlayer, setViewingPlayer] = useState<string | null>(null);
   const [viewingPhoto, setViewingPhoto] = useState<{ url: string; name: string; mine: boolean } | null>(null);
   const [reportingPhoto, setReportingPhoto] = useState<string | null>(null);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   // Where «Outros jogadores» is right now: measured on every layout (the rating card and photos arrive later and push it down).
   const othersY = useRef<number | null>(null);
   const scrollWhenMeasured = useRef(false);

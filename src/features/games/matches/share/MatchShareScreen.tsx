@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, ScrollViewInstance, StyleSheet, Text, TouchableOpacity, View, ViewInstance, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
@@ -27,8 +27,8 @@ export default function MatchShareScreen() {
   const [ordinalBusy, setOrdinalBusy] = useState(false), [ordinalError, setOrdinalError] = useState(false);
   const [busy, setBusy] = useState(false), [shareError, setShareError] = useState(false), [expanded, setExpanded] = useState(false);
   const [logoReady, setLogoReady] = useState<string | null>(null), [measurement, setMeasurement] = useState<{ key: string; height: number } | null>(null);
-  const capture = useRef<View | null>(null), sharing = useRef(false), active = useRef(true), ordinalRequest = useRef(0), loadRequest = useRef(0);
-  const editorScroll = useRef<ScrollView | null>(null);
+  const capture = useRef<ViewInstance | null>(null), sharing = useRef(false), active = useRef(true), ordinalRequest = useRef(0), loadRequest = useRef(0);
+  const editorScroll = useRef<ScrollViewInstance | null>(null);
   usePreventRemove(busy || picking, () => {});
   useEffect(() => { active.current = true; return () => { active.current = false; ordinalRequest.current++; loadRequest.current++; }; }, []);
   async function load() {

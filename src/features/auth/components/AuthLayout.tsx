@@ -1,6 +1,6 @@
 import { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { Glyph } from "@/src/ui/components";
-import { FocusEvent, Image, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { FocusEvent, Image, Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useTranslation } from "react-i18next";
@@ -18,7 +18,7 @@ export default function AuthLayout({ title, children, onBack, backAccessibilityL
   const { t } = useTranslation("navigation");
   const { width, height, fontScale } = useWindowDimensions();
   const [keyboardOpen, setKeyboardOpen] = useState(false);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   const focused = useRef<FocusTarget | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const compact = keyboardOpen || height < 700 || fontScale >= 1.4;
@@ -27,7 +27,7 @@ export default function AuthLayout({ title, children, onBack, backAccessibilityL
     focused.current = target;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      scroll.current?.scrollResponderScrollNativeHandleToKeyboard?.(target, 24, true);
+      if (target != null) scroll.current?.scrollResponderScrollNativeHandleToKeyboard?.(target, 24, true);
     }, 250);
   }
   useEffect(() => {

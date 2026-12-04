@@ -10,7 +10,7 @@
  */
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Linking, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Linking, NativeScrollEvent, NativeSyntheticEvent, ScrollView, ScrollViewInstance, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -98,7 +98,7 @@ export default function GameDetailsScreen() {
   useEffect(()=>{let active=true;friendRankingsService.available().then(v=>{if(active)setFriendRankingsAvailable(v)});return()=>{active=false}},[]);
   const tabsY = useRef(0);
   const offset = useRef(0);
-  const scroll = useRef<ScrollView | null>(null);
+  const scroll = useRef<ScrollViewInstance | null>(null);
   const { width, fontScale } = useWindowDimensions();
   const large = isLarge(width, fontScale);
   const resourceLanguage = useResourceLanguage(language);

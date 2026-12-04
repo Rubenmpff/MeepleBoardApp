@@ -1,7 +1,7 @@
 import { locale } from '@/src/ui/format';
 import {useStatisticsWorkspace} from '../components/Workspace';
 import {useRef,useState} from 'react';
-import {ActivityIndicator,Modal,ScrollView,StyleSheet,Text,TouchableOpacity,View} from 'react-native';
+import {ActivityIndicator,Modal,ScrollView,ScrollViewInstance,StyleSheet,Text,TouchableOpacity,View,ViewInstance} from 'react-native';
 import {SafeAreaView,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useRouter} from 'expo-router';
 import {useTranslation} from 'react-i18next';
@@ -24,7 +24,7 @@ export default function YearScreen(){
  const workspace=useStatisticsWorkspace();
  const {query,setQuery,value}=useRouteQuery();const insets=useSafeAreaInsets();const {t,i18n}=useTranslation('statistics');const router=useRouter();
  const [year,setYear]=useState(Number(value('year')||query.start.slice(0,4))),[index,setIndex]=useState(0),[preview,setPreview]=useState(false),[sharing,setSharing]=useState(false),[shareError,setShareError]=useState(false),[filters,setFilters]=useState(false);
- const capture=useRef<View|null>(null);const scroll=useRef<ScrollView|null>(null);
+ const capture=useRef<ViewInstance|null>(null);const scroll=useRef<ScrollViewInstance|null>(null);
  const report=useReport<YearReport>(JSON.stringify({kind:'year',year,gameId:query.gameId,mode:query.mode,timeZone:query.timeZone}),signal=>service.year(year,query,signal));const data=report.data;const id=YEAR_CARDS[index];
  const fullQuery={...query,start:`${year}-01-01`,endExclusive:`${year+1}-01-01`};
  const thisYear=Number(new Intl.DateTimeFormat('en',{year:'numeric',timeZone:query.timeZone}).format(new Date()));

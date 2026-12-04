@@ -87,25 +87,26 @@ for (const language of ['pt', 'en']) {
   });
   test(`Tabs offer four places and the new sheet in the approved order (${language})`, async () => {
     const names = ['(home)', '(library)', '(play)', '(me)', '(friends)'], events = [], destinations = [];
-    const navigation = { emit: e => { events.push(e); return { defaultPrevented: false }; }, navigate: n => destinations.push(n) };
-    const ui = await renderNative(tabs, 'default', {}, { language, stateModules: [tabs], tabProps: { state: { index: 1, routes: names.map(name => ({ name, key: name + '-key' })) }, navigation } });
-    const config = ui.calls.find(c => c[0] === 'tabs')[1];
-    assert.equal(config.initialRouteName, '(home)');
+    // Expo Router 58: the custom tab bar receives an emitter and navigateToTab(routeKey) instead of navigation.
+    const bar = { emitter: { emit: e => { events.push(e); return { defaultPrevented: false }; } }, navigateToTab: key => destinations.push(key) };
+    const ui = await renderNative(tabs, 'default', {}, { language, stateModules: [tabs], tabProps: { state: { index: 1, routes: names.map(name => ({ name, key: name + '-key' })) }, ...bar } });
+    // The initial tab is the layout's anchor (unstable_settings), no longer a <Tabs> prop.
+    assert.match(require('node:fs').readFileSync(tabs, 'utf8'), /export const unstable_settings = \{ anchor: "\(home\)" \};/);
     const labels = ['home', 'games', 'new', 'play', 'me'].map(key => ui.i18n.t('tabs.' + key, { ns: 'navigation' }));
     assert.deepEqual(ui.controls.map(c => c.accessibilityLabel), labels);
     for (const label of labels) await ui.press(label);
-    assert.deepEqual(destinations, ['(home)', '(library)', '(play)', '(me)']);
+    assert.deepEqual(destinations, ['(home)-key', '(library)-key', '(play)-key', '(me)-key']);
     assert.ok(ui.updates.some(([, v]) => v === true), 'the new sheet opens');
     assert.equal(events.length, 4); assert.ok(events.every(e => e.type === 'tabPress' && e.canPreventDefault));
     const selected = ui.controls.filter(c => c.accessibilityState?.selected);
     assert.equal(selected.length, 1); assert.equal(selected[0].accessibilityLabel, labels[1]);
-    const friends = await renderNative(tabs, 'default', {}, { language, tabProps: { state: { index: 4, routes: names.map(name => ({ name, key: name + '-key' })) }, navigation } });
+    const friends = await renderNative(tabs, 'default', {}, { language, tabProps: { state: { index: 4, routes: names.map(name => ({ name, key: name + '-key' })) }, ...bar } });
     assert.equal(friends.controls.find(c => c.accessibilityState?.selected).accessibilityLabel, labels[4]);
   });
 }
 
 test('Global navigation uses bottom tabs without a swipe pager or keyboard gesture listeners', async () => {
-  const ui = await renderNative(tabs, 'default', {}, { captureEffects: true, tabProps: { state: { index: 0, routes: [] }, navigation: {} } });
+  const ui = await renderNative(tabs, 'default', {}, { captureEffects: true, tabProps: { state: { index: 0, routes: [] }, emitter: {}, navigateToTab: () => {} } });
   assert.equal(ui.effects.length, 0);
   assert.equal(ui.calls.some(c => c[0] === 'keyboardListener'), false);
   assert.equal(ui.calls.find(c => c[0] === 'tabs')[1].screenOptions.headerShown, false);

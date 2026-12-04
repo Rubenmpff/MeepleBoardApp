@@ -17,7 +17,7 @@ import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  KeyboardAvoidingView, LayoutChangeEvent, Platform, View, Text, StyleSheet, ScrollView, ActivityIndicator, Alert, TextInput, TouchableOpacity,
+  KeyboardAvoidingView, LayoutChangeEvent, Platform, View, Text, StyleSheet, ScrollView, ScrollViewInstance, ActivityIndicator, Alert, TextInput, TextInputInstance, TouchableOpacity,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
@@ -70,8 +70,8 @@ export default function MatchJournalScreen() {
   const dirty = JSON.stringify([alreadySubmitted ? savedRating ?? undefined : personalRating, notes, tags]) !== savedDraft.current;
   const navigationGuard = useUnsavedChanges(!loading && dirty, saving || uploadingPhoto, "/games/pending-journal");
   // focus=note: once the note card is laid out, scroll to it and open the keyboard there (only once; opening alone changes nothing).
-  const scrollRef = useRef<ScrollView>(null);
-  const noteRef = useRef<TextInput>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const noteRef = useRef<TextInputInstance>(null);
   const focusedNote = useRef(false);
   const onNoteLayout = (e: LayoutChangeEvent) => {
     if (focus !== "note" || focusedNote.current) return;

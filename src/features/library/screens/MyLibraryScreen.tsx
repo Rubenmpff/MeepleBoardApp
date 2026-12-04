@@ -224,7 +224,7 @@ export default function MyLibraryScreen() {
             <View accessibilityLabel={t("common:loading")} accessibilityState={{ busy: true }}>
               <CollectionSkeleton viewMode={viewMode} />
             </View>
-          ) : error || playedError ? null : filterCount > 0 ? (
+          ) : error || playedError ? undefined : filterCount > 0 ? (
             <NoResults onAdjust={() => setFiltersVisible(true)} onClear={() => setFilters(EMPTY_FILTERS)}
               detail={[t("ui.activeIn", { tab: tabLabel, filters: activeFilterItems(filters, setFilters, t).map(f => f.label).join(" · ") }),
                 unknown ? t("common:filters.unknownLeftOut", { count: unknown }) : null].filter(Boolean).join(" ")} />

@@ -125,7 +125,7 @@ export default function RankingsScreen() {
             <ActivityIndicator style={{ marginVertical: 16 }} color={ui.primary} />
           ) : failedPage != null ? (
             <ScreenState error message={t("rankings.loadError")} onRetry={() => loadPage(failedPage, true, tab)} retryLabel={tc("retry")} />
-          ) : null
+          ) : undefined
         }
         renderItem={({ item, index }) => (
           <TouchableOpacity

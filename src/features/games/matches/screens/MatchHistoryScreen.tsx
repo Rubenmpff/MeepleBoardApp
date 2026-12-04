@@ -130,7 +130,7 @@ export default function MatchHistoryScreen() {
 
   const footer = page && page.items.length < page.total && !error
     ? <View style={styles.footer}><Button title={loadingMore ? t("history.loadingMore") : t("history.more")} disabled={loadingMore} onPress={() => { void load(filters, page.items.length); }} /></View>
-    : null;
+    : undefined;
 
   const empty = loading ? <ScreenState loading message={t("ui.loading")} />
     : error ? <ScreenState error message={t("history.error")} onRetry={() => { void load(filters, 0); }} retryLabel={t("ui.retry")} />

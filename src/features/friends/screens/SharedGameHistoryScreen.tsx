@@ -362,7 +362,7 @@ export default function SharedGameHistoryScreen() {
           activeTab ===
             "matches" ? (
             <MatchesEmptyState />
-          ) : null
+          ) : undefined
         }
       />
     </SafeAreaView>
