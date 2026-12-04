@@ -18,7 +18,9 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | --- | --- |
 | SEG01 | S1, recuperação e reenvio com respostas neutras: integrado e verificado no DeviceTests com pedidos reais (`verify-auth-recovery.cjs`) a 2026-12-04; falta ver os ecrãs no iPhone |
 | SEG02 | Terminar sessão revoga o refresh token e limpa o token de push; o token de push passa a pertencer a uma só conta. Feito e verificado no DeviceTests (`verify-logout-push.cjs`) a 2026-12-04; falta confirmar no iPhone |
-| SEG03 | Rate limiting com nomes de rotas errados (`/auth/resetpassword`, `/auth/confirmemail`; recuperação sem regra); sem bloqueio por tentativas na conta; `X-Forwarded-For` atrás do App Service |
+| SEG03 | Rotas do rate limiting corrigidas, tentativas de entrada falhadas limitadas por endereço e cliente sem permitir bloquear a dona da conta, `X-Forwarded-For` só do proxy de confiança: feito e verificado a 2026-12-04 (`LoginProtection.Tests`, `verify-login-protection.cjs`). Falta confirmar no QA com `ReverseProxy__TrustForwardedHeaders` (ver publicação) |
+| SEG13 | `logout-all` revoga as sessões mas não limpa o token de push (a app não o usa) |
+| SEG14 | Terminar sessão sem Internet só limpa o telemóvel: o refresh token fica válido no servidor até expirar e o token de push continua associado até outra conta o registar |
 | SEG04 | `GET /game` anónimo carrega a tabela inteira; `pageSize` sem limite |
 | SEG05 | `TokenAutoRefreshMiddleware` corre depois da autenticação e converte exceções em 500 de texto |
 | SEG06 | Mensagens internas de exceções nas respostas |
