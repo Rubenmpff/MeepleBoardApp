@@ -4,6 +4,7 @@ import * as SecureStore from "expo-secure-store";
 import axios, { AxiosError } from "axios";
 
 import { tokenService } from "@/src/services/tokenService";
+import { pushTokenState } from "@/src/services/pushTokenState";
 import { store } from "@/src/store/store";
 import { setToken } from "@/src/features/auth/store/authSlice";
 
@@ -430,12 +431,37 @@ export const authService = {
   logout:
     async (): Promise<void> => {
       /*
-       * Para já fazemos logout local.
+       * Avisa o backend para revogar o refresh token
+       * deste dispositivo e retirar o token de push,
+       * para as notificações desta conta deixarem de
+       * chegar a este telemóvel.
        *
-       * A limpeza fica centralizada no tokenService,
-       * evitando duplicação das chaves do SecureStore.
+       * Sem rede, a sessão local termina na mesma.
+       * A limpeza fica centralizada no tokenService.
        */
-      await tokenService.clearAll();
+      try {
+        const refreshToken =
+          await tokenService.getRefreshToken();
+
+        await api.post(
+          "/auth/logout",
+          {
+            refreshToken,
+            expoPushToken: pushTokenState.get(),
+          },
+          { timeout: 5000 }
+        );
+      } catch (error) {
+        if (__DEV__) {
+          console.warn(
+            "Não foi possível terminar a sessão no servidor.",
+            getSafeErrorDetails(error)
+          );
+        }
+      } finally {
+        pushTokenState.set(null);
+        await tokenService.clearAll();
+      }
     },
 
   // ====================================================

@@ -13,6 +13,7 @@ import * as Notifications from "expo-notifications";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import api from "./api";
+import { pushTokenState } from "./pushTokenState";
 
 // ── Configuração global de como as notificações aparecem ────────────────────
 Notifications.setNotificationHandler({
@@ -86,6 +87,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
 export async function syncPushTokenWithBackend(token: string): Promise<void> {
   try {
     await api.post("/users/push-token", { expoPushToken: token });
+    pushTokenState.set(token);
     console.log("✅ Push token sincronizado com o backend.");
   } catch (err) {
     // Silencioso — não deve bloquear o utilizador

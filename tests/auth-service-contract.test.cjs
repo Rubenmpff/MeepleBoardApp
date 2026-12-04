@@ -7,7 +7,7 @@ const path = require('node:path');
 const Module = require('node:module');
 const ts = require('typescript');
 
-function loadAuthService(responseData, refusal) {
+function loadAuthService(responseData, refusal, pushToken = 'ExponentPushToken[fixture]') {
   const calls = [];
   const answer = async (...args) => {
     if (refusal) throw new (require('axios').AxiosError)('refused', 'ERR_BAD_REQUEST', {}, {}, { status: refusal.status, data: refusal.data, headers: {}, config: {}, statusText: '' });
@@ -23,7 +23,12 @@ function loadAuthService(responseData, refusal) {
     if (id === 'i18next') return { __esModule: true, default: { language: 'pt', t: key => key } };
     if (id === 'axios') return require('axios');
     if (id === 'expo-secure-store') return { setItemAsync: async (...args) => calls.push(['secureStore', ...args]) };
-    if (id === '@/src/services/tokenService') return { tokenService: { storeTokens: async (...args) => calls.push(['storeTokens', ...args]) } };
+    if (id === '@/src/services/tokenService') return { tokenService: {
+      storeTokens: async (...args) => calls.push(['storeTokens', ...args]),
+      getRefreshToken: async () => 'refresh-fixture',
+      clearAll: async () => calls.push(['clearAll']),
+    } };
+    if (id === '@/src/services/pushTokenState') return { pushTokenState: { get: () => pushToken, set: value => { pushToken = value; calls.push(['pushTokenState', value]); } } };
     if (id === '@/src/store/store') return { store: { dispatch: action => calls.push(['dispatch', action]) } };
     if (id === '@/src/features/auth/store/authSlice') return { setToken: token => ({ type: 'auth/setToken', payload: token }) };
     throw new Error('Unexpected service dependency: ' + id);
@@ -91,4 +96,16 @@ test('Recovery and resend decide by the stable codes and never show the server t
     assert.equal(other.success, false);
     assert.equal(other.message, 'auth:errors.' + call, 'the English server text reached the person');
   }
+});
+
+test('Logout tells the API which refresh and push token belong to this device, then clears the local session', async () => {
+  const r = loadAuthService({ message: 'ok' });
+  await r.service.logout();
+  assert.deepEqual(r.calls[0], ['post', '/auth/logout', { refreshToken: 'refresh-fixture', expoPushToken: 'ExponentPushToken[fixture]' }, { timeout: 5000 }]);
+  assert.deepEqual(r.calls.slice(1), [['pushTokenState', null], ['clearAll']]);
+});
+test('Logout still ends the local session when the API cannot be reached', async () => {
+  const r = loadAuthService(null, { status: 503, data: 'unavailable' });
+  await r.service.logout();
+  assert.deepEqual(r.calls.slice(1), [['pushTokenState', null], ['clearAll']]);
 });
