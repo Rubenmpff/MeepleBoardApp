@@ -1,3 +1,4 @@
+import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { friendlyErrorMessage } from "@/src/services/api";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import { Glyph } from "@/src/ui/components";
@@ -10,7 +11,7 @@ import { Glyph } from "@/src/ui/components";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import PrimaryButton from "@/src/ui/PrimaryButton";
 import { useCallback, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
@@ -19,6 +20,7 @@ import { GameSelector } from "@/src/features/games/catalog/components/GameSelect
 import { Game } from "@/src/features/games/catalog/types/Game";
 import campaignService from "@/src/features/games/campaigns/services/campaignService";
 export default function CreateCampaignScreen() {
+  useThemeScheme();
   const router = useRouter();
   const params = useLocalSearchParams();
   const { t } = useTranslation("campaigns");
@@ -280,13 +282,13 @@ export default function CreateCampaignScreen() {
     </ScreenLayout>
   );
 }
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   warningBanner: {
     flexDirection: "row", alignItems: "flex-start", gap: 8,
-    backgroundColor: "#fff8e1", borderRadius: 12, padding: 12, marginBottom: 12,
-    borderWidth: 1, borderColor: "#ffe082",
+    backgroundColor: colors.pendingSoft, borderRadius: 12, padding: 12, marginBottom: 12,
+    borderWidth: 1, borderColor: colors.pendingLine,
   },
-  warningBannerText: { ...UI_STYLES.body, color: "#856404", flex: 1 },
+  warningBannerText: { ...UI_STYLES.body, color: colors.pendingText, flex: 1 },
   scroll: {
     padding: 16,
     paddingBottom: 20,
@@ -328,4 +330,4 @@ const styles = StyleSheet.create({
   infoText: { ...UI_STYLES.body, color: COLORS.textMuted, flex: 1 },
   bottomSpacer: { height: 16 },
   stickyBar: { padding: 16, backgroundColor: COLORS.card, borderTopWidth: 1, borderTopColor: COLORS.border },
-});
+}));

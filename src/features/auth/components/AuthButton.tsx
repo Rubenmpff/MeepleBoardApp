@@ -1,9 +1,11 @@
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ComponentProps } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import type PrimaryButton from "@/src/ui/PrimaryButton";
 import { AUTH_COLORS as colors } from "../styles/authTheme";
 
 export default function AuthButton({ title, description, icon, onPress, variant = "primary", loading, disabled, accessibilityLabel }: ComponentProps<typeof PrimaryButton>) {
+  useThemeScheme();
   const secondary = variant === "secondary";
   const inactive = !!loading || !!disabled;
   return (
@@ -21,7 +23,7 @@ export default function AuthButton({ title, description, icon, onPress, variant 
     </Pressable>
   );
 }
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   button: { minHeight: 52, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 14, backgroundColor: colors.primary, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12 },
   secondary: { backgroundColor: colors.mint, borderWidth: 1, borderColor: colors.primary },
   pressed: { opacity: 0.85 }, inactive: { backgroundColor: colors.inactive, borderWidth: 1, borderColor: colors.border },
@@ -29,4 +31,4 @@ const styles = StyleSheet.create({
   title: { fontSize: 17, lineHeight: 24, fontWeight: "700", textAlign: "center", color: colors.onPrimary },
   secondaryText: { color: colors.primary },
   description: { fontSize: 15, lineHeight: 22, color: colors.onPrimary, textAlign: "center" },
-});
+}));

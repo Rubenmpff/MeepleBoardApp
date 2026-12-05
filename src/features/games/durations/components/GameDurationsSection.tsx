@@ -5,10 +5,10 @@
  * «Ver detalhes». Without enough data the community side says so discreetly; BGG never fills it in.
  */
 import { useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Glyph, Section, Segmented } from "@/src/ui/components";
-import { colors, isLarge, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, isLarge, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDuration } from "@/src/ui/format";
 import { Game } from "@/src/features/games/catalog/types/Game";
 import { useGameDurations } from "../hooks/useGameDurations";
@@ -33,6 +33,7 @@ export function useMethodText() {
 type Props = { game: Game; onOpenDetails: () => void };
 
 export default function GameDurationsSection({ game, onOpenDetails }: Props) {
+  useThemeScheme();
   const { t, i18n } = useTranslation("games");
   const { width, fontScale } = useWindowDimensions();
   const large = isLarge(width, fontScale);
@@ -83,7 +84,7 @@ export default function GameDurationsSection({ game, onOpenDetails }: Props) {
   </Section>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { gap: space.md },
   tiles: { flexDirection: "row", gap: 10 },
   tilesColumn: { flexDirection: "column" },
@@ -100,4 +101,4 @@ const styles = StyleSheet.create({
   retry: { gap: 4, minHeight: touch, justifyContent: "center" },
   link: { ...type.body, ...strong, color: colors.primary },
   flex: { flex: 1, minWidth: 0 },
-});
+}));

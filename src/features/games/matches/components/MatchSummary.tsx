@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet } from "react-native";
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { View, Text } from "react-native";
 import { Glyph } from "@/src/ui/components";
 import { formatDate, formatDuration, locale } from "@/src/ui/format";
 import { useTranslation } from "react-i18next";
@@ -9,6 +10,7 @@ import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 
 export default function MatchSummary({ match }: { match: MatchDto }) {
+  useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const date = match.matchDate ? new Date(match.matchDate) : null;
   return <View style={styles.summary}>
@@ -31,11 +33,11 @@ export default function MatchSummary({ match }: { match: MatchDto }) {
     </View>)}
   </View>;
 }
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   summary: { gap: 10 }, heading: { flexDirection: "row", alignItems: "center", gap: 12 },
   info: { flex: 1, gap: 4 }, name: { ...UI_STYLES.section }, meta: { ...UI_STYLES.caption, color: COLORS.textMuted },
   player: { flexDirection: "row", alignItems: "baseline", gap: 12 },
   playerName: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6 },
   body: { ...UI_STYLES.body, flexShrink: 1 }, winner: { fontWeight: "700", color: COLORS.primary },
   score: { ...UI_STYLES.body, fontWeight: "700" },
-});
+}));

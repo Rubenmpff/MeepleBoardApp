@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Image, Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Glyph, type Icon } from "@/src/ui/components";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, touch, type, themedStyles, media, useThemeScheme } from "@/src/ui/theme";
 import { GameResource, ResourceKind } from "../types/GameResource";
 
 const KIND_ICON: Record<ResourceKind, Icon> = {
@@ -14,6 +14,7 @@ const VIDEO: ResourceKind[] = ["HowToPlay", "Playthrough", "Unboxing"];
 // One link: title and image first; source, language, price and compatibility underneath.
 // Tapping opens the original page; «…» holds the other actions (report a problem).
 export default function ResourceRow({ resource, first, onMenu }: { resource: GameResource; first?: boolean; onMenu?: (resource: GameResource) => void }) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const source = sourceLine(resource.author, resource.platform);
   const meta = [
@@ -41,6 +42,7 @@ export default function ResourceRow({ resource, first, onMenu }: { resource: Gam
 
 // The original site's image when there is one; YouTube's own thumbnail for its videos; otherwise a neutral tile.
 function Thumbnail({ resource }: { resource: GameResource }) {
+  useThemeScheme();
   const [failed, setFailed] = useState(false);
   const uri = thumbnailFor(resource);
   return <View style={styles.thumb} accessible={false}>
@@ -65,13 +67,13 @@ export function languageName(t: (key: string, options?: Record<string, unknown>)
   return code ? t(`resources.languages.${code}`, { defaultValue: code.toUpperCase() }) : t("resources.languages.none");
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: "row", alignItems: "flex-start" },
   separator: { position: "absolute", top: 0, left: space.lg, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.hair },
   main: { flex: 1, minWidth: 0, flexDirection: "row", gap: space.md, paddingVertical: space.md, paddingLeft: space.md, minHeight: touch },
   thumb: { width: 96, height: 72, borderRadius: radius.control - 4, backgroundColor: colors.hero, alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 },
   image: { width: "100%", height: "100%" },
-  play: { position: "absolute", right: 6, bottom: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: "rgba(35,25,45,0.62)", alignItems: "center", justifyContent: "center" },
+  play: { position: "absolute", right: 6, bottom: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: media.scrim, alignItems: "center", justifyContent: "center" },
   text: { flex: 1, minWidth: 0, gap: 2 },
   menu: { minWidth: touch, minHeight: touch, marginTop: space.xs, alignItems: "center", justifyContent: "center" },
-});
+}));

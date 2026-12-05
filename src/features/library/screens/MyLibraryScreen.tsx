@@ -1,14 +1,6 @@
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  RefreshControl,
-  StyleSheet,
-  View,
-  Text,
-  useWindowDimensions,
-} from "react-native";
+import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, View, Text, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
 import Toast from "react-native-toast-message";
 import { useTranslation } from "react-i18next";
@@ -48,6 +40,7 @@ import {
 import { ROUTES } from "@/src/constants/routes";
 
 export default function MyLibraryScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("library");
   const { width, fontScale } = useWindowDimensions();
   const { library = [], loading, error, refetch } = useUserLibrary();
@@ -313,7 +306,7 @@ export default function MyLibraryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: theme.colors.background },
   content: { flex: 1, width: "100%", maxWidth: 680, alignSelf: "center" },
   gridColumnWrap: { gap: theme.space.md },
@@ -322,4 +315,4 @@ const styles = StyleSheet.create({
   spent: { ...theme.text.caption, color: theme.colors.muted, marginBottom: theme.space.sm },
   spentValue: { fontWeight: "600", color: theme.colors.text },
   errorText: { ...theme.text.body, color: theme.colors.muted, marginBottom: theme.space.lg },
-});
+}));

@@ -2,21 +2,13 @@ import {
   useEffect,
   useState,
 } from "react";
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import { Card, Note, Row, Section } from "@/src/ui/components";
-import { colors, space, type } from "@/src/ui/theme";
+import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { authService } from "@/src/features/auth/services/authService";
 import {
   AppLanguage,
@@ -58,6 +50,7 @@ const LANGUAGE_OPTIONS: LanguageOption[] = [
 ];
 
 export default function SettingsScreen() {
+  useThemeScheme();
   const router = useRouter();
   const { t } = useTranslation("settings");
   const { t: tCommon } = useTranslation("common");
@@ -271,10 +264,10 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background },
   container: { padding: space.lg, paddingTop: space.xs, paddingBottom: 32, gap: space.xl },
   switchRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.sm },
   switchText: { flex: 1, minWidth: 0, gap: 2 },
   explain: { gap: space.sm },
-});
+}));

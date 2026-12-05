@@ -1,3 +1,4 @@
+import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import { Glyph, type Icon } from "@/src/ui/components";
 import ScreenState from "@/src/ui/ScreenState";
@@ -52,6 +53,7 @@ type ActiveTab =
   | "stats";
 
 export default function SharedGameHistoryScreen() {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   const { id, gameId } =
     useLocalSearchParams<{
@@ -382,6 +384,7 @@ function GameHeader({
   matchesCount: number;
   totalMinutes: number;
 }) {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   return (
     <View
@@ -472,6 +475,7 @@ function GameTabs({
     tab: ActiveTab
   ) => void;
 }) {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   return (
     <View
@@ -551,6 +555,7 @@ function MatchCard({
   item: SharedMatchDetail;
   onPress: () => void;
 }) {
+  useThemeScheme();
   return (
     <TouchableOpacity
       style={
@@ -738,6 +743,7 @@ function StatsContent({
 }: {
   stats: GameStats;
 }) {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   if (
     stats.totalMatches ===
@@ -970,6 +976,7 @@ function StatsSection({
   children:
   React.ReactNode;
 }) {
+  useThemeScheme();
   return (
     <View
       style={
@@ -1003,6 +1010,7 @@ function MetricRow({
   | string
   | number;
 }) {
+  useThemeScheme();
   return (
     <View
       style={
@@ -1027,6 +1035,7 @@ function MetricRow({
 }
 
 function MatchesEmptyState() {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   return (
     <View
@@ -1073,6 +1082,7 @@ function QuickMeta({
   Icon;
   label: string;
 }) {
+  useThemeScheme();
   return (
     <View
       style={
@@ -1106,6 +1116,7 @@ function SummaryMetric({
   | number;
   label: string;
 }) {
+  useThemeScheme();
   return (
     <View
       style={
@@ -1359,7 +1370,7 @@ function formatScore(
 
 const cardShadow = {
   shadowColor:
-    "#0B1220",
+    "#000000",
   shadowOffset: {
     width: 0,
     height: 3,
@@ -1371,7 +1382,7 @@ const cardShadow = {
 };
 
 const styles =
-  StyleSheet.create({
+  themedStyles(() => ({
     screen: {
       flex: 1,
       backgroundColor:
@@ -1428,7 +1439,7 @@ const styles =
 
     retryText: {
       color:
-        "#FFFFFF",
+        colors.onPrimary,
       fontWeight:
         "700",
     },
@@ -1937,4 +1948,4 @@ flexWrap: "wrap",
       lineHeight: 19,
       fontSize: 13,
     },
-  });
+  }));

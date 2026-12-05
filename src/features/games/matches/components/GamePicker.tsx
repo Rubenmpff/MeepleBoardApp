@@ -5,12 +5,12 @@
  * «Escolhido: …» bar above «Continuar».
  */
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import debounce from "lodash.debounce";
 import GameCover from "@/src/ui/GameCover";
 import { Glyph, SearchField } from "@/src/ui/components";
-import { colors, radius, space, strong, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useUserLibrary } from "@/src/features/library/hooks/useUserLibrary";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
 import { UserGameLibrary } from "@/src/features/library/types/UserGameLibrary";
@@ -28,6 +28,7 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleL
 type Props = { value: PickedGame | null; onPick: (picked: PickedGame) => void };
 
 export default function GamePicker({ value, onPick }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   const [query, setQuery] = useState("");
   const { library } = useUserLibrary();
@@ -89,7 +90,7 @@ export default function GamePicker({ value, onPick }: Props) {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { gap: space.md },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space.md },
   cell: { width: "30%", flexGrow: 1, maxWidth: "33%", gap: 4 },
@@ -109,4 +110,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   empty: { alignItems: "center", gap: space.sm, paddingVertical: space.xl },
   center: { textAlign: "center" },
-});
+}));

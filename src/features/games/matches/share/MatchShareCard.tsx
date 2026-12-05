@@ -1,12 +1,16 @@
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { CARD_HEIGHT, CARD_WIDTH, CardDisplay, CardPhoto, PhotoCrop, photoFrame } from './model';
-import { colors } from '@/src/ui/theme';
+import { palettes, themedStyles, useThemeScheme } from '@/src/ui/theme';
+
+// The exported image keeps one look whatever the app's theme: the light palette.
+const colors = palettes.light;
 
 /** Fixed export typography; editor accessibility text remains independent of the bitmap. */
 export default function MatchShareCard({ display, photo, crop, resultLabel, onPhotoReady, onPhotoError, onLogoReady, onContentHeight }:
   { display: CardDisplay; photo: CardPhoto | null; crop: PhotoCrop; resultLabel: string; onPhotoReady?: () => void;
     onPhotoError?: () => void; onLogoReady?: () => void; onContentHeight?: (height: number) => void }) {
+  useThemeScheme();
   const long = display.title.length > 65;
   const veryLong = display.title.length > 110;
   const titleFont = display.title.length > 110 ? 26 : long ? 32 : 46;
@@ -34,7 +38,7 @@ export default function MatchShareCard({ display, photo, crop, resultLabel, onPh
     </View>
   </View>;
 }
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   canvas: { width: CARD_WIDTH, height: CARD_HEIGHT, backgroundColor: '#FBF7EC', overflow: 'hidden' },
   decoration: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 },
   board: { position: 'absolute', width: 360, height: 300, top: 108, left: -24, transform: [{ rotate: '-25deg' }], backgroundColor: '#EFE6CF', borderColor: '#D7C895', borderWidth: 1 },
@@ -55,4 +59,4 @@ const s = StyleSheet.create({
   facts: { borderTopColor: '#C9D3C8', borderTopWidth: 1, paddingTop: 16, gap: 8 },
   fact: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: '600' },
   footer: { color: colors.primary, fontSize: 14, lineHeight: 18, borderTopColor: '#DADCCF', borderTopWidth: 1, paddingTop: 12 },
-});
+}));

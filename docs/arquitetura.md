@@ -12,7 +12,7 @@ Expo com React Native e TypeScript, Expo Router (rotas por ficheiros em `src/app
 | `src/shared/hooks` | Hooks que não são de interface: `useAccountMemory`, `useUnsavedChanges`. |
 | `src/services` | Cliente HTTP (`api.ts`) e tokens (`tokenService.ts`). |
 | `src/store`, `src/constants`, `src/i18n` | Store Redux, constantes (incluindo `env.ts`) e traduções. |
-| `src/styles`, `src/constants/colors` | Nomes antigos do tema (`appTheme`, `clubTheme`, `uiStyles`), derivados de `src/ui/theme`. Serão absorvidos na etapa 4. |
+| `src/styles`, `src/constants/colors` | Nomes antigos do tema (`appTheme`, `clubTheme`, `uiStyles`), vistas de `src/ui/theme` sem cores próprias. Desaparecem à medida que cada área passa ao kit. |
 
 **Regra dos componentes:** um componente usado por uma só área fica nessa área; passa para `src/ui` quando várias áreas o usam. A unificação dos componentes paralelos (`PrimaryButton`/`Button`, `ScreenState`/`EmptyState`, `ScreenLayout`/`Screen`, `GameSelector`/`GamePicker`) fica para a etapa de design, porque muda a apresentação.
 
@@ -49,6 +49,12 @@ As fotografias do diário vêm da API com o token no cabeçalho, nunca de URLs e
 
 ## Identidade visual atual
 
-A paleta única está em `src/ui/theme.ts` (verde para ações e para «tu», lavanda para destaques, dourado suave para o que está à tua espera, violeta para amigos, vermelho só em ações de risco), com ícones MaterialCommunityIcons através de `Glyph`. Só existe modo claro, embora `app.json` declare `userInterfaceStyle: automatic`. A direção visual aprovada para a versão final (direção C) está em [decisoes.md](decisoes.md) e é implementada a partir da etapa 4.
+A paleta única está em `src/ui/theme.ts`, com os tokens da direção C em claro e escuro (tijolo para ações e para «tu», azul para outras pessoas e sessões, dourado suave para o que está à tua espera, vermelho só em erros e ações de risco, derrotas neutras), as seis cores por pessoa e os valores fixos sobre fotografias (`media`). Ícones MaterialCommunityIcons através de `Glyph`.
+
+- **Tema ativo:** Automático (o do sistema), Claro ou Escuro. A preferência fica no dispositivo (`src/ui/themePreference.ts`, AsyncStorage) e é aplicada no arranque; `Appearance.setColorScheme` faz os componentes nativos (alertas, teclado, calendários) seguirem-na.
+- **Componentes:** leem `colors` e as folhas `themedStyles(() => ({ … }))`, que resolvem para o esquema ativo e guardam uma folha por esquema; cada componente chama `useThemeScheme()` para voltar a desenhar quando o tema muda, sem reiniciar nem perder o que está escrito. Nenhum componente define cores próprias. Exceção: o cartão de partilha (`MatchShareCard`) usa sempre a paleta clara, para a imagem exportada ser igual em qualquer tema.
+- **Fora da app desenhada:** `src/ui/NativeTheme.tsx` aplica o tema à navegação, à barra de estado, ao fundo da janela (`expo-system-ui`) e às notificações em toast.
+- **Cores por pessoa:** `assignPersonColors(ids)` aplica a regra de colisão C3; `personColorIndex(id)` dá a cor de uma pessoa sozinha.
+- **Contraste:** `tests/theme.test.cjs` verifica AA (4,5:1) para texto, ações e estados em todas as superfícies dos dois temas, e 3:1 para contornos de controlos e marcas de pessoa.
 
 `assets/ghost.json` é um marcador provisório, não a mascote; não existe mascote confirmada.

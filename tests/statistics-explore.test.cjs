@@ -88,11 +88,11 @@ test('Most played has one row per GameId, sums all filtered modes and retains mo
  assert.match(open.html,/Solo · 2 partidas/);assert.match(open.html,/Competitivo · 5 partidas/);
  await open.press('Mínimo registado: -9');assert.equal(open.routes.at(-1).params.mode,'SOLO');assert.equal(open.routes.at(-1).params.gameId,'game-a');
 });
-test('Friend search pins placeholder contrast to the actual white field in light and dark',async()=>{
+test('Friend search follows the theme: placeholder, text and keyboard in light and dark',async()=>{
  for(const colorScheme of ['light','dark']){
   const r=await renderNative('src/features/statistics/screens/CompanyScreen.tsx','default',{}, {statisticsReport:company,colorScheme});
-  const search=r.inputs.find(i=>i.accessibilityLabel==='Procurar amigo');assert.equal(search.placeholderTextColor,'#58616A');assert.equal(search.style[1].color,'#30283D');assert.equal(search.keyboardAppearance,'light');
-  assert.equal(r.load('src/ui/theme.ts').colors.card,'#FFFFFF');
+  const palette=r.load('src/ui/theme.ts').palettes[colorScheme];
+  const search=r.inputs.find(i=>i.accessibilityLabel==='Procurar amigo');assert.equal(search.placeholderTextColor,palette.muted);assert.equal(search.style[1].color,palette.text);assert.equal(search.keyboardAppearance,colorScheme);
  }
 });
 test('Annual cards retain relevant coverage and put extensive explanations outside the captured image',async()=>{

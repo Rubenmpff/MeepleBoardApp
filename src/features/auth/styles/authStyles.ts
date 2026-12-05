@@ -1,8 +1,9 @@
-import { StyleSheet } from "react-native";
+import { themedStyles } from "@/src/ui/theme";
+
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import { AUTH_COLORS as colors } from "./authTheme";
 const body = { fontSize: 16, lineHeight: 24 };
-export const AUTH_STYLES = StyleSheet.create({
+export const AUTH_STYLES = themedStyles(() => ({
   eyeIcon: { ...UI_STYLES.iconButton, marginRight: 4 },
   subtitle: { ...body, color: colors.muted, textAlign: "left" },
   forgotPassword: { ...body, color: colors.primary, textDecorationLine: "underline", flexShrink: 1 },
@@ -17,4 +18,4 @@ export const AUTH_STYLES = StyleSheet.create({
   backToLoginLink: { color: colors.primary, fontWeight: "700", textDecorationLine: "underline" },
   helper: { fontSize: 14, lineHeight: 21, color: colors.muted },
   icon: { alignSelf: "center" },
-});
+}));

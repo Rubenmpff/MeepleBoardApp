@@ -3,12 +3,12 @@
  * photos they chose (at most 3) and mode · players · month. Never the match, the other participants or the place. Used on the game page, the full
  * list and as the preview before publishing.
  */
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { formatMonthYear } from "@/src/ui/format";
 import { useTranslation } from "react-i18next";
 import { Glyph } from "@/src/ui/components";
 import JournalPhoto from "@/src/features/games/journal/components/JournalPhoto";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { Experience } from "../types/Experience";
 
 export type CardData = Pick<Experience, "authorName" | "rating" | "comment" | "mode" | "players" | "month" | "edited" | "isMine" | "photos">;
@@ -20,6 +20,7 @@ export function monthLabel(month: string, language: string) {
 }
 
 export default function ExperienceCard({ item, preview, onMore, metaText, onPhoto }: { item: CardData; preview?: boolean; onMore?: () => void; metaText?: string; onPhoto?: (url: string) => void }) {
+  useThemeScheme();
   const { t, i18n } = useTranslation("games");
   const rating = item.rating == null ? null : new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(item.rating);
   const meta = metaText ?? [t(`experiences.modes.${item.mode}`), t("experiences.players", { count: item.players }), monthLabel(item.month, i18n.language), item.edited ? t("experiences.edited") : null].filter(Boolean).join(" · ");
@@ -46,11 +47,11 @@ export default function ExperienceCard({ item, preview, onMore, metaText, onPhot
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", borderWidth: 1, borderColor: colors.line, padding: space.lg, gap: space.sm },
   preview: { borderStyle: "dashed", backgroundColor: colors.band },
   head: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#EEE6F8", alignItems: "center", justifyContent: "center" },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.track, alignItems: "center", justifyContent: "center" },
   initial: { ...type.body, ...strong, color: colors.friend },
   flex: { flex: 1, minWidth: 0 },
   yours: { ...type.micro, ...strong, color: colors.primary },
@@ -61,4 +62,4 @@ const styles = StyleSheet.create({
   comment: { ...type.body, lineHeight: 22 },
   photos: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   photo: { width: 96, height: 96, borderRadius: 12, backgroundColor: colors.line },
-});
+}));

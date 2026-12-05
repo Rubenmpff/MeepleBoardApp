@@ -1,3 +1,4 @@
+import { useThemeScheme } from "@/src/ui/theme";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
@@ -7,6 +8,7 @@ import { GameSession } from "../types/GameSession";
 import { normalizeInviteStatus } from "../types/GameSessionPlayer";
 
 export default function SessionInvitations({ session }: { session: GameSession }) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   const router = useRouter();
   const guests = session.players.filter(p => !p.isOrganizer);

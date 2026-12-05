@@ -1,7 +1,7 @@
 import { formatDate } from '@/src/ui/format';
 import {useStatisticsWorkspace} from '../components/Workspace';
 import {useState} from 'react';
-import {ActivityIndicator,KeyboardAvoidingView,Platform,StyleSheet,Text,TouchableOpacity,View} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Text, TouchableOpacity, View } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useRouter} from 'expo-router';
 import {useTranslation} from 'react-i18next';
@@ -17,9 +17,10 @@ import ScreenScroll from '@/src/ui/Screen';
 import {formatBucket} from '../utils/presentation';
 import Sheet from '@/src/ui/Sheet';
 import {Button,Card,Disclosure,Glyph,Hero,Note,ResultsTrio,Row,Section,Segmented} from '@/src/ui/components';
-import {colors,space,strong,touch,type} from '@/src/ui/theme';
+import {colors,space,strong,touch,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 type Tab='games'|'ratings'|'collection';
 export default function ExploreScreen(){
+ useThemeScheme();
  const workspace=useStatisticsWorkspace();
  const {query,setQuery,period,value}=useRouteQuery();const [section,setSection]=useState<Tab>((value('section') as Tab)||'games');const router=useRouter();const {t,i18n}=useTranslation('statistics');
  const [sort,setSort]=useState(section==='ratings'?'rating':'frequency');
@@ -114,7 +115,7 @@ export default function ExploreScreen(){
       {cover(l.imageUrl)}
       <View style={s.flex}>
        <Text style={[type.body,strong]}>{l.name}</Text>
-       <View style={s.pills}><View style={[s.pill,l.status==='Owned'?s.owned:l.status==='Played'?s.played:s.wish]}><Text style={[s.pillText,{color:l.status==='Owned'?colors.primary:l.status==='Played'?'#5B4A80':'#6E4D00'}]}>{t(`libraryStatus.${l.status}`)}</Text></View>
+       <View style={s.pills}><View style={[s.pill,l.status==='Owned'?s.owned:l.status==='Played'?s.played:s.wish]}><Text style={[s.pillText,{color:l.status==='Owned'?colors.primary:l.status==='Played'?colors.info:colors.pendingText}]}>{t(`libraryStatus.${l.status}`)}</Text></View>
         <Text style={type.caption}>{l.pricePaid==null?t('noPrice'):t('priceValue',{price:new Intl.NumberFormat(i18n.language,{minimumFractionDigits:2,maximumFractionDigits:2}).format(l.pricePaid)})}</Text></View>
        {!l.hasRecordedMatch&&<Text style={type.caption}>{t('noRecordedMatch')}</Text>}
       </View>
@@ -136,7 +137,7 @@ export default function ExploreScreen(){
  </SafeAreaView>;
 }
 
-const s=StyleSheet.create({
+const s=themedStyles(() => ({
  screen:{flex:1,backgroundColor:colors.background},
  flex:{flex:1,minWidth:0},
  numeric:{fontVariant:['tabular-nums']},
@@ -162,5 +163,5 @@ const s=StyleSheet.create({
  pills:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:space.sm,marginTop:2},
  pill:{borderRadius:8,paddingHorizontal:8,paddingVertical:1},
  pillText:{fontSize:12,lineHeight:18,fontWeight:'600'},
- owned:{backgroundColor:colors.primarySoft},played:{backgroundColor:'#EEE9F6'},wish:{backgroundColor:'#FFF1D6'},
-});
+ owned:{backgroundColor:colors.primarySoft},played:{backgroundColor:colors.infoSoft},wish:{backgroundColor:colors.pendingSoft},
+}));

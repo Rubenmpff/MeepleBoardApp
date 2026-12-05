@@ -1,3 +1,4 @@
+import { themed, themedStyles, colors, media, useThemeScheme } from "@/src/ui/theme";
 import GameCover from "@/src/ui/GameCover";
 import { Glyph } from "@/src/ui/components";
 import { useTranslation } from "react-i18next";
@@ -18,12 +19,13 @@ type Props = {
   onMenuPress?: () => void;
 };
 
-const STATUS_META: Record<number, { label: string; color: string }> = {
+const STATUS_META: Record<number, { label: string; color: string }> = themed(() => ({
   [GameLibraryStatus.Owned]: { label: "ownedBadge", color: COLORS.primary },
   [GameLibraryStatus.Wishlist]: { label: "wantedBadge", color: COLORS.secondary },
-};
+}));
 
 export function CollectionGridCard({ entry, onPress, onLongPress, onPrimaryAction, onMenuPress }: Props) {
+  useThemeScheme();
   const { t: uiT } = useTranslation("library");
   const statusMeta = entry.status != null
     ? STATUS_META[entry.status]
@@ -59,7 +61,7 @@ export function CollectionGridCard({ entry, onPress, onLongPress, onPrimaryActio
           <View style={{ flex: 1 }} />
           {onMenuPress && (
             <Pressable accessibilityRole="button" accessibilityLabel={uiT("ui.menuGame", { name: entry.gameName })} style={styles.menuBtn} onPress={(event) => { event.stopPropagation(); onMenuPress?.(); }} hitSlop={8}>
-              <Glyph name="dots-vertical" size={18} color="#fff" />
+              <Glyph name="dots-vertical" size={18} color={media.on} />
             </Pressable>
           )}
         </View>
@@ -99,12 +101,12 @@ export function CollectionGridCard({ entry, onPress, onLongPress, onPrimaryActio
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     ...UI_STYLES.card,
     flex: 1,
     overflow: "hidden",
-    shadowColor: "#000",
+    shadowColor: colors.shadow,
     shadowOpacity: 0,
     shadowRadius: 5,
     shadowOffset: { width: 0, height: 2 },
@@ -118,8 +120,8 @@ const styles = StyleSheet.create({
 
   imageOverlayRow: { flexDirection: "row", alignItems: "center", padding: 8 },
   statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  statusBadgeText: { ...UI_STYLES.caption, fontWeight: "800", color: "#fff", letterSpacing: 0.3 },
-  menuBtn: { ...UI_STYLES.iconButton, backgroundColor: "rgba(0,0,0,0.35)" },
+  statusBadgeText: { ...UI_STYLES.caption, fontWeight: "800", color: colors.onPrimary, letterSpacing: 0.3 },
+  menuBtn: { ...UI_STYLES.iconButton, backgroundColor: media.soft },
 
   body: { padding: 12, gap: 4 },
   name: { ...UI_STYLES.body, fontWeight: "700", color: COLORS.onBackground },
@@ -132,4 +134,4 @@ const styles = StyleSheet.create({
 
   primaryBtn: { ...UI_STYLES.button, marginTop: 8, backgroundColor: COLORS.primary + "12" },
   primaryBtnText: { ...UI_STYLES.caption, fontWeight: "700", color: COLORS.primary },
-});
+}));

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, ScrollViewInstance, StyleSheet, Text, TouchableOpacity, View, ViewInstance, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, ScrollViewInstance, Text, TouchableOpacity, View, ViewInstance, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
@@ -8,13 +8,14 @@ import * as ImagePicker from 'expo-image-picker';
 import ScreenHeader from '@/src/ui/ScreenHeader';
 import ScreenState from '@/src/ui/ScreenState';
 import PrimaryButton from '@/src/ui/PrimaryButton';
-import { colors, isLarge, space, type } from '@/src/ui/theme';
+import { colors, isLarge, space, type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 import matchService from '../services/matchService';
 import MatchShareCard from './MatchShareCard';
 import { CARD_HEIGHT, CARD_WIDTH, CardOptions, CardPhoto, DEFAULT_CARD_OPTIONS, INITIAL_CROP, PhotoCrop, ShareCardData, cardDisplay } from './model';
 import { shareSingleCard } from './shareSingleCard';
 
 export default function MatchShareScreen() {
+  useThemeScheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, i18n } = useTranslation('matches');
   const router = useRouter(); const insets = useSafeAreaInsets(); const { width, fontScale } = useWindowDimensions();
@@ -159,7 +160,7 @@ export default function MatchShareScreen() {
     </Modal>
   </SafeAreaView>;
 }
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background }, scroll: { padding: space.lg, gap: space.md }, flex: { flex: 1 },
   previewGroup: { alignItems: 'center' }, link: { minHeight: 44, justifyContent: 'center', padding: 8 }, green: { color: colors.primary },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, column: { flexDirection: 'column' },
@@ -168,4 +169,4 @@ const s = StyleSheet.create({
   backgrounds: { gap: 8 }, photoControls: { gap: 12, padding: 12, borderRadius: 12, backgroundColor: colors.pendingSoft },
   cropRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, cropButton: { minHeight: 44, minWidth: 44, padding: 10, borderRadius: 8, backgroundColor: colors.card, justifyContent: 'center' },
   actions: { padding: 16, borderTopWidth: 1, borderTopColor: colors.line }, error: { ...type.body, color: colors.danger },
-});
+}));

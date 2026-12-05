@@ -98,7 +98,7 @@ export const AppState = { currentState: 'active', addEventListener: () => ({ rem
 export const Modal = (p: any) => {
   if (!p.visible) return null;
   const root = document.getElementById('modal-root');
-  const node = <div data-modal="1" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: p.transparent ? 'transparent' : '#FBFBF8', zIndex: 50 }}>{p.children}</div>;
+  const node = <div data-modal="1" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: p.transparent ? 'transparent' : (window as any).__scheme === 'dark' ? '#111215' : '#F3F3F0', zIndex: 50 }}>{p.children}</div>;
   return root ? createPortal(node, root) : node;
 };
 const element = (c: any) => typeof c === 'function' ? React.createElement(c) : c;
@@ -116,7 +116,8 @@ export const Keyboard = { dismiss() { }, addListener: () => ({ remove() { } }) }
 export const useWindowDimensions = () => ({ width: 402, height: 874, scale: 3, fontScale: W.__fontScale || 1 });
 export const Dimensions = { get: () => ({ width: 402, height: 874, scale: 3, fontScale: W.__fontScale || 1 }), addEventListener: () => ({ remove() { } }) };
 export const PixelRatio = { get: () => 3, getFontScale: () => W.__fontScale || 1, roundToNearestPixel: (n: number) => n };
-export const useColorScheme = () => 'light';
+export const useColorScheme = () => (window as any).__scheme || 'light';
+export const Appearance = { getColorScheme: () => (window as any).__scheme || 'light', setColorScheme() { }, addChangeListener: () => ({ remove() { } }) };
 export const Alert = { alert() { } }, Linking = { openURL: async (url: string) => { const w = window as any; w.__external = [...(w.__external || []), url]; } }, BackHandler = { addEventListener: () => ({ remove() { } }) };
 export const AccessibilityInfo = { announceForAccessibility() { }, isScreenReaderEnabled: async () => false };
 export const LayoutAnimation = { configureNext() { }, Presets: {} };

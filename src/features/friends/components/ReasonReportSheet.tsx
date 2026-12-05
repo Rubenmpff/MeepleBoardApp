@@ -1,8 +1,8 @@
 /** A report: one reason from a short list and an optional detail. Whoever is reported never sees who reported. */
 import { useState } from "react";
-import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
 import Sheet from "@/src/ui/Sheet";
-import { colors, radius, space, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
 export type ReasonReportSheetProps<R extends string> = {
   visible: boolean; title: string; reasons: R[]; label: (reason: R) => string; detailLabel: string; note: string;
@@ -10,6 +10,7 @@ export type ReasonReportSheetProps<R extends string> = {
 };
 
 export default function ReasonReportSheet<R extends string>({ visible, title, reasons, label, detailLabel, note, cancelLabel, sendLabel, onClose, onSend }: ReasonReportSheetProps<R>) {
+  useThemeScheme();
   const [reason, setReason] = useState<R | null>(null);
   const [detail, setDetail] = useState("");
   const [sending, setSending] = useState(false);
@@ -34,10 +35,10 @@ export default function ReasonReportSheet<R extends string>({ visible, title, re
   </Sheet>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   option: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: touch + 4, borderBottomWidth: 1, borderBottomColor: colors.hair },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.empty, alignItems: "center", justifyContent: "center" },
   radioOn: { borderColor: colors.primary },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
   input: { minHeight: 64, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.background, padding: space.md, marginTop: space.sm, ...type.body },
-});
+}));

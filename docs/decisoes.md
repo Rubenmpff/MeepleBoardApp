@@ -7,7 +7,7 @@ Decisões aprovadas, por tema, com a data. Os documentos antigos de onde vêm es
 A **direção C evoluída «Peças em Jogo»** é a referência visual única; não haverá novas propostas completas. As direções anteriores (A, B, D, «Clube Meeple» da autenticação e do Início, direções das estatísticas, revisão de clareza como composição) ficam ultrapassadas como desenho; as decisões de comportamento que trouxeram mantêm-se.
 
 - Protótipo navegável, claro e escuro, com a consolidação: https://claude.ai/artifact/HQQEkDX2JtXwmaz7izFTqm. Direção D: https://claude.ai/artifact/9PnP18Ghhha17a3K2HMrPn. A, B e C: https://claude.ai/artifact/28VTFVdnAqq5MSS9MfT89s.
-- Fontes Bricolage Grotesque e Figtree. Cor de ação e de «tu»: tijolo `#C8461A`.
+- Fontes Bricolage Grotesque e Figtree. Cor de ação e de «tu»: tijolo `#C8461A`. No tema claro a app usa `#B53E16` e o azul de informação `#2A64C2` (em vez de `#2F6FD6`): os do protótipo ficam abaixo de 4,5:1 como texto sobre o fundo `#F3F3F0` (4,35 e 4,33). O escuro usa os valores do protótipo.
 - Cores por pessoa (claro · escuro): Azul `#2F6FD6` · `#6FA3FF`, Verde `#24774F` · `#4CC68B`, Ameixa `#8A4FB0` · `#C79BF0`, Rosa `#B23A6E` · `#F08AB8`, Petróleo `#0F7286` · `#4FC3D6`, Oliva `#5F6E14` · `#B6C76A`. Escolha pelo ID, sem base de dados; num ecrã, se duas pessoas coincidirem, a segunda por ordem de ID passa à cor livre seguinte. Iniciais com contraste de pelo menos 4,8:1 (claro) e 7:1 (escuro). Com daltonismo há pares próximos, por isso a cor nunca é o único sinal.
 
 | # | Decisão |

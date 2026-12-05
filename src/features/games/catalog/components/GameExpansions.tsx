@@ -2,16 +2,17 @@
  * Expansions of this game in the MeepleBoard catalogue, each with your library state («Tenho», «Quero», «Já joguei»)
  * and a way to its own page. Only shown when the catalogue knows at least one expansion.
  */
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Card, Glyph, Row, Section } from "@/src/ui/components";
-import { colors, radius, type } from "@/src/ui/theme";
+import { colors, radius, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
 import { Game } from "../types/Game";
 
 type Props = { expansions: Game[]; statusOf: (gameId: string) => GameLibraryStatus | undefined; onOpen: (gameId: string) => void };
 
 export default function GameExpansions({ expansions, statusOf, onOpen }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const { t: libraryT } = useTranslation("library");
   if (!expansions.length) return null;
@@ -36,10 +37,10 @@ export default function GameExpansions({ expansions, statusOf, onOpen }: Props) 
   </Section>;
 }
 
-const styles = StyleSheet.create({
-  thumb: { width: 40, height: 40, borderRadius: radius.control - 2, backgroundColor: "#EEE6F8", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+const styles = themedStyles(() => ({
+  thumb: { width: 40, height: 40, borderRadius: radius.control - 2, backgroundColor: colors.track, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   image: { width: "100%", height: "100%" },
   badge: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", marginTop: 2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: colors.primarySoft },
   badgeOther: { backgroundColor: colors.track },
   badgeText: { ...type.micro, fontWeight: "700", color: colors.primary },
-});
+}));

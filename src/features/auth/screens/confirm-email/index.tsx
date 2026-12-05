@@ -1,3 +1,4 @@
+import { useThemeScheme } from "@/src/ui/theme";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Glyph } from "@/src/ui/components";
@@ -28,6 +29,7 @@ function getSingleParam(
 const COLORS = { ...AUTH, textMuted: AUTH.muted, onBackground: AUTH.text, border: AUTH.border, onPrimary: AUTH.onPrimary, success: AUTH.primary };
 
 export default function ConfirmEmailScreen() {
+  useThemeScheme();
   const router = useRouter();
   const { t } = useTranslation("auth");
 

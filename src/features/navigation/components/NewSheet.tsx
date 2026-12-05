@@ -1,13 +1,14 @@
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import Sheet from "@/src/ui/Sheet";
 import { Card, Glyph, Icon, Row } from "@/src/ui/components";
-import { colors } from "@/src/ui/theme";
+import { colors, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 
 // The ＋ tab: every way of starting something new, recording a match first.
 export default function NewSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  useThemeScheme();
   const { t } = useTranslation("navigation");
   const router = useRouter();
   const items: { key: string; icon: Icon; route: string; params?: Record<string, string>; primary?: boolean }[] = [
@@ -25,7 +26,7 @@ export default function NewSheet({ visible, onClose }: { visible: boolean; onClo
   </Sheet>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   icon: { width: 44, height: 44, borderRadius: 10, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
   primary: { backgroundColor: colors.primary },
-});
+}));

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -9,7 +9,7 @@ import { ROUTES } from "@/src/constants/routes";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenScroll from "@/src/ui/Screen";
 import { Avatar, Button, Card, Glyph, Hero, Row, Section } from "@/src/ui/components";
-import { colors, space, strong, type } from "@/src/ui/theme";
+import { colors, personTints, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import useStatistics from "@/src/features/statistics/hooks/useStatistics";
 import { localISO, periodQuery } from "@/src/features/statistics/utils/period";
 import { useFriends } from "@/src/features/friends/hooks/useFriends";
@@ -19,6 +19,7 @@ import resourceService from "@/src/features/games/resources/services/resourceSer
 
 // Perfil: who I am, my year, my friends (with requests) and my account (settings, pending ratings, about and credits).
 export default function ProfileHomeScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("navigation");
   const router = useRouter();
   const user = useSelector((state: RootState) => state.auth.user);
@@ -35,13 +36,14 @@ export default function ProfileHomeScreen() {
   useFocusEffect(useCallback(() => { loadRequests(); }, [loadRequests]));
   const n = (v: number) => new Intl.NumberFormat(i18n.language).format(v);
   const top = [...friends].sort((a, b) => b.sharedMatchesCount - a.sharedMatchesCount).slice(0, 3);
+  const tint = personTints(friends.map(f => f.id), user?.id);
   const name = user?.userName ?? "";
   return <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
     <ScreenScroll>
       <View>
         <ScreenHeader mode="root" title={t("me.title")} />
         <View style={styles.identity}>
-          <Avatar name={name} size={64} />
+          <Avatar name={name} size={64} tint={tint(user?.id)} />
           <View style={styles.flex}><Text style={type.title}>{name}</Text>{!!user?.email && <Text style={type.caption}>{user.email}</Text>}</View>
         </View>
       </View>
@@ -60,7 +62,7 @@ export default function ProfileHomeScreen() {
           {!!requests && <Row first inset={68} strongTitle title={t("me.requests", { count: requests })} subtitle={t("me.requestsHint")}
             lead={<View style={[styles.round, styles.gold]}><Glyph name="account-plus-outline" size={20} color={colors.pendingIcon} /></View>} onPress={() => router.push(ROUTES.FRIEND_REQUESTS as never)} />}
           {top.map((f, i) => <Row key={f.id} first={!requests && i === 0} inset={68} strongTitle title={f.userName} subtitle={t("me.sharedMatches", { count: f.sharedMatchesCount })}
-            lead={<Avatar name={f.userName} />} onPress={() => router.push({ pathname: ROUTES.USER_PROFILE, params: { id: f.id } } as never)} />)}
+            lead={<Avatar name={f.userName} tint={tint(f.id)} />} onPress={() => router.push({ pathname: ROUTES.USER_PROFILE, params: { id: f.id } } as never)} />)}
           {friends.length === 0 && !friendsError && <Text style={[type.body, styles.message]}>{t("me.noFriends")}</Text>}
           {!!friendsError && <Row first title={t("me.loadError")} subtitle={t("me.retry")} end="none" onPress={() => refetch(true)} />}
           <Row first={!requests && top.length === 0 && !friendsError && friends.length > 0} title={t("me.allFriends")} tone="link" onPress={() => router.push(ROUTES.FRIENDS as never)} />
@@ -79,7 +81,7 @@ export default function ProfileHomeScreen() {
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   identity: { flexDirection: "row", alignItems: "center", gap: space.lg, marginTop: space.sm },
@@ -89,4 +91,4 @@ const styles = StyleSheet.create({
   round: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   gold: { backgroundColor: colors.pendingSoft },
   message: { padding: space.lg, color: colors.muted },
-});
+}));

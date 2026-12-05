@@ -1,14 +1,7 @@
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import React, { memo, useCallback, useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Image,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ActivityIndicator, Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Toast from "react-native-toast-message";
 
@@ -26,6 +19,7 @@ type Props = {
 
 export const ExpansionSelector = memo(
   ({ baseGameId, selectedExpansions, onChange, appearance = "default" }: Props) => {
+    useThemeScheme();
     const { t } = useTranslation("games");
     const [expansions, setExpansions] = useState<Game[]>([]);
     const [loading, setLoading] = useState(false);
@@ -161,7 +155,7 @@ export const ExpansionSelector = memo(
 
 ExpansionSelector.displayName = "ExpansionSelector";
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { marginTop: 16 },
   label: {
     fontWeight: "600",
@@ -197,4 +191,4 @@ const styles = StyleSheet.create({
     marginTop: 8,
     textAlign: "center",
   },
-});
+}));

@@ -1,16 +1,8 @@
+import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import DialogSurface from "@/src/ui/DialogSurface";
 import React, { useCallback, useMemo, useState } from "react";
-import {
-  Alert,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  ActivityIndicator,
-} from "react-native";
+import { Alert, Modal, Pressable, Text, TextInput, View, ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
 import Toast from "react-native-toast-message";
 
@@ -40,6 +32,7 @@ const STATUS_OPTIONS: { value: GameLibraryStatus; label: string; icon: string }[
 ];
 
 export default function ManageLibraryEntryModal({ visible, onClose, game, entry: entryProp }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("library");
   const { removeGame, updateGame, loading } = useLibraryActions();
   const library = useSelector((state: RootState) => state.library.items);
@@ -180,7 +173,7 @@ export default function ManageLibraryEntryModal({ visible, onClose, game, entry:
               disabled={saving}
             >
               {saving
-                ? <ActivityIndicator color="#fff" size="small" />
+                ? <ActivityIndicator color={colors.onPrimary} size="small" />
                 : <Text style={styles.buttonText}>{t("ui.save")}
                 </Text>}
             </Pressable>
@@ -207,10 +200,10 @@ export default function ManageLibraryEntryModal({ visible, onClose, game, entry:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   title: { ...UI_STYLES.section, textAlign: "center", marginBottom: 16 },
 
-  sectionLabel: { ...UI_STYLES.body, fontWeight: "700", color: "#555", marginBottom: 8 },
+  sectionLabel: { ...UI_STYLES.body, fontWeight: "700", color: colors.muted, marginBottom: 8 },
 
   statusRow: { flexDirection: "row", gap: 6, marginBottom: 16 },
   statusPill: {
@@ -219,8 +212,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 10,
     borderWidth: 1.5,
-    borderColor: "#e0e0e0",
-    backgroundColor: "#fafafa",
+    borderColor: colors.line,
+    backgroundColor: colors.tint,
     gap: 2,
   },
   statusPillActive: { borderColor: COLORS.primary, backgroundColor: COLORS.primary + "14" },
@@ -233,7 +226,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", justifyContent: "space-between", width: "100%", gap: 10, marginTop: 8 },
   button: { ...UI_STYLES.button, flexGrow: 1 },
   close: { backgroundColor: COLORS.primary },
-  remove: { backgroundColor: "#CC0000" },
+  remove: { backgroundColor: colors.danger },
   save: { backgroundColor: COLORS.success, width: "100%", flexGrow: 0 },
-  buttonText: { ...UI_STYLES.body, color: "#FFFFFF", fontWeight: "700" },
-});
+  buttonText: { ...UI_STYLES.body, color: colors.onPrimary, fontWeight: "700" },
+}));

@@ -1,3 +1,4 @@
+import { useThemeScheme } from "@/src/ui/theme";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, ImageStyle, StyleProp, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -15,6 +16,7 @@ export function journalPhotoSource(uri: string, base: string, token: string) {
 
 /** Journal media is fetched only from the authenticated API, never a public storage URL. */
 export default function JournalPhoto({ uri, style }: { uri: string; style?: StyleProp<ImageStyle> }) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   const [source, setSource] = useState<{ uri: string; headers: Record<string, string>; cache: "reload" }>();
   const [unavailable, setUnavailable] = useState(false);

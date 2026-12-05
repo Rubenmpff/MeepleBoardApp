@@ -1,7 +1,8 @@
+import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 import { Glyph } from "@/src/ui/components";
 import React, { useCallback, useEffect, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 import { UI_STYLES } from "@/src/styles/uiStyles";
@@ -12,6 +13,7 @@ import { acceptFriendRequest, cancelFriendRequest, getIncomingRequests, getOutgo
 import { avatarColors } from "../utils/avatarPalette";
 
 export default function FriendRequestsScreen() {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   const [incoming, setIncoming] = useState<IncomingFriendRequest[]>([]);
   const [outgoing, setOutgoing] = useState<OutgoingFriendRequest[]>([]);
@@ -49,7 +51,7 @@ export default function FriendRequestsScreen() {
         <SectionTitle title={t("text.received")} count={incoming.length} />
         {incoming.map((item) => (
           <View key={item.requestId} style={styles.card}>
-            <Avatar name={item.fromUserName} />
+            <Avatar name={item.fromUserName} userId={item.fromUserId} />
             <View style={styles.info}>
               <Text style={styles.name}>{item.fromUserName}</Text>
               <Text style={styles.meta}>{t("text.sentYouARequest")}</Text>
@@ -69,7 +71,7 @@ export default function FriendRequestsScreen() {
         <SectionTitle title={t("text.sent")} count={outgoing.length} />
         {outgoing.map((item) => (
           <View key={item.requestId} style={styles.card}>
-            <Avatar name={item.toUserName} />
+            <Avatar name={item.toUserName} userId={item.toUserId} />
             <View style={styles.info}>
               <Text style={styles.name}>{item.toUserName}</Text>
               <View style={styles.pendingPill}><Text style={styles.pendingPillText}>{t("text.pending")}</Text></View>
@@ -85,26 +87,29 @@ export default function FriendRequestsScreen() {
   );
 }
 
-function Avatar({ name }: { name: string }) {
-  const colors = avatarColors(name);
+function Avatar({ name, userId }: { name: string; userId: string }) {
+  useThemeScheme();
+  const colors = avatarColors(userId);
   return <View style={[styles.avatar, { backgroundColor: colors.bg }]}><Text style={[styles.avatarText, { color: colors.fg }]}>{name.charAt(0).toUpperCase()}</Text></View>;
 }
 function SectionTitle({ title, count }: { title: string; count: number }) {
+  useThemeScheme();
   return <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>{title}</Text><View style={styles.badge}><Text style={styles.badgeText}>{count}</Text></View></View>;
 }
 function Empty({ text }: { text: string }) {
+  useThemeScheme();
   return <View style={styles.empty}><Glyph name="check-circle-outline" size={22} color={COLORS.textMuted} /><Text style={styles.emptyText}>{text}</Text></View>;
 }
 
 const cardShadow = {
-  shadowColor: "#0B1220",
+  shadowColor: colors.shadow,
   shadowOffset: { width: 0, height: 4 },
   shadowOpacity: 0.06,
   shadowRadius: 12,
   elevation: 2,
 };
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: COLORS.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.background },
   content: { padding: 16, paddingBottom: 40 },
@@ -136,7 +141,7 @@ const styles = StyleSheet.create({
     ...UI_STYLES.control, backgroundColor: COLORS.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, marginRight: 8
   },
   primaryText: {
-    ...UI_STYLES.caption, color: "#fff", fontWeight: "800", fontSize: 13
+    ...UI_STYLES.caption, color: colors.onPrimary, fontWeight: "800", fontSize: 13
   },
   secondary: {
     ...UI_STYLES.control, backgroundColor: COLORS.surface, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10
@@ -153,4 +158,4 @@ const styles = StyleSheet.create({
   },
   empty: { flexDirection: "row", alignItems: "center", padding: 15, marginBottom: 16, borderRadius: 15, backgroundColor: COLORS.surface },
   emptyText: { marginLeft: 8, color: COLORS.textMuted },
-});
+}));

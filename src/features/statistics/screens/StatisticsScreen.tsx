@@ -1,6 +1,6 @@
 import {useStatisticsWorkspace} from '../components/Workspace';
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -14,9 +14,10 @@ import { localISO, periodQuery } from "../utils/period";
 import { formatDuration, formatPeriodLabel } from "../utils/presentation";
 import ScreenScroll from "@/src/ui/Screen";
 import { Button, Card, Disclosure, EmptyState, Glyph, Hero, CoverageNotice, ProportionBar, RankBar, ResultsTrio, Row, Section } from "@/src/ui/components";
-import { colors, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
 export default function StatisticsScreen() {
+ useThemeScheme();
  const { t, i18n } = useTranslation("statistics");
  const workspace = useStatisticsWorkspace();
  const router = useRouter();
@@ -120,7 +121,7 @@ export default function StatisticsScreen() {
  </SafeAreaView>;
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
  screen: { flex: 1, backgroundColor: colors.background },
  flex: { flex: 1, minWidth: 0 },
  numeric: { fontVariant: ["tabular-nums"] },
@@ -134,4 +135,4 @@ const s = StyleSheet.create({
  inCard: { marginHorizontal: space.lg, marginBottom: space.lg },
  cover: { width: 44, height: 44, borderRadius: 10 },
  link: { minHeight: touch, justifyContent: "center", alignSelf: "flex-start" },
-});
+}));

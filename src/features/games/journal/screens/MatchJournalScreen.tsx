@@ -16,9 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  KeyboardAvoidingView, LayoutChangeEvent, Platform, View, Text, StyleSheet, ScrollView, ScrollViewInstance, ActivityIndicator, Alert, TextInput, TextInputInstance, TouchableOpacity,
-} from "react-native";
+import { KeyboardAvoidingView, LayoutChangeEvent, Platform, View, Text, ScrollView, ScrollViewInstance, ActivityIndicator, Alert, TextInput, TextInputInstance, TouchableOpacity } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { useSelector } from "react-redux";
@@ -30,11 +28,12 @@ import RatingControl from "@/src/features/games/matches/components/RatingControl
 import Sheet from "@/src/ui/Sheet";
 import experienceService from "@/src/features/games/experiences/services/experienceService";
 import { Publication } from "@/src/features/games/experiences/types/Experience";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, touch, type, themedStyles, media, useThemeScheme } from "@/src/ui/theme";
 import { RootState } from "@/src/store/store";
 import { ROUTES } from "@/src/constants/routes";
 
 export default function MatchJournalScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const { id, focus } = useLocalSearchParams<{ id: string; focus?: string }>();
   const router = useRouter();
@@ -211,7 +210,7 @@ export default function MatchJournalScreen() {
           {myPhotos.map((url, pi) => <View key={pi} style={styles.photoThumbWrap}>
             <JournalPhoto uri={url} style={styles.photoThumb} />
             <TouchableOpacity style={styles.photoRemoveBtn} accessibilityRole="button" accessibilityLabel={t("photos.remove")} onPress={() => handleRemovePhoto(url)}>
-              <Glyph name="close" size={14} color="#fff" />
+              <Glyph name="close" size={14} color={media.on} />
             </TouchableOpacity>
           </View>)}
           {myPhotoCount < MAX_PHOTOS && <TouchableOpacity style={styles.photoAddBtn} accessibilityRole="button" accessibilityLabel={t("photos.add")}
@@ -252,7 +251,7 @@ export default function MatchJournalScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   header: { paddingHorizontal: space.lg },
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: space.lg, paddingBottom: 40, gap: space.lg },
@@ -269,11 +268,11 @@ const styles = StyleSheet.create({
   tagChipText: { ...type.micro, color: colors.primary, fontWeight: "600" },
   photoThumb: { width: 96, height: 96, borderRadius: 12, backgroundColor: colors.line },
   photoThumbWrap: { position: "relative", marginRight: 12 },
-  photoRemoveBtn: { position: "absolute", top: 0, right: 0, width: touch, height: touch, borderRadius: touch / 2, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.75)" },
+  photoRemoveBtn: { position: "absolute", top: 0, right: 0, width: touch, height: touch, borderRadius: touch / 2, alignItems: "center", justifyContent: "center", backgroundColor: media.strong },
   photoHead: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
   // Grows with large text instead of squeezing the label.
   photoAddBtn: { minWidth: 96, minHeight: 96, paddingHorizontal: space.sm, borderRadius: 12, borderWidth: 1, borderColor: colors.primary, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
   photoAddText: { ...type.caption, color: colors.primary, fontWeight: "700", marginTop: 4, textAlign: "center" },
   footer: { padding: space.lg, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.background },
   confirm: { gap: space.md, paddingVertical: space.sm },
-});
+}));

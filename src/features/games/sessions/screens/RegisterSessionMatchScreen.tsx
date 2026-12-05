@@ -1,3 +1,4 @@
+import { useThemeScheme } from "@/src/ui/theme";
 import { useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
@@ -9,6 +10,7 @@ import { RootState } from "@/src/store/store";
 
 // ?gameId= is the session's planned game: chosen at first, changeable. The match stays in the session whatever game it is.
 export default function RegisterSessionMatchScreen() {
+  useThemeScheme();
   const { sessionId, gameId } = useLocalSearchParams<{ sessionId: string; gameId?: string }>();
   const user = useSelector((state: RootState) => state.auth.user);
   const router = useRouter();

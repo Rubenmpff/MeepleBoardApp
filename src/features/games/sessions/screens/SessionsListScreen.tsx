@@ -9,6 +9,7 @@
  * Pesquisa por nome ou local e filtro «Jogo previsto» (inclui «Por definir»); as contagens seguem-nos.
  * Separador, pesquisa e filtro ficam guardados por conta enquanto a app está aberta.
  */
+import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { SESSION_STATUS_COLORS } from "@/src/styles/statusColors";
 import { useTranslation } from "react-i18next";
 import ScreenLayout, { EmbeddedScreen } from "@/src/ui/ScreenLayout";
@@ -19,7 +20,7 @@ import { recall, useAccountId, useRemember } from "@/src/shared/hooks/useAccount
 import { formatDateTime } from "@/src/ui/format";
 import ScreenState from "@/src/ui/ScreenState";
 import { useCallback, useContext, useMemo, useState } from "react";
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, RefreshControl } from "react-native";
+import { View, Text, FlatList, TouchableOpacity, RefreshControl } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import sessionService from "@/src/features/games/sessions/services/sessionService";
@@ -33,6 +34,7 @@ type TabKey = "Active" | "Upcoming" | "Closed" | "Invites";
 // Invitations first: they are the ones waiting for an answer.
 const TABS: TabKey[] = ["Invites", "Active", "Upcoming", "Closed"];
 export default function SessionsListScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const embedded = useContext(EmbeddedScreen);
   const router = useRouter();
@@ -164,7 +166,7 @@ export default function SessionsListScreen() {
   );
 }
 /* ── Styles ── */
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   headerRow: { paddingHorizontal: 16, paddingTop: 4, gap: 12 },
   list: { padding: 16, paddingTop: 8, paddingBottom: 32, gap: 8 },
   card: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 14, padding: 16, gap: 4 },
@@ -178,5 +180,5 @@ const styles = StyleSheet.create({
   deadlineText: { fontSize: 13, lineHeight: 18, color: COLORS.secondary, fontWeight: "600" },
   cardFooter: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12, marginTop: 6 },
   cardMetaText: { fontSize: 13, lineHeight: 18, color: COLORS.textMuted },
-  pendingBadge: { fontSize: 12, lineHeight: 18, fontWeight: "600", color: COLORS.secondary, backgroundColor: "#FFF7DE", paddingHorizontal: 9, paddingVertical: 1, borderRadius: 999, overflow: "hidden" },
-});
+  pendingBadge: { fontSize: 12, lineHeight: 18, fontWeight: "600", color: COLORS.secondary, backgroundColor: colors.pendingSoft, paddingHorizontal: 9, paddingVertical: 1, borderRadius: 999, overflow: "hidden" },
+}));

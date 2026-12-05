@@ -1,4 +1,5 @@
-import { Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { Linking, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import AuthLayout from "../../components/AuthLayout";
@@ -15,6 +16,7 @@ const DOCUMENTS = [
 const APP_THEME = { colors: AUTH_COLORS, space: { xs: 4, lg: 16 } };
 
 export default function Welcome() {
+  useThemeScheme();
   const router = useRouter();
   const { t } = useTranslation("auth");
   return (
@@ -36,10 +38,10 @@ export default function Welcome() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   subtitle: { fontSize: 16, lineHeight: 24, color: APP_THEME.colors.muted, textAlign: "left" },
   documents: { borderTopWidth: 1, borderTopColor: APP_THEME.colors.border, paddingTop: 12, gap: APP_THEME.space.xs },
   documentLinks: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 0 },
   documentLink: { minHeight: 44, justifyContent: "center", maxWidth: "100%", paddingVertical: 8 },
   link: { fontSize: 16, lineHeight: 24, color: APP_THEME.colors.primary, fontWeight: "600" },
-});
+}));

@@ -3,11 +3,11 @@
  * Your rating stays the average of the ratings you gave your matches in their journals (never a rating
  * of the game itself), with a way into the journal. Nothing here changes how anything is calculated.
  */
-import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import ScreenState from "@/src/ui/ScreenState";
 import { Card, Glyph, Row, Section } from "@/src/ui/components";
-import { colors, isLarge, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, isLarge, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDate, formatDuration, formatRating } from "@/src/ui/format";
 import { matchResultText } from "../../sessions/utils/matchResultKey";
 import { MatchDto } from "../../matches/types/MatchForm";
@@ -57,6 +57,7 @@ export function myResult(match: MatchDto, userId?: string): { win: boolean; plac
 }
 
 export default function GameExperience(p: Props) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const { width, fontScale } = useWindowDimensions();
   const large = isLarge(width, fontScale);
@@ -167,7 +168,7 @@ export default function GameExperience(p: Props) {
   </Section>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1, minWidth: 0 },
   center: { textAlign: "center" },
   top: { marginTop: 2 },
@@ -189,4 +190,4 @@ const styles = StyleSheet.create({
   badgeWin: { backgroundColor: colors.primarySoft },
   badgeOther: { backgroundColor: colors.track },
   badgeText: { fontSize: 12, fontWeight: "700" },
-});
+}));

@@ -1,3 +1,4 @@
+import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -26,6 +27,7 @@ type Props = {
 };
 
 export const GameSelector = ({ onSelect, appearance = "default" }: Props) => {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const [query, setQuery] = useState("");
   const [notFound, setNotFound] = useState(false);
@@ -183,7 +185,7 @@ export const GameSelector = ({ onSelect, appearance = "default" }: Props) => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { marginBottom: 10 },
   input: {
     padding: 10,
@@ -198,7 +200,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     borderRadius: 10,
     backgroundColor: COLORS.surface,
-    shadowColor: "#000000",
+    shadowColor: colors.shadow,
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 1 },
     shadowRadius: 3,
@@ -235,4 +237,4 @@ const styles = StyleSheet.create({
     marginTop: 10,
     textAlign: "center",
   },
-});
+}));

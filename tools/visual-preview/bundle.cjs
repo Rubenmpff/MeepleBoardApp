@@ -27,6 +27,8 @@ const mocks = {
   'expo-constants': 'mocks.tsx#constants',
   'lottie-react-native': 'mocks.tsx#lottie',
   'expo-status-bar': 'mocks.tsx#statusBar',
+  'expo-crypto': 'mocks.tsx#expoCrypto',
+  'expo-system-ui': 'mocks.tsx#empty',
   'expo-notifications': 'mocks.tsx#notifications',
   'expo-localization': 'mocks.tsx#localization',
   'expo-linking': 'mocks.tsx#linking',

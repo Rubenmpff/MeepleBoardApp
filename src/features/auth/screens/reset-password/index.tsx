@@ -1,3 +1,4 @@
+import { useThemeScheme } from "@/src/ui/theme";
 import { useState } from "react";
 import { Glyph } from "@/src/ui/components";
 import { Text, TouchableOpacity } from "react-native";
@@ -15,6 +16,7 @@ import { useResetPassword } from "../../hooks/useResetPassword";
 const COLORS = { ...AUTH, textMuted: AUTH.muted, onBackground: AUTH.text, border: AUTH.border, onPrimary: AUTH.onPrimary, success: AUTH.primary };
 
 export default function ResetPasswordScreen() {
+  useThemeScheme();
   const router = useRouter();
   const { t } = useTranslation("auth");
 

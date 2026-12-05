@@ -1,9 +1,10 @@
+import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { translatedRelativeDate } from "../utils/translatedRelativeDate";
 import { Glyph } from "@/src/ui/components";
 import { useTranslation } from "react-i18next";
 // src/features/library/components/CollectionHighlight.tsx
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
 import { UI_STYLES } from "@/src/styles/clubTheme";
 import { CollectionEntry } from "../utils/collectionHelpers";
@@ -39,6 +40,7 @@ function pickHighlight(entries: CollectionEntry[]): CollectionEntry | null {
 }
 
 export function CollectionHighlight({ entries, onViewGame, onRegisterMatch }: Props) {
+  useThemeScheme();
   const { t: uiT } = useTranslation("library");
   const [dismissedGameId, setDismissedGameId] = React.useState<string | null>(null);
 
@@ -78,7 +80,7 @@ export function CollectionHighlight({ entries, onViewGame, onRegisterMatch }: Pr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     backgroundColor: COLORS.primary + "0D",
     borderRadius: 20,
@@ -94,5 +96,5 @@ const styles = StyleSheet.create({
   secondaryBtn: { ...UI_STYLES.button, backgroundColor: COLORS.surface },
   secondaryText: { ...UI_STYLES.caption, fontWeight: "700", color: COLORS.onBackground },
   primaryBtn: { ...UI_STYLES.button, backgroundColor: COLORS.primary },
-  primaryText: { ...UI_STYLES.caption, fontWeight: "700", color: "#fff" },
-});
+  primaryText: { ...UI_STYLES.caption, fontWeight: "700", color: colors.onPrimary },
+}));

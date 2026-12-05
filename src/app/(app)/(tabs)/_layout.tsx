@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import NewSheet from "@/src/features/navigation/components/NewSheet";
-import { colors, isLarge, touch } from "@/src/ui/theme";
+import { colors, isLarge, touch, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
 type Glyph = keyof typeof MaterialCommunityIcons.glyphMap;
 // Five places: what to do now, my games, start something new, play with others, me.
@@ -23,6 +23,7 @@ const owner: Record<string, string> = { "(friends)": "(me)", "(more)": "(me)" };
 export const unstable_settings = { anchor: "(home)" };
 
 export default function MainTabsLayout() {
+  useThemeScheme();
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={props => <MainBottomBar {...props} />}>
       <Tabs.Screen name="(home)" />
@@ -38,6 +39,7 @@ export default function MainTabsLayout() {
 
 type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>["tabBar"]>>[0];
 function MainBottomBar({ state, emitter, navigateToTab }: TabBarProps) {
+  useThemeScheme();
   const { t } = useTranslation("navigation");
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
@@ -66,7 +68,7 @@ function MainBottomBar({ state, emitter, navigateToTab }: TabBarProps) {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   bar: { flexDirection: "row", backgroundColor: colors.background, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 6 },
   item: { flex: 1, minWidth: 0, minHeight: touch + 6, alignItems: "center", justifyContent: "flex-start", gap: 2 },
   iconBox: { height: 34, minWidth: 34, alignItems: "center", justifyContent: "center" },
@@ -74,4 +76,4 @@ const styles = StyleSheet.create({
   label: { fontSize: 11, lineHeight: 13, fontWeight: "500", color: colors.muted, textAlign: "center" },
   labelOn: { color: colors.primary, fontWeight: "600" },
   labelLarge: { fontSize: 13, lineHeight: 16 },
-});
+}));

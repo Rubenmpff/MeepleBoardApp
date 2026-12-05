@@ -1,3 +1,4 @@
+import { useThemeScheme } from "@/src/ui/theme";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -19,6 +20,7 @@ import { GameSession } from "../types/GameSession";
 import { normalizeInviteStatus } from "../types/GameSessionPlayer";
 
 export default function InviteSessionFriendsScreen() {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
   const router = useRouter();

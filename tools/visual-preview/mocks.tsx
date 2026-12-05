@@ -66,6 +66,8 @@ export const linking = { createURL: (p: string) => 'meepleboard://' + p, addEven
 export const device = { isDevice: true, modelName: 'iPhone', osName: 'iOS' };
 export const toast = { __esModule: true, default: Object.assign(() => null, { show: (p: any) => { W.__toasts = [...(W.__toasts || []), p]; }, hide: noop }) };
 export const empty = { __esModule: true, default: {} };
+export const expoCrypto = { CryptoDigestAlgorithm: { SHA256: 'SHA-256' }, CryptoEncoding: { BASE64: 'base64' },
+  digestStringAsync: async (_: string, text: string) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))))) };
 export const uuid = { v4: () => crypto.randomUUID() };
 export const sharing = { isAvailableAsync: async () => true, shareAsync: anoop };
 export const viewShot = { captureRef: async () => '/tmp/x.png', releaseCapture: noop };

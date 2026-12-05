@@ -1,3 +1,4 @@
+import { useThemeScheme } from "@/src/ui/theme";
 import { Text, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -13,6 +14,7 @@ import { useForgotPassword } from "../../hooks/useForgotPassword";
 const COLORS = { ...AUTH, textMuted: AUTH.muted, onBackground: AUTH.text, border: AUTH.border, onPrimary: AUTH.onPrimary, success: AUTH.primary };
 
 export default function ForgotPasswordScreen() {
+  useThemeScheme();
   const router = useRouter();
   const { t } = useTranslation("auth");
 

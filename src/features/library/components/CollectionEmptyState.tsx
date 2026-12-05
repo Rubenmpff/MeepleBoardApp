@@ -1,8 +1,9 @@
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 import { Glyph } from "@/src/ui/components";
 // src/features/library/components/CollectionEmptyState.tsx
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
 import { UI_STYLES } from "@/src/styles/clubTheme";
@@ -54,6 +55,7 @@ const CONTENT: Record<Variant, { icon: string; title: string; subtitle: string; 
 };
 
 export function CollectionEmptyState({ variant, onActionPress }: Props) {
+  useThemeScheme();
   const { t: uiT } = useTranslation("library");
   const content = CONTENT[variant];
 
@@ -71,8 +73,8 @@ export function CollectionEmptyState({ variant, onActionPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { alignItems: "stretch", paddingVertical: 32, paddingHorizontal: 16, gap: 16 },
   title: { ...UI_STYLES.section, textAlign: "center", marginTop: 4 },
   subtitle: { ...UI_STYLES.empty },
-});
+}));

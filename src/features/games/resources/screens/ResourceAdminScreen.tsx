@@ -4,7 +4,7 @@
  * Route: /games/resources/admin[?gameId&gameName] — with a game, only that game's resources.
  */
 import { useCallback, useState } from "react";
-import { Alert, Linking, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Linking, RefreshControl, Text, TextInput, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
@@ -12,7 +12,7 @@ import ScreenState from "@/src/ui/ScreenState";
 import ScreenScroll from "@/src/ui/Screen";
 import Sheet from "@/src/ui/Sheet";
 import { Button, Card, EmptyState, Note, Row, Segmented } from "@/src/ui/components";
-import { colors, radius, space, strong, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDate } from "@/src/ui/format";
 import { ROUTES } from "@/src/constants/routes";
 import { languageName, sourceLine } from "../components/ResourceRow";
@@ -24,6 +24,7 @@ type Tab = ResourceStatus | "Reports";
 const TABS: Tab[] = ["Pending", "Approved", "Rejected", "Reports"];
 
 export default function ResourceAdminScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("games");
   const router = useRouter();
   const { gameId, gameName } = useLocalSearchParams<{ gameId?: string; gameName?: string }>();
@@ -119,11 +120,11 @@ export default function ResourceAdminScreen() {
   </ScreenLayout>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { gap: space.xs },
   url: { color: colors.primary },
   warning: { color: colors.pendingText },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, marginTop: space.sm },
   pad: { paddingHorizontal: space.lg },
   input: { minHeight: 88, borderRadius: radius.control, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, padding: space.md, fontSize: 15, color: colors.text, textAlignVertical: "top" },
-});
+}));

@@ -1,13 +1,14 @@
 import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
-import { StyleSheet, TouchableOpacity } from "react-native";
+import { TouchableOpacity } from "react-native";
 import Sheet from "@/src/ui/Sheet";
 import { Card, Glyph, Row } from "@/src/ui/components";
-import { colors, touch } from "@/src/ui/theme";
+import { colors, touch, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
 // «…» on a person's profile or search result: the common sheet with the risky actions in red text.
 // «Remover amigo» only for friends; «Denunciar» and «Bloquear» for anyone else.
 export function FriendActionsMenu({ onRemove, onReport, onBlock }: { onRemove?: () => void; onReport: () => void; onBlock: () => void }) {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   const { t: tc } = useTranslation("common");
   const [open, setOpen] = useState(false);
@@ -36,6 +37,6 @@ export function FriendActionsMenu({ onRemove, onReport, onBlock }: { onRemove?: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   trigger: { width: touch, height: touch, alignItems: "center", justifyContent: "center" },
-});
+}));

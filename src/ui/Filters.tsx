@@ -9,16 +9,17 @@
  *   NoResults    — what is active, with «Ajustar» and «Limpar filtros».
  */
 import { ReactNode, useEffect, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Sheet from "./Sheet";
 import { Button, Card, Glyph, Row } from "./components";
-import { colors, space, strong, touch, type } from "./theme";
+import { colors, space, strong, touch, type, themedStyles, useThemeScheme } from "./theme";
 
 export type Option<K> = { key: K; label: string };
 
 export function OptionGroup<K extends string | number>({ title, options, selected, onChange, multi = false }:
   { title: string; options: Option<K>[]; selected: K[]; onChange: (next: K[]) => void; multi?: boolean }) {
+  useThemeScheme();
   const toggle = (key: K) => {
     const on = selected.includes(key);
     onChange(multi ? (on ? selected.filter(k => k !== key) : [...selected, key]) : (on ? [] : [key]));
@@ -51,6 +52,7 @@ type SheetProps<T> = {
 };
 
 export function FilterSheet<T>({ visible, value, empty, onApply, onClose, activeCount, resultCount, children }: SheetProps<T>) {
+  useThemeScheme();
   const { t } = useTranslation("common");
   const [draft, setDraft] = useState<T>(value);
   useEffect(() => { if (visible) setDraft(value); }, [visible, value]);
@@ -72,6 +74,7 @@ export function FilterSheet<T>({ visible, value, empty, onApply, onClose, active
 }
 
 export function SortSheet<K extends string>({ visible, options, value, onSelect, onClose }: { visible: boolean; options: Option<K>[]; value: K; onSelect: (key: K) => void; onClose: () => void }) {
+  useThemeScheme();
   const { t } = useTranslation("common");
   return <Sheet visible={visible} title={t("filters.sortTitle")} onClose={onClose} closeLabel={t("filters.cancel")} left={{ label: t("filters.cancel"), onPress: onClose }}>
     <Card>
@@ -84,6 +87,7 @@ export function SortSheet<K extends string>({ visible, options, value, onSelect,
 export type ActiveFilter = { key: string; label: string; onRemove: () => void };
 
 export function ActiveFilters({ items, onClearAll }: { items: ActiveFilter[]; onClearAll: () => void }) {
+  useThemeScheme();
   const { t } = useTranslation("common");
   if (!items.length) return null;
   return <View style={s.active}>
@@ -101,6 +105,7 @@ export function ActiveFilters({ items, onClearAll }: { items: ActiveFilter[]; on
 
 export function ListToolbar({ count, filterCount, onFilters, sortLabel, onSort, end }:
   { count?: string; filterCount: number; onFilters?: () => void; sortLabel?: string; onSort?: () => void; end?: ReactNode }) {
+  useThemeScheme();
   const { t } = useTranslation("common");
   return <View style={s.toolbar}>
     {onFilters && <TouchableOpacity style={s.action} onPress={onFilters} accessibilityRole="button"
@@ -120,6 +125,7 @@ export function ListToolbar({ count, filterCount, onFilters, sortLabel, onSort, 
 }
 
 export function NoResults({ detail, onAdjust, onClear }: { detail?: string; onAdjust?: () => void; onClear: () => void }) {
+  useThemeScheme();
   const { t } = useTranslation("common");
   return <Card padded style={s.empty}>
     <Text style={type.head} accessibilityRole="header">{t("filters.noResultsTitle")}</Text>
@@ -131,7 +137,7 @@ export function NoResults({ detail, onAdjust, onClear }: { detail?: string; onAd
   </Card>;
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   group: { gap: space.sm },
@@ -153,5 +159,5 @@ const s = StyleSheet.create({
   badgeText: { fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.onPrimary },
   empty: { gap: space.sm },
   emptyActions: { flexDirection: "row", gap: space.md, marginTop: space.xs },
-});
+}));
 

@@ -1,6 +1,6 @@
 import { locale } from '@/src/ui/format';
 import {useEffect,useState} from 'react';
-import {Keyboard,Platform,StyleSheet,Text,TouchableOpacity,View,useWindowDimensions} from 'react-native';
+import { Keyboard, Platform, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import {useTranslation} from 'react-i18next';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import GameCover from '@/src/ui/GameCover';
@@ -9,7 +9,7 @@ import {customQuery,inclusiveEnd,localISO,periodQuery,shiftAnchor} from '../util
 import {formatPeriodLabel} from '../utils/presentation';
 import Sheet from '@/src/ui/Sheet';
 import {Card,Glyph,Row,Segmented} from '@/src/ui/components';
-import {colors,isLarge,space,strong,touch,type} from '@/src/ui/theme';
+import {colors,currentScheme,isLarge,space,strong,touch,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 const MODES:Mode[]=['COMPETITIVE','SOLO','COOPERATIVE','UNKNOWN'];
 const currentYear=(query:Query)=>new Intl.DateTimeFormat('en',{year:'numeric',timeZone:query.timeZone}).format(new Date());
 export const isCurrentYear=(period:Period,query:Query)=>period==='year'&&query.start.slice(0,4)===currentYear(query);
@@ -21,6 +21,7 @@ export function useFilterLabels(query:Query,games:GameSummary[]){
 
 // Scope card: period and filters in one object, with the current choices summarised.
 export default function ExploreFilters({query,onChange,games,initialPeriod='year',onPeriodChange,visible,onVisibilityChange}:{query:Query;onChange:(q:Query)=>void;games:GameSummary[];initialPeriod?:Period;onPeriodChange?:(p:Period)=>void;visible?:boolean;onVisibilityChange?:(open:boolean)=>void}){
+ useThemeScheme();
  const {t,i18n}=useTranslation('statistics');const {width,fontScale}=useWindowDimensions();const large=isLarge(width,fontScale);
  const [localPeriod,setLocalPeriod]=useState(initialPeriod);
  const [localOpen,setLocalOpen]=useState(false);
@@ -46,6 +47,7 @@ export default function ExploreFilters({query,onChange,games,initialPeriod='year
 }
 
 export function FilterButton({count,onPress,expanded}:{count:number;onPress:()=>void;expanded?:boolean}){
+ useThemeScheme();
  const {t}=useTranslation('statistics');
  return <TouchableOpacity style={s.filterButton} accessibilityRole="button" accessibilityLabel={t('filters')} accessibilityValue={count?{text:t('activeFilters',{count})}:undefined} accessibilityState={{expanded:!!expanded}} onPress={onPress}>
   <Glyph name="tune-variant" size={20} color={colors.primary}/>
@@ -57,6 +59,7 @@ export function FilterButton({count,onPress,expanded}:{count:number;onPress:()=>
 type Page='main'|'game'|'mode';
 // Choices stay in a draft until Apply; Cancel or the scrim keep the current query.
 export function FiltersSheet({visible,query,period,games,onClose,onApply,periodEditable=true}:{visible:boolean;query:Query;period:Period;games:GameSummary[];onClose:()=>void;onApply:(q:Query,p:Period)=>void;periodEditable?:boolean}){
+ useThemeScheme();
  const {t,i18n}=useTranslation('statistics');const {width,fontScale}=useWindowDimensions();
  const [draft,setDraft]=useState(query),[draftPeriod,setDraftPeriod]=useState(period),[page,setPage]=useState<Page>('main');
  const [customStart,setCustomStart]=useState(query.start),[customEnd,setCustomEnd]=useState(inclusiveEnd(query.endExclusive));
@@ -94,7 +97,7 @@ export function FiltersSheet({visible,query,period,games,onClose,onApply,periodE
       <Row first={index===0} lead={<Glyph name="calendar-month-outline" size={22} color={colors.primary}/>} inset={50}
        title={t(field==='start'?'calendarStart':'calendarEnd')} detail={<Text style={[type.body,strong]}>{dateLabel(field==='start'?customStart:customEnd)}</Text>}
        end={datePicker===field?'collapse':'expand'} accessibilityLabel={t(field==='start'?'calendarStart':'calendarEnd')} onPress={()=>setDatePicker(v=>v===field?null:field)}/>
-      {datePicker===field&&<View style={s.picker}><DateTimePicker value={new Date(`${field==='start'?customStart:customEnd}T12:00:00`)} mode="date" display={Platform.OS==='ios'?(width>=360&&fontScale<=1.5?'inline':'spinner'):'default'} locale={i18n.language.startsWith('pt')?'pt-PT':i18n.language} themeVariant="light" accentColor={colors.primary}
+      {datePicker===field&&<View style={s.picker}><DateTimePicker value={new Date(`${field==='start'?customStart:customEnd}T12:00:00`)} mode="date" display={Platform.OS==='ios'?(width>=360&&fontScale<=1.5?'inline':'spinner'):'default'} locale={i18n.language.startsWith('pt')?'pt-PT':i18n.language} themeVariant={currentScheme()} accentColor={colors.primary}
        onChange={(event,chosen)=>{if(event.type==='set'&&chosen){(field==='start'?setCustomStart:setCustomEnd)(localISO(chosen));setInvalid(false);}if(Platform.OS!=='ios')setDatePicker(null);}}/></View>}
      </View>)}
     </Card>}
@@ -121,7 +124,7 @@ export function FiltersSheet({visible,query,period,games,onClose,onApply,periodE
  </Sheet>;
 }
 
-const s=StyleSheet.create({
+const s=themedStyles(() => ({
  scope:{flexDirection:'row',alignItems:'stretch',minHeight:60},
  scopeLarge:{flexDirection:'column'},
  scopeMain:{flex:1,minWidth:0,minHeight:touch,justifyContent:'center',gap:2,paddingVertical:space.sm,paddingLeft:space.lg,paddingRight:space.md},
@@ -140,4 +143,4 @@ const s=StyleSheet.create({
  cover:{width:44,height:44,borderRadius:10},
  notes:{gap:2,paddingHorizontal:space.lg},
  pad:{paddingHorizontal:space.lg},
-});
+}));

@@ -1,11 +1,11 @@
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { Glyph } from "@/src/ui/components";
-import { FocusEvent, Image, Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { FocusEvent, Image, Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useTranslation } from "react-i18next";
 import AuthPlayfulDetails from "./AuthPlayfulDetails";
-import { StatusBar } from "expo-status-bar";
 import { AUTH_COLORS as colors } from "../styles/authTheme";
 
 type FocusTarget = FocusEvent["target"];
@@ -15,6 +15,7 @@ export const useAuthFieldFocus = () => useContext(FocusContext);
 type Props = { title: string; children: ReactNode; onBack?: () => void; backAccessibilityLabel?: string; subtitle?: string; cancelForm?: boolean };
 
 export default function AuthLayout({ title, children, onBack, backAccessibilityLabel, subtitle, cancelForm = false }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("navigation");
   const { width, height, fontScale } = useWindowDimensions();
   const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -38,7 +39,6 @@ export default function AuthLayout({ title, children, onBack, backAccessibilityL
   }, []);
   return (
     <SafeAreaView style={styles.screen}>
-      <StatusBar style="dark" />
       <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentInsetAdjustmentBehavior="never" contentContainerStyle={styles.content}>
           <View style={styles.page}>
@@ -76,7 +76,7 @@ export default function AuthLayout({ title, children, onBack, backAccessibilityL
     </SafeAreaView>
   );
 }
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background }, body: { flex: 1 },
   content: { flexGrow: 1, paddingBottom: 24 }, page: { width: "100%", maxWidth: 520, alignSelf: "center" },
   hero: { backgroundColor: colors.hero, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14, overflow: "hidden" },
@@ -98,4 +98,4 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 16, lineHeight: 24, color: colors.muted },
   curve: { position: "absolute", bottom: -90, width: 100, height: 100, borderRadius: 50, backgroundColor: colors.background },
   form: { paddingHorizontal: 20, paddingTop: 14, gap: 14 },
-});
+}));

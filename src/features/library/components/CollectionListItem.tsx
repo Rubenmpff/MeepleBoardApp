@@ -1,10 +1,11 @@
+import { themed, themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { translatedRelativeDate } from "../utils/translatedRelativeDate";
 import { Glyph } from "@/src/ui/components";
 import GameCover from "@/src/ui/GameCover";
 import { useTranslation } from "react-i18next";
 // src/features/library/components/CollectionListItem.tsx
 import React from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
 import { UI_STYLES } from "@/src/styles/clubTheme";
@@ -19,12 +20,13 @@ type Props = {
   onMenuPress?: () => void; // Fase 2
 };
 
-const STATUS_META: Record<number, { label: string; color: string }> = {
+const STATUS_META: Record<number, { label: string; color: string }> = themed(() => ({
   [GameLibraryStatus.Owned]: { label: "owned", color: COLORS.primary },
   [GameLibraryStatus.Wishlist]: { label: "wanted", color: COLORS.secondary },
-};
+}));
 
 export function CollectionListItem({ entry, onPress, onLongPress, onPrimaryAction, onMenuPress }: Props) {
+  useThemeScheme();
   const { t: uiT } = useTranslation("library");
   const statusMeta = entry.status != null
     ? STATUS_META[entry.status]
@@ -97,7 +99,7 @@ export function CollectionListItem({ entry, onPress, onLongPress, onPrimaryActio
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   menuBtn: { ...UI_STYLES.iconButton },
   row: {
     ...UI_STYLES.card,
@@ -105,7 +107,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 10,
     marginBottom: 10,
-    shadowColor: "#000",
+    shadowColor: colors.shadow,
     shadowOpacity: 0,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 1 },
@@ -129,4 +131,4 @@ const styles = StyleSheet.create({
 
   primaryBtn: { ...UI_STYLES.button, marginTop: 6, alignSelf: "flex-start", backgroundColor: COLORS.primary + "12" },
   primaryBtnText: { ...UI_STYLES.caption, fontWeight: "700", color: COLORS.primary },
-});
+}));

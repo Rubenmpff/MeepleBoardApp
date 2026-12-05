@@ -1,9 +1,9 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { colors, radius, space, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { Game } from "../types/Game";
 import { GameSuggestion } from "../types/GameSuggestion";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
@@ -23,6 +23,7 @@ const isLocal = (game: Game | GameSuggestion) => "id" in game && typeof game.id 
 
 // Catalogue result: what the game is, its ratings with their source, whether it is yours, one clear action.
 export function GameListItem({ game, inLibrary, libraryStatus, timesPlayed = 0, onPress, onAdd, onManageLibrary }: Props) {
+  useThemeScheme();
   const { t, i18n } = useTranslation("games");
   const name = game.name ?? t("listItem.unknownGame");
   const pick = <K extends string>(key: K) => (key in game ? (game as Record<K, unknown>)[key] : undefined);
@@ -50,7 +51,7 @@ export function GameListItem({ game, inLibrary, libraryStatus, timesPlayed = 0, 
         <Text style={type.caption}>{ratings}{isLocal(game) ? "" : ` · ${t("listItem.fromBgg")}`}</Text>
         {(status || timesPlayed > 0) && <View style={styles.meta}>
           {status && <View style={[styles.pill, libraryStatus === GameLibraryStatus.Wishlist ? styles.pillLav : styles.pillGreen]}>
-            <Text style={[styles.pillText, { color: libraryStatus === GameLibraryStatus.Wishlist ? "#5B4A80" : colors.primary }]}>{status}</Text></View>}
+            <Text style={[styles.pillText, { color: libraryStatus === GameLibraryStatus.Wishlist ? colors.info : colors.primary }]}>{status}</Text></View>}
           {timesPlayed > 0 && <Text style={type.caption}>{t("ui.matchesCount", { count: timesPlayed })}</Text>}
         </View>}
       </View>
@@ -66,7 +67,7 @@ export function GameListItem({ game, inLibrary, libraryStatus, timesPlayed = 0, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 72, paddingVertical: space.sm + 2, paddingHorizontal: space.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, marginBottom: space.sm },
   cover: { width: 56, height: 56, borderRadius: 10, backgroundColor: colors.hero, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   image: { width: "100%", height: "100%" },
@@ -74,9 +75,9 @@ const styles = StyleSheet.create({
   name: { fontWeight: "600" },
   meta: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm, marginTop: 2 },
   pill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 1 },
-  pillGreen: { backgroundColor: colors.primarySoft }, pillLav: { backgroundColor: "#EEE9F6" },
+  pillGreen: { backgroundColor: colors.primarySoft }, pillLav: { backgroundColor: colors.infoSoft },
   pillText: { fontSize: 12, lineHeight: 18, fontWeight: "600" },
   action: { width: touch, height: touch, borderRadius: touch / 2, alignItems: "center", justifyContent: "center" },
   add: { backgroundColor: colors.primarySoft },
   off: { opacity: 0.4 },
-});
+}));

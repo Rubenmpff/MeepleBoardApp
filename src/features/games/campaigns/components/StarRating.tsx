@@ -1,10 +1,6 @@
+import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import React from "react";
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { UI_COLORS, APP_THEME, RATING_COLORS } from "@/src/styles/appTheme";
 
@@ -17,8 +13,6 @@ interface StarRatingProps {
   appearance?: "default" | "refresh";
 }
 
-const STAR_COLOR = RATING_COLORS.gold;
-const STAR_EMPTY = RATING_COLORS.empty;
 
 function Star({
   index,
@@ -39,6 +33,7 @@ function Star({
   fullAccessibilityLabel: string;
   refresh?: boolean;
 }) {
+  useThemeScheme();
   const full = value >= index;
   const half = !full && value >= index - 0.5;
 
@@ -62,7 +57,7 @@ function Star({
           styles.starBase,
           {
             fontSize: size,
-            color: full ? STAR_COLOR : STAR_EMPTY,
+            color: full ? RATING_COLORS.gold : RATING_COLORS.empty,
             ...(refresh ? { position: "absolute", left: (100 - size) / 2 } as const : {}),
           },
         ]}
@@ -76,7 +71,7 @@ function Star({
             allowFontScaling={!refresh}
             style={[
               styles.starBase,
-              { fontSize: size, color: STAR_COLOR },
+              { fontSize: size, color: RATING_COLORS.gold },
             ]}
           >
             ★
@@ -125,6 +120,7 @@ export function StarRating({
   showLabel = true,
   appearance = "default",
 }: StarRatingProps) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const current = value ?? 0;
   const refresh = appearance === "refresh" && !readonly;
@@ -189,7 +185,7 @@ export function StarRating({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { alignItems: "flex-start" },
   starsRow: { flexDirection: "row", gap: 4 },
   refreshRow: { flexWrap: "wrap", gap: 8 },
@@ -215,12 +211,12 @@ const styles = StyleSheet.create({
   },
   labelText: {
     fontSize: 13,
-    color: "#666666",
+    color: colors.muted,
     fontWeight: "600",
   },
   labelEmpty: {
     fontSize: 12,
-    color: "#BBBBBB",
+    color: colors.empty,
     marginTop: 6,
   },
-});
+}));

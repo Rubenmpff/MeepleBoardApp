@@ -4,23 +4,24 @@
  * With nobody visible, a quiet line that does not claim that no friend owns it.
  */
 import { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
 import { Avatar, Card, Glyph, Row } from "@/src/ui/components";
-import { colors, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, personTints, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { GameFriendOwner } from "../services/gameService";
 
 const PREVIEW = 4;
-// One soft colour per person, so neighbours are told apart even with the same initial.
-const TINTS = [["#EEE6F8", colors.friend], ["#E3F0EA", colors.primary], ["#FBEFD9", colors.pendingIcon], ["#F6E6EC", "#9C3D5E"]] as const;
 
 type Props = { owners: GameFriendOwner[] | null; loading: boolean; error: boolean; onRetry: () => void; onOpen: (userId: string) => void };
 
 export default function FriendOwners({ owners, loading, error, onRetry, onOpen }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const [all, setAll] = useState(false);
   const list = owners ?? [];
+  // One colour per person (by id, collision rule C3), so neighbours are told apart even with the same initial.
+  const tint = personTints(list.map(f => f.userId));
   // Up to four fit; with more, three and a «+n» tile.
   const shown = list.length > PREVIEW ? list.slice(0, PREVIEW - 1) : list;
   const open = (userId: string) => { setAll(false); onOpen(userId); };
@@ -42,7 +43,7 @@ export default function FriendOwners({ owners, loading, error, onRetry, onOpen }
         <View style={styles.strip}>
           {shown.map((f, i) => <TouchableOpacity key={f.userId} style={styles.friend} onPress={() => open(f.userId)} accessibilityRole="button"
             accessibilityLabel={f.userName} accessibilityHint={t("details.friends.openProfile")}>
-            <View style={[styles.ring, { backgroundColor: TINTS[i % TINTS.length][0] }]}><Avatar name={f.userName} uri={f.profilePictureUrl} size={52} tint={TINTS[i % TINTS.length]} /></View>
+            <View style={styles.ring}><Avatar name={f.userName} uri={f.profilePictureUrl} size={52} tint={tint(f.userId)} /></View>
             <Text style={styles.name} numberOfLines={3}>{f.userName}</Text>
           </TouchableOpacity>)}
           {list.length > PREVIEW && <TouchableOpacity style={styles.friend} onPress={() => setAll(true)} accessibilityRole="button" accessibilityLabel={showAll}>
@@ -55,7 +56,7 @@ export default function FriendOwners({ owners, loading, error, onRetry, onOpen }
     <Sheet visible={all} title={t("details.friends.title")} onClose={() => setAll(false)} closeLabel={t("details.friends.sheetClose")}
       right={{ label: t("details.friends.sheetClose"), onPress: () => setAll(false) }}>
       <Card>
-        {list.map((f, i) => <Row key={f.userId} first={i === 0} inset={68} lead={<Avatar name={f.userName} uri={f.profilePictureUrl} tint={TINTS[i % TINTS.length]} />}
+        {list.map((f, i) => <Row key={f.userId} first={i === 0} inset={68} lead={<Avatar name={f.userName} uri={f.profilePictureUrl} tint={tint(f.userId)} />}
           title={f.userName} accessibilityLabel={f.userName} accessibilityHint={t("details.friends.openProfile")} onPress={() => open(f.userId)} />)}
       </Card>
       <Text style={type.micro}>{t("details.friends.note")}</Text>
@@ -63,7 +64,7 @@ export default function FriendOwners({ owners, loading, error, onRetry, onOpen }
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   section: { gap: space.sm },
   head: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg },
   flex: { flex: 1, minWidth: 0 },
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
   quiet: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: space.lg },
   strip: { flexDirection: "row", flexWrap: "wrap", gap: space.xs },
   friend: { width: 84, alignItems: "center", gap: 6, paddingVertical: space.xs },
-  ring: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center" },
+  ring: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center", backgroundColor: colors.track },
   plus: { backgroundColor: colors.track },
   name: { ...type.micro, color: colors.text, textAlign: "center" },
-});
+}));

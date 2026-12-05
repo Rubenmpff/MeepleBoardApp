@@ -8,13 +8,13 @@ import ScreenState from "@/src/ui/ScreenState";
 import PrimaryButton from "@/src/ui/PrimaryButton";
 import GameCover from "@/src/ui/GameCover";
 import { useCallback, useContext, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, RefreshControl } from "react-native";
+import { View, Text, ScrollView, RefreshControl } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Card, EmptyState, FilterChips, Row, SearchField, Glyph } from "@/src/ui/components";
 import { ActiveFilters, FilterSheet, ListToolbar, NoResults, OptionGroup } from "@/src/ui/Filters";
 import { recall, useAccountId, useRemember } from "@/src/shared/hooks/useAccountMemory";
-import { colors, space, type } from "@/src/ui/theme";
+import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatRating } from "@/src/ui/format";
 import campaignService from "../services/campaignService";
 import { Campaign, CampaignStatus } from "../types/Campaign";
@@ -26,6 +26,7 @@ const SECTIONS: { status: CampaignStatus; title: string }[] = [
 ];
 
 export default function CampaignListScreen() {
+  useThemeScheme();
   const router = useRouter();
   const embedded = useContext(EmbeddedScreen);
   const { t, i18n } = useTranslation("campaigns");
@@ -102,6 +103,6 @@ export default function CampaignListScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   content: { padding: space.lg, paddingTop: space.xs, paddingBottom: 40, gap: space.md },
-});
+}));

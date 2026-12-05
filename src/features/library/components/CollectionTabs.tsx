@@ -1,4 +1,5 @@
 // src/features/library/components/CollectionTabs.tsx
+import { useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 import { GameLibraryStatus } from "../types/GameLibraryStatus";
 import { FilterChips } from "@/src/ui/components";
@@ -15,6 +16,7 @@ const TABS: { value: CollectionTab; label: string; count: CountKey }[] = [
 
 // Status filters with their counts: the summary and the filter are the same control.
 export function CollectionTabs({ active, onChange, counts }: { active: CollectionTab; onChange: (tab: CollectionTab) => void; counts?: Partial<Record<CountKey, number>> }) {
+  useThemeScheme();
   const { t: uiT } = useTranslation("library");
   const key = (tab: CollectionTab) => String(tab);
   return <FilterChips items={TABS.map(tab => ({ key: key(tab.value), label: uiT(`ui.${tab.label}`), count: counts?.[tab.count] }))}

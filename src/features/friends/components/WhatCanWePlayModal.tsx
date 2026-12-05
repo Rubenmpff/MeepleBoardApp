@@ -1,6 +1,7 @@
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import React, { useEffect, useState } from "react";
 import { Glyph } from "@/src/ui/components";
-import { ActivityIndicator, FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, Modal, Text, TouchableOpacity, View } from "react-native";
 
 import { useSelector } from "react-redux";
 
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export function WhatCanWePlayModal({ visible, onClose, friendId, friendName, playedTogetherGameIds }: Props) {
+  useThemeScheme();
   const currentUser = useSelector((state: RootState) => state.auth.user);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -120,7 +122,7 @@ export function WhatCanWePlayModal({ visible, onClose, friendId, friendName, pla
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: COLORS.background, paddingTop: 56 },
   header: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 16 },
   title: { fontSize: 22, fontWeight: "800", color: COLORS.onBackground },
@@ -137,4 +139,4 @@ const styles = StyleSheet.create({
   cardTitle: { fontWeight: "800", color: COLORS.onBackground },
   checks: { marginTop: 4, gap: 2 },
   checkLine: { fontSize: 12, color: COLORS.textMuted },
-});
+}));

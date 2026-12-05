@@ -5,12 +5,12 @@
  * official «Powered by BGG» logo on its own line under the source.
  */
 import { useState } from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Image, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import Sheet from "@/src/ui/Sheet";
 import { useTranslation } from "react-i18next";
 import { Glyph, type Icon } from "@/src/ui/components";
 import PoweredByBgg from "@/src/ui/PoweredByBgg";
-import { colors, isLarge, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, isLarge, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatRating, locale } from "@/src/ui/format";
 import { Game } from "../types/Game";
 
@@ -18,6 +18,7 @@ type Props = { game: Game; language: string; onOpenBgg: () => void };
 type HeroProps = Props & { topInset: number };
 
 export default function GameHero({ game, language, onOpenBgg, topInset }: HeroProps) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const { width, fontScale } = useWindowDimensions();
   const large = isLarge(width, fontScale);
@@ -39,6 +40,7 @@ export default function GameHero({ game, language, onOpenBgg, topInset }: HeroPr
 export const FEW_RATINGS = 5;
 
 function Scores({ game, language, large, onOpenBgg }: { game: Game; language: string; large: boolean; onOpenBgg: () => void }) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const [how, setHow] = useState(false);
   const count = (n: number) => new Intl.NumberFormat(locale(language)).format(n);
@@ -98,6 +100,7 @@ type Fact = { key: string; icon: Icon; value: string; label: string };
 
 /** The facts BGG knows, in a compact sheet; what is missing is simply left out. */
 export function GameFacts({ game, language, onOpenBgg }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const { width, fontScale } = useWindowDimensions();
   const large = isLarge(width, fontScale);
@@ -131,12 +134,12 @@ export function GameFacts({ game, language, onOpenBgg }: Props) {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   hero: { marginHorizontal: -space.lg, marginTop: -space.lg, paddingBottom: space.xl, paddingHorizontal: space.xl, backgroundColor: colors.hero,
     borderBottomLeftRadius: 28, borderBottomRightRadius: 28, borderCurve: "continuous", alignItems: "center", gap: space.xs },
   cover: { width: "100%", height: 188, marginBottom: space.md, alignItems: "center", justifyContent: "flex-end" },
-  image: { width: "100%", height: "100%", shadowColor: "#30283D", shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 10 } },
-  placeholder: { width: 150, height: 150, borderRadius: 18, backgroundColor: "#E3D8F3", alignItems: "center", justifyContent: "center" },
+  image: { width: "100%", height: "100%", shadowColor: colors.shadow, shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 10 } },
+  placeholder: { width: 150, height: 150, borderRadius: 18, backgroundColor: colors.track, alignItems: "center", justifyContent: "center" },
   name: { fontSize: 28, lineHeight: 33, fontWeight: "700", letterSpacing: -0.4, color: colors.text, textAlign: "center" },
   center: { textAlign: "center" },
   none: { flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: space.md },
@@ -161,4 +164,4 @@ const styles = StyleSheet.create({
     paddingTop: 10, paddingBottom: 6, paddingHorizontal: space.md },
   sourceText: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "stretch" },
   flex: { flex: 1 },
-});
+}));

@@ -1,4 +1,5 @@
-import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView, Platform, useColorScheme, useWindowDimensions, Keyboard } from "react-native";
+import { themedStyles, palettes, useThemeScheme, colors } from "@/src/ui/theme";
+import { View, Text, TouchableOpacity, Modal, ScrollView, Platform, useWindowDimensions, Keyboard } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
@@ -16,16 +17,16 @@ type Props = {
   locale: string;
 };
 
-// Explicitly pairs native appearance with its own surface, independent of the light app palette.
+// Pairs the native picker's appearance with the app's own surface for the active theme.
 export function nativePickerPalette(scheme: string | null | undefined) {
-  return scheme === "dark"
-    ? { theme: "dark" as const, background: "#17232B", text: "#FFFFFF", accent: "#9BC5FF" }
-    : { theme: "light" as const, background: "#FFFFFF", text: COLORS.onBackground, accent: COLORS.primary };
+  const c = palettes[scheme === "dark" ? "dark" : "light"];
+  return { theme: scheme === "dark" ? ("dark" as const) : ("light" as const), background: c.card, text: c.text, accent: c.primary };
 }
 
 export default function MatchDateFields({ value, onChange, picker, onPickerChange, locale }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
-  const palette = nativePickerPalette(useColorScheme());
+  const palette = nativePickerPalette(useThemeScheme());
   const { width, height, fontScale } = useWindowDimensions();
   const calendarFits = width >= 360 && fontScale <= 1.5;
   const dialogHeight = Math.min(height * 0.85, picker === "date" && calendarFits ? 480 : 370);
@@ -83,16 +84,16 @@ export default function MatchDateFields({ value, onChange, picker, onPickerChang
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, paddingVertical: 4 },
   description: { flexGrow: 1, flexShrink: 1, minWidth: 130 },
   label: { ...UI_STYLES.caption, color: COLORS.textMuted },
   value: { ...UI_STYLES.body, fontWeight: "700", color: COLORS.onBackground },
   change: { ...UI_STYLES.control, paddingHorizontal: 10, alignItems: "center" },
   changeText: { ...UI_STYLES.body, fontWeight: "700", color: COLORS.primary, flexShrink: 1 },
-  backdrop: { flex: 1, justifyContent: "center", alignItems: "center", padding: 12, backgroundColor: "rgba(0,0,0,0.55)" },
+  backdrop: { flex: 1, justifyContent: "center", alignItems: "center", padding: 12, backgroundColor: colors.scrim },
   dialog: { width: "100%", maxWidth: 420, borderRadius: 16, padding: 12, gap: 8 },
   dialogTitle: { ...UI_STYLES.section },
   dialogActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "flex-end" },
   dialogButton: { ...UI_STYLES.control, paddingHorizontal: 16, alignItems: "center" },
-});
+}));

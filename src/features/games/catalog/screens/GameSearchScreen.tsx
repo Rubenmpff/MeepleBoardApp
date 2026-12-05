@@ -5,18 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  View,
-  TextInput,
-  FlatList,
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  Modal,
-  Alert,
-  TouchableOpacity,
-  ScrollView,
-} from "react-native";
+import { View, TextInput, FlatList, ActivityIndicator, Text, Modal, Alert, TouchableOpacity, ScrollView } from "react-native";
 import { Image } from "expo-image";
 import {
   router,
@@ -29,7 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmbeddedScreen } from "@/src/ui/ScreenLayout";
 import { Card, Row, Glyph } from "@/src/ui/components";
-import { colors as ui } from "@/src/ui/theme";
+import { colors as ui, themedStyles, media, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES as APP_ROUTES } from "@/src/constants/routes";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import ScreenHeader from "@/src/ui/ScreenHeader";
@@ -114,6 +103,7 @@ const isValidLocalId = (
   !!id && id !== EMPTY_GUID;
 
 export default function GameSearchScreen() {
+  useThemeScheme();
   // Inside Jogos the hub owns the header; standalone (/games/search) keeps its own.
   const embedded = React.useContext(EmbeddedScreen);
   const { t } =
@@ -1217,7 +1207,7 @@ export default function GameSearchScreen() {
         <Glyph
           name="cloud-off-outline"
           size={14}
-          color="#856404"
+          color={ui.pendingText}
         />
 
         <Text
@@ -1841,7 +1831,7 @@ export default function GameSearchScreen() {
 }
 
 const styles =
-  StyleSheet.create({
+  themedStyles(() => ({
     container: {
       flex: 1,
       backgroundColor:
@@ -1858,16 +1848,16 @@ const styles =
       flexDirection: "row",
       alignItems: "center",
       gap: 6,
-      backgroundColor: "#fff8e1",
+      backgroundColor: ui.pendingSoft,
       borderRadius: 10,
       borderWidth: 1,
-      borderColor: "#ffe082",
+      borderColor: ui.pendingLine,
       paddingHorizontal: 10,
       paddingVertical: 7,
       marginBottom: 12,
     },
 
-    offlineBannerText: { ...UI_STYLES.caption, color: "#856404", fontWeight: "600", flex: 1 },
+    offlineBannerText: { ...UI_STYLES.caption, color: ui.pendingText, fontWeight: "600", flex: 1 },
 
     typeFilterRow: {
       flexWrap: "wrap",
@@ -1897,7 +1887,7 @@ const styles =
     typeFilterText: { fontSize: 15, lineHeight: 20, color: ui.text },
 
     typeFilterTextActive: {
-      color: "#fff",
+      color: ui.onPrimary,
     },
 
     toolbarRow: {
@@ -1924,7 +1914,7 @@ const styles =
     badgeText: {
       fontSize: 10,
       fontWeight: "800",
-      color: "#fff",
+      color: ui.onPrimary,
     },
 
 
@@ -1968,9 +1958,9 @@ const styles =
       width: 68,
       height: 68,
       borderRadius: 14,
-      backgroundColor: "#eee",
+      backgroundColor: ui.track,
       marginBottom: 6,
-      shadowColor: "#000",
+      shadowColor: ui.shadow,
       shadowOpacity: 0.08,
       shadowRadius: 5,
       shadowOffset: { width: 0, height: 2, },
@@ -1992,8 +1982,8 @@ const styles =
 
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(0,0,0,0.3)",
+      backgroundColor: media.soft,
       justifyContent: "center",
       alignItems: "center",
     },
-  });
+  }));

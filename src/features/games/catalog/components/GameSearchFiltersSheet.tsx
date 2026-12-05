@@ -1,6 +1,7 @@
 // src/features/games/catalog/components/GameSearchFiltersSheet.tsx
 // Descobrir filters in the common sheet (a draft until «Aplicar»). Online, the server applies them to every
 // result page; applySearchFilters is only for the short local list (one letter, or offline).
+import { useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 import { ActiveFilter, FilterSheet, OptionGroup } from "@/src/ui/Filters";
 
@@ -40,6 +41,7 @@ export function searchFilterItems(filters: SearchFilters, onChange: (filters: Se
 type Props = { visible: boolean; filters: SearchFilters; onApply: (f: SearchFilters) => void; onClose: () => void };
 
 export function GameSearchFiltersSheet({ visible, filters, onApply, onClose }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   return <FilterSheet visible={visible} value={filters} empty={EMPTY_SEARCH_FILTERS} onApply={onApply} onClose={onClose} activeCount={countActiveSearchFilters}>
     {(draft, setDraft) => <>

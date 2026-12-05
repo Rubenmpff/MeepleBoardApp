@@ -1,5 +1,6 @@
 // src/features/library/components/CollectionFiltersSheet.tsx
 // Library filters in the common sheet: a draft until «Aplicar», with the result count of that draft.
+import { useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 import { FilterSheet, OptionGroup } from "@/src/ui/Filters";
 import { applyFilters, CollectionEntry, CollectionFilters, countActiveFilters, EMPTY_FILTERS, HistoryFilter, ModeFilter } from "../utils/collectionHelpers";
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export function CollectionFiltersSheet({ visible, filters, entries, onApply, onClose }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("library");
   return <FilterSheet visible={visible} value={filters} empty={EMPTY_FILTERS} onApply={onApply} onClose={onClose}
     activeCount={countActiveFilters} resultCount={draft => applyFilters(entries, draft).length}>

@@ -1,11 +1,11 @@
 /** All published experiences of a game, newest first; your own can be managed, others' comments reported. */
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, Text, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
-import { colors, space, type } from "@/src/ui/theme";
+import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import experienceService from "../services/experienceService";
 import { Experience } from "../types/Experience";
 import ExperienceCard from "../components/ExperienceCard";
@@ -16,6 +16,7 @@ import PublicPhotoViewer, { ViewedPhoto } from "../components/PublicPhotoViewer"
 const PAGE = 20;
 
 export default function GameExperiencesScreen() {
+  useThemeScheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation("games");
   const [items, setItems] = useState<Experience[]>([]);
@@ -51,4 +52,4 @@ export default function GameExperiencesScreen() {
   </ScreenLayout>;
 }
 
-const styles = StyleSheet.create({ content: { padding: space.lg, paddingTop: space.xs, paddingBottom: 40, gap: space.md } });
+const styles = themedStyles(() => ({ content: { padding: space.lg, paddingTop: space.xs, paddingBottom: 40, gap: space.md } }));

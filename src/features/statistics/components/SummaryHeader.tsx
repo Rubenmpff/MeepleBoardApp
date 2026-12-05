@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Image, Keyboard, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Image, Keyboard, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Glyph } from "@/src/ui/components";
-import { colors, isLarge, type } from "@/src/ui/theme";
+import { colors, isLarge, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
 // Lavender band behind the status bar with the original logo; Back never takes space from the logo.
 export default function SummaryHeader({ backLabel, onBack, topInset = 0 }: { backLabel: string; onBack: () => void; topInset?: number }) {
+ useThemeScheme();
  const { width, fontScale } = useWindowDimensions();
  const [keyboardOpen, setKeyboardOpen] = useState(false);
  useEffect(() => {
@@ -30,11 +31,11 @@ export default function SummaryHeader({ backLabel, onBack, topInset = 0 }: { bac
  </View>;
 }
 
-const s = StyleSheet.create({
+const s = themedStyles(() => ({
  band: { backgroundColor: colors.band, alignItems: "center", overflow: "hidden" },
  curve: { position: "absolute", bottom: -94, width: 100, height: 100, borderRadius: 50, backgroundColor: colors.background },
  logo: { width: 94, height: 62, overflow: "hidden" },
  logoImage: { width: 162, height: 162, position: "absolute", left: -36, top: -49 },
  back: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 2, paddingLeft: 4, paddingRight: 8, alignSelf: "flex-start", marginLeft: 8 },
  backFloating: { position: "absolute", left: 0, marginLeft: 8 },
-});
+}));

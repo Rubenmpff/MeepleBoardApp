@@ -10,22 +10,23 @@ import ScreenScroll from '@/src/ui/Screen';
 import PrimaryButton from '@/src/ui/PrimaryButton';
 import Sheet from '@/src/ui/Sheet';
 import {Card,Disclosure,FilterChips,Glyph,Row,Section,Segmented} from '@/src/ui/components';
-import {colors,isLarge,space,type} from '@/src/ui/theme';
+import {colors,isLarge,space,type, useThemeScheme } from '@/src/ui/theme';
 import service from './service';
 import {canConfirmResult,selectedCounts,Choice,Metric,Outcome,Period,Ranking,RankingRow,Review,Visibility,RankingScope} from './model';
 
 const zone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
 const route=(view:string,id:string,name?:string,period?:string)=>({pathname:`/games/friend-rankings/${view}`,params:{id,name,period}} as never);
 function useWords(){return useTranslation('friendRankings')}
-function Caption({children}:React.PropsWithChildren){return <Text style={type.caption}>{children}</Text>}
-function Body({children}:React.PropsWithChildren){return <Text style={type.body}>{children}</Text>}
-function Frame({title,children,help}:React.PropsWithChildren<{title:string;help?:()=>void}>){return <SafeAreaView style={{flex:1,backgroundColor:colors.background}} edges={['top','left','right']}><View style={{paddingHorizontal:space.lg}}><ScreenHeader title={title} rightIcon={help?'information-outline':undefined} onRightPress={help}/></View>{children}</SafeAreaView>}
-function Gate({children}:React.PropsWithChildren){const {t}=useWords();const [available,setAvailable]=useState<boolean|null>(null);useEffect(()=>{let active=true;service.available().then(v=>{if(active)setAvailable(v)});return()=>{active=false}},[]);return available?<>{children}</>:<Frame title={t('title')}><ScreenState loading={available===null} message={t(available===null?'loading':'unavailable')}/></Frame>}
-function Fail({retry}: {retry:()=>void}){const {t}=useWords();return <ScreenState error message={t('error')} onRetry={retry} retryLabel={t('retry')}/>}
-function Help({visible,onClose}:{visible:boolean;onClose:()=>void}){const {t}=useWords();return <Sheet visible={visible} title={t('help')} onClose={onClose} closeLabel={t('close')}><Body>{t('helpText')}</Body><Caption>{t('noRating')}</Caption><Caption>{t('range')}</Caption></Sheet>}
-function ReviewSummary({review}:{review:Review}){const {t,i18n}=useWords();return <Card padded><Text style={type.head}>{review.gameName}</Text><Body>{new Intl.DateTimeFormat(i18n.language,{dateStyle:'short',timeStyle:'short',timeZone:zone()}).format(new Date(review.matchDate))}</Body><Caption>{zone()} · {t(review.gameMode||'unknownMode')}</Caption><Body>{review.players.map(p=>p.name).join(', ')}</Body><Body>{t('yourResult',{result:t(review.ownOutcome)})}</Body></Card>}
+function Caption({children}:React.PropsWithChildren){ useThemeScheme();return <Text style={type.caption}>{children}</Text>}
+function Body({children}:React.PropsWithChildren){ useThemeScheme();return <Text style={type.body}>{children}</Text>}
+function Frame({title,children,help}:React.PropsWithChildren<{title:string;help?:()=>void}>){ useThemeScheme();return <SafeAreaView style={{flex:1,backgroundColor:colors.background}} edges={['top','left','right']}><View style={{paddingHorizontal:space.lg}}><ScreenHeader title={title} rightIcon={help?'information-outline':undefined} onRightPress={help}/></View>{children}</SafeAreaView>}
+function Gate({children}:React.PropsWithChildren){ useThemeScheme();const {t}=useWords();const [available,setAvailable]=useState<boolean|null>(null);useEffect(()=>{let active=true;service.available().then(v=>{if(active)setAvailable(v)});return()=>{active=false}},[]);return available?<>{children}</>:<Frame title={t('title')}><ScreenState loading={available===null} message={t(available===null?'loading':'unavailable')}/></Frame>}
+function Fail({retry}: {retry:()=>void}){ useThemeScheme();const {t}=useWords();return <ScreenState error message={t('error')} onRetry={retry} retryLabel={t('retry')}/>}
+function Help({visible,onClose}:{visible:boolean;onClose:()=>void}){ useThemeScheme();const {t}=useWords();return <Sheet visible={visible} title={t('help')} onClose={onClose} closeLabel={t('close')}><Body>{t('helpText')}</Body><Caption>{t('noRating')}</Caption><Caption>{t('range')}</Caption></Sheet>}
+function ReviewSummary({review}:{review:Review}){ useThemeScheme();const {t,i18n}=useWords();return <Card padded><Text style={type.head}>{review.gameName}</Text><Body>{new Intl.DateTimeFormat(i18n.language,{dateStyle:'short',timeStyle:'short',timeZone:zone()}).format(new Date(review.matchDate))}</Body><Caption>{zone()} · {t(review.gameMode||'unknownMode')}</Caption><Body>{review.players.map(p=>p.name).join(', ')}</Body><Body>{t('yourResult',{result:t(review.ownOutcome)})}</Body></Card>}
 
 function Rankings(){
+ useThemeScheme();
  const {id,name}=useLocalSearchParams<{id:string;name:string}>();const {t,i18n}=useWords();const router=useRouter();const {width,fontScale}=useWindowDimensions();const large=isLarge(width,fontScale);
  const [metric,setMetric]=useState<Metric>('matches'),[period,setPeriod]=useState<Period>('year'),[data,setData]=useState<Ranking|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(false),[offset,setOffset]=useState(0),[help,setHelp]=useState(false);const sequence=useRef(0);
  const [scope,setScope]=useState<RankingScope>('friends'),[pageChanged,setPageChanged]=useState(false);const pages=useRef<(string|undefined)[]>([undefined]);
@@ -50,17 +51,18 @@ function Rankings(){
   <Card><Row first title={t('visibility')} value={t(data.visibility)} onPress={()=>router.push(route('visibility',id,name))}/><Row title={t('history')} onPress={()=>router.push(route('history',id,name,period))}/></Card>
  </ScreenScroll>}<Help visible={help} onClose={()=>setHelp(false)}/></Frame>;
 }
-export function FriendRankingsScreen(){return <Gate><Rankings/></Gate>}
+export function FriendRankingsScreen(){ useThemeScheme();return <Gate><Rankings/></Gate>}
 
-function VisibilityScreen(){const {t}=useWords();const router=useRouter();const [draft,setDraft]=useState<Visibility>('Off'),[loading,setLoading]=useState(true),[error,setError]=useState(false),[busy,setBusy]=useState(false);const [loadFailed,setLoadFailed]=useState(false),[saved,setSaved]=useState(false);const saving=useRef(false);usePreventRemove(busy,()=>{});
+function VisibilityScreen(){ useThemeScheme();const {t}=useWords();const router=useRouter();const [draft,setDraft]=useState<Visibility>('Off'),[loading,setLoading]=useState(true),[error,setError]=useState(false),[busy,setBusy]=useState(false);const [loadFailed,setLoadFailed]=useState(false),[saved,setSaved]=useState(false);const saving=useRef(false);usePreventRemove(busy,()=>{});
  async function load(){setLoading(true);setError(false);setLoadFailed(false);try{setDraft(await service.preference())}catch{setLoadFailed(true)}finally{setLoading(false)}}useEffect(()=>{void load()},[]);
  useEffect(()=>{if(saved&&!busy)router.back()},[saved,busy]);
  async function save(){if(saving.current)return;saving.current=true;setBusy(true);setError(false);try{await service.savePreference(draft);setSaved(true)}catch{setError(true)}finally{saving.current=false;setBusy(false)}}
  return <Frame title={t('visibility')}>{loading?<ScreenState loading message={t('loading')}/>:loadFailed?<Fail retry={()=>void load()}/>:<ScreenScroll><Card>{(['Off','Private','Friends','Public'] as Visibility[]).map((v,i)=><Row key={v} first={i===0} title={t(v)} end="check" selected={draft===v} onPress={busy?undefined:()=>setDraft(v)}/>)}</Card><Card padded>{draft==='Public'&&<Text style={type.head}>{t('publicTitle')}</Text>}<Body>{t(`scope${draft}`)}</Body></Card><Caption>{t(draft==='Public'?'publicDetails':'noRating')}</Caption>{error&&<Caption>{t('saveError')}</Caption>}<PrimaryButton title={t(draft==='Public'?'savePublic':'save')} loading={busy} onPress={()=>void save()}/></ScreenScroll>}</Frame>;
 }
-export function FriendRankingsVisibilityScreen(){return <Gate><VisibilityScreen/></Gate>}
+export function FriendRankingsVisibilityScreen(){ useThemeScheme();return <Gate><VisibilityScreen/></Gate>}
 
 function HistoryScreen(){
+ useThemeScheme();
  const {id,name,period:input}=useLocalSearchParams<{id:string;name:string;period:string}>();const {t}=useWords();const router=useRouter();const [period,setPeriod]=useState<Period>(['30days','year','all'].includes(input)?input as Period:'all');
  const [page,setPage]=useState<Review[]>([]),[total,setTotal]=useState(0),[offset,setOffset]=useState(0),[selected,setSelected]=useState<Record<string,Choice>>({}),[reviewing,setReviewing]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[includeConfirmed,setIncludeConfirmed]=useState(false),[error,setError]=useState('');const sequence=useRef(0),saving=useRef(false),historyScroll=useRef<ScrollViewInstance|null>(null);usePreventRemove(busy,()=>{});
  const load=useCallback(async(skip=0)=>{const request=++sequence.current;setLoading(true);try{const data=await service.history(id,period,zone(),skip,includeConfirmed);if(request===sequence.current){setPage(data.items);setTotal(data.total);setOffset(skip)}}catch{if(request===sequence.current)setError(t('error'))}finally{if(request===sequence.current)setLoading(false)}},[id,period,includeConfirmed,t]);
@@ -82,9 +84,10 @@ function HistoryScreen(){
   </>}
  </ScreenScroll></Frame>;
 }
-export function FriendRankingsHistoryScreen(){return <Gate><HistoryScreen/></Gate>}
+export function FriendRankingsHistoryScreen(){ useThemeScheme();return <Gate><HistoryScreen/></Gate>}
 
 function MatchScreen(){
+ useThemeScheme();
  const {id}=useLocalSearchParams<{id:string}>();const {t}=useWords();const [data,setData]=useState<Review|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[play,setPlay]=useState(false),[result,setResult]=useState(false),[busy,setBusy]=useState(false),[contestSheet,setContestSheet]=useState(false),[reason,setReason]=useState('Result'),[detail,setDetail]=useState(''),[correction,setCorrection]=useState(false),[newResult,setNewResult]=useState<Outcome>('Undefined'),[winners,setWinners]=useState<string[]>([]),[shared,setShared]=useState(false),[newMode,setNewMode]=useState('');const saving=useRef(false),sequence=useRef(0);usePreventRemove(busy,()=>{});
  const load=useCallback(async()=>{const request=++sequence.current;setLoading(true);try{const next=await service.review(id);if(request===sequence.current){setData(next);setPlay(false);setResult(false)}}catch{if(request===sequence.current)setError(t('error'))}finally{if(request===sequence.current)setLoading(false)}},[id,t]);
  useFocusEffect(useCallback(()=>{void load();return()=>{sequence.current++}},[load]));
@@ -113,4 +116,4 @@ function MatchScreen(){
    {error&&<Caption>{error}</Caption>}<PrimaryButton title={t('saveCorrection')} disabled={!newMode} loading={busy} onPress={()=>void write(()=>service.correct(data,newResult,newMode==='COMPETITIVE'&&newResult!=='Undefined'?winners:[],newResult==='Win'&&newMode==='COMPETITIVE'&&shared,newMode),()=>setCorrection(false))}/></>}
  </Sheet></Frame>;
 }
-export function FriendRankingsMatchScreen(){return <Gate><MatchScreen/></Gate>}
+export function FriendRankingsMatchScreen(){ useThemeScheme();return <Gate><MatchScreen/></Gate>}

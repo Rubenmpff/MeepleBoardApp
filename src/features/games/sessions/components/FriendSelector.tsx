@@ -1,6 +1,7 @@
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useState } from "react";
 import { Glyph } from "@/src/ui/components";
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import PrimaryButton from "@/src/ui/PrimaryButton";
 import { FriendLite } from "@/src/features/friends/services/friendshipService";
@@ -16,6 +17,7 @@ type Props = {
 const searchable = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
 
 export default function FriendSelector({ friends, loading, error, selectedIds, onChange, onRetry, onFriends, emptyMessage, unavailable = {}, busy = false }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   const [query, setQuery] = useState("");
   const selected = selectedIds.map(id => friends.find(f => f.id === id) ?? { id, userName: t("sessions.unavailableFriend") });
@@ -57,7 +59,7 @@ export default function FriendSelector({ friends, loading, error, selectedIds, o
     </View>
   );
 }
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { gap: 12 }, summary: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { minHeight: 44, maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: 16, backgroundColor: colors.primarySoft },
   chipText: { ...UI_STYLES.body, color: colors.primary, flexShrink: 1 },
@@ -65,4 +67,4 @@ const styles = StyleSheet.create({
   rowSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft }, name: { flex: 1, minWidth: 0 },
   avatar: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.librarySoft, alignItems: "center", justifyContent: "center" },
   avatarText: { color: colors.success, fontWeight: "700", fontSize: 16 }, error: { ...UI_STYLES.body, color: colors.error },
-});
+}));

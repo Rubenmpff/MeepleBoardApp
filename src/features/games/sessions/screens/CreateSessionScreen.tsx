@@ -1,3 +1,4 @@
+import { themedStyles, colors, currentScheme, useThemeScheme } from "@/src/ui/theme";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import { Glyph } from "@/src/ui/components";
 import { ROUTES } from "@/src/constants/routes";
@@ -16,7 +17,7 @@ import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import PrimaryButton from "@/src/ui/PrimaryButton";
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Keyboard, ScrollView, Platform, Switch } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Alert, Keyboard, ScrollView, Platform, Switch } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
@@ -37,6 +38,7 @@ function formatTime(date: Date, locale: string): string {
 type PickerTarget = "session_date" | "session_time" | "deadline_date" | "deadline_time";
 /* ── Component ── */
 export default function CreateSessionScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const locale = i18n.resolvedLanguage === "pt" ? "pt-PT" : "en-GB";
   const router = useRouter();
@@ -224,7 +226,7 @@ export default function CreateSessionScreen() {
               <Text style={styles.cardTitleText}>{t("sessions.deadline")}</Text>
               <Text style={styles.deadlineHint}>{useDeadline ? t("sessions.enabled") : t("sessions.disabled")}</Text>
             </View>
-            <Switch value={useDeadline} onValueChange={toggleDeadline} accessible={false} trackColor={{ true: COLORS.primary }} />
+            <Switch value={useDeadline} onValueChange={toggleDeadline} accessible={false} trackColor={{ true: COLORS.primary, false: colors.track }} />
           </TouchableOpacity>
           <Text style={styles.deadlineHint}>
             {t("sessions.deadlineHint")}
@@ -306,6 +308,7 @@ export default function CreateSessionScreen() {
 }
 /* ── Sub-components ── */
 function CardTitle({ icon, label }: { icon: string; label: string }) {
+  useThemeScheme();
   return (
     <View style={styles.cardTitleRow}>
       <Glyph name={icon as any} size={18} color={COLORS.primary} />
@@ -314,6 +317,7 @@ function CardTitle({ icon, label }: { icon: string; label: string }) {
   );
 }
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  useThemeScheme();
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -324,6 +328,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function DateButton({ icon, label, value, onPress, flex = 1 }: {
   icon: string; label: string; value: string; onPress: () => void; flex?: number;
 }) {
+  useThemeScheme();
   return (
     <TouchableOpacity
       style={styles.dateBtn}
@@ -343,12 +348,13 @@ function InlinePicker({ value, mode, onChange, onDone, minimumDate, maximumDate 
   onDone: () => void;
   minimumDate?: Date; maximumDate?: Date;
 }) {
+  useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   return (
     <View style={styles.iosPickerWrap}>
       <DateTimePicker
         value={value} mode={mode} display="spinner"
-        themeVariant="light" textColor={COLORS.onBackground}
+        themeVariant={currentScheme()} textColor={COLORS.onBackground}
         style={{ width: "100%", height: 216 }}
         onChange={onChange}
         minimumDate={minimumDate} maximumDate={maximumDate}
@@ -361,7 +367,7 @@ function InlinePicker({ value, mode, onChange, onDone, minimumDate, maximumDate 
   );
 }
 /* ── Styles ── */
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   scroll: { padding: 16, paddingBottom: 20 },
   headerSub: { ...UI_STYLES.body, color: COLORS.textMuted, marginBottom: 16 },
   card: { ...UI_STYLES.card, padding: 16, marginBottom: 16 },
@@ -384,6 +390,6 @@ const styles = StyleSheet.create({
     marginTop: 12, borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 8, backgroundColor: COLORS.card,
   },
   iosPickerDone: { ...UI_STYLES.button, backgroundColor: COLORS.primary, marginTop: 12 },
-  iosPickerDoneText: { color: "#fff", fontWeight: "700", fontSize: 14 },
+  iosPickerDoneText: { color: colors.onPrimary, fontWeight: "700", fontSize: 14 },
   stickyBar: { padding: 16, backgroundColor: COLORS.card, borderTopWidth: 1, borderTopColor: COLORS.border },
-});
+}));

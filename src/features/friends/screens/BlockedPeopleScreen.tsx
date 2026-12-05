@@ -8,11 +8,12 @@ import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
 import { Card, Note, Section } from "@/src/ui/components";
-import { colors, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import communityService from "../services/communityService";
 import { BlockedPerson } from "../types/Community";
 
 export default function BlockedPeopleScreen() {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   const [items, setItems] = useState<BlockedPerson[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,10 +52,10 @@ export default function BlockedPeopleScreen() {
   </ScreenLayout>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   content: { padding: space.lg, paddingTop: space.xs, paddingBottom: 40, gap: space.lg },
   row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: touch + 4, paddingHorizontal: space.lg },
   separator: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hair },
   name: { flex: 1, minWidth: 0 },
   action: { ...type.body, ...strong, color: colors.primary },
-});
+}));

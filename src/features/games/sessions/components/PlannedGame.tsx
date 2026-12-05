@@ -4,11 +4,11 @@
  *   PlannedGameField — the field or row that shows it, with «Alterar» (or «Escolher jogo» when there is none).
  *   PlannedGamePicker — «Sem jogo definido», your library, or a catalogue search.
  */
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
 import { Card, Glyph, Row } from "@/src/ui/components";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { GameSelector } from "@/src/features/games/catalog/components/GameSelector";
 import { useUserLibrary } from "@/src/features/library/hooks/useUserLibrary";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
@@ -16,6 +16,7 @@ import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatu
 export type PlannedGame = { id: string; name: string; imageUrl?: string | null };
 
 export function GameThumb({ game, size = 44 }: { game?: PlannedGame | null; size?: number }) {
+  useThemeScheme();
   return <View style={[styles.thumb, { width: size, height: size }]} accessible={false}>
     {game?.imageUrl ? <Image source={{ uri: game.imageUrl }} style={styles.image} resizeMode="contain" accessible={false} /> : <Glyph name="dice-5" size={size / 2} color={colors.icon} />}
   </View>;
@@ -23,6 +24,7 @@ export function GameThumb({ game, size = 44 }: { game?: PlannedGame | null; size
 
 /** In a form: the chosen game with «Alterar», or a quiet «Escolher jogo». */
 export function PlannedGameField({ game, note, onChange }: { game: PlannedGame | null; note?: string; onChange: () => void }) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   if (!game) return <TouchableOpacity style={[styles.field, styles.empty]} onPress={onChange} accessibilityRole="button" accessibilityLabel={`${t("sessions.plannedGameOptional")}: ${t("sessions.plannedChoose")}`}>
     <Glyph name="plus" size={18} color={colors.primary} />
@@ -39,6 +41,7 @@ export function PlannedGameField({ game, note, onChange }: { game: PlannedGame |
 }
 
 export function PlannedGamePicker({ visible, current, onClose, onPick }: { visible: boolean; current: PlannedGame | null; onClose: () => void; onPick: (game: PlannedGame | null) => void }) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   const { library = [] } = useUserLibrary();
   // Your games first («Tenho», then the rest), once each, by name.
@@ -69,14 +72,14 @@ export function PlannedGamePicker({ visible, current, onClose, onPick }: { visib
   </Sheet>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1, minWidth: 0 },
   thumb: { borderRadius: radius.control - 2, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  thumbNone: { width: 40, height: 40, borderRadius: radius.control - 2, backgroundColor: "#EEE6F8", alignItems: "center", justifyContent: "center" },
+  thumbNone: { width: 40, height: 40, borderRadius: radius.control - 2, backgroundColor: colors.track, alignItems: "center", justifyContent: "center" },
   image: { width: "88%", height: "88%" },
   field: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 58, paddingVertical: space.sm, paddingLeft: space.sm, paddingRight: space.md,
     borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.background },
   empty: { borderStyle: "dashed", paddingLeft: 14, minHeight: touch + 6 },
   group: { gap: space.xs },
   overline: { ...type.micro, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase", paddingHorizontal: space.xs },
-});
+}));

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ROUTES } from "@/src/constants/routes";
@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import { EmbeddedScreen } from "@/src/ui/ScreenLayout";
 import { Segmented } from "@/src/ui/components";
-import { colors, space } from "@/src/ui/theme";
+import { colors, space, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import SessionsListScreen from "@/src/features/games/sessions/screens/SessionsListScreen";
 import CampaignListScreen from "@/src/features/games/campaigns/screens/CampaignListScreen";
 import MatchHistoryScreen from "@/src/features/games/matches/screens/MatchHistoryScreen";
@@ -22,6 +22,7 @@ const CREATE: Record<Area, [string, string]> = {
 };
 // Jogar: sessions (with invitations), campaigns and every match played, the existing screens shown without their own header.
 export default function PlayScreen() {
+  useThemeScheme();
   const { t } = useTranslation("navigation");
   const params = useLocalSearchParams();
   const router = useRouter();
@@ -42,8 +43,8 @@ export default function PlayScreen() {
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background },
   head: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.md, paddingBottom: space.sm },
   body: { flex: 1 },
-});
+}));

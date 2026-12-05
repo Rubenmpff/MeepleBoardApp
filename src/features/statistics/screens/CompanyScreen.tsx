@@ -1,7 +1,7 @@
 import { formatDate } from '@/src/ui/format';
 import {useStatisticsWorkspace} from '../components/Workspace';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Keyboard,KeyboardAvoidingView,Platform,ScrollView,ScrollViewInstance,StyleSheet,Text,TouchableOpacity,View,useWindowDimensions} from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {useTranslation} from 'react-i18next';
@@ -17,8 +17,9 @@ import ScreenScroll from '@/src/ui/Screen';
 import {formatBucket} from '../utils/presentation';
 import Sheet from '@/src/ui/Sheet';
 import {Avatar,Button,Card,Disclosure,Glyph,Hero,Note,CoverageNotice,ProportionBar,RankBar,ResultsTrio,Row,SearchField,Section,Segmented} from '@/src/ui/components';
-import {colors,isLarge,space,strong,touch,type} from '@/src/ui/theme';
+import {colors,isLarge,personTints,space,strong,touch,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 export default function CompanyScreen(){
+ useThemeScheme();
  const workspace=useStatisticsWorkspace();
  const {query,setQuery,period,value}=useRouteQuery();const router=useRouter();const {t,i18n}=useTranslation('statistics');const {width,height,fontScale}=useWindowDimensions();const large=isLarge(width,fontScale);
  const [friendId,setFriendId]=useState<string|undefined>(value('friendId')),[chooser,setChooser]=useState(false);
@@ -42,7 +43,8 @@ export default function CompanyScreen(){
  const selectFriend=(id:string)=>{closeChooser();if(id!==friendId){setFriendId(id);scroll.current?.scrollTo({y:0,animated:false});}};
  const matching=(term:string)=>(data?.companions??[]).filter(c=>c.name.toLocaleLowerCase(i18n.language).includes(term.trim().toLocaleLowerCase(i18n.language)));
  const top=Math.max(1,...(data?.companions??[]).map(c=>c.matches));
- const friendRow=(c:Companion,index:number,inSheet:boolean)=><Row key={c.friendId} first={index===0} inset={68} lead={<Avatar name={c.name}/>} title={c.name||t('unavailable')} strongTitle
+ const tint=personTints((data?.companions??[]).map(c=>c.friendId));
+ const friendRow=(c:Companion,index:number,inSheet:boolean)=><Row key={c.friendId} first={index===0} inset={68} lead={<Avatar name={c.name} tint={tint(c.friendId)}/>} title={c.name||t('unavailable')} strongTitle
   subtitle={inSheet&&c.friendId===friendId?`${t('matchCount',{count:c.matches})} · ${t('currentFriend')}`:t('matchCount',{count:c.matches})}
   detail={inSheet?undefined:<RankBar value={c.matches} max={top}/>} end={inSheet?'check':'chevron'} selected={c.friendId===friendId}
   accessibilityLabel={t('selectFriend',{name:c.name})} onPress={()=>selectFriend(c.friendId)}/>;
@@ -61,7 +63,7 @@ export default function CompanyScreen(){
   <View style={s.group}>
    <AreaHeader onBack={friendId?backToList:undefined} area="company" query={query} period={activePeriod}/>
    {friendId&&<TouchableOpacity style={s.identity} accessibilityRole="button" accessibilityLabel={t('changeFriend')} accessibilityValue={{text:t('youAnd',{name:friendName})}} accessibilityState={{expanded:chooser}} onPress={()=>{setFriendSearch('');setChooser(true);}}>
-    <Avatar name={friendName} size={44}/>
+    <Avatar name={friendName} size={44} tint={tint(friendId)}/>
     <View style={s.flex}><Text style={type.caption}>{t('youAndLabel')}</Text><Text style={[type.head,{fontWeight:'700'}]}>{friendName}</Text></View>
     <View style={s.swap}><Glyph name="swap-horizontal" size={20} color={colors.primary}/><Text style={[type.body,strong,{color:colors.primary}]}>{t('switchFriend')}</Text></View>
    </TouchableOpacity>}
@@ -101,7 +103,7 @@ export default function CompanyScreen(){
      <Text style={type.display}>{num(data.matches)}</Text>
      <Text style={type.caption}>{data.matches===0?t('empty'):known>0?t('pairConfirmedOf',{known,total:data.matches}):t('pairNoneConfirmed')}</Text>
     </TouchableOpacity>
-    {known>0&&<ProportionBar parts={[{value:known,color:colors.primary},{value:r.unknown,color:'#DCD2EC'}]}/>}
+    {known>0&&<ProportionBar parts={[{value:known,color:colors.primary},{value:r.unknown,color:colors.empty}]}/>}
     {known>0&&r.unknown>0&&<CoverageNotice label={t('pairPendingCount',{count:r.unknown})} accessibilityLabel={`${t('pairPending')}: ${r.unknown}`} onPress={()=>show('unknown-pair')}/>}
    </Hero>
 
@@ -185,7 +187,7 @@ export default function CompanyScreen(){
  </SafeAreaView>;
 }
 
-const s=StyleSheet.create({
+const s=themedStyles(() => ({
  limited:{flexDirection:"row",alignItems:"flex-start",gap:10,padding:space.md,borderRadius:14,borderWidth:1,borderColor:colors.pendingLine,backgroundColor:colors.pendingSoft},
  screen:{flex:1,backgroundColor:colors.background},
  flex:{flex:1,minWidth:0},
@@ -208,4 +210,4 @@ const s=StyleSheet.create({
  cardNote:{paddingHorizontal:space.lg,paddingBottom:space.sm,gap:2},
  comparison:{paddingTop:space.md,borderTopWidth:1,borderTopColor:colors.hair},
  cover:{width:44,height:44,borderRadius:10},
-});
+}));

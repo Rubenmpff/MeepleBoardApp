@@ -1,10 +1,10 @@
 import { locale } from '@/src/ui/format';
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Summary } from "../types/Statistics";
 import { Card, Row } from "@/src/ui/components";
-import { colors, space, type } from "@/src/ui/theme";
+import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
 type Props = { compact?: boolean; buckets: Summary["evolution"]; unit: Summary["bucketUnit"]; language: string;
  title: string; countLabel: (count: number) => string; onSelect: (bucket: string) => void };
@@ -13,6 +13,7 @@ const PLOT = 104, RESERVE = 18, AXIS = 24, DIGIT = 7;
 
 // The chart card: every bucket returned by the API, zeros included; no minimum bar for zero.
 export default function StatisticsEvolution({ buckets, unit, language, title, countLabel, onSelect }: Props) {
+ useThemeScheme();
  const { width, fontScale } = useWindowDimensions();
  const { t } = useTranslation("statistics");
  const [details, setDetails] = useState(false);
@@ -61,10 +62,10 @@ export default function StatisticsEvolution({ buckets, unit, language, title, co
  </Card>;
 }
 
-const c = StyleSheet.create({
+const c = themedStyles(() => ({
  pad: { padding: space.lg, paddingBottom: space.sm },
- grid: { position: "absolute", right: 0, borderTopWidth: 1, borderColor: "#F0ECF4" },
- baseline: { borderColor: "#E6E0EC" },
+ grid: { position: "absolute", right: 0, borderTopWidth: 1, borderColor: colors.hair },
+ baseline: { borderColor: colors.line },
  axis: { position: "absolute", top: -8, textAlign: "right" },
  plot: { flexDirection: "row", alignItems: "flex-end" },
  column: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "flex-end", gap: 2 },
@@ -76,5 +77,5 @@ const c = StyleSheet.create({
  center: { textAlign: "center" },
  columns: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.sm },
  dayColumn: { minHeight: 44, alignItems: "center", gap: 4 },
- dayPlot: { height: PLOT, width: "100%", justifyContent: "flex-end", alignItems: "center", borderBottomWidth: 1, borderColor: "#E6E0EC" },
-});
+ dayPlot: { height: PLOT, width: "100%", justifyContent: "flex-end", alignItems: "center", borderBottomWidth: 1, borderColor: colors.line },
+}));

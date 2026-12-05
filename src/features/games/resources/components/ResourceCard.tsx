@@ -1,14 +1,15 @@
 import { useState } from "react";
-import { Image, Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, Linking, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Glyph } from "@/src/ui/components";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, touch, type, themedStyles, media, useThemeScheme } from "@/src/ui/theme";
 import { languageName, sourceLine, thumbnailFor } from "./ResourceRow";
 import { GameResource } from "../types/GameResource";
 
 // A resource shown by its image: a video (16:9, play mark) or a 3D model (4:3, grid of two).
 // The image comes from the original site; without one, a neutral tile. «…» holds the other actions.
 export default function ResourceCard({ resource, shape, onMenu }: { resource: GameResource; shape: "video" | "model"; onMenu: (resource: GameResource) => void }) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const [failed, setFailed] = useState(false);
   const uri = thumbnailFor(resource);
@@ -34,12 +35,12 @@ export default function ResourceCard({ resource, shape, onMenu }: { resource: Ga
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { flex: 1, minWidth: 0 },
   main: { gap: 2 },
   image: { width: "100%", borderRadius: radius.card, borderCurve: "continuous", backgroundColor: colors.hero, overflow: "hidden", alignItems: "center", justifyContent: "center", marginBottom: space.sm },
   fill: { width: "100%", height: "100%" },
-  play: { position: "absolute", left: 10, bottom: 10, width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(20,14,26,0.66)", alignItems: "center", justifyContent: "center" },
+  play: { position: "absolute", left: 10, bottom: 10, width: 34, height: 34, borderRadius: 17, backgroundColor: media.scrim, alignItems: "center", justifyContent: "center" },
   menu: { position: "absolute", top: 0, right: 0, width: touch, height: touch, alignItems: "center", justifyContent: "center" },
-  menuDot: { width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.92)", alignItems: "center", justifyContent: "center" },
-});
+  menuDot: { width: 32, height: 32, borderRadius: 16, backgroundColor: media.chip, alignItems: "center", justifyContent: "center" },
+}));

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, RefreshControl, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, RefreshControl, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -9,7 +9,7 @@ import GameCover from "@/src/ui/GameCover";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenScroll from "@/src/ui/Screen";
 import { Button, Card, Glyph, Hero, Icon, Row, Section } from "@/src/ui/components";
-import { colors, isLarge, space, type } from "@/src/ui/theme";
+import { colors, isLarge, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDate, formatDateTime, locale } from "@/src/ui/format";
 import { ROUTES } from "@/src/constants/routes";
 import { RootState } from "@/src/store/store";
@@ -29,6 +29,7 @@ const SHOWN_UPCOMING = 2;
 // Início answers "what do I do now?": the session happening now, what waits for me,
 // what is coming up, then the last match and the year so far. Creating things lives in ＋.
 export default function DashboardScreen() {
+  useThemeScheme();
   const router = useRouter();
   const { t, i18n } = useTranslation("dashboard");
   const language = i18n?.language ?? "pt";
@@ -208,6 +209,7 @@ export default function DashboardScreen() {
 
 // Gold marks something waiting for me.
 function Badge({ icon }: { icon: Icon }) {
+  useThemeScheme();
   return <View style={styles.badge}><Glyph name={icon} size={20} color={colors.pendingIcon} /></View>;
 }
 
@@ -226,7 +228,7 @@ function displayDate(value: string, language: string) {
   return /^\d{4}-\d{2}-\d{2}/.test(value) ? formatDate(value.slice(0, 10) + "T12:00:00", language) : value;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   center: { textAlign: "center" },
@@ -242,4 +244,4 @@ const styles = StyleSheet.create({
   lottie: { width: 72, height: 72 },
   numbers: { flexDirection: "row", gap: space.md, padding: space.lg },
   numbersLarge: { flexWrap: "wrap" },
-});
+}));

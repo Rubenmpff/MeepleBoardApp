@@ -5,12 +5,12 @@
  * author will see, «Repor» shows a hidden one again. Ratings are never affected.
  */
 import { useCallback, useEffect, useState } from "react";
-import { ActionSheetIOS, Alert, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActionSheetIOS, Alert, Platform, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
 import PrimaryButton from "@/src/ui/PrimaryButton";
-import { colors, space, strong, type } from "@/src/ui/theme";
+import { colors, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import experienceService from "../services/experienceService";
 import { REPORT_REASONS, ReportedExperience, ReportReason } from "../types/Experience";
 import ExperienceCard from "../components/ExperienceCard";
@@ -20,6 +20,7 @@ import { ModerationPeoplePanel, ModerationPhotosPanel } from "@/src/features/fri
 type ModerationSection = "comments" | "people" | "photos";
 
 export default function ExperienceModerationScreen() {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const [items, setItems] = useState<ReportedExperience[]>([]);
   const [loading, setLoading] = useState(true);
@@ -65,11 +66,11 @@ export default function ExperienceModerationScreen() {
   </ScreenLayout>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   content: { padding: space.lg, paddingTop: space.xs, paddingBottom: 40, gap: space.lg },
   item: { gap: space.sm },
   reasons: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   reason: { ...type.micro, ...strong, color: colors.danger, backgroundColor: colors.dangerSoft, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: "hidden" },
   actions: { flexDirection: "row", gap: space.sm },
   flex: { flex: 1 },
-});
+}));

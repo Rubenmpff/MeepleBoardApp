@@ -1,3 +1,4 @@
+import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import i18n from "i18next";
 import { formatDayMonth, formatDuration, formatMonthYear } from "@/src/ui/format";
 import { Glyph, type Icon } from "@/src/ui/components";
@@ -73,6 +74,7 @@ type CollectionFilter =
   | "common";
 
 export default function FriendProfileScreen() {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -352,8 +354,9 @@ function ProfileHeader({
   onReport: () => void;
   onRequests: () => void;
 }) {
+  useThemeScheme();
   const { t } = useTranslation("friends");
-  const palette = avatarColors(profile.userName);
+  const palette = avatarColors(profile.id);
 
   return (
     <View style={styles.profileHeader}>
@@ -471,6 +474,7 @@ function ProfileStat({
   value: string | number;
   label: string;
 }) {
+  useThemeScheme();
   return (
     <View style={styles.profileStat}>
       <Text style={styles.profileStatValue}>
@@ -492,6 +496,7 @@ function NonFriendAction({
   onAdd: () => void;
   onRequests: () => void;
 }) {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   if (busy) {
     return (
@@ -560,6 +565,7 @@ function TabButton({
   active: boolean;
   onPress: () => void;
 }) {
+  useThemeScheme();
   return (
     <TouchableOpacity
       style={[
@@ -610,6 +616,7 @@ function SummaryTab({
     gameId: string
   ) => void;
 }) {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   return (
     <View>
@@ -1026,6 +1033,7 @@ function CompactStat({
   value: string | number;
   label: string;
 }) {
+  useThemeScheme();
   return (
     <View style={styles.compactStat}>
       <Text style={styles.compactStatValue}>
@@ -1043,6 +1051,7 @@ function SharedGameCard({
   game: SharedGame;
   onPress: () => void;
 }) {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   return (
     <TouchableOpacity
@@ -1100,6 +1109,7 @@ function MatchesTab({
     matchId: string
   ) => void;
 }) {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   const [items, setItems] =
     useState<SharedMatchDetail[]>([]);
@@ -1352,6 +1362,7 @@ function CollectionTab({
     gameId: string
   ) => void;
 }) {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   const currentUser = useSelector(
     (state: RootState) =>
@@ -1670,6 +1681,7 @@ function CollectionGridItem({
   bothOwn: boolean;
   onPress: () => void;
 }) {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   return (
     <TouchableOpacity
@@ -1711,7 +1723,7 @@ function CollectionGridItem({
             <Glyph
               name="account-multiple"
               size={11}
-              color="#FFFFFF"
+              color={colors.onPrimary}
             />
           </View>
         )}
@@ -1769,6 +1781,7 @@ function FilterChip({
   active: boolean;
   onPress: () => void;
 }) {
+  useThemeScheme();
   return (
     <TouchableOpacity
       style={[
@@ -1818,7 +1831,7 @@ function resultText(
 }
 
 const cardShadow = {
-  shadowColor: "#0B1220",
+  shadowColor: colors.shadow,
   shadowOffset: {
     width: 0,
     height: 3,
@@ -1828,7 +1841,7 @@ const cardShadow = {
   elevation: 2,
 };
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: {
     flex: 1,
     backgroundColor:
@@ -1939,7 +1952,7 @@ const styles = StyleSheet.create({
   },
 
   primaryText: {
-    color: "#FFFFFF",
+    color: colors.onPrimary,
     fontWeight: "800",
   },
 
@@ -2526,4 +2539,4 @@ flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "center",
   },
-});
+}));

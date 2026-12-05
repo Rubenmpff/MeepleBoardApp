@@ -5,12 +5,12 @@
  */
 import { friendlyErrorMessage } from "@/src/services/api";
 import { useState } from "react";
-import { Alert, Platform, StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, Text, View } from "react-native";
 import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
 import { Card, Note, Row } from "@/src/ui/components";
-import { colors, space, type } from "@/src/ui/theme";
+import { colors, currentScheme, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDateTime } from "@/src/ui/format";
 import sessionService from "../services/sessionService";
 import { GameSession } from "../types/GameSession";
@@ -21,6 +21,7 @@ const HOUR = 3600_000;
 const MIN_LEAD = 5 * 60_000;
 
 export default function SessionEndTime({ session, canChange, onChanged }: { session: GameSession; canChange: boolean; onChanged: (session: GameSession) => void }) {
+  useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<Date | null>(null);
@@ -99,7 +100,7 @@ export default function SessionEndTime({ session, canChange, onChanged }: { sess
           onPress={() => { if (Platform.OS === "android") setAndroidPicker("date"); else setChoice(c => c ?? end); }} />
       </Card>
       {Platform.OS === "ios" && <View style={styles.picker}>
-        <DateTimePicker value={choice ?? end!} mode="datetime" display="spinner" themeVariant="light" textColor={colors.text}
+        <DateTimePicker value={choice ?? end!} mode="datetime" display="spinner" themeVariant={currentScheme()} textColor={colors.text}
           minimumDate={earliest()} maximumDate={latest!} onChange={pick} locale={i18n.language.startsWith("pt") ? "pt-PT" : "en-GB"} />
       </View>}
       {Platform.OS === "android" && androidPicker && <DateTimePicker value={choice ?? end!} mode={androidPicker} display="default" is24Hour
@@ -111,8 +112,8 @@ export default function SessionEndTime({ session, canChange, onChanged }: { sess
   </>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   picker: { alignItems: "center" },
   center: { textAlign: "center" },
   error: { color: colors.danger, paddingHorizontal: space.lg },
-});
+}));

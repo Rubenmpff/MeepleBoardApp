@@ -1,4 +1,5 @@
 // src/features/library/components/CollectionFadeIn.tsx
+import { useThemeScheme } from "@/src/ui/theme";
 import React, { useEffect, useRef } from "react";
 import { Animated } from "react-native";
 
@@ -8,6 +9,7 @@ type Props = {
 };
 
 export function CollectionFadeIn({ index, children }: Props) {
+  useThemeScheme();
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {

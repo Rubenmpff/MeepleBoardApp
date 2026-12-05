@@ -1,7 +1,8 @@
+import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 import { Glyph } from "@/src/ui/components";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, Image, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 import { useRouter } from "expo-router";
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
@@ -18,6 +19,7 @@ import communityService from "../services/communityService";
 import { PERSON_REPORT_REASONS } from "../types/Community";
 
 export default function UserSearchScreen() {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -74,7 +76,7 @@ export default function UserSearchScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => {
-          const colors = avatarColors(item.userName);
+          const colors = avatarColors(item.id);
           return (
             <View style={styles.card}>
               <TouchableOpacity style={styles.identity} onPress={() => router.push({ pathname: ROUTES.USER_PROFILE, params: { id: item.id } } as never)}>
@@ -111,6 +113,7 @@ export default function UserSearchScreen() {
 }
 
 function RelationshipAction({ item, busy, onAdd, onRequests }: { item: UserSearchResult; busy: boolean; onAdd: () => void; onRequests: () => void }) {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   if (busy) return <ActivityIndicator color={COLORS.primary} />;
   if (item.relationshipStatus === "friends") return <Text style={styles.status}>{t("text.friends")}</Text>;
@@ -121,14 +124,14 @@ function RelationshipAction({ item, busy, onAdd, onRequests }: { item: UserSearc
 }
 
 const cardShadow = {
-  shadowColor: "#0B1220",
+  shadowColor: colors.shadow,
   shadowOffset: { width: 0, height: 4 },
   shadowOpacity: 0.06,
   shadowRadius: 12,
   elevation: 2,
 };
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: COLORS.background },
   searchDescription: {
     ...UI_STYLES.body, color: COLORS.textMuted, paddingHorizontal: 16
@@ -157,7 +160,7 @@ const styles = StyleSheet.create({
     ...UI_STYLES.control, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, backgroundColor: COLORS.primary
   },
   addText: {
-    ...UI_STYLES.caption, color: "#fff", fontWeight: "800", fontSize: 13
+    ...UI_STYLES.caption, color: colors.onPrimary, fontWeight: "800", fontSize: 13
   },
   outlineButton: {
     ...UI_STYLES.control, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: `${COLORS.primary}14`
@@ -172,4 +175,4 @@ const styles = StyleSheet.create({
   empty: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32 },
   emptyIconWrap: { width: 80, height: 80, borderRadius: 40, alignItems: "center", justifyContent: "center", backgroundColor: `${COLORS.primary}12` },
   emptyText: { marginTop: 14, color: COLORS.textMuted, textAlign: "center" },
-});
+}));

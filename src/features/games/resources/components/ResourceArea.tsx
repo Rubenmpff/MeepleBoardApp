@@ -5,13 +5,13 @@
  * The language is one button; choosing it never changes the app language. When it has nothing, one notice offers the others.
  */
 import { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenState from "@/src/ui/ScreenState";
 import Sheet from "@/src/ui/Sheet";
 import { Button, Card, Glyph, Row } from "@/src/ui/components";
-import { colors, isLarge, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, isLarge, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 import ResourceRow, { languageName } from "./ResourceRow";
 import ResourceCard from "./ResourceCard";
@@ -35,6 +35,7 @@ type Props = {
 const VIDEOS: ResourceKind[] = ["HowToPlay", "Playthrough", "Unboxing"];
 
 export default function ResourceArea({ area, gameId, gameName, data, loading, error, onRetry, language, appLanguage, onLanguage, canManage }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const router = useRouter();
   const { width, fontScale } = useWindowDimensions();
@@ -152,7 +153,7 @@ export default function ResourceArea({ area, gameId, gameName, data, loading, er
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   area: { gap: space.xl },
   flex: { flex: 1, minWidth: 0 },
   language: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: space.sm, paddingHorizontal: space.xs },
@@ -169,5 +170,5 @@ const styles = StyleSheet.create({
   gridRow: { flexDirection: "row", gap: space.md },
   gridGap: { flex: 1 },
   quiet: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: space.lg },
-  suggest: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: touch, paddingVertical: space.md, paddingHorizontal: 14, borderWidth: 1, borderStyle: "dashed", borderColor: "#D6CDE3", borderRadius: radius.card },
-});
+  suggest: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: touch, paddingVertical: space.md, paddingHorizontal: 14, borderWidth: 1, borderStyle: "dashed", borderColor: colors.field, borderRadius: radius.card },
+}));

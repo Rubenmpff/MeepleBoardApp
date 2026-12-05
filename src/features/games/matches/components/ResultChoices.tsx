@@ -2,14 +2,15 @@
  * The result question of the registration, by mode. Competitive: winners, tie for 1st, or not set — the scores
  * never decide. Cooperative: the team result, for everyone. Solo: «Ganhei / Perdi / Empate / Não definido».
  */
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { MatchOutcome } from "../types/MatchForm";
 
 type Props = { kind: "competitive" | "cooperative" | "solo"; value: MatchOutcome; onChange: (value: MatchOutcome) => void };
 
 export default function ResultChoices({ kind, value, onChange }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   const choice = (key: MatchOutcome, title: string, subtitle?: string, compact = false) => {
     const on = value === key;
@@ -40,7 +41,7 @@ export default function ResultChoices({ kind, value, onChange }: Props) {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { gap: space.sm },
   list: { gap: space.sm },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
@@ -52,4 +53,4 @@ const styles = StyleSheet.create({
   radioOn: { borderColor: colors.primary },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
   flex: { flex: 1, minWidth: 0 },
-});
+}));

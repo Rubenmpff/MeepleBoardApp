@@ -1,3 +1,4 @@
+import { useThemeScheme } from "@/src/ui/theme";
 import { formatDate, formatDuration } from '@/src/ui/format';
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
@@ -15,6 +16,7 @@ import service from "../services/statisticsService";
 import { inclusiveEnd } from "../utils/period";
 import { styles } from "../styles/statisticsStyles";
 export default function StatisticsMatchesScreen() {
+ useThemeScheme();
  const account=useSelector((state:RootState)=>state.auth.user?.id);
  const params=useLocalSearchParams();const router=useRouter();const {t,i18n}=useTranslation("statistics");
  const value=(key:string)=>{const v=params[key];return Array.isArray(v)?v[0]:v;};

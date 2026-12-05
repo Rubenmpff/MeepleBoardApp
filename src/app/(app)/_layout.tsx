@@ -1,3 +1,4 @@
+import { useThemeScheme } from "@/src/ui/theme";
 import "react-native-gesture-handler";
 import "react-native-get-random-values";
 
@@ -12,6 +13,7 @@ type RemovableSubscription = {
 };
 
 export default function AppLayout() {
+  useThemeScheme();
   const router = useRouter();
 
   const notificationListener =

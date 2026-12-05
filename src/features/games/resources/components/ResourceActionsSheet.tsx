@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Alert, Linking, StyleSheet, Text, TextInput } from "react-native";
+import { Alert, Linking, Text, TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
 import { Card, Glyph, Note, Row } from "@/src/ui/components";
-import { colors, radius, space, type } from "@/src/ui/theme";
+import { colors, radius, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import resourceService from "../services/resourceService";
 import { apiMessage } from "../utils/apiMessage";
 import { GameResource, REPORT_REASONS, ReportReason } from "../types/GameResource";
@@ -11,6 +11,7 @@ import { GameResource, REPORT_REASONS, ReportReason } from "../types/GameResourc
 // «…» on a resource: open the original page or «Reportar problema». Reporting stays in the same sheet:
 // a reason, optional details (required for «Outro»), sent to the administrators.
 export default function ResourceActionsSheet({ resource, onClose }: { resource: GameResource | null; onClose: () => void }) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const [reason, setReason] = useState<ReportReason>("BrokenLink");
   const [comment, setComment] = useState("");
@@ -53,7 +54,7 @@ export default function ResourceActionsSheet({ resource, onClose }: { resource: 
   </Sheet>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   label: { paddingHorizontal: space.lg },
   input: { minHeight: 88, borderRadius: radius.control, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, padding: space.md, fontSize: 15, color: colors.text, textAlignVertical: "top" },
-});
+}));

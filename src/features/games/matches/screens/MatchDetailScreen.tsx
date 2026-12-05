@@ -8,7 +8,7 @@
  * holds your own. The duration shows how it was obtained; the match creator can correct it (same permission as editing the match).
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, LayoutChangeEvent, ScrollView, ScrollViewInstance, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, LayoutChangeEvent, ScrollView, ScrollViewInstance, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
@@ -19,7 +19,7 @@ import ScreenState from "@/src/ui/ScreenState";
 import ScreenScroll from "@/src/ui/Screen";
 import { Avatar, Card, Glyph, Hero, Row, Section } from "@/src/ui/components";
 import Sheet from "@/src/ui/Sheet";
-import { colors, space, strong, type } from "@/src/ui/theme";
+import { colors, personTints, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDateTime, formatDuration } from "@/src/ui/format";
 import { ROUTES } from "@/src/constants/routes";
 import { RootState } from "@/src/store/store";
@@ -39,6 +39,7 @@ import communityService from "@/src/features/friends/services/communityService";
 import { PHOTO_REPORT_REASONS } from "@/src/features/friends/types/Community";
 
 export default function MatchDetailScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const { id, originSessionId } = useLocalSearchParams<{ id: string; originSessionId?: string }>();
   const router = useRouter();
@@ -112,6 +113,7 @@ export default function MatchDetailScreen() {
   }
 
   const players = [...match.players].sort((a, b) => (a.rankPosition ?? 99) - (b.rankPosition ?? 99));
+  const tint = personTints(players.map(p => p.userId), currentUser?.id);
   const isMine = (userId: string) => userId === currentUser?.id;
   const won = (p: (typeof players)[number]) => (match.result != null ? p.outcome === "Win" : p.isWinner);
   const participant = players.some(p => isMine(p.userId));
@@ -193,7 +195,7 @@ export default function MatchDetailScreen() {
         <Section title={t("steps.players")} note={String(players.length)}>
           <Card>
             {players.map((p, index) => <Row key={p.id ?? p.userId} first={index === 0} inset={68} strongTitle
-              lead={<View><Avatar name={p.userName ?? "?"} />{won(p) && <View style={styles.winner}><Glyph name="trophy" size={12} color={colors.onPrimary} /></View>}</View>}
+              lead={<View><Avatar name={p.userName ?? "?"} tint={tint(p.userId)} />{won(p) && <View style={styles.winner}><Glyph name="trophy" size={12} color={colors.onPrimary} /></View>}</View>}
               title={isMine(p.userId) ? t("players.youNamed", { name: p.userName ?? t("players.player") }) : p.userName ?? t("players.player")}
               subtitle={p.outcome ? t(`outcomes.${p.outcome}`) : t("outcomes.noIndividualResult")}
               value={typeof p.score === "number" ? String(p.score) : undefined}
@@ -214,7 +216,7 @@ export default function MatchDetailScreen() {
                 const number = rated ? new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(entry!.personalRating!) : null;
                 // Only a row with something shared opens (arrow); the rating alone is already on the row.
                 const line = summary ? (rated ? summary : `${t("others.notRated")} · ${summary}`) : rated ? t("others.nothingShared") : t("others.nothing");
-                return <Row key={p.userId} first={index === 0} inset={68} strongTitle lead={<Avatar name={name} />} title={name}
+                return <Row key={p.userId} first={index === 0} inset={68} strongTitle lead={<Avatar name={name} tint={tint(p.userId)} />} title={name}
                   subtitle={line} value={number ? `${number} / 10` : undefined} onPress={summary ? () => setViewingPlayer(p.userId) : undefined}
                   accessibilityLabel={[name, number ? t("rating.spoken", { value: number }) : null, line].filter(Boolean).join(", ")}
                   accessibilityHint={summary ? t("others.openHint") : undefined} />;
@@ -299,6 +301,7 @@ function RatingCard({ rated, value, notes, publishLine, hidden, ratedCount, tota
   rated: boolean; value: string | null; notes: string | null; publishLine: string | null; hidden: boolean;
   ratedCount: number; total: number; onOpenJournal: () => void; onOpenNote: () => void; onShowOthers: () => void; onPublish: () => void;
 }) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   return <View style={styles.ratingCard}>
     <View style={styles.ratingHead}>
@@ -333,7 +336,7 @@ function sharedSummary(entry: JournalEntry | undefined, t: (key: string, options
   return [tags ? t("others.tagCount", { count: tags }) : t("others.noTags"), photos ? t("others.photoCount", { count: photos }) : t("others.noPhotos")].join(" · ");
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   caption: { paddingHorizontal: space.lg },
   subhead: { flexDirection: "row", alignItems: "baseline", gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm },
   gallery: { gap: space.md, paddingHorizontal: space.lg },
@@ -360,4 +363,4 @@ const styles = StyleSheet.create({
   link: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   result: { flexDirection: "row", alignItems: "center", gap: space.md },
   winner: { position: "absolute", right: -4, bottom: -4, width: 20, height: 20, borderRadius: 10, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.card },
-});
+}));

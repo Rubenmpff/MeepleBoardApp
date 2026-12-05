@@ -1,15 +1,16 @@
 import { locale } from '@/src/ui/format';
-import {StyleSheet,Text,View,useWindowDimensions} from 'react-native';
+import { Text, View, useWindowDimensions } from 'react-native';
 import {useTranslation} from 'react-i18next';
 import GameCover from '@/src/ui/GameCover';
 import YearDecoration from './YearDecoration';
 import {publicYearCard,YearCardId} from '../utils/yearCards';
 import {formatDuration} from '../utils/presentation';
 import {YearReport} from '../types/Statistics';
-import {colors,isLarge,type} from '@/src/ui/theme';
+import {colors,isLarge,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 // The same card is read in the app and captured for sharing; it never includes friends' identities.
 // variant is kept for callers: reader and share render identically.
 export default function YearCard({report,id}:{report:YearReport;id:YearCardId;variant?:'reader'|'share'}){
+ useThemeScheme();
  const {width,fontScale}=useWindowDimensions();
  const card=publicYearCard(report,id);const {t,i18n}=useTranslation('statistics');const n=(v:number)=>new Intl.NumberFormat(i18n.language,{maximumFractionDigits:2}).format(v);
  const inner=Math.min(width-32,648)-32;
@@ -24,7 +25,7 @@ export default function YearCard({report,id}:{report:YearReport;id:YearCardId;va
   {['played','wins','rate','first'].includes(id)&&<>
    {card.leaders.length===0&&<Text style={s.text}>{t(id==='rate'?'rateInsufficient':id==='first'?'noFirstGames':'noYearHighlight',{minimum:card.minimumRateSample})}</Text>}
    <View style={[s.leaders,side&&s.leadersSide]}>{card.leaders.map(g=><View key={g.gameId+(g.mode??'')} style={[s.leader,side&&{width:(inner-16)/2}]}>
-    <GameCover uri={g.imageUrl} style={{width:cover,height:cover,borderRadius:14,backgroundColor:'#E6DCF5'}} iconSize={side?40:48}/>
+    <GameCover uri={g.imageUrl} style={{width:cover,height:cover,borderRadius:14,backgroundColor:colors.track}} iconSize={side?40:48}/>
     <Text style={s.gameName}>{g.name}</Text>{g.mode&&<Text style={s.note}>{t(`modes.${g.mode}`)}</Text>}
     <View style={s.foot}>
      <Text style={s.big}>{n(id==='wins'?(g.wins??0):id==='rate'?100*(g.wins??0)/Math.max(1,g.known??0):g.matches)}{id==='rate'?'%':''}</Text>
@@ -42,7 +43,7 @@ export default function YearCard({report,id}:{report:YearReport;id:YearCardId;va
   </View>
  </View>;
 }
-const s=StyleSheet.create({
+const s=themedStyles(() => ({
  card:{backgroundColor:colors.hero,borderRadius:18,borderCurve:'continuous',paddingVertical:20,paddingHorizontal:16,gap:6,alignItems:'center',overflow:'hidden'},
  brand:{fontSize:13,lineHeight:18,color:colors.primary,textAlign:'center',fontWeight:'600'},
  title:{...type.title,textAlign:'center',maxWidth:300},
@@ -55,4 +56,4 @@ const s=StyleSheet.create({
  leader:{alignItems:'center',gap:4},
  foot:{marginTop:'auto',alignItems:'center',paddingTop:4},
  scope:{marginTop:6,gap:2,alignItems:'center'},
-});
+}));

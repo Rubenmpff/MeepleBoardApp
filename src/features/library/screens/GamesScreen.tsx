@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import { EmbeddedScreen } from "@/src/ui/ScreenLayout";
 import { Segmented } from "@/src/ui/components";
-import { colors, space } from "@/src/ui/theme";
+import { colors, space, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import MyLibraryScreen from "./MyLibraryScreen";
 import GameSearchScreen from "@/src/features/games/catalog/screens/GameSearchScreen";
 import { recall, useAccountId, useRemember } from "@/src/shared/hooks/useAccountMemory";
@@ -14,6 +14,7 @@ import { recall, useAccountId, useRemember } from "@/src/shared/hooks/useAccount
 type Area = "library" | "discover";
 // Jogos: my library (what I have, want and played) and discovering games in the catalogue, including Rankings.
 export default function GamesScreen() {
+  useThemeScheme();
   const { t } = useTranslation("library");
   const params = useLocalSearchParams();
   const requested = params.area === "discover" ? "discover" : params.area === "library" ? "library" : undefined;
@@ -33,8 +34,8 @@ export default function GamesScreen() {
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background },
   head: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.md, paddingBottom: space.sm },
   body: { flex: 1 },
-});
+}));

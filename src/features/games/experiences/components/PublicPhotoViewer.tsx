@@ -2,11 +2,11 @@
  * A photo published in the community, opened larger. Anyone who sees it can report it, except its author; the
  * report goes to moderation and, with enough people, hides it from the community until reviewed.
  */
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
 import { Glyph } from "@/src/ui/components";
-import { colors, space, touch, type } from "@/src/ui/theme";
+import { colors, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import JournalPhoto from "@/src/features/games/journal/components/JournalPhoto";
 import ReasonReportSheet from "@/src/features/friends/components/ReasonReportSheet";
 import communityService from "@/src/features/friends/services/communityService";
@@ -17,6 +17,7 @@ export type ViewedPhoto = { url: string; name: string; mine: boolean };
 export default function PublicPhotoViewer({ photo, reporting, onView, onReport, onReported }: {
   photo: ViewedPhoto | null; reporting: string | null; onView: (photo: ViewedPhoto | null) => void; onReport: (url: string | null) => void; onReported: () => void;
 }) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   return <>
     <Sheet visible={!!photo} title={photo ? (photo.mine ? t("gallery.viewerMine") : t("photos.viewerOf", { name: photo.name })) : t("photos.viewer")}
@@ -41,7 +42,7 @@ export default function PublicPhotoViewer({ photo, reporting, onView, onReport, 
   </>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   large: { width: "100%", aspectRatio: 1, borderRadius: 12, backgroundColor: colors.line },
   report: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: touch },
-});
+}));

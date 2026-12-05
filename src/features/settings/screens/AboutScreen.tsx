@@ -2,17 +2,18 @@
  * Sobre e créditos: the app version, where game data comes from (with the official «Powered by BGG» logo, linked
  * to BoardGameGeek) and how the three ratings differ. Static: nothing here is loaded or calculated.
  */
-import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import Constants from "expo-constants";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import { Card, Glyph, Row, Section } from "@/src/ui/components";
 import PoweredByBgg from "@/src/ui/PoweredByBgg";
-import { colors, space, touch, type } from "@/src/ui/theme";
+import { colors, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
 const BGG = "https://boardgamegeek.com";
 
 export default function AboutScreen() {
+  useThemeScheme();
   const { t } = useTranslation("settings");
   const open = () => { void Linking.openURL(BGG); };
   const version = Constants.expoConfig?.version;
@@ -54,10 +55,10 @@ export default function AboutScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background },
   container: { padding: space.lg, paddingTop: space.xs, paddingBottom: 32, gap: space.xl },
   data: { gap: space.md },
   logo: { alignSelf: "flex-start", minHeight: touch, justifyContent: "center" },
   dot: { width: 10, height: 10, borderRadius: 5 },
-});
+}));

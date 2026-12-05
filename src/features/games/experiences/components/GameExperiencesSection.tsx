@@ -3,11 +3,11 @@
  * (rating and/or comment, as each person chose) and «Ver todas». Never the match, other participants or the place.
  */
 import { useState } from "react";
-import { ActionSheetIOS, Alert, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActionSheetIOS, Alert, Platform, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Glyph, Section } from "@/src/ui/components";
-import { colors, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 import { useGameExperiences } from "../hooks/useGameExperiences";
 import { Experience } from "../types/Experience";
@@ -46,6 +46,7 @@ export function useExperienceMenu(onReport: (id: string) => void, onBlocked: () 
 }
 
 export default function GameExperiencesSection({ gameId }: { gameId: string }) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const router = useRouter();
   const { data, loading, error, reload } = useGameExperiences(gameId, 3);
@@ -69,11 +70,11 @@ export default function GameExperiencesSection({ gameId }: { gameId: string }) {
   </Section>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { gap: space.md },
   seeAll: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: touch, paddingHorizontal: 2 },
   link: { ...type.body, ...strong, color: colors.primary },
   quiet: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   note: { flexDirection: "row", alignItems: "flex-start", gap: 6, paddingHorizontal: 2 },
   flex: { flex: 1, minWidth: 0 },
-});
+}));

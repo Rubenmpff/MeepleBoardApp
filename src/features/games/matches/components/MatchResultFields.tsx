@@ -4,10 +4,10 @@
  * wins. With large text, or a name too long to sit beside points, selection and result, the name takes its own line. On iOS the number pad gets a bar with «±» and «Concluir».
  */
 import { useState } from "react";
-import { InputAccessoryView, Keyboard, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { InputAccessoryView, Keyboard, Platform, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Glyph, Segmented } from "@/src/ui/components";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { PlayerState } from "../../../users/types/PlayerState";
 import { MatchOutcome } from "../types/MatchForm";
 import { scoreError, toggleScoreSign } from "../utils/registrationScores";
@@ -26,6 +26,7 @@ type Props = {
 const ACCESSORY = "match-score-sign";
 
 export default function MatchResultFields({ players, onChange, scoresEnabled, onScoresEnabled, selection, outcomeFor, showErrors }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   const { width, fontScale } = useWindowDimensions();
   const longest = Math.max(0, ...players.map(p => (p.username ?? "").length));
@@ -47,7 +48,7 @@ export default function MatchResultFields({ players, onChange, scoresEnabled, on
     accessibilityLabel={t(selection === "tied" ? "outcomes.drawFor" : "selector.winnerFor", { name: p.username })}
     onPress={() => toggle(p.id)} style={styles.selectTouch}>
     <View style={[styles.check, p.isWinner && (selection === "tied" ? styles.checkTied : styles.checkOn)]}>
-      {p.isWinner && <Glyph name="check" size={18} color="#FFFFFF" />}
+      {p.isWinner && <Glyph name="check" size={18} color={colors.onPrimary} />}
     </View>
   </TouchableOpacity>;
   const outcomeCell = (p: PlayerState) => { const o = outcomeFor(p.id);
@@ -98,7 +99,7 @@ export default function MatchResultFields({ players, onChange, scoresEnabled, on
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { gap: space.md },
   table: { backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", borderWidth: 1, borderColor: colors.line, overflow: "hidden" },
   head: { backgroundColor: colors.tint, paddingVertical: space.sm },
@@ -125,10 +126,10 @@ const styles = StyleSheet.create({
   checkTied: { backgroundColor: colors.gold, borderColor: colors.gold },
   outcome: { ...type.caption, ...strong },
   win: { color: colors.primary },
-  loss: { color: "#A3445A" },
+  loss: { color: colors.muted },
   draw: { color: colors.pendingText },
   error: { ...type.caption, color: colors.danger, paddingHorizontal: space.md },
   accessory: { flexDirection: "row", justifyContent: "space-between", backgroundColor: colors.tint, borderTopWidth: 1, borderTopColor: colors.line, paddingHorizontal: space.sm },
   accessoryButton: { minHeight: touch, minWidth: 64, alignItems: "center", justifyContent: "center" },
   accessoryText: { ...type.body, ...strong, color: colors.primary },
-});
+}));

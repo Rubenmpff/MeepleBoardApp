@@ -1,13 +1,14 @@
 /** The chosen game at the top of every registration step: cover, name, «year · Jogo base/Expansão · mode», «Mudar». */
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GameCover from "@/src/ui/GameCover";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { Game } from "../../catalog/types/Game";
 
 type Props = { game: Game; modeLabel?: string; onChange?: () => void };
 
 export default function GameSummaryCard({ game, modeLabel, onChange }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   const meta = [game.yearPublished ? String(game.yearPublished) : null, t(game.isExpansion ? "picker.expansion" : "picker.baseGame"), modeLabel ?? null].filter(Boolean).join(" · ");
   return <View style={styles.card}>
@@ -22,9 +23,9 @@ export default function GameSummaryCard({ game, modeLabel, onChange }: Props) {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", borderWidth: 1, borderColor: colors.line },
   flex: { flex: 1, minWidth: 0 },
   link: { minHeight: touch, minWidth: touch, justifyContent: "center", alignItems: "flex-end" },
   linkText: { ...type.body, ...strong, color: colors.primary },
-});
+}));

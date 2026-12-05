@@ -1,10 +1,10 @@
 import React from "react";
 import { Glyph, type Icon } from "@/src/ui/components";
-import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { colors, isLarge, space, touch, type } from "@/src/ui/theme";
+import { colors, isLarge, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
 type HeaderMode = "back" | "root" | "cancel";
 
@@ -24,6 +24,7 @@ type Props = {
 // Page header shared by every screen: ‹ Voltar or Cancelar on the left, centred title, optional action.
 // "root" is for top-level pages: large title on the left and the action on the right.
 export default function ScreenHeader({ title, subtitle, mode = "back", rightIcon, onRightPress, onLeftPress, leftAccessibilityLabel, rightAccessibilityLabel }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("navigation");
   const router = useRouter();
   const { width, fontScale } = useWindowDimensions();
@@ -64,7 +65,7 @@ export default function ScreenHeader({ title, subtitle, mode = "back", rightIcon
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   bar: { flexDirection: "row", alignItems: "center", minHeight: 48, marginBottom: space.sm, marginHorizontal: -space.sm },
   side: { flex: 1, minWidth: 0, alignItems: "flex-start" },
   sideRight: { alignItems: "flex-end" },
@@ -78,4 +79,4 @@ const styles = StyleSheet.create({
   root: { flexDirection: "row", alignItems: "flex-end", gap: space.md, minHeight: 48, marginBottom: space.sm },
   rootText: { flex: 1, minWidth: 0, gap: 2 },
   rootTitle: { fontSize: 28, lineHeight: 34, fontWeight: "700", color: colors.text, letterSpacing: -0.3 },
-});
+}));

@@ -8,6 +8,9 @@ import { RouteChild } from './mocks';
 const W = window as any;
 const sc = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));
 W.__fontScale = sc.fontScale || 1;
+// "colorScheme": "dark" renders the screen in the dark theme.
+W.__scheme = sc.colorScheme === 'dark' ? 'dark' : 'light';
+document.body.style.background = W.__scheme === 'dark' ? '#111215' : '#F3F3F0';
 require('@/src/i18n');
 i18next.changeLanguage(sc.lang || 'pt');
 const { store } = require('@/src/store/store');

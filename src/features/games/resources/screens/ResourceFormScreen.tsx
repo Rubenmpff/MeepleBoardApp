@@ -3,13 +3,13 @@
  * Routes: /games/resources/form?gameId&gameName[&admin=1][&resourceId]
  */
 import { useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
 import { Button, Card, FilterChips, Note, Row, Section } from "@/src/ui/components";
-import { colors, radius, space, type } from "@/src/ui/theme";
+import { colors, radius, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import { languageName } from "../components/ResourceRow";
 import resourceService from "../services/resourceService";
@@ -21,6 +21,7 @@ const LANGUAGES = ["pt", "en", "es", "fr", "de", "it"];
 type Price = "unknown" | "free" | "paid";
 
 export default function ResourceFormScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("games");
   const router = useRouter();
   const params = useLocalSearchParams<{ gameId: string; gameName?: string; admin?: string; resourceId?: string }>();
@@ -139,7 +140,7 @@ export default function ResourceFormScreen() {
   </ScreenLayout>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   content: { padding: space.lg, paddingBottom: 32, gap: space.xl },
   fields: { gap: space.lg },
   field: { gap: space.xs },
@@ -147,4 +148,4 @@ const styles = StyleSheet.create({
   invalid: { borderColor: colors.danger },
   error: { color: colors.danger, paddingHorizontal: space.lg },
   pad: { paddingHorizontal: space.lg },
-});
+}));

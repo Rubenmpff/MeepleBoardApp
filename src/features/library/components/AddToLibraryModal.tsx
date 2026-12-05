@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Toast from "react-native-toast-message";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import Sheet from "@/src/ui/Sheet";
 import { Segmented } from "@/src/ui/components";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { Game } from "@/src/features/games/catalog/types/Game";
 import { GameSuggestion } from "@/src/features/games/catalog/types/GameSuggestion";
 import { GameLibraryStatus } from "../types/GameLibraryStatus";
@@ -21,6 +21,7 @@ type Props = {
 // One step: choose Tenho or Quero; Tenho may record the price paid (empty = not stated, 0 = free).
 // "Já joguei" is not offered: that filter is derived from recorded matches, not from this status.
 export default function AddToLibraryModal({ visible, onClose, game, onAddToLibrary }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("library");
   const [status, setStatus] = useState<GameLibraryStatus>(GameLibraryStatus.Owned);
   const [price, setPrice] = useState("");
@@ -63,9 +64,9 @@ export default function AddToLibraryModal({ visible, onClose, game, onAddToLibra
   </Sheet>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   name: { textAlign: "center" },
   group: { gap: space.xs },
   label: { color: colors.text, marginLeft: space.xs },
   input: { minHeight: touch, borderWidth: 1, borderColor: colors.field, borderRadius: radius.control, backgroundColor: colors.card, paddingHorizontal: space.md, color: colors.text },
-});
+}));

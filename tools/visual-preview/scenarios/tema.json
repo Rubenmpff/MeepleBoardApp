@@ -1,0 +1,85 @@
+{
+ "name": "tema",
+ "screens": [
+  {
+   "id": "01-inicio-claro",
+   "route": "/dashboard",
+   "colorScheme": "light"
+  },
+  {
+   "id": "01-inicio-escuro",
+   "route": "/dashboard",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-jogos-claro",
+   "route": "/library",
+   "colorScheme": "light"
+  },
+  {
+   "id": "02-jogos-escuro",
+   "route": "/library",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-partida-claro",
+   "route": "/games/matches/{{match}}",
+   "colorScheme": "light"
+  },
+  {
+   "id": "03-partida-escuro",
+   "route": "/games/matches/{{match}}",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "04-estatisticas-claro",
+   "route": "/statistics",
+   "colorScheme": "light"
+  },
+  {
+   "id": "04-estatisticas-escuro",
+   "route": "/statistics",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "05-definicoes-claro",
+   "route": "/settings",
+   "colorScheme": "light"
+  },
+  {
+   "id": "05-definicoes-escuro",
+   "route": "/settings",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "06-entrar-claro",
+   "route": "/signin",
+   "colorScheme": "light"
+  },
+  {
+   "id": "06-entrar-escuro",
+   "route": "/signin",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "07-amigos-claro",
+   "route": "/people",
+   "colorScheme": "light"
+  },
+  {
+   "id": "07-amigos-escuro",
+   "route": "/people",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "08-perfil-claro",
+   "route": "/me",
+   "colorScheme": "light"
+  },
+  {
+   "id": "08-perfil-escuro",
+   "route": "/me",
+   "colorScheme": "dark"
+  }
+ ]
+}

@@ -17,7 +17,7 @@ import campaignService from "@/src/features/games/campaigns/services/campaignSer
 import { Campaign, CampaignMatch, JournalEntry, getCampaignStatusKey, getCampaignMemberStatusKey } from "@/src/features/games/campaigns/types/Campaign";
 import { StarRating } from "@/src/features/games/campaigns/components/StarRating";
 import { Avatar, Card, EmptyState, Note, Row, Section, Segmented, Glyph } from "@/src/ui/components";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, personTints, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDuration, formatRating } from "@/src/ui/format";
 import { RootState } from "@/src/store/store";
 type Tab = "matches" | "members" | "notes";
@@ -47,6 +47,7 @@ function groupMatchesByDay(matches: CampaignMatch[]): DaySession[] {
   })).reverse();
 }
 export default function CampaignDetailScreen() {
+  useThemeScheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const currentUser = useSelector((state: RootState) => state.auth.user);
@@ -189,6 +190,7 @@ export default function CampaignDetailScreen() {
   const facts = [t("list.members", { count: campaign.memberCount }), campaign.matchCount > 0 ? t("list.matches", { count: campaign.matchCount }) : null,
     campaign.averagePersonalRating != null ? `★ ${formatRating(campaign.averagePersonalRating, i18n.language)}` : null].filter(Boolean).join(" · ");
   const canManage = (isManager && isActive) || (isMember && !isManager);
+  const tint = personTints(campaign.members.map(m => m.userId), currentUser?.id);
   return (
     <ScreenLayout title={t("ui.detailTitle")} keyboard>
       <ScrollView
@@ -262,7 +264,7 @@ export default function CampaignDetailScreen() {
                     </TouchableOpacity>
                     {isExp && readable && <View style={styles.journal}>
                       {entries.map((entry: JournalEntry) => <View key={entry.id} style={styles.entry}>
-                        <Avatar name={entry.userName} size={32} />
+                        <Avatar name={entry.userName} size={32} tint={tint(entry.userId)} />
                         <View style={[styles.flex, styles.entryBody]}>
                           <Text style={[type.body, strong]}>{entry.userName}</Text>
                           {entry.personalRating != null && <StarRating appearance="refresh" value={entry.personalRating} readonly size={14} showLabel={false} />}
@@ -296,7 +298,7 @@ export default function CampaignDetailScreen() {
             onPress={() => Alert.alert(t("common.comingSoon"), t("detail.members.inviteSoon"))} />}
           <Card>
             {campaign.members.map((m, index) => <View key={m.userId} style={[styles.member, index > 0 && styles.divider]}>
-              <Avatar name={m.userName} />
+              <Avatar name={m.userName} tint={tint(m.userId)} />
               <View style={styles.flex}>
                 <Text style={[type.body, strong]}>{m.userName}</Text>
                 <Text style={type.caption}>{[m.isCreator ? t("detail.members.creator") : null, m.userId === campaign.creatorId && !m.isCreator ? t("detail.members.manager") : null, t(getCampaignMemberStatusKey(m.status))].filter(Boolean).join(" · ")}</Text>
@@ -340,7 +342,7 @@ export default function CampaignDetailScreen() {
     </ScreenLayout>
   );
 }
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   scroll: { padding: space.lg, paddingTop: space.xs, paddingBottom: 40, gap: space.xl },
   flex: { flex: 1, minWidth: 0 },
   hero: { flexDirection: "row", alignItems: "center", gap: space.lg },
@@ -366,4 +368,4 @@ const styles = StyleSheet.create({
   notesInput: { minHeight: 280 },
   member: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 60, paddingHorizontal: space.lg, paddingVertical: space.sm },
   iconButton: { width: touch, height: touch, alignItems: "center", justifyContent: "center" },
-});
+}));

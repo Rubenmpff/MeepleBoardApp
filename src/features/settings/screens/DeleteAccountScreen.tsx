@@ -5,7 +5,7 @@
  * running: nothing has to be resolved by hand first. On success the device forgets the account.
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Linking, ScrollView, Text, TextInput, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -14,7 +14,7 @@ import ScreenLayout from "@/src/ui/ScreenLayout";
 import Sheet from "@/src/ui/Sheet";
 import PrimaryButton from "@/src/ui/PrimaryButton";
 import { Card, Note, Row, Section } from "@/src/ui/components";
-import { colors, space, type } from "@/src/ui/theme";
+import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import { LEGAL_URLS } from "@/src/constants/legal";
 import { ROUTES } from "@/src/constants/routes";
@@ -24,6 +24,7 @@ import { forgetAccountOnDevice, rememberDeletionResume } from "../services/accou
 import { RootState } from "@/src/store/store";
 
 export default function DeleteAccountScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("settings");
   const router = useRouter();
   const account = useSelector((state: RootState) => state.auth.user);
@@ -159,11 +160,11 @@ export default function DeleteAccountScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { padding: space.lg, paddingTop: space.xs, paddingBottom: 32, gap: space.xl },
   field: { gap: space.sm },
   label: { ...type.body, fontWeight: "700", color: colors.text },
   fieldError: { borderColor: colors.danger },
   error: { ...type.caption, color: colors.danger },
   sheetActions: { paddingHorizontal: space.lg, paddingBottom: space.lg },
-});
+}));

@@ -6,8 +6,9 @@ import {useTranslation} from 'react-i18next';
 import SummaryHeader from '@/src/features/statistics/components/SummaryHeader';
 import AreaNavigation,{Area} from '@/src/features/statistics/components/AreaNavigation';
 import {useStatisticsWorkspace} from '@/src/features/statistics/components/Workspace';
-import {colors} from '@/src/ui/theme';
+import {colors, useThemeScheme } from '@/src/ui/theme';
 export default function AreasLayout(){
+ useThemeScheme();
  const {width,height,scale,fontScale}=useWindowDimensions();
  useEffect(()=>{
   if(__DEV__) console.info('[Statistics layout]',JSON.stringify({width,height,scale,fontScale}));

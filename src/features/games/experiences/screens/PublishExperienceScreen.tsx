@@ -10,7 +10,7 @@
  * «Retirar tudo da comunidade» keeps its own confirmation. Leaving with unsaved changes asks, as elsewhere in the app.
  */
 import { useCallback, useEffect, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { formatDate } from "@/src/ui/format";
 import { useTranslation } from "react-i18next";
@@ -20,7 +20,7 @@ import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import ScreenState from "@/src/ui/ScreenState";
 import PrimaryButton from "@/src/ui/PrimaryButton";
 import { Glyph } from "@/src/ui/components";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { RootState } from "@/src/store/store";
 import matchService from "@/src/features/games/matches/services/matchService";
 import { MatchDto } from "@/src/features/games/matches/types/MatchForm";
@@ -35,6 +35,7 @@ const keyOf = (path: string) => path.split("/").pop() ?? path;
 const moderated = (p: PublishedPhoto) => p.removed || (p.hidden && p.hiddenReason !== AUTO_HIDDEN);
 
 export default function PublishExperienceScreen() {
+  useThemeScheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, i18n } = useTranslation("matches");
   const user = useSelector((state: RootState) => state.auth.user);
@@ -213,7 +214,7 @@ export default function PublishExperienceScreen() {
   </ScreenLayout>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   content: { padding: space.lg, paddingTop: space.xs, paddingBottom: 40, gap: space.lg },
   card: { backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", borderWidth: 1, borderColor: colors.line, padding: space.lg, gap: space.sm },
   toggle: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 56 },
@@ -243,4 +244,4 @@ const styles = StyleSheet.create({
   consent: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: touch },
   center: { textAlign: "center", marginBottom: space.sm },
   footer: { padding: space.lg, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.background },
-});
+}));

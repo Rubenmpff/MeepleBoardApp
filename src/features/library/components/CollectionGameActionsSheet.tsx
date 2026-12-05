@@ -1,6 +1,6 @@
 import Sheet from "@/src/ui/Sheet";
 import { Card, Glyph, Row } from "@/src/ui/components";
-import { colors } from "@/src/ui/theme";
+import { colors, useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 // src/features/library/components/CollectionGameActionsSheet.tsx
 import React, { useCallback, useState } from "react";
@@ -29,6 +29,7 @@ type ActionItem = {
 };
 
 export function CollectionGameActionsSheet({ visible, entry, onClose, onEdit }: Props) {
+  useThemeScheme();
   const { t: uiT } = useTranslation("library");
   const { t: tc } = useTranslation("common");
   const { addGame, updateGame, removeGame } = useLibraryActions();

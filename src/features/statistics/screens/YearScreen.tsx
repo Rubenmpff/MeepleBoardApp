@@ -1,7 +1,7 @@
 import { locale } from '@/src/ui/format';
 import {useStatisticsWorkspace} from '../components/Workspace';
 import {useRef,useState} from 'react';
-import {ActivityIndicator,Modal,ScrollView,ScrollViewInstance,StyleSheet,Text,TouchableOpacity,View,ViewInstance} from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, ScrollViewInstance, Text, TouchableOpacity, View, ViewInstance } from 'react-native';
 import {SafeAreaView,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useRouter} from 'expo-router';
 import {useTranslation} from 'react-i18next';
@@ -19,8 +19,9 @@ import {YEAR_CARDS,publicYearCard} from '../utils/yearCards';
 import GameCover from '@/src/ui/GameCover';
 import ScreenScroll from '@/src/ui/Screen';
 import {Button,Card,Disclosure,EmptyState,Glyph,Note,Row,Section} from '@/src/ui/components';
-import {colors,space,touch,type} from '@/src/ui/theme';
+import {colors,space,touch,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 export default function YearScreen(){
+ useThemeScheme();
  const workspace=useStatisticsWorkspace();
  const {query,setQuery,value}=useRouteQuery();const insets=useSafeAreaInsets();const {t,i18n}=useTranslation('statistics');const router=useRouter();
  const [year,setYear]=useState(Number(value('year')||query.start.slice(0,4))),[index,setIndex]=useState(0),[preview,setPreview]=useState(false),[sharing,setSharing]=useState(false),[shareError,setShareError]=useState(false),[filters,setFilters]=useState(false);
@@ -101,7 +102,7 @@ export default function YearScreen(){
  </Modal></SafeAreaView>;
 }
 
-const s=StyleSheet.create({
+const s=themedStyles(() => ({
  screen:{flex:1,backgroundColor:colors.background},
  flex:{flex:1,minWidth:0},
  group:{gap:space.md},
@@ -113,10 +114,10 @@ const s=StyleSheet.create({
  filterRow:{flexDirection:'row',alignItems:'center',borderTopWidth:1,borderTopColor:colors.hair,paddingLeft:space.lg},
  progress:{flexDirection:'row',alignItems:'center',gap:space.md},
  dots:{flex:1,flexDirection:'row',gap:4},
- dot:{flex:1,height:4,borderRadius:2,backgroundColor:'#DCD6E2'},
+ dot:{flex:1,height:4,borderRadius:2,backgroundColor:colors.field},
  dotOn:{backgroundColor:colors.primary},
  buttons:{flexDirection:'row',gap:space.md},
  cover:{width:44,height:44,borderRadius:10},
  share:{gap:space.md},
  privacy:{flexDirection:'row',alignItems:'flex-start',gap:space.md},
-});
+}));

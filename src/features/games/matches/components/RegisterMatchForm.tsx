@@ -13,16 +13,12 @@ import ScreenHeader from "@/src/ui/ScreenHeader";
 import PrimaryButton from "@/src/ui/PrimaryButton";
 import DialogSurface from "@/src/ui/DialogSurface";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  View, Text, TextInput, TouchableOpacity, Alert,
-  ActivityIndicator, Image, Platform, StyleSheet, ScrollView, ScrollViewInstance, Modal,
-  KeyboardAvoidingView, Keyboard,
-} from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator, Image, Platform, ScrollView, ScrollViewInstance, Modal, KeyboardAvoidingView, Keyboard } from "react-native";
 import { useTranslation } from "react-i18next";
 import * as ImagePicker from "expo-image-picker";
 
 import { Glyph } from "@/src/ui/components";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, touch, type, themedStyles, media, useThemeScheme } from "@/src/ui/theme";
 import { useRegisterMatch } from "../hooks/useRegisterMatch";
 import matchService from "../services/matchService";
 import sessionService from "../../sessions/services/sessionService";
@@ -79,6 +75,7 @@ type Snapshot = { gameMode: GameMode; unofficialMode: GameMode | null; soloResul
 type Notice = { kind: "mode" | "result"; mode?: GameMode; snapshot: Snapshot } | null;
 
 export default function RegisterMatchForm({ sessionId, currentUser, disableScroll = false, onRegistered, initialGame }: Props) {
+  useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const scrollRef = useRef<ScrollViewInstance>(null);
   const isSessionMatch = !!sessionId;
@@ -698,7 +695,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
             {pendingPhotos.map((uri, pi) => <View key={pi} style={styles.photoThumbWrap}>
               <Image source={{ uri }} style={styles.photoThumb} />
               <TouchableOpacity style={styles.photoRemoveBtn} accessibilityRole="button" accessibilityLabel={t("photos.remove")} onPress={() => handleRemovePendingPhoto(uri)}>
-                <Glyph name="close" size={14} color="#fff" />
+                <Glyph name="close" size={14} color={media.on} />
               </TouchableOpacity>
             </View>)}
             {pendingPhotos.length < MAX_PHOTOS && <TouchableOpacity style={styles.photoAddBtn} accessibilityRole="button" accessibilityLabel={t("photos.add")} onPress={handlePickPendingPhoto} activeOpacity={0.8}>
@@ -764,6 +761,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
 /* ── Sub-components ── */
 
 function ProgressBar({ current, labels }: { current: number; labels: readonly string[] }) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   const caption = t("form.stepOf", { current: current + 1, total: labels.length, label: labels[current] });
   return <View style={styles.progress} accessible accessibilityRole="progressbar" accessibilityLabel={caption} accessibilityValue={{ min: 1, max: labels.length, now: current + 1 }}>
@@ -773,6 +771,7 @@ function ProgressBar({ current, labels }: { current: number; labels: readonly st
 }
 
 function ReviewSection({ title, onFix, children }: { title: string; onFix: () => void; children: React.ReactNode }) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   return <View style={{ gap: space.sm }}>
     <View style={styles.reviewHead}>
@@ -788,6 +787,7 @@ function ReviewSection({ title, onFix, children }: { title: string; onFix: () =>
 function DetailField({ label, placeholder, value, onChangeText, multiline, numberOfLines }: {
   label: string; placeholder: string; value: string; onChangeText: (v: string) => void; multiline?: boolean; numberOfLines?: number;
 }) {
+  useThemeScheme();
   return <View style={{ gap: 6 }}>
     <Text style={[type.caption, strong]}>{label}</Text>
     <TextInput style={[styles.input, multiline && { minHeight: Math.min(numberOfLines ?? 3, 3) * 22, paddingTop: 10 }]}
@@ -797,13 +797,14 @@ function DetailField({ label, placeholder, value, onChangeText, multiline, numbe
 }
 
 function SummaryRow({ label, value, large }: { label: string; value: string; large?: boolean }) {
+  useThemeScheme();
   return <View style={styles.summaryRow}>
     <Text style={[type.caption, styles.flex]}>{label}</Text>
     <Text style={[type.body, strong, styles.summaryValue, large && { fontSize: 18 }]}>{value}</Text>
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   scrollContent: { padding: space.lg, paddingBottom: space.xl, backgroundColor: colors.background },
   page: { backgroundColor: colors.background, gap: space.md },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
@@ -822,11 +823,11 @@ const styles = StyleSheet.create({
   rowButton: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: touch },
   segment: { flexDirection: "row", backgroundColor: colors.track, borderRadius: radius.control, padding: 3, gap: 2 },
   segmentItem: { flex: 1, minHeight: touch, borderRadius: radius.control - 3, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  segmentOn: { backgroundColor: colors.card, shadowColor: "#30283D", shadowOpacity: 0.16, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } },
+  segmentOn: { backgroundColor: colors.card, shadowColor: colors.shadow, shadowOpacity: 0.16, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } },
   segmentDim: { opacity: 0.75 },
   progress: { gap: 6 },
   progressTrack: { flexDirection: "row", gap: 4 },
-  progressSegment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: "#DCD6E2" },
+  progressSegment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.field },
   progressDone: { backgroundColor: colors.primary },
   pickbar: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingBottom: space.sm },
   footer: { padding: space.lg, backgroundColor: colors.background, borderTopWidth: 1, borderTopColor: colors.line, gap: space.xs },
@@ -841,12 +842,12 @@ const styles = StyleSheet.create({
   tagChipText: { ...type.micro, color: colors.primary, fontWeight: "600" },
   photoThumb: { width: 96, height: 96, borderRadius: 12, backgroundColor: colors.line },
   photoThumbWrap: { position: "relative", marginRight: 12 },
-  photoRemoveBtn: { position: "absolute", top: 0, right: 0, width: touch, height: touch, borderRadius: touch / 2, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.75)" },
+  photoRemoveBtn: { position: "absolute", top: 0, right: 0, width: touch, height: touch, borderRadius: touch / 2, alignItems: "center", justifyContent: "center", backgroundColor: media.strong },
   photoAddBtn: { width: 96, height: 96, borderRadius: 12, borderWidth: 1, borderColor: colors.primary, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
   photoAddText: { ...type.caption, color: colors.primary, fontWeight: "700", marginTop: 4 },
   errorText: { color: colors.danger, fontWeight: "700", textAlign: "center", marginTop: 10, fontSize: 14 },
   noticeWarn: { backgroundColor: colors.pendingSoft, borderRadius: 14, padding: 16, margin: 16, borderWidth: 1, borderColor: colors.pendingLine, alignItems: "center" },
-  noticeDanger: { backgroundColor: colors.dangerSoft, borderRadius: 14, padding: 16, margin: 16, borderWidth: 1, borderColor: "#f5c6cb", alignItems: "center" },
+  noticeDanger: { backgroundColor: colors.dangerSoft, borderRadius: 14, padding: 16, margin: 16, borderWidth: 1, borderColor: colors.dangerLine, alignItems: "center" },
   noticeTitle: { fontWeight: "800", color: colors.text, fontSize: 16, marginBottom: 8, textAlign: "center" },
   noticeText: { color: colors.muted, fontWeight: "600", textAlign: "center", marginTop: 4 },
   modalTitle: { fontSize: 18, fontWeight: "800", color: colors.text, marginBottom: 10 },
@@ -858,5 +859,5 @@ const styles = StyleSheet.create({
   modalCancelBtn: { flex: 1, minHeight: touch, borderRadius: radius.control, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
   modalCancelText: { color: colors.muted, fontWeight: "600" },
   modalConfirmBtn: { flex: 1, minHeight: touch, borderRadius: radius.control, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary },
-  modalConfirmText: { color: "#fff", fontWeight: "700" },
-});
+  modalConfirmText: { color: colors.onPrimary, fontWeight: "700" },
+}));

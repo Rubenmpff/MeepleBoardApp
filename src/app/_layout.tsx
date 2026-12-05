@@ -1,10 +1,8 @@
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import "@/src/i18n";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  StyleSheet,
-  View,
-} from "react-native";
+import { View } from "react-native";
 import { Slot, useRouter } from "expo-router";
 import * as Linking from "expo-linking";
 import * as SecureStore from "expo-secure-store";
@@ -14,7 +12,9 @@ import {
   useDispatch,
 } from "react-redux";
 
+import NativeTheme, { toastConfig } from "@/src/ui/NativeTheme";
 import StartupState from "@/src/ui/StartupState";
+import { loadThemePreference } from "@/src/ui/themePreference";
 import { authService } from "@/src/features/auth/services/authService";
 import { parseLinkParams } from "@/src/features/auth/utils/linkParams";
 import { setToken } from "@/src/features/auth/store/authSlice";
@@ -36,6 +36,7 @@ function AppBootstrapper({
         const [token] = await Promise.all([
           SecureStore.getItemAsync("secure_token"),
           initializeLanguage(),
+          loadThemePreference(),
         ]);
 
         dispatch(setToken(token ?? null));
@@ -67,6 +68,7 @@ function AppBootstrapper({
 }
 
 function AppContent() {
+  useThemeScheme();
   const router = useRouter();
 
   useEffect(() => {
@@ -151,12 +153,13 @@ function AppContent() {
   return (
     <View style={styles.container}>
       <Slot />
-      <Toast />
+      <Toast config={toastConfig} />
     </View>
   );
 }
 
 export default function RootLayout() {
+  useThemeScheme();
   const [isAppReady, setIsAppReady] = useState(false);
 
   const handleAppReady = useCallback(() => {
@@ -165,19 +168,21 @@ export default function RootLayout() {
 
   return (
     <Provider store={store}>
-      <AppBootstrapper onReady={handleAppReady} />
+      <NativeTheme>
+        <AppBootstrapper onReady={handleAppReady} />
 
-      {isAppReady ? (
-        <AppContent />
-      ) : (
-        <StartupState />
-      )}
+        {isAppReady ? (
+          <AppContent />
+        ) : (
+          <StartupState />
+        )}
+      </NativeTheme>
     </Provider>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: {
     flex: 1,
   },
-});
+}));

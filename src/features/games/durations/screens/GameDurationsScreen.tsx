@@ -5,18 +5,19 @@
  * Everything comes calculated from the server; community groups below the minimum protection say so.
  */
 import { useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import { Card, Glyph, Row, Section, Segmented } from "@/src/ui/components";
-import { colors, space, strong, type } from "@/src/ui/theme";
+import { colors, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 import { formatDuration } from "@/src/ui/format";
 import { useGameDurations } from "../hooks/useGameDurations";
 import { DurationStats } from "../types/GameDurations";
 
 export default function GameDurationsScreen() {
+  useThemeScheme();
   const { id, name, bgg } = useLocalSearchParams<{ id: string; name?: string; bgg?: string }>();
   const { t, i18n } = useTranslation("games");
   const router = useRouter();
@@ -97,7 +98,7 @@ export default function GameDurationsScreen() {
   </ScreenLayout>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   content: { padding: space.lg, paddingTop: space.xs, paddingBottom: 40, gap: space.xl },
   block: { gap: space.sm },
   blockHead: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: 2 },
@@ -111,4 +112,4 @@ const styles = StyleSheet.create({
   note: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
   link: { ...type.body, ...strong, color: colors.primary },
   flex: { flex: 1, minWidth: 0 },
-});
+}));

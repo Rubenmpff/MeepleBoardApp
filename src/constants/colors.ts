@@ -1,27 +1,27 @@
-import { colors } from "@/src/ui/theme";
+import { themed } from "@/src/ui/theme";
 
-// Legacy names kept for existing screens; values come from the single palette in src/ui/theme.
-export const COLORS = {
-  primary: colors.primary,
-  secondary: colors.pendingText,
+// Legacy names kept for existing screens; values follow the active theme (src/ui/theme).
+export const COLORS = themed(c => ({
+  primary: c.primary,
+  secondary: c.pendingText,
 
-  background: colors.background,
-  surface: colors.track,
-  card: colors.card,
+  background: c.background,
+  surface: c.track,
+  card: c.card,
 
-  onSurface: colors.primary,
-  onBackground: colors.text,
-  textMuted: colors.muted,
+  onSurface: c.primary,
+  onBackground: c.text,
+  textMuted: c.muted,
 
-  error: colors.danger,
-  success: colors.primary,
+  error: c.danger,
+  success: c.primary,
 
-  active: colors.primary,
-  inactive: colors.chevron,
+  active: c.primary,
+  inactive: c.chevron,
 
-  star: colors.gold,
-  campaign: colors.friend,
-  journal: colors.pendingIcon,
+  star: c.gold,
+  campaign: c.friend,
+  journal: c.pendingIcon,
 
-  border: colors.line,
-} as const;
+  border: c.line,
+}));

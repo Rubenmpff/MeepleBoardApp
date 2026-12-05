@@ -3,16 +3,17 @@
  * default). An unusual value (below 5 min or above 6 h) asks for confirmation and is never changed.
  * Used by the registration (required answer) and by the duration correction of a recorded match.
  */
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Glyph, Segmented } from "@/src/ui/components";
-import { colors, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { checkDuration, DurationDraft, emptyDuration } from "../utils/matchDuration";
 import { formatDuration } from "@/src/ui/format";
 
 type Props = { value: DurationDraft; onChange: (value: DurationDraft) => void; showError?: boolean; required?: boolean };
 
 export default function DurationField({ value, onChange, showError = false, required = true }: Props) {
+  useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const unknown = value.method === "Unknown";
   const check = checkDuration(value);
@@ -64,7 +65,7 @@ export default function DurationField({ value, onChange, showError = false, requ
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", borderWidth: 1, borderColor: colors.line, padding: space.lg, gap: space.md },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
   title: { flexShrink: 1 },
@@ -82,4 +83,4 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
   message: { flexDirection: "row", alignItems: "center", gap: 6 },
   flex: { flex: 1 },
-});
+}));

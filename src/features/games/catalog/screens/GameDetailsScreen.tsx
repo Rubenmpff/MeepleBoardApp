@@ -10,7 +10,7 @@
  */
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Linking, NativeScrollEvent, NativeSyntheticEvent, ScrollView, ScrollViewInstance, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Linking, NativeScrollEvent, NativeSyntheticEvent, ScrollView, ScrollViewInstance, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,7 +19,7 @@ import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import ScreenScroll from "@/src/ui/Screen";
 import { Button, Glyph, Section, Segmented, Card, Row } from "@/src/ui/components";
-import { colors, isLarge, radius, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, isLarge, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 import { RootState } from "@/src/store/store";
 import AddToLibraryModal from "@/src/features/library/components/AddToLibraryModal";
@@ -62,6 +62,7 @@ export function companyPeriod(matches: MatchDto[], today = new Date()) {
 }
 
 export default function GameDetailsScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("games");
   const { t: libraryT } = useTranslation("library");
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -262,7 +263,7 @@ export default function GameDetailsScreen() {
   </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: space.lg },
   content: { gap: space.xl },
@@ -278,11 +279,11 @@ const styles = StyleSheet.create({
   more: { minHeight: touch, justifyContent: "center", alignSelf: "flex-start" },
   sourceLine: { flexDirection: "row", alignItems: "center", gap: 6 },
   bggLink: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: touch, alignSelf: "flex-start" },
-  floating: { position: "absolute", left: space.md, width: touch, height: touch, borderRadius: touch / 2, backgroundColor: "rgba(255,255,255,0.9)", alignItems: "center", justifyContent: "center",
-    shadowColor: "#30283D", shadowOpacity: 0.18, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
+  floating: { position: "absolute", left: space.md, width: touch, height: touch, borderRadius: touch / 2, backgroundColor: colors.floating, alignItems: "center", justifyContent: "center",
+    shadowColor: colors.shadow, shadowOpacity: 0.18, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
   bar: { position: "absolute", top: 0, left: 0, right: 0, backgroundColor: colors.background, borderBottomWidth: 1, borderBottomColor: colors.line },
   barRow: { flexDirection: "row", alignItems: "center", minHeight: touch, paddingHorizontal: space.xs },
   barButton: { width: touch, height: touch, alignItems: "center", justifyContent: "center" },
   barTitle: { flex: 1, textAlign: "center" },
   barTabs: { paddingHorizontal: space.lg, paddingBottom: space.sm },
-});
+}));

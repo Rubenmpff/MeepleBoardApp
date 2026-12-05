@@ -1,13 +1,8 @@
 // src/features/users/components/PlayerSelector.tsx
+import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import React, { useEffect, useMemo, useState } from "react";
 import { Glyph } from "@/src/ui/components";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-} from "react-native";
+import { View, Text, TextInput, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { User } from "../types/User";
@@ -92,6 +87,7 @@ export default function PlayerSelector({
   maxResults = 12,
   selectionOnly = false,
 }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -315,7 +311,7 @@ export default function PlayerSelector({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   compactName: { ...UI_STYLES.body, color: COLORS.onBackground, fontWeight: "700" },
   requiredHint: { ...UI_STYLES.caption, color: COLORS.textMuted, marginTop: 2 },
   selectedRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: COLORS.border },
@@ -326,10 +322,10 @@ const styles = StyleSheet.create({
 
   chipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 },
   chip: { maxWidth: "100%", flexDirection: "row", alignItems: "center", backgroundColor: COLORS.primarySoft, borderRadius: 12, paddingLeft: 12, paddingRight: 4, minHeight: 44 },
-  chipWinner: { backgroundColor: "rgba(92,184,92,0.20)" },
+  chipWinner: { backgroundColor: colors.primarySoft },
   chipText: { ...UI_STYLES.body, flexShrink: 1 },
   chipRemove: { ...UI_STYLES.iconButton, marginLeft: 4 },
-  chipRemoveText: { fontWeight: "900", color: "#444", marginTop: -1 },
+  chipRemoveText: { fontWeight: "900", color: colors.text, marginTop: -1 },
 
   section: { ...UI_STYLES.body, fontWeight: "700", marginTop: 16, marginBottom: 8 },
 
@@ -343,7 +339,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#f4f4f4",
+    backgroundColor: colors.track,
     padding: 12,
     borderRadius: 12,
     marginTop: 8,
@@ -352,29 +348,29 @@ const styles = StyleSheet.create({
   friendNameMatch: { textDecorationLine: "underline" },
 
   addBtn: { ...UI_STYLES.control, paddingHorizontal: 16, backgroundColor: COLORS.primary },
-  addBtnText: { color: "#fff", fontWeight: "900" },
+  addBtnText: { color: colors.onPrimary, fontWeight: "900" },
 
   playerCard: { ...UI_STYLES.card, padding: 16, marginTop: 12 },
   playerHeader: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 12 },
   playerName: { ...UI_STYLES.body, fontWeight: "700", flex: 1, minWidth: 90 },
 
   removeBtn: { ...UI_STYLES.control, paddingHorizontal: 12, backgroundColor: COLORS.error },
-  removeBtnText: { color: "#fff", fontWeight: "900" },
+  removeBtnText: { color: colors.onPrimary, fontWeight: "900" },
 
   score: { ...UI_STYLES.field, marginBottom: 12 },
 
   winnerBtn: { ...UI_STYLES.button, backgroundColor: COLORS.textMuted },
   winnerBtnActive: { backgroundColor: COLORS.success },
-  winnerText: { color: "#fff", fontWeight: "900" },
+  winnerText: { color: colors.onPrimary, fontWeight: "900" },
 
   winnerHintBox: {
-    backgroundColor: "#f7f7f7",
+    backgroundColor: colors.tint,
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: "#eee",
+    borderColor: colors.line,
     alignItems: "center",
   },
   winnerHintText: { ...UI_STYLES.caption, color: COLORS.textMuted },
-});
+}));

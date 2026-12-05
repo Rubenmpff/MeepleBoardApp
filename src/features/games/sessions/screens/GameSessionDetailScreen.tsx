@@ -17,11 +17,11 @@ import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
 import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
 import { useMemo, useState, useCallback } from "react";
-import { View, Text, RefreshControl, StyleSheet, Alert, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, RefreshControl, Alert, ScrollView, TouchableOpacity } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import GameCover from "@/src/ui/GameCover";
 import { Avatar, Card, Note, Row, Section } from "@/src/ui/components";
-import { colors, space, strong, touch, type } from "@/src/ui/theme";
+import { colors, personTints, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDateTime } from "@/src/ui/format";
 import { matchResultText } from "../utils/matchResultKey";
 import { useSelector } from "react-redux";
@@ -36,6 +36,7 @@ import SessionInvitations from "../components/SessionInvitations";
 import SessionEndTime from "../components/SessionEndTime";
 import { GameThumb, PlannedGame, PlannedGamePicker } from "../components/PlannedGame";
 export default function GameSessionDetailScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -152,6 +153,7 @@ export default function GameSessionDetailScreen() {
   if (loading) return <ScreenLayout title={t("sessions.details")}><ScreenState loading message={t("ui.loading")} /></ScreenLayout>;
   if (!session || loadError) return <ScreenLayout title={t("sessions.details")}><ScreenState error={loadError} message={t(loadError ? "sessions.loadError" : "sessions.notFound")} onRetry={() => fetchSession()} retryLabel={t("ui.retry")} /></ScreenLayout>;
   const tone = SESSION_STATUS_COLORS[session.status];
+  const tint = personTints((session.players ?? []).map(p => p.userId), currentUser?.id);
   const planned: PlannedGame | null = session.plannedGameId ? { id: session.plannedGameId, name: session.plannedGameName ?? "", imageUrl: session.plannedGameImageUrl } : null;
   const canPlan = isOrganizer && (isActive || isUpcoming);
   const statusOf = (raw: Parameters<typeof normalizeInviteStatus>[0]) => normalizeInviteStatus(raw);
@@ -210,7 +212,7 @@ export default function GameSessionDetailScreen() {
           <Card>
             {session.players?.map((p, index) => {
               const status = statusOf(p.status);
-              return <Row key={p.userId} first={index === 0} inset={68} strongTitle lead={<Avatar name={p.userName || "?"} />}
+              return <Row key={p.userId} first={index === 0} inset={68} strongTitle lead={<Avatar name={p.userName || "?"} tint={tint(p.userId)} />}
                 title={p.userName || t("sessions.playerNameUnavailable")} subtitle={p.isOrganizer ? t("sessions.organizerRole") : undefined}
                 detail={<Text style={[styles.pill, styles.pillStart, status === "Accepted" ? styles.accepted : status === "Declined" ? styles.declined : styles.pending]}>
                   {t(status === "Accepted" ? "sessions.accepted" : status === "Declined" ? "sessions.declined" : "sessions.pending")}</Text>} />;
@@ -248,9 +250,10 @@ function matchTime(value: string | undefined, language: string) {
   return date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit" }).format(date) : null;
 }
 function InfoRow({ icon, text }: { icon: React.ComponentProps<typeof MaterialCommunityIcons>["name"]; text: string }) {
+  useThemeScheme();
   return <View style={styles.infoRow}><MaterialCommunityIcons name={icon} size={18} color={COLORS.textMuted} /><Text style={[type.body, styles.flex]}>{text}</Text></View>;
 }
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: COLORS.background },
   scroll: { padding: space.lg, paddingBottom: 32, gap: space.xl },
   flex: { flex: 1, minWidth: 0 },
@@ -269,4 +272,4 @@ const styles = StyleSheet.create({
   planned: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingRight: space.sm },
   plannedMain: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.md, paddingLeft: space.lg, minHeight: touch },
   plannedAction: { minHeight: touch, minWidth: touch, justifyContent: "center", paddingHorizontal: space.sm },
-});
+}));

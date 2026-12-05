@@ -211,7 +211,7 @@ test('Club layout collapses decoration for keyboard, small screens and larger te
     assert.match(view.html, /Criar conta/); assert.match(view.html, /FORM_CONTENT/);
     assert.ok(!view.calls.some(c => c[0] === 'lottie'));
     assert.equal(view.images.length, options.states ? 0 : 1);
-    assert.equal(view.calls.find(c => c[0] === 'statusBar')[1].style, 'dark');
+    assert.ok(!view.calls.some(c => c[0] === 'statusBar'), 'the status bar follows the theme from the root layout');
     if (options.states) assert.doesNotMatch(view.html, /HELP/);
     assert.equal(view.nativeViews.find(x => x[0] === 'scroll')[1].keyboardShouldPersistTaps, 'handled');
   }

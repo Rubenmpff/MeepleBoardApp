@@ -3,7 +3,7 @@
  * Reached from Início, Perfil and push notifications.
  */
 import { useCallback, useState } from "react";
-import { RefreshControl, StyleSheet, Text, View } from "react-native";
+import { RefreshControl, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -12,12 +12,13 @@ import ScreenState from "@/src/ui/ScreenState";
 import GameCover from "@/src/ui/GameCover";
 import ScreenScroll from "@/src/ui/Screen";
 import { Card, EmptyState, Note, Row } from "@/src/ui/components";
-import { colors, space } from "@/src/ui/theme";
+import { colors, space, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDate, formatDuration } from "@/src/ui/format";
 import matchService from "@/src/features/games/matches/services/matchService";
 import { MatchDto } from "@/src/features/games/matches/types/MatchForm";
 
 export default function PendingJournalScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const router = useRouter();
   const [matches, setMatches] = useState<MatchDto[]>([]);
@@ -68,10 +69,10 @@ export default function PendingJournalScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: space.lg },
   content: { paddingTop: space.xs },
   group: { gap: space.sm },
   players: { fontSize: 13, lineHeight: 18, color: colors.muted },
-});
+}));

@@ -1,5 +1,6 @@
 // src/features/library/components/ActiveFilterChips.tsx
 // What is applied in the library, each removable at once (common ActiveFilters).
+import { useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 import { ActiveFilter, ActiveFilters } from "@/src/ui/Filters";
 import { CollectionFilters } from "../utils/collectionHelpers";
@@ -18,6 +19,7 @@ export function activeFilterItems(filters: CollectionFilters, onChange: (filters
 }
 
 export function ActiveFilterChips({ filters, onChange, onClearAll }: { filters: CollectionFilters; onChange: (filters: CollectionFilters) => void; onClearAll: () => void }) {
+  useThemeScheme();
   const { t } = useTranslation("library");
   return <ActiveFilters items={activeFilterItems(filters, onChange, t)} onClearAll={onClearAll} />;
 }

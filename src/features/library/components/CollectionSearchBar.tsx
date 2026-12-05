@@ -1,12 +1,13 @@
 // src/features/library/components/CollectionSearchBar.tsx
-import { StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
+import { TextInput, TouchableOpacity, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
-import { colors, radius, space, touch, type } from "@/src/ui/theme";
+import { colors, radius, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
 type Props = { value: string; onChangeText: (text: string) => void };
 
 export function CollectionSearchBar({ value, onChangeText }: Props) {
+  useThemeScheme();
   const { t: uiT } = useTranslation("library");
   return (
     <View style={styles.wrap}>
@@ -20,8 +21,8 @@ export function CollectionSearchBar({ value, onChangeText }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: touch, paddingLeft: space.md, borderWidth: 1, borderColor: colors.field, borderRadius: radius.control, backgroundColor: colors.card, marginBottom: space.sm },
   input: { flex: 1, minHeight: touch, paddingVertical: 10, color: colors.text },
   clear: { width: touch, height: touch, alignItems: "center", justifyContent: "center" },
-});
+}));

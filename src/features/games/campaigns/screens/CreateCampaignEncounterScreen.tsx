@@ -1,3 +1,4 @@
+import { themedStyles, colors, media, useThemeScheme } from "@/src/ui/theme";
 import { MatchOutcome } from "../../matches/types/MatchForm";
 import { Glyph } from "@/src/ui/components";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
@@ -12,7 +13,7 @@ import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import PrimaryButton from "@/src/ui/PrimaryButton";
 import { useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Alert, Image } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert, Image } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import * as ImagePicker from "expo-image-picker";
@@ -25,6 +26,7 @@ import { RootState } from "@/src/store/store";
 type GameMode = "competitive" | "cooperative" | "solo";
 type SoloResult = "player_win" | "game_win" | "none";
 export default function CreateCampaignEncounterScreen() {
+  useThemeScheme();
   const { t } = useTranslation("campaigns");
   const { t: tm } = useTranslation("matches");
   const router = useRouter();
@@ -221,7 +223,7 @@ export default function CreateCampaignEncounterScreen() {
                   activeOpacity={isMe ? 1 : 0.8} accessibilityRole="checkbox" accessibilityLabel={t("ui.selectPlayer", { name: getMemberName(memberId) })} accessibilityState={{ checked: isSelected }}
                 >
                   <View style={[styles.playerAvatar, isSelected && styles.playerAvatarSelected]}>
-                    <Text style={[styles.playerAvatarText, isSelected && { color: "#fff" }]}>
+                    <Text style={[styles.playerAvatarText, isSelected && { color: colors.onPrimary }]}>
                       {getMemberName(memberId)[0]?.toUpperCase() ?? "?"}
                     </Text>
                   </View>
@@ -369,7 +371,7 @@ export default function CreateCampaignEncounterScreen() {
               <View key={pi} style={styles.photoThumbWrap}>
                 <Image source={{ uri }} style={styles.photoThumb} />
                 <TouchableOpacity style={styles.photoRemoveBtn} onPress={() => handleRemovePendingPhoto(uri)} accessibilityRole="button" accessibilityLabel={tm("photos.remove")}>
-                  <Glyph name="close" size={14} color="#fff" />
+                  <Glyph name="close" size={14} color={media.on} />
                 </TouchableOpacity>
               </View>
             ))}
@@ -391,6 +393,7 @@ export default function CreateCampaignEncounterScreen() {
   );
 }
 function SectionTitle({ icon, label }: { icon: string; label: string }) {
+  useThemeScheme();
   return (
     <View style={styles.sectionTitleRow}>
       <Glyph name={icon as any} size={16} color={COLORS.primary} />
@@ -402,6 +405,7 @@ function DetailField({ label, placeholder, value, onChangeText, keyboardType, mu
   label: string; placeholder: string; value: string; onChangeText: (v: string) => void;
   keyboardType?: any; multiline?: boolean; numberOfLines?: number;
 }) {
+  useThemeScheme();
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -415,7 +419,7 @@ function DetailField({ label, placeholder, value, onChangeText, keyboardType, mu
     </View>
   );
 }
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   scroll: { padding: 16, paddingBottom: 20 },
   header: { marginBottom: 20 },
   gameChip: {
@@ -439,7 +443,7 @@ const styles = StyleSheet.create({
   playerChipSelected: { borderColor: COLORS.primary, backgroundColor: COLORS.primary + "08" },
   playerAvatar: {
     width: 28, height: 28, borderRadius: 14,
-    backgroundColor: "#e8e8e8", alignItems: "center", justifyContent: "center",
+    backgroundColor: colors.track, alignItems: "center", justifyContent: "center",
   },
   playerAvatarSelected: { backgroundColor: COLORS.primary },
   playerAvatarText: { ...UI_STYLES.caption, fontWeight: "800", color: COLORS.textMuted },
@@ -462,8 +466,8 @@ const styles = StyleSheet.create({
   tagChipText: { ...UI_STYLES.caption, color: COLORS.primary, fontWeight: "600" },
   photoThumb: { width: 96, height: 96, borderRadius: 12, backgroundColor: COLORS.border },
   photoThumbWrap: { position: "relative", marginRight: 12 },
-  photoRemoveBtn: { ...UI_STYLES.iconButton, position: "absolute", top: 0, right: 0, backgroundColor: "rgba(0,0,0,0.75)" },
+  photoRemoveBtn: { ...UI_STYLES.iconButton, position: "absolute", top: 0, right: 0, backgroundColor: media.strong },
   photoAddBtn: { width: 96, height: 96, borderRadius: 12, borderWidth: 1, borderColor: COLORS.primary, backgroundColor: COLORS.primarySoft, alignItems: "center", justifyContent: "center" },
   photoAddText: { ...UI_STYLES.caption, color: COLORS.primary, fontWeight: "700", marginTop: 4 },
   stickyBar: { padding: 16, backgroundColor: COLORS.card, borderTopWidth: 1, borderTopColor: COLORS.border },
-});
+}));

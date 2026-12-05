@@ -1,3 +1,4 @@
+import { media, useThemeScheme } from "@/src/ui/theme";
 import { useEffect, useState } from "react";
 import { Glyph } from "@/src/ui/components";
 import { BackHandler, Switch, Text, TouchableOpacity, View } from "react-native";
@@ -16,6 +17,7 @@ import { useSignIn } from "../../hooks/useSignIn";
 const COLORS = { ...AUTH, textMuted: AUTH.muted, onBackground: AUTH.text, border: AUTH.border, onPrimary: AUTH.onPrimary, success: AUTH.primary };
 
 export default function SignInScreen() {
+  useThemeScheme();
   const router = useRouter();
 
   const { t } =
@@ -201,7 +203,7 @@ export default function SignInScreen() {
           onValueChange={
             setRememberMe
           }
-          thumbColor={COLORS.onPrimary}
+          thumbColor={media.on}
           trackColor={{
             false:
               AUTH.switchOff,

@@ -5,7 +5,7 @@
  * Only the community copy is hidden automatically after several reports; a decision here is always possible.
  */
 import { useCallback, useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import ScreenState from "@/src/ui/ScreenState";
 import PrimaryButton from "@/src/ui/PrimaryButton";
@@ -13,7 +13,7 @@ import Sheet from "@/src/ui/Sheet";
 import { OptionGroup } from "@/src/ui/Filters";
 import { Card } from "@/src/ui/components";
 import { formatDate } from "@/src/ui/format";
-import { colors, radius, space, strong, type } from "@/src/ui/theme";
+import { colors, radius, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import JournalPhoto from "@/src/features/games/journal/components/JournalPhoto";
 import communityService from "../services/communityService";
 import { ModerationPerson, ModerationPhoto, PHOTO_REPORT_REASONS, PhotoReportReason, SuspensionPeriod } from "../types/Community";
@@ -31,9 +31,10 @@ function useList<T>(load: () => Promise<T[]>) {
 }
 
 const Pills = ({ entries, label }: { entries: [string, number | undefined][]; label: (key: string) => string }) =>
-  <View style={styles.reasons}>{entries.map(([r, n]) => <Text key={r} style={styles.reason}>{label(r)} · {n}</Text>)}</View>;
+  { useThemeScheme(); return <View style={styles.reasons}>{entries.map(([r, n]) => <Text key={r} style={styles.reason}>{label(r)} · {n}</Text>)}</View>; };
 
 export function ModerationPeoplePanel() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("games");
   const { t: tf } = useTranslation("friends");
   const { items, loading, error, reload } = useList(communityService.moderationPeople);
@@ -90,6 +91,7 @@ export function ModerationPeoplePanel() {
 }
 
 export function ModerationPhotosPanel() {
+  useThemeScheme();
   const { t } = useTranslation("games");
   const { t: tm } = useTranslation("matches");
   const { items, loading, error, reload } = useList(communityService.moderationPhotos);
@@ -143,7 +145,7 @@ export function ModerationPhotosPanel() {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   list: { gap: space.lg },
   item: { gap: space.sm },
   reasons: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
@@ -155,4 +157,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   photo: { width: "100%", aspectRatio: 1, borderRadius: 12, backgroundColor: colors.line },
   input: { minHeight: 64, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.background, padding: space.md, ...type.body },
-});
+}));

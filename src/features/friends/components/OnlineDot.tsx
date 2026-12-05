@@ -6,15 +6,17 @@
  * (LastActiveMiddleware + IsOnline nos DTOs), aqui só desenhamos o resultado.
  */
 
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 
 export default function OnlineDot({ size = 13 }: { size?: number }) {
+  useThemeScheme();
   return <View style={[styles.dot, { width: size, height: size, borderRadius: size / 2 }]} />;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   dot: {
     position: "absolute",
     right: -1,
@@ -23,4 +25,4 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: COLORS.card,
   },
-});
+}));

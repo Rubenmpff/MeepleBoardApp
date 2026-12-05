@@ -9,13 +9,10 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  View, Text, StyleSheet, FlatList, ActivityIndicator,
-  TouchableOpacity, Image,
-} from "react-native";
+import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, Image } from "react-native";
 import { useRouter } from "expo-router";
 import { EmptyState, Glyph, Segmented } from "@/src/ui/components";
-import { colors as ui, radius, space, strong, type } from "@/src/ui/theme";
+import { colors as ui, radius, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatRating } from "@/src/ui/format";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -30,6 +27,7 @@ const PAGE_SIZE = 20;
 type Tab = "geral" | "minha";
 
 export default function RankingsScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("games");
   const router = useRouter();
   const { t: tn } = useTranslation("navigation");
@@ -168,7 +166,7 @@ export default function RankingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: ui.background },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   headerWrap: { paddingHorizontal: space.lg, paddingTop: space.sm },
@@ -183,4 +181,4 @@ const styles = StyleSheet.create({
   thumbPlaceholder: { alignItems: "center", justifyContent: "center" },
   gameName: { ...type.body, ...strong },
   ratings: type.caption,
-});
+}));

@@ -1,5 +1,6 @@
 // src/features/games/catalog/components/GameSearchSortSheet.tsx
 // Sorting only, in the common sheet.
+import { useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 import { SortSheet } from "@/src/ui/Filters";
 
@@ -36,6 +37,7 @@ type Props = {
 };
 
 export function GameSearchSortSheet({ visible, active, onSelect, onClose }: Props) {
+  useThemeScheme();
   const { t } = useTranslation("games");
   return <SortSheet visible={visible} options={OPTIONS.map(key => ({ key, label: t(`ui.sort.${key}`) }))} value={active} onSelect={onSelect} onClose={onClose} />;
 }

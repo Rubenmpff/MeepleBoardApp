@@ -1,6 +1,7 @@
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useEffect, useState } from "react";
-import { StyleSheet } from "react-native";
+
 import { useLocalSearchParams } from "expo-router";
 import { useSelector } from "react-redux";
 
@@ -12,6 +13,7 @@ import { RootState } from "@/src/store/store";
 
 // Optional ?gameId= preselects the game (from a game page or the library); without it the form starts empty.
 export default function RegisterMatchScreen() {
+  useThemeScheme();
   const user = useSelector((state: RootState) => state.auth.user);
   const { gameId } = useLocalSearchParams<{ gameId?: string }>();
   const [initialGame, setInitialGame] = useState<Game | null>(null);
@@ -29,6 +31,6 @@ export default function RegisterMatchScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: COLORS.background },
-});
+}));

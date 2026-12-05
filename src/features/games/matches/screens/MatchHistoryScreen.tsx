@@ -4,7 +4,7 @@
  * Filters live in this component, so opening a match and coming back keeps them and the scroll position.
  */
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, RefreshControl, Text, TouchableOpacity, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -13,7 +13,7 @@ import ScreenState from "@/src/ui/ScreenState";
 import GameCover from "@/src/ui/GameCover";
 import Sheet from "@/src/ui/Sheet";
 import { Button, Card, EmptyState, FilterChips, Glyph, Note, Row } from "@/src/ui/components";
-import { colors, space, strong, type } from "@/src/ui/theme";
+import { colors, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDate, formatRating } from "@/src/ui/format";
 import { ROUTES } from "@/src/constants/routes";
 import statisticsService from "@/src/features/statistics/services/statisticsService";
@@ -45,6 +45,7 @@ export function rangeQuery(range: Range, timeZone: string, today = new Date()): 
 }
 
 export default function MatchHistoryScreen() {
+  useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const router = useRouter();
   const language = i18n?.language ?? "pt";
@@ -190,7 +191,7 @@ export default function MatchHistoryScreen() {
   </>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   list: { padding: space.lg, paddingTop: space.xs, paddingBottom: 32 },
   header: { gap: space.md, marginBottom: space.md },
   scope: { flexDirection: "row", alignItems: "stretch", minHeight: 60 },
@@ -204,4 +205,4 @@ const styles = StyleSheet.create({
   cellLast: { borderBottomWidth: 1, borderBottomLeftRadius: 14, borderBottomRightRadius: 14 },
   result: { color: colors.text },
   footer: { marginTop: space.md },
-});
+}));

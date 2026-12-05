@@ -1,3 +1,4 @@
+import { media, useThemeScheme } from "@/src/ui/theme";
 import { useState } from "react";
 import { Glyph } from "@/src/ui/components";
 import { Switch, Text, TouchableOpacity, View } from "react-native";
@@ -15,6 +16,7 @@ import { useRegister } from "../../hooks/useRegister";
 const COLORS = { ...AUTH, textMuted: AUTH.muted, onBackground: AUTH.text, border: AUTH.border, onPrimary: AUTH.onPrimary, success: AUTH.primary };
 
 export default function SignUpScreen() {
+  useThemeScheme();
   const router = useRouter();
 
   const { t } =
@@ -196,7 +198,7 @@ export default function SignUpScreen() {
           onValueChange={
             setAcceptTerms
           }
-          thumbColor={COLORS.onPrimary}
+          thumbColor={media.on}
           trackColor={{
             false:
               AUTH.switchOff,

@@ -1,9 +1,11 @@
+import { useThemeScheme } from "@/src/ui/theme";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import { GameSessionPlayer, normalizeInviteStatus } from "../types/GameSessionPlayer";
 
 export default function SessionAttendance({ players, compact = false }: { players: GameSessionPlayer[]; compact?: boolean }) {
+  useThemeScheme();
   const { t } = useTranslation("matches");
   const count = (status: string) => players.filter(p => normalizeInviteStatus(p.status) === status).length;
   return <View style={{ gap: 4, flexShrink: 1 }}>

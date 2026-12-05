@@ -1,12 +1,12 @@
 import i18n from "i18next";
 import React, { useMemo, useState } from "react";
-import { FlatList, Image, RefreshControl, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { FlatList, Image, RefreshControl, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Avatar, Button, Card, EmptyState, Glyph, Row, Segmented } from "@/src/ui/components";
-import { colors, radius, space, touch, type } from "@/src/ui/theme";
+import { colors, personTints, radius, space, touch, type, themedStyles, useThemeScheme, type PersonTint } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 import { useFriends } from "../hooks/useFriends";
 import { FriendLite } from "../services/friendshipService";
@@ -17,6 +17,7 @@ import ScreenHeader from "@/src/ui/ScreenHeader";
 type SortMode = "all" | "mostPlayed" | "recent";
 
 export default function FriendsScreen() {
+  useThemeScheme();
   const { t } = useTranslation("friends");
   const router = useRouter();
   const { friends, loading, error, refetch } = useFriends();
@@ -31,6 +32,8 @@ export default function FriendsScreen() {
     if (sort === "recent") return filtered.sort((a, b) => new Date(b.lastPlayedAt ?? 0).getTime() - new Date(a.lastPlayedAt ?? 0).getTime());
     return filtered.sort((a, b) => a.userName.localeCompare(b.userName));
   }, [friends, query, sort]);
+  // Colours from the whole list, so nobody changes colour while searching or sorting.
+  const tint = personTints(friends.map(f => f.id));
 
   async function refresh() { setRefreshing(true); try { await refetch(true); } finally { setRefreshing(false); } }
   // Reached from Perfil: a back header, with "add friend" on the right.
@@ -43,7 +46,7 @@ export default function FriendsScreen() {
       <View style={styles.pad}>{header}</View>
       <FlatList keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" data={visibleFriends} keyExtractor={(item) => item.id}
         renderItem={({ item, index }) => <View style={[styles.item, index === 0 && styles.itemFirst, index === visibleFriends.length - 1 && styles.itemLast]}>
-          <Row first={index === 0} inset={72} strongTitle title={item.userName} lead={<FriendAvatar friend={item} />}
+          <Row first={index === 0} inset={72} strongTitle title={item.userName} lead={<FriendAvatar friend={item} tint={tint(item.id)} />}
             subtitle={t("card.sharedMatches", { count: item.sharedMatchesCount })}
             detail={<Text style={type.caption} numberOfLines={1}>{item.lastPlayedAt ? t("card.lastPlayed", { date: relativeDate(item.lastPlayedAt) }) : item.mostPlayedGame ? t("card.mostPlayed", { game: item.mostPlayedGame }) : t("card.noMatches")}</Text>}
             accessibilityLabel={item.userName} onPress={() => router.push({ pathname: ROUTES.USER_PROFILE, params: { id: item.id } } as never)} />
@@ -74,16 +77,17 @@ export default function FriendsScreen() {
 }
 
 // Photo when there is one; otherwise the shared initial avatar. The online dot keeps its meaning.
-function FriendAvatar({ friend }: { friend: FriendLite }) {
+function FriendAvatar({ friend, tint }: { friend: FriendLite; tint?: PersonTint }) {
+  useThemeScheme();
   return <View>
-    {friend.profilePictureUrl ? <Image source={{ uri: friend.profilePictureUrl }} style={styles.photo} accessible={false} /> : <Avatar name={friend.userName} />}
+    {friend.profilePictureUrl ? <Image source={{ uri: friend.profilePictureUrl }} style={styles.photo} accessible={false} /> : <Avatar name={friend.userName} tint={tint} />}
     {friend.isOnline && <OnlineDot />}
   </View>;
 }
 
 function relativeDate(value: string) { const days = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 86_400_000)); return days === 0 ? i18n.t("friends:card.today") : days === 1 ? i18n.t("friends:card.yesterday") : i18n.t("friends:card.daysAgo", { count: days }); }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background },
   pad: { paddingHorizontal: space.lg },
   grow: { flexGrow: 1 },
@@ -99,4 +103,4 @@ const styles = StyleSheet.create({
   itemFirst: { borderTopWidth: 1, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
   itemLast: { borderBottomWidth: 1, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
   photo: { width: 40, height: 40, borderRadius: 20 },
-});
+}));

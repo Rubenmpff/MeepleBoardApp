@@ -1,4 +1,5 @@
 // /app/index.tsx
+import { useThemeScheme } from "@/src/ui/theme";
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import StartupState from "@/src/ui/StartupState";
@@ -6,6 +7,7 @@ import { ROUTES } from "../constants/routes";
 import { tokenService } from "../services/tokenService";
 
 export default function IndexPage() {
+  useThemeScheme();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
 

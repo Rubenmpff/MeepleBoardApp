@@ -1,9 +1,11 @@
-import { StyleSheet, View } from "react-native";
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { AUTH_COLORS } from "../styles/authTheme";
 
 // Generic board-game pieces, without faces or character/mascot attributes.
 export default function AuthPlayfulDetails() {
+  useThemeScheme();
   return (
     <View testID="auth-playful-details" style={styles.details} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.meeple}>
@@ -15,7 +17,7 @@ export default function AuthPlayfulDetails() {
     </View>
   );
 }
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   details: { width: 68, height: 40, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   meeple: { width: 27, height: 32, transform: [{ rotate: "-14deg" }] },
   head: { position: "absolute", width: 9, height: 9, borderRadius: 5, backgroundColor: AUTH_COLORS.decoration, left: 9, top: 0 },
@@ -25,4 +27,4 @@ const styles = StyleSheet.create({
   leg: { position: "absolute", width: 8, height: 13, borderRadius: 2, backgroundColor: AUTH_COLORS.decoration, top: 19 },
   leftLeg: { left: 6, transform: [{ rotate: "17deg" }] }, rightLeg: { right: 6, transform: [{ rotate: "-17deg" }] },
   die: { transform: [{ rotate: "15deg" }] },
-});
+}));

@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
-import { Pressable, Text, StyleSheet, ActivityIndicator, View } from "react-native";
-import { colors, radius, space, touch } from "@/src/ui/theme";
+import { Pressable, Text, ActivityIndicator, View } from "react-native";
+import { colors, radius, space, touch, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
 type Props = {
   title: string; description?: string; icon?: ReactNode; onPress: () => void;
@@ -10,6 +10,7 @@ type Props = {
 
 // Shared button: green primary, soft green secondary, red text for risky actions.
 export default function PrimaryButton({ title, description, icon, onPress, variant = "primary", loading, disabled, accessibilityLabel }: Props) {
+  useThemeScheme();
   const fg = variant === "primary" ? colors.onPrimary : variant === "danger" ? colors.danger : colors.primary;
   const centred = !description;
   return (
@@ -31,7 +32,7 @@ export default function PrimaryButton({ title, description, icon, onPress, varia
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   base: { minHeight: 48, paddingVertical: 12, paddingHorizontal: space.lg, borderRadius: radius.control, backgroundColor: colors.primary, flexDirection: "row", alignItems: "center", gap: space.md },
   centred: { justifyContent: "center", gap: space.sm },
   secondary: { backgroundColor: colors.primarySoft },
@@ -43,4 +44,4 @@ const styles = StyleSheet.create({
   title: { fontSize: 15, lineHeight: 20, fontWeight: "600" },
   centredText: { textAlign: "center" },
   description: { fontSize: 13, lineHeight: 18, marginTop: 2, opacity: 0.9 },
-});
+}));
