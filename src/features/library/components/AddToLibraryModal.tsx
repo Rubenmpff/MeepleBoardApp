@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { View } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Toast from "react-native-toast-message";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";

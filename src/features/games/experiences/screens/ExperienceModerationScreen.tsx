@@ -5,7 +5,8 @@
  * author will see, «Repor» shows a hidden one again. Ratings are never affected.
  */
 import { useCallback, useEffect, useState } from "react";
-import { ActionSheetIOS, Alert, Platform, ScrollView, Text, View } from "react-native";
+import { ActionSheetIOS, Alert, Platform, ScrollView, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";

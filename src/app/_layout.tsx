@@ -6,6 +6,8 @@ import { View } from "react-native";
 import { Slot, useRouter } from "expo-router";
 import * as Linking from "expo-linking";
 import * as SecureStore from "expo-secure-store";
+import { useFonts } from "expo-font";
+import * as SplashScreen from "expo-splash-screen";
 import Toast from "react-native-toast-message";
 import {
   Provider,
@@ -13,6 +15,8 @@ import {
 } from "react-redux";
 
 import NativeTheme, { toastConfig } from "@/src/ui/NativeTheme";
+import { fontFiles } from "@/src/ui/fontFiles";
+import { setFontsState } from "@/src/ui/fonts";
 import StartupState from "@/src/ui/StartupState";
 import { loadThemePreference } from "@/src/ui/themePreference";
 import { authService } from "@/src/features/auth/services/authService";
@@ -20,6 +24,9 @@ import { parseLinkParams } from "@/src/features/auth/utils/linkParams";
 import { setToken } from "@/src/features/auth/store/authSlice";
 import { initializeLanguage } from "@/src/i18n";
 import { store } from "@/src/store/store";
+
+// The launch screen stays until the bundled fonts are ready, so no text is ever drawn in another font first.
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function AppBootstrapper({
   onReady,
@@ -161,10 +168,20 @@ function AppContent() {
 export default function RootLayout() {
   useThemeScheme();
   const [isAppReady, setIsAppReady] = useState(false);
+  const [fontsLoaded, fontError] = useFonts(fontFiles);
+  const fontsSettled = fontsLoaded || !!fontError;
+
+  useEffect(() => {
+    if (fontsSettled) SplashScreen.hideAsync().catch(() => undefined);
+  }, [fontsSettled]);
 
   const handleAppReady = useCallback(() => {
     setIsAppReady(true);
   }, []);
+
+  if (!fontsSettled) return null;
+  // Set before any text renders. Local files rarely fail; if they do, the system font is used instead of blocking.
+  setFontsState(fontsLoaded ? "ready" : "failed");
 
   return (
     <Provider store={store}>

@@ -4,7 +4,8 @@ import { Glyph } from "@/src/ui/components";
 import { useTranslation } from "react-i18next";
 // src/features/library/components/CollectionGridCard.tsx
 import React from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { MaterialIcons } from "@expo/vector-icons";
 import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
 import { UI_STYLES } from "@/src/styles/clubTheme";

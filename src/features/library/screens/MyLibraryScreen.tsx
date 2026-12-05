@@ -1,6 +1,7 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, View, Text, useWindowDimensions } from "react-native";
+import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, View, useWindowDimensions } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { router } from "expo-router";
 import Toast from "react-native-toast-message";
 import { useTranslation } from "react-i18next";

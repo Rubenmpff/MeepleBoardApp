@@ -2,7 +2,8 @@ import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 import { Glyph } from "@/src/ui/components";
 import React, { useCallback, useEffect, useState } from "react";
-import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 import { UI_STYLES } from "@/src/styles/uiStyles";

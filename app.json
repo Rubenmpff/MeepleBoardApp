@@ -54,7 +54,20 @@
         }
       ],
       "expo-secure-store",
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Figtree-Regular.ttf",
+            "./assets/fonts/Figtree-Medium.ttf",
+            "./assets/fonts/Figtree-SemiBold.ttf",
+            "./assets/fonts/Figtree-Bold.ttf",
+            "./assets/fonts/Figtree-ExtraBold.ttf",
+            "./assets/fonts/Figtree-Italic.ttf",
+            "./assets/fonts/BricolageGrotesque-ExtraBold.ttf"
+          ]
+        }
+      ],
       "expo-web-browser",
       [
         "expo-notifications",

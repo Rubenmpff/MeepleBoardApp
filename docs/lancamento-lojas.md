@@ -77,7 +77,7 @@ Requisitos das lojas e evidência. **Estado revisto a 2026-12-04:** F1, F3 (sem 
 
 - **Notificações:** pedi-las com contexto, e não logo depois do login (Apple 5.1.2 só proíbe exigi-las).
 - **Registos (logs):** deixar de registar e-mails. Hoje há `AuthService` com o e-mail em cada login, `UserCleanupJob` e erros de registo.
-- **Licenças:** lista de licenças open source em «Sobre e créditos».
+- **Licenças:** lista de licenças open source em «Sobre e créditos», incluindo as fontes Bricolage Grotesque e Figtree (SIL OFL 1.1; avisos em `assets/fonts` e nos próprios ficheiros).
 - **Rate limiting:** rever os limites para produção.
 - **`.easignore`:** para não enviar `docs/`, `tests/` e `tools/` no upload do EAS.
 

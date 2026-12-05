@@ -13,7 +13,8 @@ import ScreenHeader from "@/src/ui/ScreenHeader";
 import PrimaryButton from "@/src/ui/PrimaryButton";
 import DialogSurface from "@/src/ui/DialogSurface";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator, Image, Platform, ScrollView, ScrollViewInstance, Modal, KeyboardAvoidingView, Keyboard } from "react-native";
+import { View, TouchableOpacity, Alert, ActivityIndicator, Image, Platform, ScrollView, ScrollViewInstance, Modal, KeyboardAvoidingView, Keyboard } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import * as ImagePicker from "expo-image-picker";
 

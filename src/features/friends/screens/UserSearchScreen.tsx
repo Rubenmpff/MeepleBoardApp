@@ -2,7 +2,8 @@ import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 import { Glyph } from "@/src/ui/components";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Image, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, Image, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 
 import { useRouter } from "expo-router";
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";

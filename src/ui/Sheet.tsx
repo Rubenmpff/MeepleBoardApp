@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "./Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Glyph } from "./components";
 import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "./theme";

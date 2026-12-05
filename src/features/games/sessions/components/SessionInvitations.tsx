@@ -1,5 +1,6 @@
 import { useThemeScheme } from "@/src/ui/theme";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import PrimaryButton from "@/src/ui/PrimaryButton";

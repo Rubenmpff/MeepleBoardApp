@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Image, Text } from "react-native";
+import { Image } from "react-native";
+import { Text } from "./Text";
 import { colors, strong, type, useThemeScheme } from "./theme";
 
 // A person's photo, falling back to their initial if it does not load. Kept apart so Avatar stays stateless.

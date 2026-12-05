@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, ScrollViewInstance, Text, TouchableOpacity, View, ViewInstance, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, ScrollViewInstance, TouchableOpacity, View, ViewInstance, useWindowDimensions } from 'react-native';
+import { Text } from '@/src/ui/Text';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';

@@ -1,5 +1,6 @@
 import { useThemeScheme } from "@/src/ui/theme";
-import { Text, TouchableOpacity } from "react-native";
+import { TouchableOpacity } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { AUTH_COLORS as AUTH } from "../../styles/authTheme";

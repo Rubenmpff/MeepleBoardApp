@@ -5,7 +5,8 @@
  * «Escolhido: …» bar above «Continuar».
  */
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import debounce from "lodash.debounce";
 import GameCover from "@/src/ui/GameCover";

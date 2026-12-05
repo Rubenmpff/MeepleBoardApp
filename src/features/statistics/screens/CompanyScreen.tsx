@@ -1,7 +1,8 @@
 import { formatDate } from '@/src/ui/format';
 import {useStatisticsWorkspace} from '../components/Workspace';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/src/ui/Text';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {useTranslation} from 'react-i18next';

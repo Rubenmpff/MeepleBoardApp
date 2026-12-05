@@ -5,7 +5,8 @@
  * The language is one button; choosing it never changes the app language. When it has nothing, one notice offers the others.
  */
 import { useState } from "react";
-import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenState from "@/src/ui/ScreenState";

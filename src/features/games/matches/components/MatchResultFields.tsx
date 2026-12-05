@@ -4,7 +4,8 @@
  * wins. With large text, or a name too long to sit beside points, selection and result, the name takes its own line. On iOS the number pad gets a bar with «±» and «Concluir».
  */
 import { useState } from "react";
-import { InputAccessoryView, Keyboard, Platform, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { InputAccessoryView, Keyboard, Platform, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { Glyph, Segmented } from "@/src/ui/components";
 import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";

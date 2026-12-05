@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, RefreshControl, Text, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, RefreshControl, View, useWindowDimensions } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";

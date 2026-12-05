@@ -4,7 +4,8 @@
  * read as «7,5 de 10». Zero is a chosen value; «Limpar» goes back to «not rated yet», which is not zero.
  */
 import { useState } from "react";
-import { Pressable, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { Glyph } from "@/src/ui/components";
 import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";

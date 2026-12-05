@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Linking, Text, TextInput } from "react-native";
+import { Alert, Linking } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
 import { Card, Glyph, Note, Row } from "@/src/ui/components";

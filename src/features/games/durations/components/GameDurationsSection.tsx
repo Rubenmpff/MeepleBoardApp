@@ -5,7 +5,8 @@
  * «Ver detalhes». Without enough data the community side says so discreetly; BGG never fills it in.
  */
 import { useState } from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { Glyph, Section, Segmented } from "@/src/ui/components";
 import { colors, isLarge, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";

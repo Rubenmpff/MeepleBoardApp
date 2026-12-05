@@ -9,7 +9,8 @@
  *   NoResults    — what is active, with «Ajustar» and «Limpar filtros».
  */
 import { ReactNode, useEffect, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "./Text";
 import { useTranslation } from "react-i18next";
 import Sheet from "./Sheet";
 import { Button, Card, Glyph, Row } from "./components";

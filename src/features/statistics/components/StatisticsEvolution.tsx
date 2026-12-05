@@ -1,6 +1,7 @@
 import { locale } from '@/src/ui/format';
 import { useState } from "react";
-import { ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ScrollView, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { Summary } from "../types/Statistics";
 import { Card, Row } from "@/src/ui/components";

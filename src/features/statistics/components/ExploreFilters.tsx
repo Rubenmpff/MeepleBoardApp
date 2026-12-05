@@ -1,6 +1,7 @@
 import { locale } from '@/src/ui/format';
 import {useEffect,useState} from 'react';
-import { Keyboard, Platform, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Keyboard, Platform, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/src/ui/Text';
 import {useTranslation} from 'react-i18next';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import GameCover from '@/src/ui/GameCover';

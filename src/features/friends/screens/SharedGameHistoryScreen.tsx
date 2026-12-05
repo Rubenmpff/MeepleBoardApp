@@ -27,10 +27,10 @@ import {
   Image,
   RefreshControl,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text } from "@/src/ui/Text";
 
 import {
   useLocalSearchParams,

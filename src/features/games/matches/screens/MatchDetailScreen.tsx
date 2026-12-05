@@ -8,7 +8,8 @@
  * holds your own. The duration shows how it was obtained; the match creator can correct it (same permission as editing the match).
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, LayoutChangeEvent, ScrollView, ScrollViewInstance, Text, TouchableOpacity, View } from "react-native";
+import { Alert, LayoutChangeEvent, ScrollView, ScrollViewInstance, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";

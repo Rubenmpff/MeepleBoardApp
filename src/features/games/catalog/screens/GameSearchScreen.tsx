@@ -5,7 +5,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { View, TextInput, FlatList, ActivityIndicator, Text, Modal, Alert, TouchableOpacity, ScrollView } from "react-native";
+import { View, FlatList, ActivityIndicator, Modal, Alert, TouchableOpacity, ScrollView } from "react-native";
+import { TextInput, Text } from "@/src/ui/Text";
 import { Image } from "expo-image";
 import {
   router,

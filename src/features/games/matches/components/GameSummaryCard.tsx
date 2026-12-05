@@ -1,5 +1,6 @@
 /** The chosen game at the top of every registration step: cover, name, «year · Jogo base/Expansão · mode», «Mudar». */
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import GameCover from "@/src/ui/GameCover";
 import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";

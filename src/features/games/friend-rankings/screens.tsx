@@ -1,5 +1,6 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {AppState,ScrollView,ScrollViewInstance,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import { AppState, ScrollView, ScrollViewInstance, View, useWindowDimensions } from 'react-native';
+import { Text, TextInput } from '@/src/ui/Text';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useFocusEffect,useLocalSearchParams,useRouter} from 'expo-router';
 import {usePreventRemove} from 'expo-router/react-navigation';

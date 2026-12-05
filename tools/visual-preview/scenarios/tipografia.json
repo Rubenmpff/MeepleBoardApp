@@ -1,0 +1,54 @@
+{
+ "name": "tipografia",
+ "screens": [
+  {
+   "id": "01-inicio",
+   "route": "/dashboard"
+  },
+  {
+   "id": "02-jogos",
+   "route": "/library"
+  },
+  {
+   "id": "03-partida",
+   "route": "/games/matches/{{match}}"
+  },
+  {
+   "id": "04-estatisticas",
+   "route": "/statistics"
+  },
+  {
+   "id": "05-perfil",
+   "route": "/me"
+  },
+  {
+   "id": "06-entrar",
+   "route": "/signin"
+  },
+  {
+   "id": "07-inicio-135",
+   "route": "/dashboard",
+   "fontScale": 1.35
+  },
+  {
+   "id": "08-partida-135",
+   "route": "/games/matches/{{match}}",
+   "fontScale": 1.35
+  },
+  {
+   "id": "09-perfil-escuro",
+   "route": "/me",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "10-registo-escuro",
+   "route": "/dashboard",
+   "colorScheme": "dark",
+   "steps": [
+    {
+     "click": "Registar partida"
+    }
+   ]
+  }
+ ]
+}

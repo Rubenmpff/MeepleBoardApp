@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Image, Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, Linking, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { Glyph, type Icon } from "@/src/ui/components";
 import { colors, radius, space, strong, touch, type, themedStyles, media, useThemeScheme } from "@/src/ui/theme";

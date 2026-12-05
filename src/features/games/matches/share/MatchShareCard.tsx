@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, View } from 'react-native';
+import { Text } from '@/src/ui/Text';
 import { CARD_HEIGHT, CARD_WIDTH, CardDisplay, CardPhoto, PhotoCrop, photoFrame } from './model';
 import { palettes, themedStyles, useThemeScheme } from '@/src/ui/theme';
 

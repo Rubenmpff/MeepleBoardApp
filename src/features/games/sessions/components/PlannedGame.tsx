@@ -4,7 +4,8 @@
  *   PlannedGameField — the field or row that shows it, with «Alterar» (or «Escolher jogo» when there is none).
  *   PlannedGamePicker — «Sem jogo definido», your library, or a catalogue search.
  */
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Image, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
 import { Card, Glyph, Row } from "@/src/ui/components";

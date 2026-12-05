@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Glyph } from "@/src/ui/components";
 // src/features/library/components/CollectionEmptyState.tsx
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/src/ui/Text";
 
 import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
 import { UI_STYLES } from "@/src/styles/clubTheme";

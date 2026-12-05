@@ -2,7 +2,8 @@ import {
   useEffect,
   useState,
 } from "react";
-import { Alert, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, Switch, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 

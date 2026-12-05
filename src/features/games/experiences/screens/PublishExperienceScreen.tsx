@@ -10,7 +10,8 @@
  * «Retirar tudo da comunidade» keeps its own confirmation. Leaving with unsaved changes asks, as elsewhere in the app.
  */
 import { useCallback, useEffect, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, Switch, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useLocalSearchParams } from "expo-router";
 import { formatDate } from "@/src/ui/format";
 import { useTranslation } from "react-i18next";

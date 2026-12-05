@@ -34,7 +34,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
     Keyboard: { dismiss: () => calls.push(['dismissKeyboard']), addListener: (name, callback) => { calls.push(['keyboardListener', name, callback]); return { remove: () => calls.push(['removeKeyboardListener', name]) }; } },
     useColorScheme: () => options.colorScheme || "light",
     useWindowDimensions: () => ({ width: options.width || 390, height: options.height || 844, fontScale: options.fontScale || 1 }),
-    StyleSheet: { create: v => v, hairlineWidth: 1, absoluteFill: {} },
+    StyleSheet: { create: v => v, hairlineWidth: 1, absoluteFill: {}, flatten: function flatten(v) { return Array.isArray(v) ? Object.assign({}, ...v.map(flatten)) : v || undefined; } },
     Animated: { Value: class { constructor(value) { this.value = value; } }, spring: () => ({ start() {} }), timing: () => ({ start() {} }), View: host },
     FlatList: p => {
       lists.push(p);

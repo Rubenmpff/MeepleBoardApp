@@ -3,7 +3,8 @@
  * bring back the friendship, and a block made by the other person stays.
  */
 import { useCallback, useEffect, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity } from "react-native";
+import { Alert, ScrollView, StyleSheet, TouchableOpacity } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";

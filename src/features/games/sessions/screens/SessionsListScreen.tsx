@@ -20,7 +20,8 @@ import { recall, useAccountId, useRemember } from "@/src/shared/hooks/useAccount
 import { formatDateTime } from "@/src/ui/format";
 import ScreenState from "@/src/ui/ScreenState";
 import { useCallback, useContext, useMemo, useState } from "react";
-import { View, Text, FlatList, TouchableOpacity, RefreshControl } from "react-native";
+import { View, FlatList, TouchableOpacity, RefreshControl } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import sessionService from "@/src/features/games/sessions/services/sessionService";

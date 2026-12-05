@@ -1,6 +1,7 @@
 /** A report: one reason from a short list and an optional detail. Whoever is reported never sees who reported. */
 import { useState } from "react";
-import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import Sheet from "@/src/ui/Sheet";
 import { colors, radius, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 

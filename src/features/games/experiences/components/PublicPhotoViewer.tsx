@@ -2,7 +2,8 @@
  * A photo published in the community, opened larger. Anyone who sees it can report it, except its author; the
  * report goes to moderation and, with enough people, hides it from the community until reviewed.
  */
-import { Alert, Text, TouchableOpacity, View } from "react-native";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
 import { Glyph } from "@/src/ui/components";

@@ -1,7 +1,8 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import React, { useEffect, useState } from "react";
 import { Glyph } from "@/src/ui/components";
-import { ActivityIndicator, FlatList, Image, Modal, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, Modal, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 
 import { useSelector } from "react-redux";
 

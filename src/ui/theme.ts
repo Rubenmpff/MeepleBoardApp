@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from "react";
 import * as ReactNative from "react-native";
 import { StyleSheet } from "react-native";
+import { fonts } from "./fonts";
+
+export { fonts };
 
 // MeepleBoard design tokens (direction C evolved, «Peças em Jogo»), the single source of colour for the app.
 // Every older palette (constants/colors, styles/appTheme, styles/clubTheme, styles/uiStyles, auth/styles/authTheme)
@@ -176,16 +179,17 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 export const radius = { card: 14, control: 12, hero: 16, sheet: 22 } as const;
 export const touch = 44;
 
-// Six text styles. Sizes grow with Dynamic Type; layouts reflow instead of clipping.
+// Six text styles (direction C): titles and figures in Bricolage Grotesque, the rest in Figtree. Sizes grow with
+// Dynamic Type; layouts reflow instead of clipping.
 export const type = themedStyles(() => ({
-  display: { fontSize: 34, lineHeight: 40, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },
-  title: { fontSize: 22, lineHeight: 28, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },
-  head: { fontSize: 17, lineHeight: 22, fontWeight: "600", color: colors.text },
-  body: { fontSize: 15, lineHeight: 20, color: colors.text },
-  caption: { fontSize: 13, lineHeight: 18, color: colors.muted },
-  micro: { fontSize: 12, lineHeight: 16, color: colors.muted },
+  display: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36, fontWeight: "800", letterSpacing: -0.8, color: colors.text, fontVariant: ["tabular-nums"] },
+  title: { fontFamily: fonts.display, fontSize: 25, lineHeight: 30, fontWeight: "800", letterSpacing: -0.5, color: colors.text, fontVariant: ["tabular-nums"] },
+  head: { fontFamily: fonts.display, fontSize: 18, lineHeight: 23, fontWeight: "800", letterSpacing: -0.2, color: colors.text },
+  body: { fontSize: 16, lineHeight: 22, fontWeight: "500", color: colors.text },
+  caption: { fontSize: 14, lineHeight: 19, fontWeight: "500", color: colors.muted },
+  micro: { fontSize: 12, lineHeight: 16, fontWeight: "500", color: colors.muted },
 }));
-export const strong = { fontWeight: "600" as const };
+export const strong = { fontWeight: "700" as const };
 export const numeric = { fontVariant: ["tabular-nums" as const] };
 
 // Large text switches side-by-side layouts to columns.

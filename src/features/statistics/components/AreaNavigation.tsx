@@ -1,4 +1,5 @@
-import { ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { ScrollView, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/src/ui/Text';
 import {useRouter} from 'expo-router';
 import {useTranslation} from 'react-i18next';
 import {Period,Query} from '../types/Statistics';

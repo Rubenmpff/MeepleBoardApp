@@ -8,6 +8,8 @@ import { RouteChild } from './mocks';
 const W = window as any;
 const sc = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));
 W.__fontScale = sc.fontScale || 1;
+// The app's bundled fonts (declared in harness.html), as after loading on the phone.
+require('@/src/ui/fonts').setFontsState('ready');
 // "colorScheme": "dark" renders the screen in the dark theme.
 W.__scheme = sc.colorScheme === 'dark' ? 'dark' : 'light';
 document.body.style.background = W.__scheme === 'dark' ? '#111215' : '#F3F3F0';
@@ -114,6 +116,7 @@ function metrics() {
   }
   if (sc.scroll != null) { const s = mainScroll(); if (s) s.scrollTop = sc.scroll === 'end' ? s.scrollHeight : sc.scroll; }
   await sleep(250);
+  await (document as any).fonts?.ready;
   W.__metrics = metrics();
   W.__ready = true;
 })();

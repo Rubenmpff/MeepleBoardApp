@@ -5,7 +5,8 @@
  * running: nothing has to be resolved by hand first. On success the device forgets the account.
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Linking, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Linking, ScrollView, View } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";

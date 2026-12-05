@@ -3,7 +3,8 @@
  * Your rating stays the average of the ratings you gave your matches in their journals (never a rating
  * of the game itself), with a way into the journal. Nothing here changes how anything is calculated.
  */
-import { Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import ScreenState from "@/src/ui/ScreenState";
 import { Card, Glyph, Row, Section } from "@/src/ui/components";

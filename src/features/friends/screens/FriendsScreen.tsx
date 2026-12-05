@@ -1,6 +1,7 @@
 import i18n from "i18next";
 import React, { useMemo, useState } from "react";
-import { FlatList, Image, RefreshControl, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { FlatList, Image, RefreshControl, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";

@@ -1,7 +1,8 @@
 import { locale } from '@/src/ui/format';
 import {useStatisticsWorkspace} from '../components/Workspace';
 import {useRef,useState} from 'react';
-import { ActivityIndicator, Modal, ScrollView, ScrollViewInstance, Text, TouchableOpacity, View, ViewInstance } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, ScrollViewInstance, TouchableOpacity, View, ViewInstance } from 'react-native';
+import { Text } from '@/src/ui/Text';
 import {SafeAreaView,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useRouter} from 'expo-router';
 import {useTranslation} from 'react-i18next';

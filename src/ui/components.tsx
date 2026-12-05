@@ -1,5 +1,6 @@
 import { ReactNode, useState } from "react";
-import { StyleProp, StyleSheet, Text, TextInput, TouchableOpacity, View, ViewStyle, useWindowDimensions } from "react-native";
+import { StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle, useWindowDimensions } from "react-native";
+import { Text, TextInput } from "./Text";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { colors, isLarge, personTints, radius, space, strong, touch, type, themedStyles, useThemeScheme, type PersonTint } from "./theme";
 import AvatarPhoto from "./AvatarPhoto";

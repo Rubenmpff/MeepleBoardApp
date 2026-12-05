@@ -1,6 +1,7 @@
 import { useThemeScheme } from "@/src/ui/theme";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";

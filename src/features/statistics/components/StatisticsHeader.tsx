@@ -1,6 +1,7 @@
 import { useThemeScheme } from "@/src/ui/theme";
 import { useEffect, useState } from "react";
-import { Keyboard, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Keyboard, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text } from "@/src/ui/Text";
 import ClubHeader from "@/src/features/statistics/components/ClubHeader";
 import { styles } from "../styles/statisticsStyles";
 // Keep the shared logo centered; the back action never takes space from its row.

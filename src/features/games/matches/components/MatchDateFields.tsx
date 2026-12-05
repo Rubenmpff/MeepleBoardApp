@@ -1,5 +1,6 @@
 import { themedStyles, palettes, useThemeScheme, colors } from "@/src/ui/theme";
-import { View, Text, TouchableOpacity, Modal, ScrollView, Platform, useWindowDimensions, Keyboard } from "react-native";
+import { View, TouchableOpacity, Modal, ScrollView, Platform, useWindowDimensions, Keyboard } from "react-native";
+import { Text } from "@/src/ui/Text";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";

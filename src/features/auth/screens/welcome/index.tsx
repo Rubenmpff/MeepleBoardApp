@@ -1,5 +1,6 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
-import { Linking, Text, TouchableOpacity, View } from "react-native";
+import { Linking, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import AuthLayout from "../../components/AuthLayout";

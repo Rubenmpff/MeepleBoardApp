@@ -3,7 +3,8 @@
  * Routes: /games/resources/form?gameId&gameName[&admin=1][&resourceId]
  */
 import { useEffect, useState } from "react";
-import { Alert, Text, TextInput, View } from "react-native";
+import { Alert, View } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";

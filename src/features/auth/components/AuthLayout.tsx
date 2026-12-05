@@ -1,7 +1,8 @@
-import { themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { fonts, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { Glyph } from "@/src/ui/components";
-import { FocusEvent, Image, Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { FocusEvent, Image, Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useTranslation } from "react-i18next";
@@ -94,7 +95,7 @@ const styles = themedStyles(() => ({
   logoViewport: { width: 104, height: 68, overflow: "hidden" },
   logo: { position: "absolute", width: 180, height: 180, left: -40, top: -54 },
   headingRow: { flexDirection: "row", alignItems: "center", gap: 12 }, heading: { flex: 1, minWidth: 0, gap: 4 },
-  title: { fontSize: 22, lineHeight: 30, color: colors.text, fontWeight: "700" },
+  title: { fontFamily: fonts.display, fontSize: 22, lineHeight: 30, color: colors.text, fontWeight: "800" },
   subtitle: { fontSize: 16, lineHeight: 24, color: colors.muted },
   curve: { position: "absolute", bottom: -90, width: 100, height: 100, borderRadius: 50, backgroundColor: colors.background },
   form: { paddingHorizontal: 20, paddingTop: 14, gap: 14 },

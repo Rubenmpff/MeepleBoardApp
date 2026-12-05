@@ -1,5 +1,6 @@
 // src/features/library/components/CollectionSearchBar.tsx
-import { TextInput, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { TextInput } from "@/src/ui/Text";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { colors, radius, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";

@@ -2,7 +2,8 @@
  * Sobre e créditos: the app version, where game data comes from (with the official «Powered by BGG» logo, linked
  * to BoardGameGeek) and how the three ratings differ. Static: nothing here is loaded or calculated.
  */
-import { Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Linking, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import Constants from "expo-constants";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";

@@ -1,5 +1,6 @@
 import { useThemeScheme } from "@/src/ui/theme";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import { GameSessionPlayer, normalizeInviteStatus } from "../types/GameSessionPlayer";

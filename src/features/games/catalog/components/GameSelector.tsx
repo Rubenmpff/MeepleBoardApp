@@ -7,11 +7,10 @@ import {
   Keyboard,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import debounce from "lodash.debounce";
 import LottieView from "lottie-react-native";
 import { useTranslation } from "react-i18next";

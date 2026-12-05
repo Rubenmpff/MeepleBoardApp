@@ -2,7 +2,8 @@
  * Expansions of this game in the MeepleBoard catalogue, each with your library state («Tenho», «Quero», «Já joguei»)
  * and a way to its own page. Only shown when the catalogue knows at least one expansion.
  */
-import { Image, Text, View } from "react-native";
+import { Image, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { Card, Glyph, Row, Section } from "@/src/ui/components";
 import { colors, radius, type, themedStyles, useThemeScheme } from "@/src/ui/theme";

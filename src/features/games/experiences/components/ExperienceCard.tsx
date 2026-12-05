@@ -3,7 +3,8 @@
  * photos they chose (at most 3) and mode · players · month. Never the match, the other participants or the place. Used on the game page, the full
  * list and as the preview before publishing.
  */
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { formatMonthYear } from "@/src/ui/format";
 import { useTranslation } from "react-i18next";
 import { Glyph } from "@/src/ui/components";

@@ -3,7 +3,8 @@
  * default). An unusual value (below 5 min or above 6 h) asks for confirmation and is never changed.
  * Used by the registration (required answer) and by the duration correction of a recorded match.
  */
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { Glyph, Segmented } from "@/src/ui/components";
 import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";

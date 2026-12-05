@@ -1,7 +1,8 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import React, { memo, useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Toast from "react-native-toast-message";
 

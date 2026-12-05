@@ -1,6 +1,7 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ComponentProps } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import type PrimaryButton from "@/src/ui/PrimaryButton";
 import { AUTH_COLORS as colors } from "../styles/authTheme";
 

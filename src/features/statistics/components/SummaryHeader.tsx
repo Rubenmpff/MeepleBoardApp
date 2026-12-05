@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Image, Keyboard, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Image, Keyboard, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { Glyph } from "@/src/ui/components";
 import { colors, isLarge, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 

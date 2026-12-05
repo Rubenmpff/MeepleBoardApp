@@ -1,5 +1,6 @@
 import { locale } from '@/src/ui/format';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
+import { Text } from '@/src/ui/Text';
 import {useTranslation} from 'react-i18next';
 import GameCover from '@/src/ui/GameCover';
 import YearDecoration from './YearDecoration';

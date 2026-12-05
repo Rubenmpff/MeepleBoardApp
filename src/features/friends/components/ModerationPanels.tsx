@@ -5,7 +5,8 @@
  * Only the community copy is hidden automatically after several reports; a decision here is always possible.
  */
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Text, TextInput, View } from "react-native";
+import { Alert, View } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import ScreenState from "@/src/ui/ScreenState";
 import PrimaryButton from "@/src/ui/PrimaryButton";

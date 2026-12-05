@@ -1,5 +1,6 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
-import { View, Text } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { Glyph } from "@/src/ui/components";
 import { formatDate, formatDuration, locale } from "@/src/ui/format";
 import { useTranslation } from "react-i18next";

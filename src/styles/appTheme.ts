@@ -1,4 +1,4 @@
-import { radius, space, themed } from "@/src/ui/theme";
+import { fonts, radius, space, themed } from "@/src/ui/theme";
 
 // Shared visual language; values come from src/ui/theme so every screen uses one palette and type scale.
 export const APP_THEME = {
@@ -12,8 +12,8 @@ export const APP_THEME = {
   space: { xs: space.xs, sm: space.sm, md: space.md, lg: space.lg, xl: space.xl, xxl: 32 },
   radius: { small: radius.control, card: radius.card },
   text: {
-    title: { fontSize: 22, lineHeight: 28, fontWeight: "700" as const },
-    section: { fontSize: 17, lineHeight: 22, fontWeight: "600" as const },
+    title: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28, fontWeight: "800" as const },
+    section: { fontFamily: fonts.display, fontSize: 17, lineHeight: 22, fontWeight: "800" as const },
     body: { fontSize: 15, lineHeight: 20 },
     caption: { fontSize: 13, lineHeight: 18 },
   },

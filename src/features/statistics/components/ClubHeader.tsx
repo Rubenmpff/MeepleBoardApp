@@ -1,6 +1,7 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useEffect, useState } from "react";
-import { Keyboard, Image, Text, View, useWindowDimensions } from "react-native";
+import { Keyboard, Image, View, useWindowDimensions } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { APP_THEME as theme } from "@/src/styles/clubTheme";
 export default function ClubHeader({ title, subtitle, compact = false }: { title: string; subtitle?: string; compact?: boolean }) {
  useThemeScheme();

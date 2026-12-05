@@ -1,6 +1,7 @@
 /** All published experiences of a game, newest first; your own can be managed, others' comments reported. */
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Text, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";

@@ -5,7 +5,8 @@
  */
 import { friendlyErrorMessage } from "@/src/services/api";
 import { useState } from "react";
-import { Alert, Platform, Text, View } from "react-native";
+import { Alert, Platform, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";

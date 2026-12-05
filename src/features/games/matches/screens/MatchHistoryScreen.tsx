@@ -4,7 +4,8 @@
  * Filters live in this component, so opening a match and coming back keeps them and the scroll position.
  */
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, RefreshControl, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, RefreshControl, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";

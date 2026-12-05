@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
-import { Pressable, Text, ActivityIndicator, View } from "react-native";
+import { Pressable, ActivityIndicator, View } from "react-native";
+import { Text } from "./Text";
 import { colors, radius, space, touch, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
 type Props = {

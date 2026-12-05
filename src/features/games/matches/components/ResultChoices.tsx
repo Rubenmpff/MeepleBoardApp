@@ -2,7 +2,8 @@
  * The result question of the registration, by mode. Competitive: winners, tie for 1st, or not set — the scores
  * never decide. Cooperative: the team result, for everyone. Solo: «Ganhei / Perdi / Empate / Não definido».
  */
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { MatchOutcome } from "../types/MatchForm";

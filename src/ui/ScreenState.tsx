@@ -1,4 +1,5 @@
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
+import { Text } from "./Text";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import PrimaryButton from "./PrimaryButton";

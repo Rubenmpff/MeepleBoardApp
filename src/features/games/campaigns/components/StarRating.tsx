@@ -1,6 +1,7 @@
 import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import React from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { UI_COLORS, APP_THEME, RATING_COLORS } from "@/src/styles/appTheme";
 

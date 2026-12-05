@@ -1,6 +1,7 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ReactNode, useState } from "react";
-import { Text, TextInput, TextInputProps, View } from "react-native";
+import { TextInputProps, View } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { AUTH_COLORS as colors } from "../styles/authTheme";
 import { useAuthFieldFocus } from "./AuthLayout";
 

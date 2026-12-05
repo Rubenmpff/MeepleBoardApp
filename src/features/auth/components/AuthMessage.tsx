@@ -1,6 +1,7 @@
 import { themed, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import { AUTH_COLORS } from "../styles/authTheme";
 const UI_COLORS = themed(() => ({ error: AUTH_COLORS.error, success: AUTH_COLORS.primary, librarySoft: AUTH_COLORS.mint }));

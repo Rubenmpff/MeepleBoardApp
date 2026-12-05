@@ -4,7 +4,8 @@
  * Route: /games/resources/admin[?gameId&gameName] — with a game, only that game's resources.
  */
 import { useCallback, useState } from "react";
-import { Alert, Linking, RefreshControl, Text, TextInput, View } from "react-native";
+import { Alert, Linking, RefreshControl, View } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";

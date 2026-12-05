@@ -9,7 +9,8 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, Image } from "react-native";
+import { View, FlatList, ActivityIndicator, TouchableOpacity, Image } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useRouter } from "expo-router";
 import { EmptyState, Glyph, Segmented } from "@/src/ui/components";
 import { colors as ui, radius, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";

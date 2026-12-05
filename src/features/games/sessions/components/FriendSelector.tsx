@@ -1,7 +1,8 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useState } from "react";
 import { Glyph } from "@/src/ui/components";
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import PrimaryButton from "@/src/ui/PrimaryButton";
 import { FriendLite } from "@/src/features/friends/services/friendshipService";

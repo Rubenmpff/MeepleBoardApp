@@ -2,7 +2,8 @@
 import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import React, { useEffect, useMemo, useState } from "react";
 import { Glyph } from "@/src/ui/components";
-import { View, Text, TextInput, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 
 import { User } from "../types/User";

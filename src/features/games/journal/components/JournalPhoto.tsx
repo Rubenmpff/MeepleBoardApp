@@ -1,6 +1,7 @@
 import { useThemeScheme } from "@/src/ui/theme";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, ImageStyle, StyleProp, Text, View } from "react-native";
+import { ActivityIndicator, Image, ImageStyle, StyleProp, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import api from "@/src/services/api";
 import { tokenService } from "@/src/services/tokenService";

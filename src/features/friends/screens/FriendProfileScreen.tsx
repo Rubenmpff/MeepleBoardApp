@@ -26,11 +26,10 @@ import {
   Image,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";

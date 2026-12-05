@@ -3,7 +3,8 @@
  * (rating and/or comment, as each person chose) and «Ver todas». Never the match, other participants or the place.
  */
 import { useState } from "react";
-import { ActionSheetIOS, Alert, Platform, Text, TouchableOpacity, View } from "react-native";
+import { ActionSheetIOS, Alert, Platform, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Glyph, Section } from "@/src/ui/components";

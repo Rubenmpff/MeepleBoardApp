@@ -1,6 +1,7 @@
 import {useStatisticsWorkspace} from '../components/Workspace';
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";

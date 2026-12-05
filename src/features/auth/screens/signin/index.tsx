@@ -1,7 +1,8 @@
 import { media, useThemeScheme } from "@/src/ui/theme";
 import { useEffect, useState } from "react";
 import { Glyph } from "@/src/ui/components";
-import { BackHandler, Switch, Text, TouchableOpacity, View } from "react-native";
+import { BackHandler, Switch, TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";

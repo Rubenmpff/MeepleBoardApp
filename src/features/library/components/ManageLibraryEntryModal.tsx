@@ -2,7 +2,8 @@ import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import DialogSurface from "@/src/ui/DialogSurface";
 import React, { useCallback, useMemo, useState } from "react";
-import { Alert, Modal, Pressable, Text, TextInput, View, ActivityIndicator } from "react-native";
+import { Alert, Modal, Pressable, View, ActivityIndicator } from "react-native";
+import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Toast from "react-native-toast-message";
 

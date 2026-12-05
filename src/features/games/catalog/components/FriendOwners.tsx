@@ -4,7 +4,8 @@
  * With nobody visible, a quiet line that does not claim that no friend owns it.
  */
 import { useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
 import { Avatar, Card, Glyph, Row } from "@/src/ui/components";

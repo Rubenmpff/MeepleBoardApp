@@ -10,7 +10,8 @@
  */
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Linking, NativeScrollEvent, NativeSyntheticEvent, ScrollView, ScrollViewInstance, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Linking, NativeScrollEvent, NativeSyntheticEvent, ScrollView, ScrollViewInstance, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";

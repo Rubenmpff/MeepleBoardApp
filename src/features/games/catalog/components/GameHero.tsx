@@ -5,7 +5,8 @@
  * official «Powered by BGG» logo on its own line under the source.
  */
 import { useState } from "react";
-import { Image, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Image, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text } from "@/src/ui/Text";
 import Sheet from "@/src/ui/Sheet";
 import { useTranslation } from "react-i18next";
 import { Glyph, type Icon } from "@/src/ui/components";
