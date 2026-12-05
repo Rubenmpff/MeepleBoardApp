@@ -1,26 +1,24 @@
 import { ActivityIndicator, View } from "react-native";
 import { Text } from "./Text";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
-import PrimaryButton from "./PrimaryButton";
+import { Button } from "./components";
 
 type Props = { message: string; loading?: boolean; error?: boolean; onRetry?: () => void; retryLabel?: string };
 
-// Loading, error and empty states share one calm layout; errors always offer a retry when one exists.
+// Loading, error and empty in one calm layout: a short sentence, and a retry when there is one. No illustration.
 export default function ScreenState({ message, loading, error, onRetry, retryLabel }: Props) {
   useThemeScheme();
   return (
     <View style={styles.container} accessibilityState={{ busy: !!loading }}>
-      {loading ? <ActivityIndicator color={colors.primary} size="large" /> :
-        <MaterialCommunityIcons name={error ? "cloud-alert-outline" : "dice-multiple-outline"} size={36} color={error ? colors.muted : colors.icon} accessible={false} />}
-      <Text style={styles.message} accessibilityRole={error ? "alert" : undefined}>{message}</Text>
-      {onRetry && retryLabel && <View style={styles.action}><PrimaryButton title={retryLabel} onPress={onRetry} variant="secondary" /></View>}
+      {loading && <ActivityIndicator color={colors.muted} />}
+      <Text style={[styles.message, error && styles.error]} accessibilityRole={error ? "alert" : undefined}>{message}</Text>
+      {onRetry && retryLabel && <Button title={retryLabel} onPress={onRetry} size="sm" icon="refresh" />}
     </View>
   );
 }
 
 const styles = themedStyles(() => ({
-  container: { paddingVertical: 40, paddingHorizontal: space.xl, gap: space.md, width: "100%", alignItems: "center" },
+  container: { paddingVertical: space.xl, paddingHorizontal: space.lg, gap: space.md, width: "100%", alignItems: "center" },
   message: { ...type.body, color: colors.muted, textAlign: "center" },
-  action: { alignSelf: "stretch", marginTop: space.sm },
+  error: { color: colors.text },
 }));

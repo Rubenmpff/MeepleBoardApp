@@ -1,5 +1,5 @@
 import React from "react";
-import { Glyph, type Icon } from "@/src/ui/components";
+import { IconButton, type Icon } from "@/src/ui/components";
 import { TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Text } from "./Text";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -38,9 +38,7 @@ export default function ScreenHeader({ title, subtitle, mode = "back", rightIcon
   }
 
   const right = rightIcon && onRightPress
-    ? <TouchableOpacity style={styles.iconAction} onPress={onRightPress} accessibilityRole="button" accessibilityLabel={rightAccessibilityLabel}>
-      <Glyph name={rightIcon} size={24} color={colors.primary} />
-    </TouchableOpacity>
+    ? <IconButton icon={rightIcon} onPress={onRightPress} accessibilityLabel={rightAccessibilityLabel ?? title} />
     : null;
 
   if (mode === "root") return <View style={styles.root}>
@@ -76,7 +74,6 @@ const styles = themedStyles(() => ({
   center: { flexShrink: 1, maxWidth: "60%", alignItems: "center", paddingVertical: space.xs },
   title: { textAlign: "center" },
   centerText: { textAlign: "center" },
-  iconAction: { minWidth: touch, minHeight: touch, alignItems: "center", justifyContent: "center" },
   root: { flexDirection: "row", alignItems: "flex-end", gap: space.md, minHeight: 48, marginBottom: space.sm },
   rootText: { flex: 1, minWidth: 0, gap: 2 },
   rootTitle: { fontSize: 28, lineHeight: 34, fontWeight: "700", color: colors.text, letterSpacing: -0.3 },

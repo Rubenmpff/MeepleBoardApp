@@ -35,13 +35,13 @@ export default function NativeTheme({ children }: { children: ReactNode }) {
   );
 }
 
-// Toasts on the theme's surface; the side mark keeps each kind recognisable.
+// Toasts as in direction C: a short dark note (light in the dark theme) above the tab bar; the side mark keeps each kind.
 const toast = (mark: "primary" | "info" | "danger") => (props: BaseToastProps) => {
   const palette = palettes[currentScheme()];
   return (
     <BaseToast {...props} text1NumberOfLines={2} text2NumberOfLines={3}
-      style={{ backgroundColor: palette.card, borderLeftColor: palette[mark] }}
-      text1Style={{ color: palette.text, fontSize: 15 }} text2Style={{ color: palette.muted, fontSize: 13 }} />
+      style={{ backgroundColor: palette.text, borderLeftColor: palettes[currentScheme() === "dark" ? "light" : "dark"][mark], borderRadius: 14, height: undefined, minHeight: 56, paddingVertical: 10 }}
+      text1Style={{ color: palette.background, fontSize: 15, fontWeight: "700" }} text2Style={{ color: palette.background, fontSize: 14, opacity: 0.85 }} />
   );
 };
 

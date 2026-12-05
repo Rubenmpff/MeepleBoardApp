@@ -229,7 +229,7 @@ test('Auth field keeps caller focus and blur handlers while updating its focus s
   const events = [];
   const view = await renderNative('src/features/auth/components/AuthField.tsx', 'default', {
     label: 'Email', value: 'draft@example.org', keyboardType: 'email-address', onFocus: e => events.push(e), onBlur: e => events.push(e),
-  });
+  }, { stateModules: ['src/ui/components.tsx'] });
   const event = { target: { measureLayout() {} } };
   view.inputs[0].onFocus(event); assert.deepEqual(view.updates.at(-1), [0, true]);
   view.inputs[0].onBlur(event); assert.deepEqual(view.updates.at(-1), [0, false]);

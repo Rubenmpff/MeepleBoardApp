@@ -13,7 +13,7 @@ import { TouchableOpacity, View } from "react-native";
 import { Text } from "./Text";
 import { useTranslation } from "react-i18next";
 import Sheet from "./Sheet";
-import { Button, Card, Glyph, Row } from "./components";
+import { Button, Chip, EmptyState, Glyph, List, Row } from "./components";
 import { colors, space, strong, touch, type, themedStyles, useThemeScheme } from "./theme";
 
 export type Option<K> = { key: K; label: string };
@@ -30,10 +30,8 @@ export function OptionGroup<K extends string | number>({ title, options, selecte
     <View style={s.options}>
       {options.map(o => {
         const on = selected.includes(o.key);
-        return <TouchableOpacity key={String(o.key)} style={[s.option, on && s.optionOn]} onPress={() => toggle(o.key)}
-          accessibilityRole={multi ? "checkbox" : "radio"} accessibilityState={multi ? { checked: on } : { selected: on }} accessibilityLabel={`${title}: ${o.label}`}>
-          <Text style={[type.body, on && s.optionTextOn]}>{o.label}</Text>
-        </TouchableOpacity>;
+        return <Chip key={String(o.key)} label={o.label} selected={on} onPress={() => toggle(o.key)}
+          accessibilityRole={multi ? "checkbox" : "radio"} accessibilityState={multi ? { checked: on } : { selected: on }} accessibilityLabel={`${title}: ${o.label}`} />;
       })}
     </View>
   </View>;
@@ -61,16 +59,16 @@ export function FilterSheet<T>({ visible, value, empty, onApply, onClose, active
   const results = resultCount?.(draft);
   const apply = () => { onApply(draft); onClose(); };
   return <Sheet visible={visible} title={t("filters.title")} onClose={onClose} closeLabel={t("filters.cancel")}
-    left={{ label: t("filters.cancel"), onPress: onClose }} right={{ label: t("filters.apply"), bold: true, onPress: apply }}>
-    {children(draft, setDraft)}
-    <View style={s.footer}>
+    left={{ label: t("filters.cancel"), onPress: onClose }} right={{ label: t("filters.apply"), bold: true, onPress: apply }}
+    footer={<View style={s.footer}>
       <TouchableOpacity style={s.clear} disabled={n === 0} onPress={() => setDraft(empty)} accessibilityRole="button" accessibilityState={{ disabled: n === 0 }}
         accessibilityLabel={n ? t("filters.clearCount", { count: n }) : t("filters.clear")}>
         <Text style={[type.body, strong, { color: n ? colors.primary : colors.muted }]}>{n ? t("filters.clearCount", { count: n }) : t("filters.clear")}</Text>
       </TouchableOpacity>
       <Button variant="primary" style={s.flex} onPress={apply}
         title={results == null ? t("filters.apply") : results === 0 ? t("filters.showNone") : t("filters.show", { count: results })} />
-    </View>
+    </View>}>
+    {children(draft, setDraft)}
   </Sheet>;
 }
 
@@ -78,10 +76,10 @@ export function SortSheet<K extends string>({ visible, options, value, onSelect,
   useThemeScheme();
   const { t } = useTranslation("common");
   return <Sheet visible={visible} title={t("filters.sortTitle")} onClose={onClose} closeLabel={t("filters.cancel")} left={{ label: t("filters.cancel"), onPress: onClose }}>
-    <Card>
+    <List>
       {options.map((o, i) => <Row key={o.key} first={i === 0} title={o.label} end="check" selected={o.key === value} strongTitle={o.key === value}
         onPress={() => { onSelect(o.key); onClose(); }} />)}
-    </Card>
+    </List>
   </Sheet>;
 }
 
@@ -92,12 +90,7 @@ export function ActiveFilters({ items, onClearAll }: { items: ActiveFilter[]; on
   const { t } = useTranslation("common");
   if (!items.length) return null;
   return <View style={s.active}>
-    {items.map(f => <TouchableOpacity key={f.key} style={s.chipTouch} onPress={f.onRemove} accessibilityRole="button" accessibilityLabel={t("filters.remove", { label: f.label })}>
-      <View style={s.chip}>
-        <Text style={[type.caption, strong, { color: colors.primary }]}>{f.label}</Text>
-        <Glyph name="close" size={16} color={colors.primary} />
-      </View>
-    </TouchableOpacity>)}
+    {items.map(f => <Chip key={f.key} label={f.label} selected removable onPress={f.onRemove} accessibilityLabel={t("filters.remove", { label: f.label })} />)}
     {items.length > 1 && <TouchableOpacity style={s.clearAll} onPress={onClearAll} accessibilityRole="button" accessibilityLabel={t("filters.clearAll")}>
       <Text style={[type.caption, strong, { color: colors.muted }]}>{t("filters.clearAll")}</Text>
     </TouchableOpacity>}
@@ -128,29 +121,20 @@ export function ListToolbar({ count, filterCount, onFilters, sortLabel, onSort, 
 export function NoResults({ detail, onAdjust, onClear }: { detail?: string; onAdjust?: () => void; onClear: () => void }) {
   useThemeScheme();
   const { t } = useTranslation("common");
-  return <Card padded style={s.empty}>
-    <Text style={type.head} accessibilityRole="header">{t("filters.noResultsTitle")}</Text>
-    {!!detail && <Text style={type.caption}>{detail}</Text>}
-    <View style={s.emptyActions}>
-      {onAdjust && <Button style={s.flex} title={t("filters.adjust")} onPress={onAdjust} />}
-      <Button style={s.flex} variant="primary" title={t("filters.clearFilters")} onPress={onClear} />
-    </View>
-  </Card>;
+  return <EmptyState title={t("filters.noResultsTitle")} message={detail} action={<View style={s.emptyActions}>
+    {onAdjust && <Button style={s.flex} size="sm" title={t("filters.adjust")} onPress={onAdjust} />}
+    <Button style={s.flex} size="sm" variant="primary" title={t("filters.clearFilters")} onPress={onClear} />
+  </View>} />;
 }
 
 const s = themedStyles(() => ({
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   group: { gap: space.sm },
-  options: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  option: { minHeight: touch, minWidth: touch, paddingHorizontal: space.md, borderRadius: touch / 2, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" },
-  optionOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  optionTextOn: { color: colors.onPrimary, fontWeight: "600" },
-  footer: { flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.sm },
+  options: { flexDirection: "row", flexWrap: "wrap", columnGap: space.sm },
+  footer: { flexDirection: "row", alignItems: "center", gap: space.md },
   clear: { minHeight: touch, justifyContent: "center", paddingHorizontal: space.sm },
   active: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.sm },
-  chipTouch: { minHeight: touch, justifyContent: "center" },
-  chip: { minHeight: 36, flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: space.md, paddingRight: space.sm, borderRadius: 18, backgroundColor: colors.primarySoft },
   clearAll: { minHeight: touch, justifyContent: "center", paddingHorizontal: space.xs },
   toolbar: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: space.md },
   action: { minHeight: touch, flexDirection: "row", alignItems: "center", gap: 6 },
@@ -158,7 +142,6 @@ const s = themedStyles(() => ({
   count: { flexShrink: 1 },
   badge: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
   badgeText: { fontSize: 12, lineHeight: 16, fontWeight: "600", color: colors.onPrimary },
-  empty: { gap: space.sm },
-  emptyActions: { flexDirection: "row", gap: space.md, marginTop: space.xs },
+  emptyActions: { flexDirection: "row", gap: space.md, alignSelf: "stretch" },
 }));
 

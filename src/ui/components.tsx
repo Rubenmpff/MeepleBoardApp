@@ -1,8 +1,8 @@
-import { ReactNode, useState } from "react";
-import { StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle, useWindowDimensions } from "react-native";
+import { ReactNode, createContext, useContext, useState, type ComponentProps } from "react";
+import { ActivityIndicator, StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle, useWindowDimensions } from "react-native";
 import { Text, TextInput } from "./Text";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { colors, isLarge, personTints, radius, space, strong, touch, type, themedStyles, useThemeScheme, type PersonTint } from "./theme";
+import { colors, fonts, isLarge, personTints, radius, space, strong, touch, type, themedStyles, useThemeScheme, type PersonTint } from "./theme";
 import AvatarPhoto from "./AvatarPhoto";
 
 type Icon = keyof typeof MaterialCommunityIcons.glyphMap;
@@ -15,7 +15,11 @@ export function Glyph({ name, size = 20, color = colors.chevron }: { name: Icon;
 export const Chevron = () => { useThemeScheme(); return <Glyph name="chevron-right" />; };
 export const Expander = ({ open }: { open: boolean }) => { useThemeScheme(); return <Glyph name={open ? "chevron-up" : "chevron-down"} size={22} />; };
 
-// Section title sits outside the card; optional trailing note on the same baseline.
+// Lists sit on the page with hairline separators (direction C); a Card is for a block that needs to stand apart.
+// Rows read this to know where they are.
+const OnPage = createContext(false);
+
+// Section title on the page margin; optional trailing note on the same baseline.
 export function Section({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
  useThemeScheme();
  return <View style={s.section}>
@@ -27,30 +31,58 @@ export function Section({ title, note, children }: { title?: string; note?: stri
  </View>;
 }
 
+/** Rows directly on the page, aligned with its margins. */
+export function List({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+ useThemeScheme();
+ return <OnPage.Provider value={true}><View style={style}>{children}</View></OnPage.Provider>;
+}
+
+/** A surface for content that must stand apart (a summary, a form block, a highlighted item): no border, no shadow. */
 export function Card({ children, style, padded = false }: { children: ReactNode; style?: StyleProp<ViewStyle>; padded?: boolean }) {
  useThemeScheme();
- return <View style={[s.card, padded && s.padded, style]}>{children}</View>;
+ return <OnPage.Provider value={false}><View style={[s.card, padded && s.padded, style]}>{children}</View></OnPage.Provider>;
 }
 
 export function Hero({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
  useThemeScheme();
- return <View style={[s.hero, style]}>{children}</View>;
+ return <OnPage.Provider value={false}><View style={[s.hero, style]}>{children}</View></OnPage.Provider>;
+}
+
+export type Tone = "neutral" | "primary" | "pending" | "danger" | "info";
+const toneColors = (tone: Tone): [string, string] => ({
+ neutral: [colors.track, colors.text], primary: [colors.primarySoft, colors.primaryText], pending: [colors.pendingSoft, colors.pendingText],
+ danger: [colors.dangerSoft, colors.danger], info: [colors.infoSoft, colors.info],
+} as const)[tone] as [string, string];
+
+/** The 40 pt square before a row's text. */
+export function LeadIcon({ name, tone = "neutral" }: { name: Icon; tone?: Tone }) {
+ useThemeScheme();
+ const [bg, fg] = toneColors(tone);
+ return <View style={[s.lead, { backgroundColor: bg }]}><Glyph name={name} size={20} color={tone === "pending" ? colors.pendingIcon : fg} /></View>;
+}
+
+/** A short status label (Tenho, Por avaliar, Organizador…). Never the only cue: the text says it. */
+export function Badge({ label, tone = "neutral" }: { label: string; tone?: Tone }) {
+ useThemeScheme();
+ const [bg, fg] = toneColors(tone);
+ return <Text style={[s.badge, { backgroundColor: bg, color: fg }]}>{label}</Text>;
 }
 
 type RowProps = {
  title: string; subtitle?: string; detail?: ReactNode; lead?: ReactNode; value?: string; end?: "chevron" | "down" | "expand" | "collapse" | "check" | "none";
  onPress?: () => void; accessibilityLabel?: string; accessibilityHint?: string; selected?: boolean; first?: boolean; inset?: number; strongTitle?: boolean; tone?: "default" | "link" | "danger";
 };
-// List row: ≥ 52 pt, hairline separator inset to the text column.
+// List row: ≥ 56 pt, hairline separator inset to the text column (inset is measured as inside a Card).
 export function Row({ title, subtitle, detail, lead, value, end: endProp, onPress, accessibilityLabel, accessibilityHint, selected, first, inset = space.lg, strongTitle, tone = "default" }: RowProps) {
  useThemeScheme();
+ const onPage = useContext(OnPage);
  // Only rows that do something show a chevron by default.
  const end = endProp ?? (onPress ? "chevron" : "none");
  const content = <>
-  {!first && <View style={[s.separator, { left: inset }]} />}
+  {!first && <View style={[s.separator, { left: onPage ? Math.max(0, inset - space.lg) : inset }]} />}
   {lead}
   <View style={s.rowMain}>
-   <Text style={[type.body, strongTitle && strong, tone === "link" && { color: colors.primary, fontWeight: "600" }, tone === "danger" && { color: colors.danger }]}>{title}</Text>
+   <Text style={[type.body, s.rowTitle, strongTitle && strong, tone === "link" && { color: colors.primary }, tone === "danger" && { color: colors.danger }]}>{title}</Text>
    {!!subtitle && <Text style={type.caption}>{subtitle}</Text>}
    {detail}
   </View>
@@ -60,30 +92,52 @@ export function Row({ title, subtitle, detail, lead, value, end: endProp, onPres
   {(end === "expand" || end === "collapse") && <Expander open={end === "collapse"} />}
   {end === "check" && (selected ? <Glyph name="check" size={22} color={colors.primary} /> : <View style={{ width: 22 }} />)}
  </>;
- if (!onPress) return <View style={s.row} accessible accessibilityLabel={accessibilityLabel}>{content}</View>;
- return <TouchableOpacity style={s.row} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? (value != null ? `${title}: ${value}` : title)}
+ const style = [s.row, onPage && s.rowOnPage];
+ if (!onPress) return <View style={style} accessible accessibilityLabel={accessibilityLabel}>{content}</View>;
+ return <TouchableOpacity style={style} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? (value != null ? `${title}: ${value}` : title)}
   accessibilityHint={accessibilityHint} accessibilityState={end === "check" ? { selected: !!selected } : end === "expand" || end === "collapse" ? { expanded: end === "collapse" } : undefined}>{content}</TouchableOpacity>;
 }
 
-// Expands in place; the body keeps the card padding.
+// Expands in place; the body lines up with the row text.
 export function Disclosure({ title, first, children, accessibilityLabel, flush }: { title: string; first?: boolean; children: ReactNode; accessibilityLabel?: string; flush?: boolean }) {
  useThemeScheme();
+ const onPage = useContext(OnPage);
  const [open, setOpen] = useState(false);
  return <View>
   <Row title={title} first={first} end={open ? "collapse" : "expand"} onPress={() => setOpen(v => !v)} accessibilityLabel={accessibilityLabel ?? title} />
-  {open && <View style={flush ? s.disclosureFlush : s.disclosureBody}>{children}</View>}
+  {open && <View style={flush ? s.disclosureFlush : [s.disclosureBody, onPage && s.rowOnPage]}>{children}</View>}
  </View>;
 }
 
 // Caption aligned with row text (x = 32 inside a card).
 export function Note({ children, inset }: { children: ReactNode; inset?: boolean }) { useThemeScheme(); return <Text style={[type.caption, inset && s.inset]}>{children}</Text>; }
 
-export function SearchField({ value, onChangeText, placeholder }: { value: string; onChangeText: (text: string) => void; placeholder: string }) {
+type FieldProps = ComponentProps<typeof TextInput> & { label?: string; help?: string; error?: string; lead?: Icon; children?: ReactNode };
+
+/**
+ * A text field: label above, 52 pt box with a 3:1 border that turns to the action colour while typing, help or error
+ * below. Everything else is a TextInput prop (ref included); children sit at the end of the box (e.g. show password).
+ */
+export function Field({ label, help, error, lead, children, style, onFocus, onBlur, accessibilityLabel, ...input }: FieldProps) {
  const scheme = useThemeScheme();
- return <View style={s.search}>
-  <Glyph name="magnify" size={20} color={colors.placeholder} />
-  <TextInput style={[type.body, s.searchInput]} placeholderTextColor={colors.muted} keyboardAppearance={scheme} value={value} onChangeText={onChangeText} placeholder={placeholder} accessibilityLabel={placeholder} autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" />
+ const [focused, setFocused] = useState(false);
+ return <View style={s.field}>
+  {!!label && <Text style={[type.body, strong]}>{label}</Text>}
+  <View style={[s.fieldBox, focused && s.fieldFocused, !!error && s.fieldError]}>
+   {lead && <Glyph name={lead} size={20} color={colors.placeholder} />}
+   <TextInput placeholderTextColor={colors.muted} keyboardAppearance={scheme} selectionColor={colors.primary} {...input}
+    accessibilityLabel={accessibilityLabel ?? label ?? input.placeholder} style={[type.body, s.fieldInput, style]}
+    onFocus={event => { setFocused(true); onFocus?.(event); }} onBlur={event => { setFocused(false); onBlur?.(event); }} />
+   {children}
+  </View>
+  {!!error && <Text style={[type.caption, { color: colors.danger }]} accessibilityRole="alert">{error}</Text>}
+  {!error && !!help && <Text style={type.caption}>{help}</Text>}
  </View>;
+}
+
+export function SearchField({ value, onChangeText, placeholder }: { value: string; onChangeText: (text: string) => void; placeholder: string }) {
+ useThemeScheme();
+ return <Field lead="magnify" value={value} onChangeText={onChangeText} placeholder={placeholder} autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" />;
 }
 
 export function Segmented<T extends string>({ items, value, onChange, role = "tab" }: { items: { key: T; label: string; count?: string }[]; value: T; onChange: (key: T) => void; role?: "tab" | "button" }) {
@@ -93,24 +147,37 @@ export function Segmented<T extends string>({ items, value, onChange, role = "ta
    const on = item.key === value;
    return <TouchableOpacity key={item.key} style={s.segmentTouch} accessibilityRole={role} accessibilityLabel={item.label} accessibilityState={{ selected: on }} onPress={() => onChange(item.key)}>
     <View style={[s.segment, on && s.segmentOn]}>
-     <Text style={[type.body, s.center, on && strong]}>{item.label}</Text>
-     {item.count != null && <Text style={[type.caption, s.center]}>{item.count}</Text>}
+     <Text style={[s.segmentText, on && s.segmentTextOn]}>{item.label}</Text>
+     {item.count != null && <Text style={[type.micro, s.center]}>{item.count}</Text>}
     </View>
    </TouchableOpacity>;
   })}
  </View>;
 }
 
+type ChipProps = { label: string; selected?: boolean; icon?: Icon; onPress: () => void; removable?: boolean } &
+ Pick<ComponentProps<typeof TouchableOpacity>, "accessibilityRole" | "accessibilityState" | "accessibilityLabel">;
+
+/** 40 pt pill inside a 44 pt touch area; selected inverts the colours and shows a tick. onRemove shows ×. */
+export function Chip({ label, selected, icon, onPress, removable, accessibilityRole = "button", accessibilityState, accessibilityLabel }: ChipProps) {
+ useThemeScheme();
+ const fg = selected ? colors.background : colors.text;
+ return <TouchableOpacity style={s.chipTouch} onPress={onPress} accessibilityRole={accessibilityRole} accessibilityLabel={accessibilityLabel ?? label}
+  accessibilityState={accessibilityState ?? (removable ? undefined : { selected: !!selected })}>
+  <View style={[s.chip, selected && s.chipOn]}>
+   {(icon || (selected && !removable)) && <Glyph name={icon ?? "check"} size={16} color={fg} />}
+   <Text style={[s.chipText, { color: fg }]}>{label}</Text>
+   {removable && <Glyph name="close" size={16} color={fg} />}
+  </View>
+ </TouchableOpacity>;
+}
+
 // Filter chips with optional counts; wrap onto a second line instead of scrolling sideways.
 export function FilterChips<T extends string>({ items, value, onChange }: { items: { key: T; label: string; count?: number }[]; value: T; onChange: (key: T) => void }) {
  useThemeScheme();
  return <View style={s.chips}>
-  {items.map(item => {
-   const on = item.key === value;
-   return <TouchableOpacity key={item.key} style={s.chipTouch} accessibilityRole="tab" accessibilityLabel={item.count != null ? `${item.label}, ${item.count}` : item.label} accessibilityState={{ selected: on }} onPress={() => onChange(item.key)}>
-    <Text style={[s.chip, on && s.chipOn]}>{item.label}{item.count != null ? ` ${item.count}` : ""}</Text>
-   </TouchableOpacity>;
-  })}
+  {items.map(item => <Chip key={item.key} label={item.count != null ? `${item.label} ${item.count}` : item.label} selected={item.key === value} onPress={() => onChange(item.key)}
+   accessibilityRole="tab" accessibilityLabel={item.count != null ? `${item.label}, ${item.count}` : item.label} />)}
  </View>;
 }
 
@@ -156,25 +223,52 @@ export function CoverageNotice({ label, onPress, accessibilityLabel, style }: { 
  </TouchableOpacity>;
 }
 
-export function Button({ title, onPress, variant = "secondary", icon, iconEnd, disabled, accessibilityLabel, style }: { title: string; onPress: () => void; variant?: "primary" | "secondary" | "plain"; icon?: Icon; iconEnd?: Icon; disabled?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle> }) {
+type ButtonProps = {
+ title: string; onPress: () => void; variant?: "primary" | "secondary" | "plain" | "danger"; size?: "md" | "sm";
+ icon?: Icon | ReactNode; iconEnd?: Icon; description?: string; loading?: boolean; disabled?: boolean;
+ accessibilityLabel?: string; style?: StyleProp<ViewStyle>;
+};
+
+/**
+ * The one button: primary (the action of the screen, at most one), secondary (other actions), plain (a quiet action
+ * or link) and danger (risky, never filled). md is 52 pt; sm keeps a 44 pt touch area.
+ */
+export function Button({ title, onPress, variant = "secondary", size = "md", icon, iconEnd, description, loading, disabled, accessibilityLabel, style }: ButtonProps) {
  useThemeScheme();
- const fg = variant === "primary" ? colors.onPrimary : colors.primary;
- return <TouchableOpacity style={[s.button, variant === "primary" && s.buttonPrimary, variant === "secondary" && s.buttonSecondary, disabled && { opacity: 0.4 }, style]} disabled={disabled}
-  accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} accessibilityState={{ disabled: !!disabled }} onPress={onPress}>
-  {icon && <Glyph name={icon} size={18} color={fg} />}
-  <Text style={[type.body, strong, s.center, { color: fg, flexShrink: 1 }]}>{title}</Text>
-  {iconEnd && <Glyph name={iconEnd} size={18} color={fg} />}
+ const fg = variant === "primary" ? colors.onPrimary : variant === "danger" ? colors.danger : variant === "plain" ? colors.primary : colors.text;
+ const off = !!disabled || !!loading;
+ return <TouchableOpacity style={[s.button, size === "sm" && s.buttonSmall, variant === "primary" && s.buttonPrimary, variant === "secondary" && s.buttonSecondary,
+  !!description && s.buttonDescribed, disabled && s.disabled, style]} disabled={off} onPress={onPress}
+  accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} accessibilityHint={description} accessibilityState={{ disabled: off, busy: !!loading }}>
+  {loading ? <ActivityIndicator color={fg} /> : <>
+   {typeof icon === "string" ? <Glyph name={icon as Icon} size={20} color={fg} /> : icon}
+   <View style={description ? s.flex : s.buttonLabel}>
+    <Text style={[size === "sm" ? s.buttonTextSmall : s.buttonText, variant === "primary" && s.buttonTextPrimary, { color: fg }, !description && s.center]}>{title}</Text>
+    {!!description && <Text style={[type.caption, { color: fg }]}>{description}</Text>}
+   </View>
+   {iconEnd && <Glyph name={iconEnd} size={18} color={fg} />}
+  </>}
  </TouchableOpacity>;
 }
 
-export function EmptyState({ title, message, action }: { title: string; message: string; action?: ReactNode }) {
+/** 44 pt icon button: tonal square by default, plain in bars; count shows a small number on it. */
+export function IconButton({ icon, onPress, accessibilityLabel, plain, color = colors.text, count }: { icon: Icon; onPress: () => void; accessibilityLabel: string; plain?: boolean; color?: string; count?: number }) {
  useThemeScheme();
- return <Card style={s.empty}>
-  <Glyph name="dice-multiple-outline" size={32} color={colors.icon} />
-  <Text style={type.head} accessibilityRole="header">{title}</Text>
-  <Text style={[type.body, { color: colors.muted }]}>{message}</Text>
+ return <TouchableOpacity style={[s.iconButton, plain && s.iconButtonPlain]} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
+  <Glyph name={icon} size={22} color={color} />
+  {!!count && <Text style={s.count}>{count}</Text>}
+ </TouchableOpacity>;
+}
+
+/** Nothing here yet: what it is, why, and the one useful next step. No illustration. */
+export function EmptyState({ title, message, action, icon }: { title: string; message?: string; action?: ReactNode; icon?: Icon }) {
+ useThemeScheme();
+ return <View style={s.empty}>
+  {icon && <LeadIcon name={icon} />}
+  <Text style={[type.head, s.center]} accessibilityRole="header">{title}</Text>
+  {!!message && <Text style={[type.body, s.center, { color: colors.muted }]}>{message}</Text>}
   {action && <View style={s.emptyAction}>{action}</View>}
- </Card>;
+ </View>;
 }
 
 // The person's photo when there is one (and it loads); otherwise their initial. tint = [background, initial colour];
@@ -184,51 +278,72 @@ export function Avatar({ name, size = 40, uri, tint: given, userId }: { name: st
  const tint = given ?? personTints([userId])(userId);
  return <View style={[s.avatar, { width: size, height: size, borderRadius: size / 2 }, tint && { backgroundColor: tint[0] }]} accessible={false}>
   {uri ? <AvatarPhoto name={name} uri={uri} size={size} color={tint?.[1]} />
-   : <Text style={[type.body, strong, { color: tint?.[1] ?? colors.muted }, size > 48 && { fontSize: 20, lineHeight: 24 }]}>{name.slice(0, 1).toLocaleUpperCase() || "?"}</Text>}
+   : <Text style={[s.initial, { color: tint?.[1] ?? colors.muted, fontSize: Math.round(size * 0.4), lineHeight: Math.round(size * 0.5) }]}>{name.slice(0, 1).toLocaleUpperCase() || "?"}</Text>}
  </View>;
 }
 
 export const s = themedStyles(() => ({
  flex: { flex: 1, minWidth: 0 },
  center: { textAlign: "center" },
+ disabled: { opacity: 0.4 },
  section: { gap: space.sm },
- sectionHead: { flexDirection: "row", alignItems: "flex-end", gap: space.md, paddingHorizontal: space.lg },
+ sectionHead: { flexDirection: "row", alignItems: "flex-end", gap: space.md },
  sectionNote: { flexShrink: 1, textAlign: "right" },
- card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" },
+ card: { backgroundColor: colors.card, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" },
  padded: { padding: space.lg },
  hero: { backgroundColor: colors.hero, borderRadius: radius.hero, borderCurve: "continuous", padding: space.lg, gap: space.md },
- row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 52, paddingVertical: space.sm, paddingHorizontal: space.lg },
+ lead: { width: 40, height: 40, borderRadius: 12, borderCurve: "continuous", alignItems: "center", justifyContent: "center", flexShrink: 0 },
+ badge: { alignSelf: "flex-start", fontSize: 12, lineHeight: 16, fontWeight: "800", paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, overflow: "hidden" },
+ row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 56, paddingVertical: space.sm, paddingHorizontal: space.lg },
+ rowOnPage: { paddingHorizontal: 0 },
  rowMain: { flex: 1, minWidth: 0, gap: 2 },
+ rowTitle: { fontWeight: "600" },
  rowText: { ...type.body, color: colors.muted, textAlign: "right", flexShrink: 1, maxWidth: "55%" },
- rowValue: { fontSize: 17, lineHeight: 22, fontWeight: "600", color: colors.text, fontVariant: ["tabular-nums"], textAlign: "right", flexShrink: 0 },
- separator: { position: "absolute", top: 0, right: 0, height: StyleSheet.hairlineWidth * 2, backgroundColor: colors.hair },
+ rowValue: { fontFamily: fonts.display, fontSize: 18, lineHeight: 22, fontWeight: "800", color: colors.text, fontVariant: ["tabular-nums"], textAlign: "right", flexShrink: 0 },
+ separator: { position: "absolute", top: 0, right: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
  disclosureBody: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.sm },
  disclosureFlush: { paddingBottom: space.xs },
  inset: { paddingHorizontal: space.lg },
- segmented: { flexDirection: "row", paddingHorizontal: 3, gap: 2, borderRadius: radius.control, backgroundColor: colors.track, minHeight: touch },
+ field: { gap: 6 },
+ fieldBox: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: space.sm, paddingLeft: 14, borderWidth: 1, borderColor: colors.fieldStrong, borderRadius: radius.control, borderCurve: "continuous", backgroundColor: colors.card },
+ fieldFocused: { borderColor: colors.primary },
+ fieldError: { borderColor: colors.danger },
+ fieldInput: { flex: 1, minWidth: 0, minHeight: 50, paddingVertical: 12, paddingRight: 14, color: colors.text },
+ segmented: { flexDirection: "row", paddingHorizontal: 3, gap: 2, borderRadius: 13, borderCurve: "continuous", backgroundColor: colors.track },
  segmentTouch: { flex: 1, minWidth: 0, minHeight: touch, paddingVertical: 3, justifyContent: "center" },
- segment: { flexGrow: 1, minHeight: 38, paddingVertical: space.xs, paddingHorizontal: 6, borderRadius: 9, alignItems: "center", justifyContent: "center" },
- segmentOn: { backgroundColor: colors.card, shadowColor: colors.shadow, shadowOpacity: 0.16, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } },
+ segment: { flexGrow: 1, minHeight: 38, paddingVertical: space.xs, paddingHorizontal: 6, borderRadius: 10, borderCurve: "continuous", alignItems: "center", justifyContent: "center" },
+ segmentOn: { backgroundColor: colors.card, shadowColor: colors.shadow, shadowOpacity: 0.08, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } },
+ segmentText: { fontSize: 14, lineHeight: 19, fontWeight: "700", color: colors.muted, textAlign: "center" },
+ segmentTextOn: { color: colors.text },
  trio: { flexDirection: "row" },
  trioLarge: { flexDirection: "column", gap: space.xs },
  trioItem: { flex: 1, minWidth: 0, minHeight: touch, gap: 2, paddingHorizontal: space.md, justifyContent: "center" },
  trioItemLarge: { flex: 0, paddingHorizontal: 0 },
- trioDivider: { borderLeftWidth: 1, borderLeftColor: colors.hair },
+ trioDivider: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.line },
  trioTop: { flexDirection: "row", alignItems: "center", gap: 6 },
  bar: { flexDirection: "row", gap: 2, borderRadius: 4, overflow: "hidden" },
  rank: { height: 4, borderRadius: 2, backgroundColor: colors.hair, overflow: "hidden", marginTop: 4 },
  rankFill: { height: "100%", borderRadius: 2, backgroundColor: colors.shared },
  coverage: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: touch, paddingVertical: 10, paddingHorizontal: space.md, borderRadius: radius.control, backgroundColor: colors.track },
- button: { minHeight: touch, borderRadius: radius.control, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, paddingVertical: 10, paddingHorizontal: space.lg },
+ button: { minHeight: 52, borderRadius: 14, borderCurve: "continuous", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, paddingVertical: 10, paddingHorizontal: 20 },
+ buttonSmall: { minHeight: touch, paddingVertical: 8, paddingHorizontal: space.lg, borderRadius: radius.control },
  buttonPrimary: { backgroundColor: colors.primary },
- buttonSecondary: { backgroundColor: colors.primarySoft },
- empty: { padding: space.lg, paddingTop: 20, gap: space.sm, alignItems: "flex-start" },
- emptyAction: { alignSelf: "stretch", marginTop: space.sm },
- search: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: touch, paddingLeft: space.md, borderWidth: 1, borderColor: colors.field, borderRadius: radius.control, backgroundColor: colors.card },
- searchInput: { flex: 1, minWidth: 0, minHeight: touch, paddingVertical: 10, paddingRight: space.md, color: colors.text },
+ buttonSecondary: { backgroundColor: colors.track },
+ buttonDescribed: { justifyContent: "flex-start", gap: space.md },
+ buttonLabel: { flexShrink: 1 },
+ buttonText: { fontSize: 16, lineHeight: 21, fontWeight: "700" },
+ buttonTextSmall: { fontSize: 15, lineHeight: 20, fontWeight: "700" },
+ buttonTextPrimary: { fontWeight: "800" },
+ iconButton: { width: touch, height: touch, borderRadius: 14, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: colors.track },
+ iconButtonPlain: { backgroundColor: "transparent" },
+ count: { position: "absolute", top: -4, right: -4, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, overflow: "hidden", backgroundColor: colors.primary, color: colors.onPrimary, fontSize: 12, lineHeight: 20, fontWeight: "800", textAlign: "center" },
+ empty: { alignItems: "center", gap: space.sm, paddingVertical: space.xl, paddingHorizontal: space.lg },
+ emptyAction: { marginTop: space.sm, alignSelf: "stretch", alignItems: "center" },
  chips: { flexDirection: "row", flexWrap: "wrap", columnGap: space.sm },
- chipTouch: { minHeight: touch, minWidth: touch, justifyContent: "center" },
- chip: { minHeight: 36, minWidth: touch, textAlign: "center", paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, color: colors.text, fontSize: 15, lineHeight: 20, overflow: "hidden" },
- chipOn: { backgroundColor: colors.primary, borderColor: colors.primary, color: colors.onPrimary, fontWeight: "600" },
+ chipTouch: { minHeight: touch, justifyContent: "center" },
+ chip: { minHeight: 40, minWidth: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.track },
+ chipOn: { backgroundColor: colors.text },
+ chipText: { fontSize: 14, lineHeight: 19, fontWeight: "700" },
  avatar: { backgroundColor: colors.track, alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden" },
+ initial: { fontFamily: fonts.display, fontWeight: "800", textAlign: "center" },
 }));
