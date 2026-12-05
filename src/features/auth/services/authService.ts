@@ -483,7 +483,7 @@ export const authService = {
             const pending = await readPendingLogouts();
             await writePendingLogouts([
               ...pending,
-              { refreshTokenHash: refreshTokenHash(refreshToken), expoPushToken },
+              { refreshTokenHash: await refreshTokenHash(refreshToken), expoPushToken },
             ]);
           } catch {
             // Sem armazenamento: a sessão local termina na mesma.
