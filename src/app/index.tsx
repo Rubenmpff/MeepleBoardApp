@@ -20,6 +20,10 @@ export default function IndexPage() {
         if (validToken) {
           // ✅ entra no grupo (app) onde está o Drawer
           router.replace(ROUTES.HOME);
+        } else if (await tokenService.hasPersistentSession()) {
+          // Sem rede para renovar agora: a sessão continua e renova
+          // no próximo pedido, em vez de obrigar a entrar outra vez.
+          router.replace(ROUTES.HOME);
         } else {
           // ✅ sem token → limpa e volta ao welcome
           await tokenService.clearAll();

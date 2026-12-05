@@ -30,6 +30,10 @@ const CURRENT_USER_KEY = "current_user";
 
 let temporaryAccessToken: string | null = null;
 
+// Sessão temporária (sem «Manter sessão iniciada»): o refresh token fica só em
+// memória, para renovar o access token (30 min) enquanto a app está aberta.
+let temporaryRefreshToken: string | null = null;
+
 // ======================================================
 // REFRESH CONTROL
 // ======================================================
@@ -102,14 +106,11 @@ async function performRefresh(): Promise<string | null> {
   const rememberMe =
     await tokenService.isRememberMeEnabled();
 
-  if (!rememberMe) {
-    return null;
-  }
-
-  const refreshToken =
-    await SecureStore.getItemAsync(
-      REFRESH_TOKEN_KEY
-    );
+  const refreshToken = rememberMe
+    ? await SecureStore.getItemAsync(
+        REFRESH_TOKEN_KEY
+      )
+    : temporaryRefreshToken;
 
   if (!refreshToken) {
     await tokenService.clearAll();
@@ -170,7 +171,7 @@ async function performRefresh(): Promise<string | null> {
     await tokenService.storeTokens(
       newAccessToken,
       newRefreshToken,
-      true
+      rememberMe
     );
 
     return newAccessToken;
@@ -248,6 +249,7 @@ export const tokenService = {
        */
 
       temporaryAccessToken = null;
+      temporaryRefreshToken = null;
 
       await Promise.all([
         SecureStore.setItemAsync(
@@ -278,6 +280,8 @@ export const tokenService = {
 
     temporaryAccessToken =
       accessToken;
+    temporaryRefreshToken =
+      refreshToken;
 
     await Promise.all([
       SecureStore.deleteItemAsync(
@@ -326,9 +330,19 @@ export const tokenService = {
 
   getRefreshToken:
     async (): Promise<string | null> => {
-      return SecureStore.getItemAsync(
-        REFRESH_TOKEN_KEY
+      return (
+        temporaryRefreshToken ??
+        SecureStore.getItemAsync(
+          REFRESH_TOKEN_KEY
+        )
       );
+    },
+
+  /** Há uma sessão persistente que ainda pode ser renovada (mesmo que agora não haja rede). */
+  hasPersistentSession:
+    async (): Promise<boolean> => {
+      if (!(await tokenService.isRememberMeEnabled())) return false;
+      return !!(await SecureStore.getItemAsync(REFRESH_TOKEN_KEY));
     },
 
   // ====================================================
@@ -388,32 +402,9 @@ export const tokenService = {
         return accessToken;
       }
 
-      // ==================================================
-      // TOKEN TEMPORÁRIO EXPIRADO
-      // ==================================================
-
-      const rememberMe =
-        await tokenService
-          .isRememberMeEnabled();
-
-      if (!rememberMe) {
-        /*
-         * Sem Remember me não existe refresh token.
-         *
-         * A sessão termina quando o access token expira.
-         */
-
-        await tokenService.clearAll();
-
-        return null;
-      }
-
-      // ==================================================
-      // TOKEN PERSISTENTE EXPIRADO
-      // ==================================================
-      //
-      // Remember me ativo:
-      // tentamos obter um novo par de tokens.
+      // Expirado: renova com o refresh token (persistente, ou em
+      // memória numa sessão temporária). Sem refresh token, a sessão
+      // termina; sem rede, a sessão mantém-se para renovar depois.
 
       return tokenService
         .refreshAccessToken();
@@ -426,6 +417,7 @@ export const tokenService = {
   clearAll:
     async (): Promise<void> => {
       temporaryAccessToken = null;
+      temporaryRefreshToken = null;
 
       await Promise.all([
         SecureStore.deleteItemAsync(

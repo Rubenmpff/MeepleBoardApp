@@ -16,6 +16,7 @@ import {
 
 import StartupState from "@/src/ui/StartupState";
 import { authService } from "@/src/features/auth/services/authService";
+import { parseLinkParams } from "@/src/features/auth/utils/linkParams";
 import { setToken } from "@/src/features/auth/store/authSlice";
 import { initializeLanguage } from "@/src/i18n";
 import { store } from "@/src/store/store";
@@ -79,13 +80,13 @@ function AppContent() {
       }
 
       try {
-        const decodedUrl = decodeURIComponent(url);
-        const parsed = Linking.parse(decodedUrl);
+        // A ligação não é descodificada antes: cada parâmetro é lido uma só vez (A05).
+        const parsed = Linking.parse(url);
 
         let fallbackPath = "";
 
         try {
-          fallbackPath = new URL(decodedUrl).pathname.replace(
+          fallbackPath = new URL(url).pathname.replace(
             /^\/+/,
             ""
           );
@@ -99,9 +100,7 @@ function AppContent() {
           return;
         }
 
-        const params = parsed.queryParams as
-          | Record<string, string | string[]>
-          | undefined;
+        const params = parseLinkParams(url);
 
         if (path.includes("confirm-email")) {
           router.push({

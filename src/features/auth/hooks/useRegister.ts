@@ -1,4 +1,5 @@
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
+import { isStrongPassword } from "@/src/features/auth/utils/passwordRules";
 // src/features/auth/hooks/useRegister.ts
 
 import { useState } from "react";
@@ -14,13 +15,6 @@ function isValidEmail(email: string) {
   );
 }
 
-function isStrongPassword(
-  password: string
-) {
-  return /^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/.test(
-    password
-  );
-}
 
 export const useRegister = () => {
   const router = useRouter();

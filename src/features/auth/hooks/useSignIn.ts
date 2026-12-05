@@ -9,7 +9,6 @@ import Toast from "react-native-toast-message";
 
 import { authService } from "../services/authService";
 
-const MAX_RESENDS_PER_DAY = 3;
 const RESEND_COOLDOWN_SECONDS = 60;
 
 export const useSignIn = () => {
@@ -24,10 +23,8 @@ export const useSignIn = () => {
   const [errorMessage, setErrorMessage] = useState("");
 
   const [showResend, setShowResend] = useState(false);
-  const [hasPromptedResend, setHasPromptedResend] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
-  const [resendAttempts, setResendAttempts] = useState(0);
 
   const navigationGuard = useUnsavedChanges(!!email || !!password || rememberMe, loading || resendLoading, "/welcome");
 
@@ -79,10 +76,8 @@ export const useSignIn = () => {
       normalizedMessage.includes("palavra-passe");
 
     if (isConfirmationError) {
-      if (!hasPromptedResend) {
-        setShowResend(true);
-        setHasPromptedResend(true);
-      }
+      // Sempre que o servidor diz que o email não está confirmado (A04).
+      setShowResend(true);
 
       setErrorMessage(
         t("signInValidation.emailNotConfirmed")
@@ -225,22 +220,8 @@ export const useSignIn = () => {
       return;
     }
 
-    if (
-      resendAttempts >=
-      MAX_RESENDS_PER_DAY
-    ) {
-      Toast.show({
-        type: "error",
-        text1: t(
-          "resendConfirmation.limitTitle"
-        ),
-        text2: t(
-          "resendConfirmation.limitDescription"
-        ),
-      });
-
-      return;
-    }
+    // O limite diário (3 por endereço) é aplicado pelo servidor, que responde com
+    // too_many_requests; aqui fica só a espera de 60 s entre pedidos (A03).
 
     setResendLoading(true);
 
@@ -260,11 +241,6 @@ export const useSignIn = () => {
             "resendConfirmation.successDescription"
           ),
         });
-
-        setResendAttempts(
-          (previousValue) =>
-            previousValue + 1
-        );
 
         startResendCooldown();
 

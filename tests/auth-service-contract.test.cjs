@@ -74,10 +74,10 @@ test('Registration retains its endpoint, normalized identity and untrimmed passw
 });
 test('Confirmation, resend, recovery and reset retain their existing request contracts', async () => {
   const r = loadAuthService({ message: 'fixture response' });
-  await r.service.confirmEmail('test%2Bvalue', ' TEST@example.org ');
+  await r.service.confirmEmail('test+value', ' TEST@example.org ');
   await r.service.resendConfirmationEmail(' TEST@example.org ');
   await r.service.forgotPassword(' TEST@example.org ');
-  await r.service.resetPassword({ email: ' TEST@example.org ', token: 'test%2Bvalue', password: 'Example1!', confirmPassword: 'Example1!' });
+  await r.service.resetPassword({ email: ' TEST@example.org ', token: 'test+value', password: 'Example1!', confirmPassword: 'Example1!' });
   assert.deepEqual(r.calls, [
     ['get', '/auth/confirm-email', { params: { token: 'test+value', email: 'test@example.org' } }],
     ['post', '/auth/resend-confirmation', { email: 'test@example.org', isMobile: true }],

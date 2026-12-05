@@ -83,10 +83,10 @@ function normalizeEmail(email: string): string {
     .toLowerCase();
 }
 
+// O token já chega descodificado da ligação (parseLinkParams); não se descodifica outra vez.
+// Um token do Identity nunca tem espaços: se algum programa de correio trocou «+» por espaço, repõe-se.
 function normalizeToken(token: string): string {
-  return decodeURIComponent(
-    token.trim()
-  ).replace(/\s/g, "+");
+  return token.trim().replace(/\s/g, "+");
 }
 
 function extractErrors(

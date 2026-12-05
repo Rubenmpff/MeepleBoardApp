@@ -1,4 +1,5 @@
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
+import { isStrongPassword } from "@/src/features/auth/utils/passwordRules";
 import {
   useEffect,
   useState,
@@ -27,13 +28,6 @@ function getSingleParam(
   return value ?? "";
 }
 
-function isValidPassword(
-  password: string
-) {
-  return /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(
-    password
-  );
-}
 
 export const useResetPassword = () => {
   const router = useRouter();
@@ -89,15 +83,16 @@ export const useResetPassword = () => {
   }, [email, router, t, token]);
 
   async function handleReset() {
-    const trimmedPassword =
-      newPassword.trim();
+    // Tal como foi escrita: os espaços também contam, como no registo e na entrada.
+    const passwordAsTyped =
+      newPassword;
 
-    const trimmedConfirmation =
-      confirmPassword.trim();
+    const confirmationAsTyped =
+      confirmPassword;
 
     if (
-      !trimmedPassword ||
-      !trimmedConfirmation
+      !passwordAsTyped ||
+      !confirmationAsTyped
     ) {
       Toast.show({
         type: "error",
@@ -113,8 +108,8 @@ export const useResetPassword = () => {
     }
 
     if (
-      trimmedPassword !==
-      trimmedConfirmation
+      passwordAsTyped !==
+      confirmationAsTyped
     ) {
       Toast.show({
         type: "error",
@@ -130,8 +125,8 @@ export const useResetPassword = () => {
     }
 
     if (
-      !isValidPassword(
-        trimmedPassword
+      !isStrongPassword(
+        passwordAsTyped
       )
     ) {
       Toast.show({
@@ -156,15 +151,11 @@ export const useResetPassword = () => {
             email: email
               .trim()
               .toLowerCase(),
-            token: decodeURIComponent(
-              token
-            )
-              .trim()
-              .replace(/\s/g, "+"),
+            token: token.trim(),
             password:
-              trimmedPassword,
+              passwordAsTyped,
             confirmPassword:
-              trimmedConfirmation,
+              confirmationAsTyped,
           }
         );
 

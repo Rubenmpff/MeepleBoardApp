@@ -75,9 +75,7 @@ export default function ConfirmEmailScreen() {
 
       try {
         const cleanedToken =
-          decodeURIComponent(token)
-            .trim()
-            .replace(/\s/g, "+");
+          token.trim();
 
         const response =
           await authService.confirmEmail(

@@ -55,8 +55,8 @@ const authSlice = createSlice({
       state.token = action.payload;
 
       if (action.payload) {
-        // ✅ Guardar no SecureStore (mesma fonte da API)
-        SecureStore.setItemAsync("secure_token", action.payload);
+        // Guardar fica com o tokenService.storeTokens, que respeita
+        // «Manter sessão iniciada»; aqui só se atualiza o estado.
         state.user = decodeToken(action.payload);
       } else {
         SecureStore.deleteItemAsync("secure_token");

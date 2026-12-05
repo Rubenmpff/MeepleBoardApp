@@ -31,7 +31,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | SEG11 | Feito a 2026-12-04: a CI corre os testes isolados e o deploy para o QA depende deles; confirmar no primeiro run do GitHub |
 | SEG12 | Feito a 2026-12-05. App: `shell-quote`, `cross-spawn`, `follow-redirects`, `ws`, `terser` e `brace-expansion` atualizados dentro dos intervalos (npm audit de 9 para 3 avisos); restam 3 do `minimatch` no `@expo/fingerprint`, só de build, cuja correção seria descer ao Expo 52; o hash do SEG14 usa o `expo-crypto`. API: pacotes ASP.NET Core 2.x e TourmalineCore retirados, fornecedor Apple 9.4.1; resta o AutoMapper 14 (mitigado; a correção exige licença comercial ou RPL, decisão tua) |
 | PR02 | Fotografias antigas do tipo `upload` podem continuar públicas no Cloudinary: inventário, conversão, invalidação da CDN |
-| A01–A08 | Fluxos de conta (secção 6) |
+| A07 | Login social e documentos legais no registo: dependem de A07 (decisão) e das páginas legais (F4, F5); ficam para as etapas 6 e 8 |
 
 **Lojas (etapa 8; requisitos e fontes em [lancamento-lojas.md](lancamento-lojas.md)):** página web de eliminação de conta (F2); páginas e textos legais (F4, F5); contacto de apoio (F6, também usado na suspensão); textos das permissões iOS e retirar câmara, microfone e Face ID (F10); modo de API por omissão (F11); permissões Android (F12); FCM (F13); nome «MeepleBoard» (F14); contas de revisão e fichas (F15); idade mínima (F16); requisitos por verificar V1–V20; prazos dos fornecedores na política (Azure, Cloudinary, Brevo); ligação de uso único da eliminação em `https` atrás do App Service.
 
@@ -146,12 +146,12 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | N01 | Rankings de jogos: respostas fora de ordem ao trocar separador ou paginar | Aberto |
 | D01 | Privacidade: falha inicial só na consola; resposta tardia pode sobrepor a escolha | Aberto |
 | D02 | Idioma selecionado pode divergir do idioma efetivo | Aberto |
-| A01 | Espaços e símbolos na palavra-passe tratados de forma diferente entre registo, entrada e redefinição; requisitos da app diferentes do Identity (minúscula, símbolo) | Aberto |
-| A02 | `setToken` grava o token no SecureStore mesmo sem «Manter sessão iniciada» | Aberto (reverificado) |
-| A03 | Limite diário de reenvio só por montagem do ecrã | Aberto |
-| A04 | O reenvio desaparece numa segunda tentativa | Aberto |
-| A05 | Descodificação repetida dos parâmetros das ligações | Aberto |
-| A06 | Falha de rede ao renovar o token termina a sessão no arranque | Aberto |
+| A01 | Regras da palavra-passe diferentes entre app e servidor; espaços tratados de forma diferente | Resolvido a 2026-12-05: a mesma regra nos dois; nunca se retiram espaços |
+| A02 | Token guardado no telemóvel mesmo sem «Manter sessão iniciada» | Resolvido a 2026-12-05: nada fica no telemóvel; a sessão temporária renova em memória enquanto a app está aberta |
+| A03 | Limite diário de reenvio só local | Resolvido a 2026-12-05: o limite é o do servidor (`too_many_requests`); a app mantém a espera de 60 s |
+| A04 | O reenvio desaparecia numa segunda tentativa | Resolvido a 2026-12-05: aparece sempre que o email não está confirmado |
+| A05 | Parâmetros das ligações descodificados várias vezes (emails com «+» falhavam) | Resolvido a 2026-12-05: uma só descodificação (`parseLinkParams`) |
+| A06 | Falha de rede ao renovar no arranque terminava a sessão | Resolvido a 2026-12-05: a sessão persistente mantém-se e renova depois |
 | A07 | Login social retirado do ecrã; documentos legais não abrem a partir do registo | Aberto |
 | A08 | Logout do antigo menu sem limpar o token temporário | Resolvido no código (o único logout é `authService.logout`, que limpa tudo; reverificado) |
 | ERR01 | Registo e aviso de email por confirmar ainda comparam frases em inglês da API | Aberto |

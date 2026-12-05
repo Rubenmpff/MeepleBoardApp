@@ -9,7 +9,7 @@ const password = 'Example1!'; // Isolated test fixture, never submitted to a rea
 const signInStates = { 0: ' TEST@example.org ', 1: password, 2: true };
 const signUpStates = { 0: ' Player ', 1: ' TEST@example.org ', 2: password, 3: password, 4: true };
 const resetStates = { 0: password, 1: password };
-const linkParams = { token: 'test%2Bvalue', email: ' TEST@example.org ' };
+const linkParams = { token: 'test+value', email: ' TEST@example.org ' }; // already decoded once by parseLinkParams (A05)
 const flushEffects = async r => {
   const cleanups = r.effects.map(effect => effect()).filter(fn => typeof fn === 'function');
   await new Promise(resolve => setImmediate(resolve));
@@ -56,34 +56,39 @@ test('Sign-in validation rejects blank fields and invalid emails without request
 test('Sign-in retains failure classification, back navigation, recovery and password visibility', async () => {
   const r = await render('signin', { states: signInStates, services: { login: { success: false, message: 'Email not confirmed' } } });
   await r.press('Entrar'); assert.ok(r.updates.some(x => x[0] === 5 && x[1] === true));
-  await r.press('Mostrar palavra-passe'); assert.deepEqual(r.updates.at(-1), [10, true]);
+  await r.press('Mostrar palavra-passe'); assert.deepEqual(r.updates.at(-1), [8, true]);
   await r.press('Esqueceste-te da palavra-passe?'); await r.press('Cancelar');
   assert.deepEqual(r.routes, ['/forgot-password', 'back']);
-  const shown = await render('signin', { states: { ...signInStates, 10: true } });
+  const shown = await render('signin', { states: { ...signInStates, 8: true } });
   assert.equal(shown.inputs[1].secureTextEntry, false);
 });
 test('Busy sign-in and cooldown prevent presses and expose the existing message', async () => {
-  const r = await render('signin', { states: { 3: true, 4: 'Mensagem real', 5: true, 8: 30 } });
+  const r = await render('signin', { states: { 3: true, 4: 'Mensagem real', 5: true, 7: 30 } });
   assert.match(r.html, /Mensagem real/); assert.match(r.html, /30 s/);
   await assert.rejects(r.press('Entrar'), /Disabled button/);
   await assert.rejects(r.press('Voltar a enviar email de confirmação'), /Disabled button/);
   assert.equal(r.controls.find(x => x.accessibilityLabel === 'Entrar').accessibilityState.busy, true);
 });
-test('Resend keeps the existing email, successful cooldown and attempt count', async () => {
+test('Resend keeps the existing email and the 60 s cooldown', async () => {
   const r = await render('signin', { states: { 0: ' TEST@example.org ', 5: true }, captureEffects: true, services: { resendConfirmationEmail: { success: true } } });
   const cleanup = await flushEffects(r);
   try {
     await r.press('Voltar a enviar email de confirmação');
     assert.deepEqual(r.calls.find(x => x[0] === 'resendConfirmationEmail'), ['resendConfirmationEmail', 'test@example.org']);
-    assert.ok(r.updates.some(x => x[0] === 8 && x[1] === 60));
-    assert.ok(r.updates.some(x => x[0] === 9 && x[1] === 1));
+    assert.ok(r.updates.some(x => x[0] === 7 && x[1] === 60));
   } finally { cleanup(); }
 });
-test('Existing resend attempt limit remains a local guard', async () => {
-  const r = await render('signin', { states: { 5: true, 9: 3 } });
+test('A03: the daily limit is the server\'s: its too_many_requests answer is shown, with no local counter', async () => {
+  const limited = { success: false, code: 'too_many_requests', message: 'Já fizeste vários pedidos para este email.' };
+  const r = await render('signin', { states: { 0: 'test@example.org', 5: true }, services: { resendConfirmationEmail: limited } });
   await r.press('Voltar a enviar email de confirmação');
-  assert.ok(!r.calls.some(x => x[0] === 'resendConfirmationEmail'));
-  assert.equal(r.calls.find(x => x[0] === 'toast')[1].text1, 'Limite diário atingido');
+  assert.ok(r.calls.some(x => x[0] === 'resendConfirmationEmail'), 'always asks the server');
+  assert.equal(r.calls.find(x => x[0] === 'toast')[1].text2, limited.message);
+});
+test('A04: every unconfirmed-email answer offers the resend again', async () => {
+  const r = await render('signin', { states: signInStates, services: { login: { success: false, message: 'Email not confirmed' } } });
+  await r.press('Entrar'); await r.press('Entrar');
+  assert.equal(r.updates.filter(x => x[0] === 5 && x[1] === true).length, 2);
 });
 test('Sign-in hardware back retains contextual return and listener cleanup', async () => {
   const r = await render('signin', { captureEffects: true });
@@ -132,12 +137,12 @@ test('Recovery retains email validation, normalization, failure message and succ
   assert.equal(toast.text2, 'Já fizeste vários pedidos para este email.');
   assert.deepEqual(failed.routes, []);
 });
-test('Reset retains first array params, token handling, password trimming and success destination', async () => {
+test('Reset retains first array params and token handling, sends the password as typed (A01) and goes to sign in', async () => {
   const r = await render('reset-password', { params: { token: [linkParams.token, 'unused'], email: [linkParams.email, 'unused'] },
     states: { 0: ' Example1! ', 1: ' Example1! ' }, services: { resetPassword: { success: true }, takeDeletionResume: false, getAccessToken: 'token' } });
   await r.press('Submeter nova palavra-passe');
   assert.deepEqual(r.calls.find(x => x[0] === 'resetPassword'), ['resetPassword', {
-    email: 'test@example.org', token: 'test+value', password, confirmPassword: password,
+    email: 'test@example.org', token: 'test+value', password: ' Example1! ', confirmPassword: ' Example1! ',
   }]);
   assert.deepEqual(r.routes, [['replace', '/signin']]);
 });
