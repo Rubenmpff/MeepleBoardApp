@@ -98,7 +98,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 - **Duas confirmações nos rankings:** alternativa futura, não implementada.
 - **Etiquetas pessoais:** segunda fase, por confirmar.
 - **«O que podemos jogar» para uma sessão em grupo:** ideia futura.
-- **Substituir o AutoMapper** por mapeamentos explícitos (estimativa em `MeepleBoardApi/docs/arquitetura.md`).
+- **AutoMapper (obrigatório antes da publicação):** mantém-se a versão 14 com a mitigação (decisão de 2026-12-05). Antes de publicar: avaliar a substituição por mapeamentos explícitos (estimativa em `MeepleBoardApi/docs/arquitetura.md`) e confirmar a segurança e a licença da versão que for publicada.
 
 ## 5. Decisões por tomar
 

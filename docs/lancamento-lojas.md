@@ -142,7 +142,7 @@ O `npm audit` conta 37 ocorrências (1 crítica, 24 altas, 12 moderadas). A maio
 
 | Pacote (versão) | Gravidade | Quem o traz | Uso real | Correção | Proposta |
 | --- | --- | --- | --- | --- | --- |
-| AutoMapper 14.0.0 | Alta (GHSA-rvv3-g6hj-g44x) | Direto (`MeepleBoard.Services`) | Mapeamentos internos. A mitigação está documentada. | Licença ou substituição | **Sem mudança** nesta ronda (decisão anterior). |
+| AutoMapper 14.0.0 | Alta (GHSA-rvv3-g6hj-g44x) | Direto (`MeepleBoard.Services`) | Mapeamentos internos. A mitigação está documentada. | Licença ou substituição | **Sem mudança** (mantido com mitigação, 2026-12-05). Antes da publicação: avaliar a substituição e confirmar segurança e licença. |
 | System.Security.Cryptography.Xml 8.0.2 / .Pkcs 8.0.1 | Alta (GHSA-37gx-xxp4-5rgx, GHSA-846f-f764-76mx) | `Microsoft.AspNetCore.Authentication` 2.3.0 › `DataProtection` 2.3.0, puxados por pacotes ASP.NET Core 2.x antigos (`Microsoft.AspNetCore.Identity` 2.3.1, `Http.Abstractions` 2.3.0, `TourmalineCore…` 0.1.1) | Num processo .NET 9, o framework partilhado traz as suas próprias versões, já corrigidas (9.0.20 neste Mac). Exposição baixa, se produção usar um runtime 9 atualizado (V20). | Versões 9.0.x corrigidas | Referência direta às versões corrigidas, ou retirar os pacotes 2.x desnecessários. Etapa própria, com testes. |
 | System.IdentityModel.Tokens.Jwt / Microsoft.IdentityModel.JsonWebTokens 7.0.3 | Moderada (GHSA-59j7-ghrg-fj52) | `AspNet.Security.OAuth.Apple` 8.3.0 › `OpenIdConnect` 7.0.3 | Login com Apple só fica ativo com credenciais, e a app não o usa. A validação dos tokens da app passa pelo JwtBearer. | 7.1.2+ ou atualizar o fornecedor Apple | Retirar o fornecedor Apple enquanto não for usado, ou atualizá-lo. Decisão tua. |
 

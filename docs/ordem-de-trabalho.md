@@ -15,7 +15,7 @@ Plano único da app e da API, aprovado a 2026-12-04. Uma etapa de cada vez: cada
 | **7 · Rankings e restantes** | RK01; FILT-CLASS01, FILT-TOTAL01, FILT-MATCH01; etiquetas pessoais (por confirmar); QUAL01 | Testes, carga dos rankings, iPhone |
 | **8 · Validação final e publicação** | Pendências das lojas; BGG01; P3; MIG-QA01 e QA01; sequência QA; produção; contas e fichas; TestFlight e teste fechado da Google (12 pessoas, 14 dias); validação completa em iPhone e Android | Checklist das lojas sem falhas |
 
-**Estado (2026-12-04):** etapas 1 e 2 fechadas. Em curso: etapa 3, a começar pela integração do S1 (SEG01).
+**Estado (2026-12-05):** etapas 1 e 2 fechadas. Etapa 3 aprovada; fecha com a validação no iPhone. Etapa 4: tarefa 4.1 (tokens e tema claro/escuro) implementada, a aguardar aprovação.
 
 ## Regras de trabalho
 
