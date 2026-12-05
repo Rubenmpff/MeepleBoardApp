@@ -29,7 +29,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | SEG09 | Feito a 2026-12-04: `UserService.cs` e `IGameService.cs` convertidos para UTF-8, com o mesmo texto; todos os ficheiros de texto dos dois repositórios estão em UTF-8 |
 | SEG10 | Feito a 2026-12-04: presença online só entre amigos aceites (`verify-online-visibility.cjs`) |
 | SEG11 | Feito a 2026-12-04: a CI corre os testes isolados e o deploy para o QA depende deles; confirmar no primeiro run do GitHub |
-| SEG12 | Dependências: `npm audit` com o SDK 58.1.1 (2026-12-04): 9 avisos (2 críticos, 3 altos, 4 moderados) em `shell-quote`, `cross-spawn`, `ws`, `terser`, `brace-expansion`, `minimatch` (ferramentas de desenvolvimento e compilação) e `follow-redirects` (via `axios`, só no adaptador Node; confirmar que não entra na app); `decode-uri-component` resolvido pelo SDK 58. Avaliar overrides um a um, com compatibilidade e risco real, sem correções automáticas; pacotes ASP.NET Core 2.x antigos; fornecedor Apple (`IdentityModel` 7.0.3); AutoMapper 14 (mitigado, decisão de 2026-10-17: manter) |
+| SEG12 | Feito a 2026-12-05. App: `shell-quote`, `cross-spawn`, `follow-redirects`, `ws`, `terser` e `brace-expansion` atualizados dentro dos intervalos (npm audit de 9 para 3 avisos); restam 3 do `minimatch` no `@expo/fingerprint`, só de build, cuja correção seria descer ao Expo 52; o hash do SEG14 usa o `expo-crypto`. API: pacotes ASP.NET Core 2.x e TourmalineCore retirados, fornecedor Apple 9.4.1; resta o AutoMapper 14 (mitigado; a correção exige licença comercial ou RPL, decisão tua) |
 | PR02 | Fotografias antigas do tipo `upload` podem continuar públicas no Cloudinary: inventário, conversão, invalidação da CDN |
 | A01–A08 | Fluxos de conta (secção 6) |
 
