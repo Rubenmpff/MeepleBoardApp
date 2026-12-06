@@ -117,7 +117,7 @@ export default function MatchShareScreen() {
         <TouchableOpacity onPress={() => setExpanded(true)} disabled={busy} accessibilityRole="button" style={s.link}><Text style={[type.body, s.green]}>{t('shareCard.enlarge')}</Text></TouchableOpacity>
       </View>
       <View style={[s.choices, isLarge(width, fontScale) && s.column]}>
-        {(['result', 'score', 'date', 'duration', 'ordinal'] as const).map(option => {
+        {(['result', 'score', 'date', 'duration', 'ordinal', 'expansions'] as const).filter(option => option !== 'expansions' || !!data.expansions?.length).map(option => {
           const unavailable = option === 'score' && data.ownScore == null || option === 'duration' && (data.durationInMinutes == null || data.durationInMinutes <= 0 || data.durationMethod === 'Unknown');
           return <TouchableOpacity key={option} onPress={() => void toggle(option)} accessibilityRole="checkbox"
             accessibilityLabel={t(`shareCard.${option}`)} accessibilityState={{ checked: options[option] && !unavailable, disabled: busy || unavailable || ordinalBusy || picking }}

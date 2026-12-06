@@ -149,3 +149,13 @@ test('selecting a new local photo keeps only URI and dimensions, resets framing/
   assert.equal(view.calls.some(([name]) => /upload|publish|upsert/i.test(name)), false);
   assert.equal(view.updates.some(([index, value]) => index === 4 && ('exif' in value || 'fileName' in value)), false);
 });
+
+test('expansions used appear under the game name, can be left out, and the option exists only when there are some', async () => {
+  const { view, display } = await context({ expansions: ['Europa', 'Oceania'] });
+  assert.equal(display.expansions, 'Com Europa, Oceania'); assert.match(view.html, /Com Europa, Oceania/);
+  assert.equal(view.controls.find(c => c.accessibilityLabel === 'Expansões').accessibilityState.checked, true);
+  const off = await context({ expansions: ['Europa'] }, { options: options({ expansions: false }) });
+  assert.equal(off.display.expansions, null);
+  const none = await context();
+  assert.equal(none.display.expansions, null); assert.equal(none.view.controls.some(c => c.accessibilityLabel === 'Expansões'), false);
+});

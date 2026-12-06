@@ -34,7 +34,8 @@ export interface CreateMatchRequest {
   result?: MatchOutcome;
   resultPlayerIds?: string[];
   sharedVictoryAllowed?: boolean;
-  expansions?: { bggId: number; name: string }[];
+  /** Expansions of the game used in the match; only compatible ones are accepted. */
+  expansionIds?: string[];
 
   // ── Diário de partida ──────────────────────────────────────────────────
   /** Avaliação pessoal (0–10). */
@@ -141,7 +142,7 @@ export function mapMatchFormToRequest(form: MatchFormData): CreateMatchRequest {
     result: form.result,
     resultPlayerIds: form.resultPlayerIds,
     sharedVictoryAllowed: form.sharedVictoryAllowed,
-    expansions: form.expansions,
+    expansionIds: form.expansionIds?.length ? form.expansionIds : undefined,
 
     // ── Diário ─────────────────────────────────────────────────────────
     personalRating: form.personalRating,

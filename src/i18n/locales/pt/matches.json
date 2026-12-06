@@ -122,7 +122,8 @@
     "location": "Local",
     "duration": "Duração",
     "rating": "Avaliação",
-    "minutes": "{{value}} min"
+    "minutes": "{{value}} min",
+    "withExpansions": "com {{names}}"
   },
   "navigation": {
     "back": "Anterior",
@@ -564,7 +565,8 @@
     "expansionsUsed": "Expansões usadas",
     "noExpansions": "Nenhuma",
     "ownedExpansionsQuestion_one": "Tens {{names}}. Usaste-a?",
-    "ownedExpansionsQuestion_other": "Tens {{names}}. Usaste alguma?"
+    "ownedExpansionsQuestion_other": "Tens {{names}}. Usaste alguma?",
+    "searchExpansions": "Procurar expansão"
   },
   "result": {
     "title": "Resultado",
@@ -888,7 +890,9 @@
       "soloLoss": "Solo · derrota",
       "soloDraw": "Solo · empate",
       "soloUndefined": "Solo · resultado não definido"
-    }
+    },
+    "withExpansions": "Com {{names}}",
+    "expansions": "Expansões"
   },
   "quick": {
     "title": "Nova partida",
@@ -923,5 +927,11 @@
     "savedHint": "A tua avaliação ficou nas avaliações pendentes.",
     "winnerLabel": "{{name}}, vencedor",
     "player": "{{name}}"
+  },
+  "expansionsEdit": {
+    "edit": "Corrigir expansões",
+    "none": "O MeepleBoard ainda não conhece expansões deste jogo.",
+    "hint": "Só aparecem expansões deste jogo. Todos os jogadores veem a correção.",
+    "saveError": "Não foi possível guardar as expansões."
   }
 }

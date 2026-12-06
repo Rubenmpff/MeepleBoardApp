@@ -122,7 +122,8 @@
     "location": "Location",
     "duration": "Duration",
     "rating": "Rating",
-    "minutes": "{{value}} min"
+    "minutes": "{{value}} min",
+    "withExpansions": "with {{names}}"
   },
   "navigation": {
     "back": "Previous",
@@ -564,7 +565,8 @@
     "expansionsUsed": "Expansions used",
     "noExpansions": "None",
     "ownedExpansionsQuestion_one": "You own {{names}}. Did you use it?",
-    "ownedExpansionsQuestion_other": "You own {{names}}. Did you use any?"
+    "ownedExpansionsQuestion_other": "You own {{names}}. Did you use any?",
+    "searchExpansions": "Search expansion"
   },
   "result": {
     "title": "Result",
@@ -888,7 +890,9 @@
       "soloLoss": "Solo · loss",
       "soloDraw": "Solo · draw",
       "soloUndefined": "Solo · result not set"
-    }
+    },
+    "withExpansions": "With {{names}}",
+    "expansions": "Expansions"
   },
   "quick": {
     "title": "New match",
@@ -923,5 +927,11 @@
     "savedHint": "Your rating is waiting in your pending ratings.",
     "winnerLabel": "{{name}}, winner",
     "player": "{{name}}"
+  },
+  "expansionsEdit": {
+    "edit": "Correct expansions",
+    "none": "MeepleBoard does not know any expansion of this game yet.",
+    "hint": "Only expansions of this game are shown. Every player sees the correction.",
+    "saveError": "The expansions could not be saved."
   }
 }

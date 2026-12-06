@@ -1,0 +1,175 @@
+{
+ "name": "expansoes-5-4",
+ "screens": [
+  {
+   "id": "01-rapido-expansoes-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Wingspan}}"
+   },
+   "steps": []
+  },
+  {
+   "id": "02-partida-expansoes-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Wingspan}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Anterior",
+     "wait": 1200
+    },
+    {
+     "click": "Wingspan: European Expansion",
+     "wait": 400
+    },
+    {
+     "scroll": "end"
+    }
+   ]
+  },
+  {
+   "id": "03-detalhes-resumo-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Wingspan}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Anterior",
+     "wait": 1000
+    },
+    {
+     "click": "Wingspan: European Expansion",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Não definido",
+     "wait": 300
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    }
+   ]
+  },
+  {
+   "id": "04-detalhe-partida-claro",
+   "route": "/games/matches/{{match}}",
+   "steps": [
+    {
+     "scrollTo": "Expansões usadas",
+     "offset": 160
+    }
+   ]
+  },
+  {
+   "id": "01-rapido-expansoes-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Wingspan}}"
+   },
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-partida-expansoes-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Wingspan}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Anterior",
+     "wait": 1200
+    },
+    {
+     "click": "Wingspan: European Expansion",
+     "wait": 400
+    },
+    {
+     "scroll": "end"
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-detalhes-resumo-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Wingspan}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Anterior",
+     "wait": 1000
+    },
+    {
+     "click": "Wingspan: European Expansion",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Não definido",
+     "wait": 300
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "04-detalhe-partida-escuro",
+   "route": "/games/matches/{{match}}",
+   "steps": [
+    {
+     "scrollTo": "Expansões usadas",
+     "offset": 160
+    }
+   ],
+   "colorScheme": "dark"
+  }
+ ]
+}

@@ -74,7 +74,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | C10 | Modo claro e escuro completos | 4 |
 | C11 | «O que podemos jogar» (`WhatCanWePlayModal`, hoje sem ecrã) no perfil do amigo | 6 |
 | C12 e D8 | Aceitação dos Termos e Regras registada no servidor com versão e data; privacidade só informativa; versões geridas pelo administrador; contas existentes recebem o pedido na próxima entrada | 6 |
-| EXP01 | Guardar as expansões usadas em cada partida. API feita (5.1: criar, ler, corrigir); falta a app (5.4) | 5 |
+| EXP01 | Feito a 2026-12-06 (5.1 API, 5.4 app): só expansões compatíveis (`GET /game/{id}/expansions`), escolhidas por chips (no registo rápido só as tuas), guardadas por id, no detalhe (correção só por quem criou), no diário e no cartão de partilha (`verify-match-expansions.cjs`). Falta confirmar no iPhone | 5 |
 | D1–D3 | Erros no campo e todos de uma vez no registo; ecrã «Confirma o teu email» e sucesso da recuperação no próprio ecrã; sair de Entrar sem confirmação | 6 |
 | D4 | Página do jogo com resumos e destinos concretos; «Ver as N partidas» abre o histórico filtrado | 6 |
 | D5 | Sem botões de registo nos cartões da biblioteca («Adicionar à coleção» mantém-se) | 6 |

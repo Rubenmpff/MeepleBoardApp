@@ -40,7 +40,8 @@ export interface MatchFormData {
   result?: MatchOutcome;
   resultPlayerIds?: string[];
   sharedVictoryAllowed?: boolean;
-  expansions?: { bggId: number; name: string }[];
+  /** Expansions of the game used in the match (EXP01). */
+  expansionIds?: string[];
 
   // ── Diário de partida ──────────────────────────────────────────────────
   /** Avaliação pessoal (0–10). A média dá o rating pessoal do jogo. */
@@ -63,6 +64,8 @@ export interface MatchFormData {
    📤 Modelo retornado pelo backend (espelha o MatchDto C#)
    ============================================================ */
 export interface MatchDto {
+  /** Expansions used in the match (EXP01), in name order. */
+  expansions?: { id: string; name: string; imageUrl?: string | null }[];
   id: string;
   creatorId?: string | null;
   matchDate: string;

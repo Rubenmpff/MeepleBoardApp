@@ -26,6 +26,8 @@ export type MatchDraft = {
   soloResult: SoloResult;
   teamResult: TeamResult;
   sharedVictoryAllowed: boolean;
+  /** Expansions of the game used in the match (EXP01); cleared when the game changes. */
+  expansions: Pick<Game, "id" | "name">[];
   matchDate: Date;
   sessionId?: string;
   /**
@@ -39,7 +41,7 @@ export const newRequestId = (): string => uuidv4();
 
 export const emptyDraft = (sessionId?: string, game: Game | null = null): MatchDraft => ({
   game, mode: "multiplayer", players: [], competitiveResult: "Win", soloResult: "none", teamResult: null,
-  sharedVictoryAllowed: false, matchDate: new Date(), sessionId, requestId: newRequestId(),
+  sharedVictoryAllowed: false, expansions: [], matchDate: new Date(), sessionId, requestId: newRequestId(),
 });
 
 /** The chosen result as the API stores it, and who it applies to. */
@@ -96,6 +98,7 @@ export function draftToForm(d: MatchDraft, extra: Partial<MatchFormData> = {}): 
     sharedVictoryAllowed: competitive && result === "Win" && d.sharedVictoryAllowed,
     players: d.players.map(p => ({ userId: p.id, userName: p.username, isWinner: outcomeFor(p.id) === "Win", outcome: outcomeFor(p.id) })),
     sessionId: d.sessionId || undefined,
+    expansionIds: (d.expansions ?? []).map(e => e.id),
     clientRequestId: d.requestId,
     ...extra,
   };

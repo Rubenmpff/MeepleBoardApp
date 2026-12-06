@@ -30,7 +30,6 @@ import { useGameSearch } from "../../catalog/hooks/useGameSearch";
 import { useUserLibrary } from "@/src/features/library/hooks/useUserLibrary";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
 import { toMatchPlayerDto } from "../../../users/utils/playerMappers";
-import { ExpansionSelector } from "../../catalog/components/ExpansionSelector";
 import { Game } from "../../catalog/types/Game";
 import { useRouter } from "expo-router";
 import MatchSummary from "./MatchSummary";
@@ -41,6 +40,7 @@ import GameSummaryCard from "./GameSummaryCard";
 import PlayerTokens, { Person, peoplePool, usePersonTints } from "./PlayerTokens";
 import RatingControl from "./RatingControl";
 import DurationField from "./DurationField";
+import ExpansionChips, { ExpansionOption, toExpansionOptions } from "./ExpansionChips";
 import { hasCompleteScores } from "../utils/registrationScores";
 import MatchDateFields from "./MatchDateFields";
 import { initialSessionMatchDate } from "../utils/registrationDate";
@@ -106,7 +106,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
 
   const [selectedGame, setSelectedGame] = useState<Game | null>(initialDraft?.game ?? initialGame ?? null);
   const [editingGame, setEditingGame] = useState(!(initialDraft?.game ?? initialGame));
-  const [selectedExpansions, setSelectedExpansions] = useState<Game[]>([]);
+  const [selectedExpansions, setSelectedExpansions] = useState<ExpansionOption[]>(initialDraft?.expansions ?? []);
   const [gameMode, setGameMode] = useState<GameMode>(initialDraft?.mode ?? "multiplayer");
   const [soloResult, setSoloResult] = useState<SoloResult>(initialDraft?.soloResult ?? "none");
   const [playerState, setPlayerState] = useState<PlayerState[]>(initialDraft?.players ?? []);
@@ -147,8 +147,8 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   const [showRatingErrors, setShowRatingErrors] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [editingWhen, setEditingWhen] = useState(false);
-  const [ownedExpansions, setOwnedExpansions] = useState<GameSuggestion[] | null>(null);
-  const [showExpansions, setShowExpansions] = useState(false);
+  // The expansions this game can have in a match (only compatible ones; null while loading).
+  const [expansionOptions, setExpansionOptions] = useState<ExpansionOption[] | null>(null);
   const [ratingDeferred, setRatingDeferred] = useState(false);
   // The draft's idempotency key (utils/matchDraft): kept across attempts; a new one only for a new match.
   const [requestId, setRequestId] = useState(() => initialDraft?.requestId ?? newRequestId());
@@ -193,7 +193,6 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   const tint = usePersonTints(pool, currentUser?.id);
 
   const ownedLibrary = useMemo(() => (library ?? []).filter(e => e.status === GameLibraryStatus.Owned), [library]);
-  const ownedBggKey = ownedLibrary.map(e => e.bggId).sort().join(",");
   const selectedOwned = !!selectedGame && ownedLibrary.some(e => e.gameId === selectedGame.id);
 
   const availableModes = useMemo((): AvailableModes => {
@@ -202,36 +201,38 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
       multiplayer: { available: true,  source: null, label: t("modes.competitive"), icon: "sword-cross"   },
       cooperative: { available: false, source: null, label: t("modes.cooperative"), icon: "handshake-outline" },
     };
-    return getAvailableModes(selectedGame, selectedExpansions[0] ?? null);
+    return getAvailableModes(selectedGame, (selectedExpansions[0] as Game | undefined) ?? null);
   }, [selectedGame, selectedExpansions, t]);
 
   useEffect(() => {
     if (!selectedGame) return;
     if (keepDraftMode.current) { keepDraftMode.current = false; return; }
-    const best = getDefaultMode(selectedGame, selectedExpansions[0] ?? null);
+    const best = getDefaultMode(selectedGame, null);
     setGameMode(isSessionMatch && best === "solo" ? "multiplayer" : best);
     setUnofficialMode(null);
     setUnofficialJustification("");
     setSoloResult("none");
     setTeamResult(null);
-  }, [selectedGame?.id, selectedExpansions]);
+    // Expansions only add modes: choosing them never resets the mode or the result already chosen.
+  }, [selectedGame?.id]);
 
-  // Expansions of this game that you own: the expansions row asks about them.
+  // The expansions this game can have in a match; yours are offered first.
   useEffect(() => {
     let on = true;
-    setOwnedExpansions(null);
-    if (!selectedGame?.id || selectedGame.isExpansion) { setOwnedExpansions([]); return; }
-    const owned = new Set(ownedLibrary.map(e => e.bggId));
-    Promise.resolve(gameService.getExpansionsOfBase(selectedGame.id))
-      .then((list: GameSuggestion[] | undefined) => { if (on) setOwnedExpansions((list ?? []).filter(e => owned.has(e.bggId))); })
-      .catch(() => { if (on) setOwnedExpansions([]); });
+    setExpansionOptions(null);
+    if (!selectedGame?.id || selectedGame.isExpansion) { setExpansionOptions([]); return; }
+    Promise.resolve().then(() => gameService.getMatchExpansions(selectedGame.id))
+      .then((list: GameSuggestion[] | undefined) => { if (on) setExpansionOptions(toExpansionOptions(list ?? [])); })
+      .catch(() => { if (on) setExpansionOptions([]); });
     return () => { on = false; };
-  }, [selectedGame?.id, ownedBggKey]);
+  }, [selectedGame?.id]);
+  const ownedExpansion = (e: ExpansionOption) => ownedLibrary.some(l => l.gameId === e.id || (!!e.bggId && l.bggId === e.bggId));
+  const ownedExpansions = (expansionOptions ?? []).filter(ownedExpansion);
 
   const isSolo = gameMode === "solo";
   const isCooperative = gameMode === "cooperative";
   // Same draft and rules as the quick registration (utils/matchDraft).
-  const draft: MatchDraft = { game: selectedGame, mode: gameMode, players: playerState, competitiveResult, soloResult, teamResult, sharedVictoryAllowed, matchDate, sessionId, requestId };
+  const draft: MatchDraft = { game: selectedGame, mode: gameMode, players: playerState, competitiveResult, soloResult, teamResult, sharedVictoryAllowed, expansions: selectedExpansions, matchDate, sessionId, requestId };
   const { result, resultPlayerIds, outcomeFor } = draftResult(draft);
   const isUnofficial = unofficialMode === gameMode;
   const officialModes = MODES.filter(m => availableModes[m].available && !(isSessionMatch && m === "solo"));
@@ -310,7 +311,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   /* ── Game and people ── */
   const chooseGame = (game: Game) => {
     if (game.id !== selectedGame?.id) { setSelectedGame(game); setSelectedExpansions([]); }
-    setEditingGame(false); setPickError(false); setShowExpansions(false);
+    setEditingGame(false); setPickError(false);
   };
   const confirmPick = async () => {
     if (!picked || resolvingGame) return;
@@ -390,7 +391,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
     setMatchDate(isSessionMatch && session ? initialSessionMatchDate(session, new Date()) : new Date());
     setCompetitiveResult("Win"); setSharedVictoryAllowed(false);
     setShowDetails(false); setShowResultErrors(false); setShowRatingErrors(false); setDatePicker(null); setTeamResult(null);
-    setPicked(null); setNotice(null); setEditingWhen(false); setShowExpansions(false);
+    setPicked(null); setNotice(null); setEditingWhen(false);
     setEditingGame(true); setGameMode("multiplayer"); setSoloResult("none"); setStep(0); setRequestId(newRequestId());
   };
 
@@ -419,7 +420,6 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
       // Scores come with the players here (the quick registration has none).
       players: players.map(p => ({ ...p, isWinner: outcomeFor(p.userId) === "Win", outcome: outcomeFor(p.userId) })),
       winnerId,
-      expansions: selectedExpansions.map((e) => ({ bggId: e.bggId!, name: e.name })),
       personalRating: ratingDeferred ? undefined : personalRating,
       ratingDeferred: ratingDeferred || undefined,
       notes: notes.trim() || undefined,
@@ -559,13 +559,13 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
             <Section title={t("quick.game")}>
               <GameSummaryCard game={selectedGame} onChange={changeGame} />
               {!selectedOwned && <Note>{t("picker.notOwnedNote")}</Note>}
-              {!selectedGame.isExpansion && <List>
-                <Row first title={t("picker.expansionsUsed")} end={showExpansions ? "collapse" : "expand"} onPress={() => setShowExpansions(v => !v)}
-                  subtitle={selectedExpansions.length ? selectedExpansions.map(e => e.name).join(", ")
-                    : ownedExpansions?.length ? t("picker.ownedExpansionsQuestion", { count: ownedExpansions.length, names: ownedExpansions.map(e => e.name).join(", ") }) : t("picker.noExpansions")} />
-              </List>}
-              {showExpansions && <ExpansionSelector appearance="refresh" baseGameId={selectedGame.id} selectedExpansions={selectedExpansions} onChange={setSelectedExpansions} />}
             </Section>
+
+            {!selectedGame.isExpansion && !!expansionOptions?.length && <Section title={t("picker.expansionsUsed")}>
+              <ExpansionChips options={expansionOptions} selected={selectedExpansions} onChange={setSelectedExpansions} owned={ownedExpansion} />
+              {!selectedExpansions.length && ownedExpansions.length > 0 &&
+                <Note>{t("picker.ownedExpansionsQuestion", { count: ownedExpansions.length, names: ownedExpansions.map(e => e.name).join(", ") })}</Note>}
+            </Section>}
 
             <Section title={t("modes.sectionTitle")}>
               {modeItems.length > 1
@@ -636,7 +636,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
           {/* ══ 3 · Detalhes: o que foi escolhido, quando e onde, duração, avaliação, notas ══ */}
           {step === 2 && selectedGame && <>
             <List>
-              <Row first title={t("review.game")} subtitle={[selectedGame.name, modeLabel, playerState.map(nameOf).join(", ")].join(" · ")} onPress={() => setStep(0)}
+              <Row first title={t("review.game")} subtitle={[selectedGame.name, modeLabel, selectedExpansions.length ? t("summary.withExpansions", { names: selectedExpansions.map(e => e.name).join(", ") }) : null, playerState.map(nameOf).join(", ")].filter(Boolean).join(" · ")} onPress={() => setStep(0)}
                 accessibilityLabel={t("review.fixLabel", { section: t("review.game") })} />
               <Row title={t("review.result")} subtitle={[resultText, scoresEnabled ? t("form.withScores") : null].filter(Boolean).join(" · ")} onPress={() => setStep(1)}
                 accessibilityLabel={t("review.fixLabel", { section: t("review.result") })} />

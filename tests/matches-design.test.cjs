@@ -22,7 +22,8 @@ test('registration preserves zero and negative scores, manual winner, expansion 
   assert.equal(payload.players[0].score, 0);
   assert.equal(payload.players[1].score, -17);
   assert.equal(payload.winnerId, 'me');
-  assert.deepEqual(payload.expansions, [{ bggId: 123, name: 'Test expansion' }]);
+  assert.deepEqual(payload.expansionIds, ['exp'], 'the expansion goes as its id, as the API stores it');
+  assert.deepEqual(view.load('src/features/games/matches/utils/mapMatchFormToRequest.ts').mapMatchFormToRequest(payload).expansionIds, ['exp']);
   assert.equal(payload.durationInMinutes, 45);
   assert.equal(payload.durationMethod, 'Estimated');
   assert.equal(view.load('src/features/games/matches/utils/mapMatchFormToRequest.ts').mapMatchFormToRequest(payload).durationMethod, 'Estimated');
@@ -227,4 +228,21 @@ test('session draft cancel uses its session as fallback and keeps editing until 
   await draft.press('Cancelar');
   draft.calls.filter(c => c[0] === 'alert').at(-1)[3].find(b => b.style === 'destructive').onPress();
   assert.deepEqual(draft.routes, [['replace', '/games/sessions/session-id']]);
+});
+
+test('match detail: the expansions used are shown to everyone and corrected only by the creator, with compatible ones only', async () => {
+  const withExp = { ...match, creatorId: 'me', expansions: [{ id: 'e1', name: 'Europa' }] };
+  const reader = await renderNative(detail, 'default', {}, { states: { 0: { ...withExp, creatorId: 'other' }, 1: false, 2: false } });
+  assert.match(reader.html, /Expansões usadas/); assert.match(reader.html, /Europa/); assert.doesNotMatch(reader.html, /Corrigir expansões/);
+  const creator = await renderNative(detail, 'default', {}, { states: { 0: withExp, 1: false, 2: false },
+    services: { getMatchExpansions: [{ id: 'e1', name: 'Europa', bggId: 1 }, { id: 'e2', name: 'Oceania', bggId: 2 }], updateExpansions: undefined } });
+  await creator.press('Europa');
+  assert.deepEqual(creator.calls.find(c => c[0] === 'getMatchExpansions'), ['getMatchExpansions', 'game-id']);
+  assert.deepEqual(creator.updates.find(u => u[1]?.[0]?.id === 'e1')?.[1].map(e => e.id), ['e1'], 'the sheet opens with what is stored');
+  const editing = await renderNative(detail, 'default', {}, { states: { 0: withExp, 1: false, 2: false, 15: [{ id: 'e1', name: 'Europa' }, { id: 'e2', name: 'Oceania' }], 16: [{ id: 'e1', name: 'Europa' }, { id: 'e2', name: 'Oceania' }] },
+    services: { updateExpansions: undefined } });
+  await editing.press('Guardar');
+  assert.deepEqual(editing.calls.find(c => c[0] === 'updateExpansions'), ['updateExpansions', 'match-id', ['e1', 'e2']]);
+  const none = await renderNative(detail, 'default', {}, { states: { 0: { ...match, creatorId: 'other' }, 1: false, 2: false } });
+  assert.doesNotMatch(none.html, /Expansões usadas/, 'nothing to show to others when none were indicated');
 });

@@ -168,6 +168,7 @@ export default function MatchJournalScreen() {
     <ScrollView ref={scrollRef} keyboardDismissMode="on-drag" style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View>
         <Text style={type.title}>{match.gameName}</Text>
+        {!!match.expansions?.length && <Text style={type.caption}>{t("summary.withExpansions", { names: match.expansions.map(e => e.name).join(", ") })}</Text>}
         <Text style={type.caption}>{[new Date(match.matchDate).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }),
           totalPlayers ? t("diary.ratedCount", { rated: ratedCount, total: totalPlayers }) : null].filter(Boolean).join(" · ")}</Text>
       </View>

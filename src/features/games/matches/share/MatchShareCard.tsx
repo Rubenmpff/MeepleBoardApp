@@ -28,6 +28,7 @@ export default function MatchShareCard({ display, photo, crop, resultLabel, onPh
         <View style={[s.content, long && { gap: 14 }, veryLong && { gap: 8 }]}>
           {display.ordinal != null && <Text allowFontScaling={false} style={s.ordinal}>{display.ordinal}</Text>}
           <Text allowFontScaling={false} style={[s.title, { fontSize: titleFont, lineHeight: titleFont * 1.13 }]}>{display.title}</Text>
+          {display.expansions != null && <Text allowFontScaling={false} numberOfLines={3} style={[s.expansions, veryLong && { fontSize: 15, lineHeight: 20 }]}>{display.expansions}</Text>}
           {display.result != null && <View style={[s.resultBlock, long && s.compactResult, veryLong && { padding: 12, gap: 6 }]}>
             <Text allowFontScaling={false} style={s.resultLabel}>{resultLabel}</Text>
             <Text allowFontScaling={false} style={[s.result, long && { fontSize: 30, lineHeight: 36 }]}>{display.result}</Text>
@@ -50,6 +51,7 @@ const s = themedStyles(() => ({
   photo: { position: 'absolute' }, area: { flex: 1, padding: 24, justifyContent: 'center' },
   paper: { padding: 4, gap: 18 }, photoPaper: { backgroundColor: '#FBF7EC', padding: 22, borderRadius: 24 },
   content: { gap: 18 }, title: { color: colors.text, fontWeight: '800', flexShrink: 0 },
+  expansions: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: '600', marginTop: -8 },
   ordinal: { color: colors.primary, fontSize: 17, lineHeight: 22, fontWeight: '600' },
   resultBlock: { backgroundColor: colors.primary, padding: 26, borderTopRightRadius: 36, borderBottomLeftRadius: 36, gap: 14, minHeight: 146, justifyContent: 'center' },
   compactResult: { padding: 18, minHeight: 0, gap: 8 },

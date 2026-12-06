@@ -8,7 +8,7 @@
  * holds your own. The duration shows how it was obtained; the match creator can correct it (same permission as editing the match).
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, LayoutChangeEvent, ScrollView, ScrollViewInstance, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, LayoutChangeEvent, ScrollView, ScrollViewInstance, TouchableOpacity, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -28,6 +28,8 @@ import GameCover from "@/src/ui/GameCover";
 import { matchResultText } from "../../sessions/utils/matchResultKey";
 import matchService from "../services/matchService";
 import DurationField from "../components/DurationField";
+import ExpansionChips, { ExpansionOption, toExpansionOptions } from "../components/ExpansionChips";
+import gameService from "../../catalog/services/gameService";
 import experienceService from "@/src/features/games/experiences/services/experienceService";
 import { Publication } from "@/src/features/games/experiences/types/Experience";
 import { JournalEntry } from "@/src/features/games/campaigns/types/Campaign";
@@ -71,6 +73,11 @@ export default function MatchDetailScreen() {
   const firstFocus = useRef(true);
   const [shareAvailable, setShareAvailable] = useState(false);
   const [friendRankingsAvailable,setFriendRankingsAvailable]=useState(false);
+  // Correcting the expansions used (creator only): the game's compatible expansions and the choice being edited.
+  const [expansionOptions, setExpansionOptions] = useState<ExpansionOption[] | null>(null);
+  const [expansionDraft, setExpansionDraft] = useState<ExpansionOption[] | null>(null);
+  const [savingExpansions, setSavingExpansions] = useState(false);
+  const [expansionsError, setExpansionsError] = useState(false);
   useEffect(()=>{let active=true;friendRankingsService.available().then(v=>{if(active)setFriendRankingsAvailable(v)});return()=>{active=false}},[]);
   useEffect(() => {
     let active = true;
@@ -155,6 +162,18 @@ export default function MatchDetailScreen() {
   const draftCheck = checkDuration(durationDraft);
   const canSave = !savingDuration && (draftCheck.state === "unknown" || (draftCheck.state === "value" && (!draftCheck.unusual || durationDraft.confirmed)));
   const openDuration = () => { setDurationDraft(draftFrom(match.durationInMinutes, match.durationMethod ?? null)); setDurationError(false); setEditingDuration(true); };
+  const usedExpansions: ExpansionOption[] = (match.expansions ?? []).map(e => ({ id: e.id, name: e.name }));
+  const openExpansions = () => {
+    setExpansionsError(false); setExpansionDraft(usedExpansions); setExpansionOptions(null);
+    gameService.getMatchExpansions(match.gameId).then(list => setExpansionOptions(toExpansionOptions(list))).catch(() => setExpansionOptions([]));
+  };
+  const saveExpansions = async () => {
+    if (!expansionDraft || savingExpansions) return;
+    setSavingExpansions(true); setExpansionsError(false);
+    try { await matchService.updateExpansions(match.id, expansionDraft.map(e => e.id)); setExpansionDraft(null); await load(); }
+    catch { setExpansionsError(true); }
+    finally { setSavingExpansions(false); }
+  };
   const saveDuration = async () => {
     if (!canSave) return;
     const payload = durationPayload(durationDraft);
@@ -245,10 +264,28 @@ export default function MatchDetailScreen() {
           </List>
         </Section>
 
+        {(usedExpansions.length > 0 || isCreator) && <Section title={t("picker.expansionsUsed")}>
+          <List>
+            <Row first title={usedExpansions.length ? usedExpansions.map(e => e.name).join(", ") : t("picker.noExpansions")} lead={<LeadIcon name="layers-outline" />}
+              subtitle={isCreator ? t("expansionsEdit.edit") : undefined} onPress={isCreator ? openExpansions : undefined} />
+          </List>
+        </Section>}
+
         {!!match.scoreSummary && <Section title={t("ui.summary")}><Card padded><Text style={type.body}>{match.scoreSummary}</Text></Card></Section>}
 
 
       </ScreenScroll>
+      <Sheet visible={!!expansionDraft} title={t("picker.expansionsUsed")} onClose={() => setExpansionDraft(null)} closeLabel={t("duration.cancel")}
+        left={{ label: t("duration.cancel"), onPress: () => setExpansionDraft(null) }}
+        right={{ label: t("duration.save"), onPress: saveExpansions, disabled: savingExpansions || expansionOptions === null, bold: true }}>
+        <View style={{ gap: space.md }}>
+          {expansionOptions === null ? <ActivityIndicator color={colors.primary} />
+            : expansionOptions.length === 0 && !usedExpansions.length ? <Text style={type.caption}>{t("expansionsEdit.none")}</Text>
+            : <ExpansionChips options={[...expansionOptions, ...usedExpansions.filter(u => !expansionOptions.some(o => o.id === u.id))]} selected={expansionDraft ?? []} onChange={setExpansionDraft} />}
+          <Text style={type.caption}>{t("expansionsEdit.hint")}</Text>
+          {expansionsError && <Text style={[type.caption, { color: colors.danger }]}>{t("expansionsEdit.saveError")}</Text>}
+        </View>
+      </Sheet>
       <Sheet visible={editingDuration} title={t("duration.editTitle")} onClose={() => setEditingDuration(false)} closeLabel={t("duration.cancel")}
         left={{ label: t("duration.cancel"), onPress: () => setEditingDuration(false) }} right={{ label: t("duration.save"), onPress: saveDuration, disabled: !canSave, bold: true }}>
         <View style={{ gap: space.md }}>

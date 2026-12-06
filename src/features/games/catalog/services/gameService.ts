@@ -289,6 +289,12 @@ const gameService = {
       }
     ),
 
+  /** Expansions that can be indicated in a match of this game: only compatible ones, already in MeepleBoard (EXP01). */
+  getMatchExpansions: async (baseGameId: string): Promise<GameSuggestion[]> => {
+    const res = await api.get(`/game/${baseGameId}/expansions`);
+    return Array.isArray(res.data) ? res.data : [];
+  },
+
   getExpansionsOfBase: async (
     baseGameId: string,
     config: AxiosRequestConfig = {}

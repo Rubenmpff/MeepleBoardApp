@@ -185,6 +185,11 @@ const matchService = {
    * Fechar o diário de uma partida manualmente (só o criador).
    */
   /** Corrects the duration of a match and how it was obtained; only its creator may do it. */
+  /** Corrects the expansions used (creator only); an empty list removes them. */
+  async updateExpansions(matchId: string, expansionIds: string[]): Promise<void> {
+    await api.patch(`/matches/${matchId}/expansions`, { expansionIds });
+  },
+
   async updateDuration(matchId: string, durationInMinutes: number | null, durationMethod: DurationMethod | null): Promise<void> {
     try {
       await api.patch(`/matches/${matchId}/duration`, { durationInMinutes, durationMethod });

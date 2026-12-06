@@ -3,11 +3,13 @@ export type ShareCardData = {
   gameName: string; matchDate: string; gameMode: 'SOLO' | 'COOPERATIVE' | 'COMPETITIVE' | null;
   outcome: CardOutcome; ownScore: number | null; durationInMinutes: number | null;
   durationMethod: 'Measured' | 'Estimated' | 'Unknown' | null; ordinal: number | null;
+  /** Names of the expansions used, in name order (absent from older APIs). */
+  expansions?: string[];
 };
-export type CardOptions = { result: boolean; score: boolean; date: boolean; duration: boolean; ordinal: boolean };
-export const DEFAULT_CARD_OPTIONS: CardOptions = { result: true, score: false, date: true, duration: true, ordinal: false };
+export type CardOptions = { result: boolean; score: boolean; date: boolean; duration: boolean; ordinal: boolean; expansions: boolean };
+export const DEFAULT_CARD_OPTIONS: CardOptions = { result: true, score: false, date: true, duration: true, ordinal: false, expansions: true };
 export const CARD_WIDTH = 432, CARD_HEIGHT = 768;
-export type CardDisplay = { title: string; result: string | null; score: string | null; date: string | null; duration: string | null; ordinal: string | null };
+export type CardDisplay = { title: string; expansions: string | null; result: string | null; score: string | null; date: string | null; duration: string | null; ordinal: string | null };
 export type PhotoCrop = { zoom: number; x: number; y: number };
 export type CardPhoto = { uri: string; width: number; height: number };
 export const INITIAL_CROP: PhotoCrop = { zoom: 1, x: 0, y: 0 };
@@ -20,6 +22,7 @@ export function cardDisplay(data: ShareCardData, options: CardOptions, t: (key: 
   const minutes = new Intl.NumberFormat(language).format(data.durationInMinutes ?? 0);
   return {
     title: data.gameName,
+    expansions: options.expansions && data.expansions?.length ? t('shareCard.withExpansions', { names: data.expansions.join(', ') }) : null,
     result: options.result ? t(`shareCard.results.${prefix}${outcome}`) : null,
     score: options.score && data.ownScore != null ? t('shareCard.points', { value: new Intl.NumberFormat(language).format(data.ownScore) }) : null,
     date: options.date ? new Intl.DateTimeFormat(language === 'pt' ? 'pt-PT' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(data.matchDate)) : null,

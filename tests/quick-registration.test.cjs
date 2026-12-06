@@ -140,3 +140,24 @@ test('the same key with other data: the saved match is offered instead of a seco
   await r.press('Abrir a partida guardada');
   assert.deepEqual(r.routes.at(-1), ['replace', { pathname: '/games/matches/[id]', params: { id: 'saved-1' } }]);
 });
+
+test('expansions: quick offers only yours of this game, keeps them into the full registration and sends their ids', async () => {
+  const r = await render({ 0: draft({ competitiveResult: 'Undefined' }) }, { states2: {} });
+  const chips = await renderNative('src/features/games/matches/components/ExpansionChips.tsx', 'default',
+    { options: [{ id: 'e2', name: 'Oceania' }, { id: 'e1', name: 'Europa', bggId: 1 }], selected: [], owned: e => e.id === 'e1', onChange: n => picked.push(n) });
+  const picked = [];
+  assert.ok(chips.html.indexOf('Europa') < chips.html.indexOf('Oceania'), 'yours first');
+  await chips.press('Europa'); assert.deepEqual(picked[0].map(e => e.id), ['e1']);
+  const rules = r.load('src/features/games/matches/utils/matchDraft.ts');
+  const d = draft({ competitiveResult: 'Undefined', expansions: [{ id: 'e1', name: 'Europa' }] });
+  assert.deepEqual(rules.quickForm(d).expansionIds, ['e1']);
+  expanded = [];
+  const q = await render({ 0: d });
+  await q.press('Pontos, duração e avaliação');
+  assert.deepEqual(expanded[0].expansions, [{ id: 'e1', name: 'Europa' }]);
+  const full = await renderNative(full_, 'default', { currentUser: me, initialDraft: { ...expanded[0], players: [{ id: 'me', username: 'Author', isWinner: false }, { id: 'f1', username: 'Carla', isWinner: false }] } },
+    { friends, states: { 2: 2, 10: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, 12: 7 } });
+  assert.match(full.html, /com Europa/);
+  await full.press('Guardar partida');
+  assert.deepEqual(full.calls.find(c => c[0] === 'submitMatch')[1].expansionIds, ['e1']);
+});

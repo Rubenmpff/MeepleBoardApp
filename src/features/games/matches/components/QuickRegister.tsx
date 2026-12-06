@@ -2,7 +2,8 @@
  * Quick registration (direction C, decision C5): game, who played and the result, then «Guardar». The rating is left
  * for later (pending ratings) and the duration «por indicar» (filled in on the match, no task in «Por fazer»).
  * «Pontos, duração e avaliação» continues in the full registration with everything already chosen.
- * Same draft, rules and request as the full registration (utils/matchDraft).
+ * Same draft, rules and request as the full registration (utils/matchDraft). Expansions: only the ones of this game you
+ * own, one tap each; the full registration offers all of them and keeps what was chosen here.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
@@ -31,6 +32,8 @@ import { DraftProblem, draftProblem, emptyDraft, MatchDraft, quickForm } from ".
 import GamePicker, { fromLibrary, PickedGame, resolvePicked } from "./GamePicker";
 import MatchDateFields from "./MatchDateFields";
 import PlayerTokens, { peoplePool, usePersonTints } from "./PlayerTokens";
+import ExpansionChips, { ExpansionOption, toExpansionOptions } from "./ExpansionChips";
+import gameService from "../../catalog/services/gameService";
 
 type Props = {
   sessionId?: string;
@@ -72,7 +75,7 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
     sharedVictoryAllowed: false, players: d.players.map(p => ({ ...p, isWinner: false })) });
   const chooseGame = (game: Game) => setDraft(d => {
     const best = getDefaultMode(game, null);
-    return withMode({ ...d, game }, sessionId && best === "solo" ? "multiplayer" : best);
+    return withMode({ ...d, game, expansions: d.game?.id === game.id ? d.expansions : [] }, sessionId && best === "solo" ? "multiplayer" : best);
   });
   useEffect(() => { if (initialGame && !draft.game) chooseGame(initialGame); }, [initialGame?.id]);
   const modes = draft.game ? getAvailableModes(draft.game, null) : null;
@@ -82,6 +85,18 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
   const owned = useMemo(() => (library ?? []).filter(e => e.status === GameLibraryStatus.Owned)
     .sort((a, b) => (b.lastPlayedAt ?? "").localeCompare(a.lastPlayedAt ?? "") || a.gameName.localeCompare(b.gameName))
     .slice(0, SHOWN_GAMES).map(fromLibrary), [library]);
+  // Your expansions of this game (only compatible ones are offered by the API).
+  const [yourExpansions, setYourExpansions] = useState<ExpansionOption[]>([]);
+  useEffect(() => {
+    let on = true;
+    setYourExpansions([]);
+    const id = draft.game?.id;
+    if (!id || draft.game?.isExpansion) return;
+    Promise.resolve().then(() => gameService.getMatchExpansions(id))
+      .then(list => { if (on) setYourExpansions(toExpansionOptions(list).filter(e => (library ?? []).some(l => l.status === GameLibraryStatus.Owned && (l.gameId === e.id || (!!e.bggId && l.bggId === e.bggId))))); })
+      .catch(() => { if (on) setYourExpansions([]); });
+    return () => { on = false; };
+  }, [draft.game?.id, library]);
   const strip = draft.game && !owned.some(g => g.id === draft.game!.id) ? [draft.game, ...owned] : owned;
   const confirmPick = async () => {
     if (!picked || resolving) return;
@@ -163,6 +178,8 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
         </ScrollView> : <Note>{t("quick.noGames")}</Note>}
         {draft.game && officialModes.length > 1 && <Segmented role="button" value={draft.mode} onChange={m => setDraft(d => withMode(d, m))}
           items={officialModes.map(m => ({ key: m, label: modeLabel(m) }))} />}
+        {yourExpansions.length > 0 && <ExpansionChips options={yourExpansions} selected={draft.expansions} owned={() => true}
+          onChange={expansions => setDraft(d => ({ ...d, expansions }))} />}
         {/* A mode outside the catalogue needs a justification: the full registration asks for it. */}
         {draft.game && <View style={styles.headRow}><Button size="sm" variant="plain" title={t("quick.otherMode")} iconEnd="chevron-right" onPress={() => onExpand(draft)} /></View>}
       </Section>
