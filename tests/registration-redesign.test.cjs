@@ -1,5 +1,5 @@
-// Approved registration redesign (16/10/2026): game search and choice, entry at Jogadores, result by mode,
-// clearing incompatible choices with «Desfazer», rating without dragging, required duration answer, review;
+// Approved registration redesign (16/10/2026), in three steps since 5.3: game search and choice, game, mode and players on
+// one page, result by mode, clearing incompatible choices with «Desfazer», rating without dragging, required duration answer;
 // game-page duration references, «Ver detalhes», the contribution preference and the duration correction.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -24,7 +24,7 @@ const estimate = (minutes, hours = '') => ({ hours, minutes, method: 'Estimated'
 
 test('game choice: the library as a grid, then library and catalogue in groups; owned games are not repeated', async () => {
   const grid = await renderNative(picker, 'default', { value: null, onPick() {} }, { library });
-  assert.match(grid.html, /Da tua biblioteca/); assert.match(grid.html, /Wingspan/); assert.match(grid.html, /JOGO BASE/); assert.match(grid.html, /EXPANSÃO/); assert.match(grid.html, /2019/);
+  assert.match(grid.html, /Da tua biblioteca/); assert.match(grid.html, /Wingspan/); assert.match(grid.html, />Jogo base</); assert.match(grid.html, />Expansão</); assert.match(grid.html, /2019/);
   assert.doesNotMatch(grid.html, /Wishlist game/, 'only games you own');
   const picks = [];
   const search = await renderNative(picker, 'default', { value: null, onPick: p => picks.push(p) }, { library, states: { 0: 'wing' }, suggestions: [{ bggId: 266192, name: 'Wingspan', yearPublished: 2019 }, asia] });
@@ -49,21 +49,18 @@ test('a catalogue game is chosen without owning it: «Escolhido» bar, resolved 
   assert.equal(owned.calls.some(c => c[0] === 'searchGame'), false); assert.equal(owned.updates.find(([i]) => i === 3)[1].id, 'wing');
   const summary = await renderNative(form, 'default', { currentUser: me }, { library, states: { 3: { id: 'asia', name: 'Wingspan Asia', yearPublished: 2022, minPlayers: 1, maxPlayers: 2 }, 4: false } });
   assert.match(summary.html, /Não está na tua biblioteca\. Podes registar a partida na mesma/);
-  assert.match(summary.html, /2022 · Jogo base · Competitivo/); assert.match(summary.html, /Mudar/);
+  assert.match(summary.html, /2022 · Jogo base/); assert.match(summary.html, /Quem jogou\?/); assert.match(summary.html, /Mudar/);
 });
 
-test('a game chosen beforehand with one catalogue mode and none of your expansions opens at Jogadores', async () => {
+test('a game chosen beforehand opens at Partida: game, mode, expansions and players on one page', async () => {
   const single = { id: 'g', name: 'Two only', minPlayers: 2, maxPlayers: 4 };
   const view = await renderNative(form, 'default', { currentUser: me, initialGame: single }, { library, states: { 37: [] }, captureEffects: true });
   for (const effect of view.effects) { try { effect(); } catch { /* effects needing services are not part of this check */ } }
-  assert.ok(view.updates.some(([i, v]) => i === 2 && v === 1), 'starts at Jogadores');
-  const several = await renderNative(form, 'default', { currentUser: me, initialGame: { id: 'w', name: 'Wingspan', minPlayers: 1, maxPlayers: 5 } }, { library, states: { 37: [] }, captureEffects: true });
-  for (const effect of several.effects) { try { effect(); } catch { } }
-  assert.equal(several.updates.some(([i, v]) => i === 2 && v === 1), false, 'solo and competitive: configuration first');
+  assert.equal(view.updates.some(([i]) => i === 2), false, 'no step to skip');
+  assert.match(view.html, /Two only/); assert.match(view.html, /Competitivo · indicado no catálogo/); assert.match(view.html, /Quem jogou\?/);
+  const several = await renderNative(form, 'default', { currentUser: me, initialGame: { id: 'w', name: 'Wingspan', minPlayers: 1, maxPlayers: 5 } }, { library, states: { 37: [] } });
   assert.match(several.html, /o catálogo indica mais de um/);
-  const withExpansion = await renderNative(form, 'default', { currentUser: me, initialGame: single }, { library, states: { 37: [{ bggId: 234277, name: 'Wingspan: European Expansion' }] }, captureEffects: true });
-  for (const effect of withExpansion.effects) { try { effect(); } catch { } }
-  assert.equal(withExpansion.updates.some(([i, v]) => i === 2 && v === 1), false, 'your expansions are asked first');
+  const withExpansion = await renderNative(form, 'default', { currentUser: me, initialGame: single }, { library, states: { 37: [{ bggId: 234277, name: 'Wingspan: European Expansion' }] } });
   assert.match(withExpansion.html, /Tens Wingspan: European Expansion\. Usaste-a\?/);
 });
 
@@ -76,31 +73,31 @@ test('changing mode clears the result choices at once with a notice; «Desfazer�
   assert.equal(notice.kind, 'mode'); assert.deepEqual(notice.snapshot.winners, ['me']);
   assert.deepEqual(view.updates.find(([i]) => i === 8)[1].map(p => p.isWinner), [false, false], 'winners cleared now, not kept hidden');
   assert.deepEqual(view.updates.find(([i]) => i === 6), [6, 'cooperative']);
-  const shown = await renderNative(form, 'default', { currentUser: me }, { states: { 2: 2, 3: game, 4: false, 6: 'cooperative', 8: players, 35: notice } });
+  const shown = await renderNative(form, 'default', { currentUser: me }, { states: { 2: 1, 3: game, 4: false, 6: 'cooperative', 8: players, 35: notice } });
   assert.match(shown.html, /Mudaste para Cooperativo/);
   await shown.press('Desfazer');
   assert.deepEqual(shown.updates.find(([i]) => i === 6), [6, 'multiplayer']); assert.deepEqual(shown.updates.find(([i]) => i === 8)[1].map(p => p.isWinner), [true, false]);
   assert.deepEqual(shown.updates.find(([i]) => i === 35), [35, null]);
-  const answer = await renderNative(form, 'default', { currentUser: me }, { states: { 2: 2, 3: game, 4: false, 8: winners } });
-  await answer.press('Empate no 1.º lugar. Dois ou mais partilham o 1.º; os restantes perdem');
+  const answer = await renderNative(form, 'default', { currentUser: me }, { states: { 2: 1, 3: game, 4: false, 8: winners } });
+  await answer.press('Empate no 1.º');
   assert.equal(answer.updates.find(([i]) => i === 35)[1].kind, 'result');
 });
 
 test('result by mode: solo «Ganhei / Perdi / Empate / Não definido», team result, one explanation', async () => {
-  const solo = await renderNative(form, 'default', { currentUser: me }, { states: { 2: 2, 3: { id: 's', name: 'Solo game' }, 4: false, 6: 'solo', 8: [players[0]] } });
+  const solo = await renderNative(form, 'default', { currentUser: me }, { states: { 2: 1, 3: { id: 's', name: 'Solo game' }, 4: false, 6: 'solo', 8: [players[0]] } });
   for (const label of ['Ganhei', 'Perdi', 'Empate', 'Não definido']) assert.ok(solo.controls.some(c => c.accessibilityLabel === label), label);
   assert.match(solo.html, /O teu resultado contra o jogo/);
-  const coop = await renderNative(form, 'default', { currentUser: me }, { states: { 2: 2, 3: { id: 'c', name: 'Coop' }, 4: false, 6: 'cooperative', 8: players } });
+  const coop = await renderNative(form, 'default', { currentUser: me }, { states: { 2: 1, 3: { id: 'c', name: 'Coop' }, 4: false, 6: 'cooperative', 8: players } });
   for (const label of ['Ganhámos', 'Perdemos']) assert.ok(coop.controls.some(c => c.accessibilityLabel === label), label);
-  const comp = await renderNative(form, 'default', { currentUser: me }, { states: { 2: 2, 3: { id: 'g', name: 'G' }, 4: false, 8: [{ ...players[0], isWinner: true }, { ...players[1], isWinner: true }] } });
-  assert.match(comp.html, /Vitória partilhada/); assert.ok(comp.controls.some(c => c.accessibilityLabel === undefined && c.accessibilityRole === 'checkbox'));
+  const comp = await renderNative(form, 'default', { currentUser: me }, { states: { 2: 1, 3: { id: 'g', name: 'G' }, 4: false, 8: [{ ...players[0], isWinner: true }, { ...players[1], isWinner: true }] } });
+  assert.match(comp.html, /Vitória partilhada/); assert.ok(comp.controls.some(c => c.accessibilityLabel === 'Confirmo que as regras permitem vitória partilhada' && c.accessibilityRole === 'checkbox'));
   assert.equal((comp.html.match(/não decidem quem ganha/g) || []).length, 1, 'the explanation appears once');
 });
 
 test('rating: «— / 10» until chosen, ±0,5, tap on the bar, adjustable with VoiceOver, zero is a value, «Limpar»', async () => {
   const changes = [];
   const empty = await renderNative(rating, 'default', { value: undefined, onChange: v => changes.push(v) });
-  assert.match(empty.html, /—/); assert.match(empty.html, /Ainda sem avaliação/); assert.match(empty.html, /OBRIGATÓRIA/);
+  assert.match(empty.html, /—/); assert.match(empty.html, /Ainda sem avaliação/); assert.match(empty.html, />Obrigatória</);
   await empty.press('Mais meio ponto'); assert.equal(changes.at(-1), 0.5);
   const bar = empty.controls.find(c => c.accessibilityRole === 'adjustable');
   bar.onLayout({ nativeEvent: { layout: { width: 200 } } });
@@ -135,22 +132,21 @@ test('duration field: never prefilled, estimate by default, «Medida» on reques
   assert.match(zero.html, /superior a zero/);
 });
 
-test('the rating step needs a duration answer; «Não sei» and estimates are saved as such', async () => {
+test('Detalhes needs a duration answer before saving; «Não sei» and estimates are saved as such', async () => {
   const base = { 3: { id: 'g', name: 'G' }, 4: false, 8: [{ ...players[0], isWinner: true }, players[1]], 12: 7 };
-  const missing = await renderNative(form, 'default', { currentUser: me }, { states: { ...base, 2: 3 } });
-  await missing.press('Rever partida');
-  assert.equal(missing.updates.some(([i]) => i === 2), false); assert.match(missing.calls.find(c => c[0] === 'alert')[2], /Indica a duração/);
-  const unusual = await renderNative(form, 'default', { currentUser: me }, { states: { ...base, 2: 3, 10: estimate('30', '9') } });
-  await unusual.press('Rever partida'); assert.equal(unusual.updates.some(([i]) => i === 2), false, 'unconfirmed unusual value');
-  const answered = await renderNative(form, 'default', { currentUser: me }, { states: { ...base, 2: 3, 10: unknown } });
-  await answered.press('Rever partida'); assert.deepEqual(answered.updates.find(([i]) => i === 2), [2, 4]);
-  const saveUnknown = await renderNative(form, 'default', { currentUser: me }, { states: { ...base, 2: 4, 10: unknown } });
-  assert.match(saveUnknown.html, /Duração.*Não sei/s);
+  const saved = r => r.calls.some(c => c[0] === 'submitMatch');
+  const missing = await renderNative(form, 'default', { currentUser: me }, { states: { ...base, 2: 2 } });
+  await missing.press('Guardar partida');
+  assert.equal(saved(missing), false); assert.match(missing.calls.find(c => c[0] === 'alert')[2], /Indica a duração/);
+  const unusual = await renderNative(form, 'default', { currentUser: me }, { states: { ...base, 2: 2, 10: estimate('30', '9') } });
+  await unusual.press('Guardar partida'); assert.equal(saved(unusual), false, 'unconfirmed unusual value');
+  const saveUnknown = await renderNative(form, 'default', { currentUser: me }, { states: { ...base, 2: 2, 10: unknown } });
+  assert.equal(saveUnknown.controls.find(c => c.accessibilityLabel === 'Não sei').accessibilityState.checked, true);
   await saveUnknown.press('Guardar partida');
   const p1 = saveUnknown.calls.find(c => c[0] === 'submitMatch')[1];
   assert.equal(p1.durationMethod, 'Unknown'); assert.equal(p1.durationInMinutes, undefined);
-  const saveEstimate = await renderNative(form, 'default', { currentUser: me }, { states: { ...base, 2: 4, 10: estimate('05', '1') } });
-  assert.match(saveEstimate.html, /1 h 05 min · estimativa/);
+  const saveEstimate = await renderNative(form, 'default', { currentUser: me }, { states: { ...base, 2: 2, 10: estimate('05', '1') } });
+  assert.equal(saveEstimate.inputs.find(p => p.accessibilityLabel === 'Horas da partida').value, '1');
   await saveEstimate.press('Guardar partida');
   const p2 = saveEstimate.calls.find(c => c[0] === 'submitMatch')[1];
   assert.equal(p2.durationMethod, 'Estimated'); assert.equal(p2.durationInMinutes, 65);

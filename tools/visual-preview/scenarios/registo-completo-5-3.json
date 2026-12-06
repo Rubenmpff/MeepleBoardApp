@@ -1,0 +1,630 @@
+{
+ "name": "registo-completo-5-3",
+ "screens": [
+  {
+   "id": "01-partida-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Anterior",
+     "wait": 900
+    }
+   ]
+  },
+  {
+   "id": "02-partida-fim-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Anterior",
+     "wait": 900
+    },
+    {
+     "scroll": "end"
+    }
+   ]
+  },
+  {
+   "id": "03-outro-modo-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Anterior",
+     "wait": 900
+    },
+    {
+     "click": "Outro modo (não oficial)",
+     "wait": 600
+    }
+   ]
+  },
+  {
+   "id": "04-mudar-jogo-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Anterior",
+     "wait": 900
+    },
+    {
+     "click": "Mudar de jogo",
+     "wait": 900
+    }
+   ]
+  },
+  {
+   "id": "05-resultado-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    }
+   ]
+  },
+  {
+   "id": "06-vitoria-partilhada-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Com pontuação",
+     "wait": 300
+    },
+    {
+     "type": [
+      "Pontuação de Teste-participante",
+      "64"
+     ]
+    },
+    {
+     "type": [
+      "Pontuação de Teste-autor",
+      "71"
+     ]
+    },
+    {
+     "click": "Marcar Teste-participante como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Confirmo que as regras permitem vitória partilhada",
+     "wait": 300
+    },
+    {
+     "scroll": "end"
+    }
+   ]
+  },
+  {
+   "id": "07-detalhes-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Com pontuação",
+     "wait": 300
+    },
+    {
+     "type": [
+      "Pontuação de Teste-participante",
+      "64"
+     ]
+    },
+    {
+     "type": [
+      "Pontuação de Teste-autor",
+      "71"
+     ]
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    }
+   ]
+  },
+  {
+   "id": "08-detalhes-meio-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Com pontuação",
+     "wait": 300
+    },
+    {
+     "type": [
+      "Pontuação de Teste-participante",
+      "64"
+     ]
+    },
+    {
+     "type": [
+      "Pontuação de Teste-autor",
+      "71"
+     ]
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "type": [
+      "Minutos da partida",
+      "50"
+     ]
+    },
+    {
+     "click": "Mais meio ponto",
+     "wait": 200
+    },
+    {
+     "scrollTo": "A tua avaliação",
+     "offset": 60
+    }
+   ]
+  },
+  {
+   "id": "09-avaliar-depois-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Com pontuação",
+     "wait": 300
+    },
+    {
+     "type": [
+      "Pontuação de Teste-participante",
+      "64"
+     ]
+    },
+    {
+     "type": [
+      "Pontuação de Teste-autor",
+      "71"
+     ]
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Avaliar depois",
+     "wait": 300
+    },
+    {
+     "click": "Detalhes opcionais",
+     "wait": 400
+    },
+    {
+     "scroll": "end"
+    }
+   ]
+  },
+  {
+   "id": "01-partida-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Anterior",
+     "wait": 900
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-partida-fim-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Anterior",
+     "wait": 900
+    },
+    {
+     "scroll": "end"
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-outro-modo-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Anterior",
+     "wait": 900
+    },
+    {
+     "click": "Outro modo (não oficial)",
+     "wait": 600
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "04-mudar-jogo-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Anterior",
+     "wait": 900
+    },
+    {
+     "click": "Mudar de jogo",
+     "wait": 900
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "05-resultado-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "06-vitoria-partilhada-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Com pontuação",
+     "wait": 300
+    },
+    {
+     "type": [
+      "Pontuação de Teste-participante",
+      "64"
+     ]
+    },
+    {
+     "type": [
+      "Pontuação de Teste-autor",
+      "71"
+     ]
+    },
+    {
+     "click": "Marcar Teste-participante como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Confirmo que as regras permitem vitória partilhada",
+     "wait": 300
+    },
+    {
+     "scroll": "end"
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "07-detalhes-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Com pontuação",
+     "wait": 300
+    },
+    {
+     "type": [
+      "Pontuação de Teste-participante",
+      "64"
+     ]
+    },
+    {
+     "type": [
+      "Pontuação de Teste-autor",
+      "71"
+     ]
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "08-detalhes-meio-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Com pontuação",
+     "wait": 300
+    },
+    {
+     "type": [
+      "Pontuação de Teste-participante",
+      "64"
+     ]
+    },
+    {
+     "type": [
+      "Pontuação de Teste-autor",
+      "71"
+     ]
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "type": [
+      "Minutos da partida",
+      "50"
+     ]
+    },
+    {
+     "click": "Mais meio ponto",
+     "wait": 200
+    },
+    {
+     "scrollTo": "A tua avaliação",
+     "offset": 60
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "09-avaliar-depois-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Pontos, duração e avaliação",
+     "wait": 1500
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Com pontuação",
+     "wait": 300
+    },
+    {
+     "type": [
+      "Pontuação de Teste-participante",
+      "64"
+     ]
+    },
+    {
+     "type": [
+      "Pontuação de Teste-autor",
+      "71"
+     ]
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Avaliar depois",
+     "wait": 300
+    },
+    {
+     "click": "Detalhes opcionais",
+     "wait": 400
+    },
+    {
+     "scroll": "end"
+    }
+   ],
+   "colorScheme": "dark"
+  }
+ ]
+}

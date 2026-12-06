@@ -89,7 +89,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | C01 | Convidar membros a partir do detalhe da campanha (o botão mostra «Em breve») | 6 |
 | DEV01 | Script para a primeira preparação do SQL de testes no Mac | 1 ou 2 |
 | QUAL01 | Testes que fixam estados por índice de `useState` (5.8) e ESLint (5.9) | 7 |
-| KIT05 | Migrar para o kit (4.3) o que ficou no registo: selos «JOGO BASE» e «OBRIGATÓRIA» (`GamePicker`, `RatingControl`, `DurationField`), diálogo de data/hora do iOS (`MatchDateFields`), chips de jogadores (`PlayerSelector`, `FriendSelector`), chip «Não sei» da duração, seletor de estado da biblioteca (`ManageLibraryEntryModal`) | 5 |
+| KIT05 | Feito a 2026-12-06 (5.3): selos com `Badge`, diálogo de data/hora do iOS em `Sheet`, «Não sei» e chips de amigos com `Chip`, estado da biblioteca com `Segmented`; `PlayerSelector` substituído por `PlayerTokens` (partilhado com o registo rápido) e removido. Falta confirmar no iPhone | 5 |
 | KIT06 | Migrar para o kit a janela «O que podemos jogar» (`WhatCanWePlayModal`) e os estilos antigos por área (`UI_STYLES`, `APP_THEME`, `COLORS`) ao rever cada ecrã | 6 |
 
 ## 4. Propostas e ideias por aprovar

@@ -5,14 +5,14 @@ const form = 'src/features/games/matches/components/RegisterMatchForm.tsx';
 const journal = 'src/features/games/journal/screens/MatchJournalScreen.tsx';
 const detail = 'src/features/games/matches/screens/MatchDetailScreen.tsx';
 const pending = 'src/features/games/matches/screens/PendingJournalScreen.tsx';
-const selector = 'src/features/users/components/PlayerSelector.tsx';
+const tokens = 'src/features/games/matches/components/PlayerTokens.tsx';
 const me = { id: 'me', userName: 'Test player' };
 const game = { id: 'game-id', name: 'Test-only game', minPlayers: 1, maxPlayers: 4 };
 const players = [{ id: 'me', username: 'Test player', score: '0', isWinner: true }, { id: 'other', username: 'Other player', score: '-17', isWinner: false }];
 const match = { id: 'match-id', gameId: game.id, gameName: game.name, matchDate: '2026-09-01', players: [{ userId: 'me', userName: me.userName, score: 0, isWinner: true }, { userId: 'other', userName: 'Other player' }], journalStatus: 'Open' };
 // Review is step 4; the duration (state 10) is answered with «Não sei» unless a test sets it.
 const unknownDuration = { hours: '', minutes: '', method: 'Unknown', confirmed: false };
-const formStates = { 2: 4, 3: game, 4: false, 8: players, 10: unknownDuration, 12: 7.5, 23: true };
+const formStates = { 2: 2, 3: game, 4: false, 8: players, 10: unknownDuration, 12: 7.5, 23: true };
 const submit = async (states = {}, props = {}, options = {}) => renderNative(form, 'default', { currentUser: me, ...props }, { states: { ...formStates, ...states }, ...options });
 
 test('registration preserves zero and negative scores, manual winner, expansion and optional details', async () => {
@@ -38,7 +38,7 @@ test('invalid or missing integer score prevents submission and returns to Result
     const view = await submit({ 8: [{ ...players[0], score }, players[1]] });
     await view.press('Guardar partida');
     assert.equal(view.calls.some(c => c[0] === 'submitMatch'), false);
-    assert.deepEqual(view.updates.find(([i]) => i === 2), [2, 2]);
+    assert.deepEqual(view.updates.find(([i]) => i === 2), [2, 1]);
   }
 });
 
@@ -54,7 +54,7 @@ test('solo and cooperative submissions retain existing winner rules', async () =
 
 test('inline session form retains session id and accepted participants', async () => {
   const session = { id: 'session-id', status: 'Active', players: [{ userId: 'me', userName: me.userName, status: 'Accepted' }] };
-  const view = await submit({ 0: session }, { sessionId: 'session-id', disableScroll: true });
+  const view = await submit({ 0: session }, { sessionId: 'session-id' });
   await view.press('Guardar partida');
   assert.equal(view.calls.find(c => c[0] === 'submitMatch')[1].sessionId, 'session-id');
 });
@@ -62,37 +62,30 @@ test('inline session form retains session id and accepted participants', async (
 test('step continuation retains game and player requirements', async () => {
   const initial = await renderNative(form, 'default', { currentUser: me });
   assert.equal(initial.controls.find(c => c.accessibilityLabel === 'Continuar').disabled, true);
+  const match = await submit({ 2: 0 });
+  await match.press('Continuar');
+  assert.deepEqual(match.updates.find(c => c[0] === 2), [2, 1]);
   const noPlayers = await submit({ 2: 1, 8: [] });
   assert.equal(noPlayers.controls.find(c => c.accessibilityLabel === 'Continuar').disabled, true);
-  const result = await submit({ 2: 2 });
+  const result = await submit({ 2: 1 });
   await result.press('Continuar');
-  assert.deepEqual(result.updates.find(c => c[0] === 2), [2, 3]);
-  const rated = await submit({ 2: 3 });
-  await rated.press('Rever partida');
-  assert.deepEqual(rated.updates.find(c => c[0] === 2), [2, 4]);
+  assert.deepEqual(result.updates.find(c => c[0] === 2), [2, 2]);
+  await result.press('Anterior');
+  assert.deepEqual(result.updates.filter(c => c[0] === 2).at(-1), [2, 0], 'going back keeps everything: only the step changes');
+  assert.deepEqual(result.updates.filter(c => c[0] !== 2 && c[0] !== 35 && c[0] !== 25 && c[0] !== 27), []);
 });
 
-test('player score editing retains raw zero and blank values and current-player lock', async () => {
-  const changes = [];
-  const view = await renderNative(selector, 'default', { users: [], players, currentUser: me, onChange: next => changes.push(next) });
-  const score = view.inputs.find(p => p.accessibilityLabel === 'Pontuação de Test player (opcional)');
-  score.onChangeText('0');
-  score.onChangeText('');
-  assert.equal(changes[0][0].score, '0');
-  assert.equal(changes[1][0].score, '');
-  assert.equal(view.controls.some(c => c.accessibilityLabel === 'Remover Test player'), false);
-  await view.press('Marcar Other player como vencedor');
-  assert.deepEqual(changes.at(-1).map(p => p.isWinner), [false, true]);
-});
-
-test('session player selection permits removal; suggestions exclude selected players', async () => {
-  const changes = [];
-  const view = await renderNative(selector, 'default', { users: [me, { id: 'new', userName: 'New player' }], players, currentUser: me, mode: 'session', onChange: next => changes.push(next) });
-  assert.equal(view.controls.some(c => c.accessibilityLabel === 'Adicionar Test player'), false);
-  await view.press('Adicionar New player');
-  assert.equal(changes.at(-1).at(-1).score, '');
-  await view.press('Remover Test player');
-  assert.equal(changes.at(-1).some(p => p.id === 'me'), false);
+test('who played: you are fixed, others toggle, the people beyond seven are in «Mais» and stay visible once chosen', async () => {
+  const pool = Array.from({ length: 9 }, (_, i) => ({ id: `p${i}`, name: `Person ${i}` }));
+  const toggled = [];
+  const view = await renderNative(tokens, 'default', { me, pool, players: [{ id: 'me' }, { id: 'p8' }], onToggle: p => toggled.push(p.id), tint: () => undefined });
+  assert.equal(view.controls.find(c => c.accessibilityLabel === 'Tu').disabled, true);
+  assert.match(view.html, /Person 6/); assert.doesNotMatch(view.html, /Person 7</); assert.match(view.html, /Person 8/, 'chosen in «Mais», so shown');
+  assert.match(view.html, /Mais \(2\)/);
+  await view.press('Person 1'); assert.deepEqual(toggled, ['p1']);
+  const rules = view.load('src/features/games/matches/components/PlayerTokens.tsx');
+  assert.deepEqual(rules.peoplePool([{ id: 'a', userName: 'Ana', sharedMatchesCount: 1 }, { id: 'b', userName: 'Bia', sharedMatchesCount: 5 }, { id: 'me', userName: 'Me' }], null, 'me').map(p => p.id), ['b', 'a']);
+  assert.deepEqual(rules.peoplePool([], [{ userId: 'me', userName: 'Me' }, { userId: 's', userName: 'Sam' }], 'me').map(p => p.id), ['s'], 'a session offers its accepted players');
 });
 
 test('match details display zero, omit absent scores and preserve game navigation', async () => {
@@ -200,8 +193,8 @@ test('new screen and selector strings are translated in English', async () => {
   assert.match(view.html, /Match diary/);
   assert.match(view.html, /Save/);
   assert.doesNotMatch(view.html, /Guardar|Adicionar|Notas|Fotografias/);
-  const selection = await renderNative(selector, 'default', { users: [], players: [], onChange() {} }, { language: 'en' });
-  assert.match(selection.html, /Add players/);
+  const selection = await renderNative(tokens, 'default', { me, pool: [], players: [], onToggle() {}, tint: () => undefined }, { language: 'en' });
+  assert.match(selection.html, /You/); assert.doesNotMatch(selection.html, /Tu<|amigos/);
 });
 
 

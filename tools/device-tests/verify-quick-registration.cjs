@@ -59,6 +59,17 @@ run({ label: 'quick-registration', people: [{ role: 'autor' }, { role: 'particip
   assert.deepEqual(f.winnerIds, [A.id]); assert.equal(f.players.find(p => p.userId === P.id).score, -3);
   pass('the draft continued in the full registration keeps the game, players and result and adds scores, duration and rating');
 
+  // 3b. Full registration (5.3) with «Avaliar depois», a shared victory, scores and «Não sei» for the duration.
+  const sharedDraft = draft({ sharedVictoryAllowed: true, players: [person(A, true), person(P, true), person(M)] });
+  assert.equal(draftProblem(sharedDraft), null);
+  const later = draftToForm(sharedDraft, { scoresEnabled: true, ratingDeferred: true, durationMethod: 'Unknown', notes: 'Registo completo',
+    players: [{ userId: A.id, score: 0, isWinner: true, outcome: 'Win' }, { userId: P.id, score: 0, isWinner: true, outcome: 'Win' }, { userId: M.id, score: -2, isWinner: false, outcome: 'Loss' }] });
+  const s = await detail((await call(A, 'POST', '/matches', mapMatchFormToRequest(later), 201)).id);
+  assert.equal(s.result, 'Win'); assert.deepEqual([...s.winnerIds].sort(), [A.id, P.id].sort()); assert.equal(s.winnerId, null);
+  assert.equal(s.ratingDeferred, true); assert.equal(s.personalRating, null); assert.equal(s.durationMethod, 'Unknown'); assert.equal(s.durationInMinutes, null);
+  assert.equal(s.players.find(p => p.userId === M.id).score, -2); assert.ok((await pending()).includes(s.id));
+  pass('full registration: shared victory (distinct from a draw), «Avaliar depois», «Não sei» and scores are stored as chosen');
+
   // 4. Later, on the match: the duration is filled in and the rating given once; nothing left in «Por fazer».
   await call(A, 'PATCH', `/matches/${c.id}/duration`, { durationInMinutes: 50, durationMethod: 'Estimated' }, 204);
   await call(A, 'PUT', `/campaigns/matches/${c.id}/journal`, { personalRating: 0 }, 200);

@@ -10,7 +10,7 @@ import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import debounce from "lodash.debounce";
 import GameCover from "@/src/ui/GameCover";
-import { Glyph, SearchField } from "@/src/ui/components";
+import { Badge, Glyph, SearchField } from "@/src/ui/components";
 import { colors, radius, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useUserLibrary } from "@/src/features/library/hooks/useUserLibrary";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
@@ -53,7 +53,7 @@ export default function GamePicker({ value, onPick }: Props) {
   const libraryHits = q ? owned.filter(o => norm(o.game.name).includes(q)) : owned;
   const catalog = q.length >= 3 ? suggestions.filter(s => !ownedBgg.has(s.bggId)).map(s => ({ key: `cat-${s.bggId ?? s.name}`, game: s, owned: false }) as PickedGame) : [];
   const picked = (p: PickedGame) => value?.key === p.key;
-  const tag = (g: Game) => <Text style={[styles.tag, !g.isExpansion && styles.tagBase]}>{t(g.isExpansion ? "picker.expansion" : "picker.baseGame").toUpperCase()}</Text>;
+  const tag = (g: Game) => <Badge label={t(g.isExpansion ? "picker.expansion" : "picker.baseGame")} tone={g.isExpansion ? "neutral" : "primary"} />;
   const label = (p: PickedGame) => [p.game.name, t(p.game.isExpansion ? "picker.expansion" : "picker.baseGame"), p.game.yearPublished, p.owned ? t("picker.owned") : null].filter(Boolean).join(", ");
 
   const row = (p: PickedGame, i: number) => <TouchableOpacity key={p.key} accessibilityRole="radio" accessibilityState={{ selected: picked(p) }} accessibilityLabel={label(p)}
@@ -107,12 +107,10 @@ const styles = themedStyles(() => ({
   coverPicked: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   coverCheck: { position: "absolute", top: 4, right: 4, backgroundColor: colors.card, borderRadius: 12 },
   meta: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 2 },
-  tag: { ...type.micro, fontSize: 10.5, fontWeight: "700", letterSpacing: 0.3, color: colors.muted, backgroundColor: colors.track, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: "hidden" },
-  tagBase: { backgroundColor: colors.primarySoft, color: colors.primary },
   owned: { flexDirection: "row", alignItems: "center", gap: 2 },
   group: { gap: space.sm },
   groupHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
-  card: { backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", borderWidth: 1, borderColor: colors.line, padding: 2 },
+  card: { marginHorizontal: -space.sm },
   row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 64, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.card, borderWidth: 1.5, borderColor: "transparent" },
   rowDivider: { borderTopColor: colors.hair, borderTopWidth: 1 },
   picked: { borderColor: colors.primary, backgroundColor: colors.primarySoft },

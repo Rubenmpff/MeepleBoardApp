@@ -13,8 +13,8 @@ import { Text } from "@/src/ui/Text";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import Sheet from "@/src/ui/Sheet";
 import GameCover from "@/src/ui/GameCover";
-import { Avatar, Button, Chip, List, Note, PersonToken, Row, SearchField, Section, Segmented } from "@/src/ui/components";
-import { colors, personTints, radius, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { Button, Chip, Note, PersonToken, Section, Segmented } from "@/src/ui/components";
+import { colors, radius, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import { useUserLibrary } from "@/src/features/library/hooks/useUserLibrary";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
@@ -30,6 +30,7 @@ import { initialSessionMatchDate } from "../utils/registrationDate";
 import { DraftProblem, draftProblem, emptyDraft, MatchDraft, quickForm } from "../utils/matchDraft";
 import GamePicker, { fromLibrary, PickedGame, resolvePicked } from "./GamePicker";
 import MatchDateFields from "./MatchDateFields";
+import PlayerTokens, { peoplePool, usePersonTints } from "./PlayerTokens";
 
 type Props = {
   sessionId?: string;
@@ -41,7 +42,7 @@ type Props = {
 };
 
 const MODES: UiMode[] = ["multiplayer", "cooperative", "solo"];
-const SHOWN_PEOPLE = 7, SHOWN_GAMES = 8;
+const SHOWN_GAMES = 8;
 const problemText: Record<DraftProblem, string> = { game: "validation.selectGame", twoPlayers: "form.twoPlayers", sessionNoSolo: "form.sessionNoSolo",
   selectWinner: "validation.selectWinner", twoDrawPlayers: "outcomes.twoDrawPlayers", sharedRequired: "result.sharedRequired", date: "form.dateInvalid" };
 
@@ -56,12 +57,11 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
   const me = currentUser;
   const [draft, setDraft] = useState<MatchDraft>(() => ({ ...emptyDraft(sessionId, null), players: me ? [{ id: me.id, username: me.userName, isWinner: false }] : [] }));
   const [session, setSession] = useState<GameSession | null>(null);
-  const [sheet, setSheet] = useState<"none" | "game" | "players">("none");
+  const [sheet, setSheet] = useState(false);
   const [picked, setPicked] = useState<PickedGame | null>(null);
   const [resolving, setResolving] = useState(false);
   const [problem, setProblem] = useState<DraftProblem | null>(null);
   const [datePicker, setDatePicker] = useState<"date" | "time" | null>(null);
-  const [friendQuery, setFriendQuery] = useState("");
   const submitting = useRef(false);
   const dirty = draft.players.length > 1 || (!!draft.game && draft.game.id !== initialGame?.id);
   const guard = useUnsavedChanges(dirty, loading, sessionId ? `/games/sessions/${sessionId}` : undefined);
@@ -86,7 +86,7 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
   const confirmPick = async () => {
     if (!picked || resolving) return;
     setResolving(true);
-    try { const game = await resolvePicked(picked, searchGame); if (game) { chooseGame(game); setSheet("none"); setPicked(null); } }
+    try { const game = await resolvePicked(picked, searchGame); if (game) { chooseGame(game); setSheet(false); setPicked(null); } }
     finally { setResolving(false); }
   };
 
@@ -105,17 +105,11 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
   }, [sessionId]);
 
   /* ── People ── */
-  const pool = useMemo(() => {
-    if (sessionId) return (session?.players ?? []).filter(sessionPlayerGuards.isAccepted).filter(p => p.userId !== me?.id)
-      .map(p => ({ id: p.userId, name: p.userName, uri: null as string | null | undefined }));
-    return [...(friends ?? [])].sort((a, b) => (b.sharedMatchesCount ?? 0) - (a.sharedMatchesCount ?? 0) || a.userName.localeCompare(b.userName))
-      .map(f => ({ id: f.id, name: f.userName, uri: f.profilePictureUrl }));
-  }, [sessionId, session, friends, me?.id]);
-  const tint = personTints([me?.id, ...pool.map(p => p.id)], me?.id);
-  const chosen = (id: string) => draft.players.some(p => p.id === id);
+  const pool = useMemo(() => peoplePool(friends, sessionId ? (session?.players ?? []).filter(sessionPlayerGuards.isAccepted) : null, me?.id),
+    [sessionId, session, friends, me?.id]);
+  const tint = usePersonTints(pool, me?.id);
   const togglePerson = (person: { id: string; name: string }) => setDraft(d => ({ ...d, sharedVictoryAllowed: false,
-    players: chosen(person.id) ? d.players.filter(p => p.id !== person.id) : [...d.players, { id: person.id, username: person.name, isWinner: false }] }));
-  const shown = [...pool.slice(0, SHOWN_PEOPLE), ...pool.slice(SHOWN_PEOPLE).filter(p => chosen(p.id))];
+    players: d.players.some(p => p.id === person.id) ? d.players.filter(p => p.id !== person.id) : [...d.players, { id: person.id, username: person.name, isWinner: false }] }));
   const solo = draft.mode === "solo";
   // Solo keeps the people chosen before, for a change of mind, but only you take part.
   const effective = (): MatchDraft => solo && me ? { ...draft, players: [{ id: me.id, username: me.userName, isWinner: false }] } : draft;
@@ -156,7 +150,7 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
       <Section title={t("quick.game")}>
         <View style={styles.headRow}>
           <Text style={[type.caption, styles.flex]}>{draft.game && modes ? (officialModes.length === 1 ? t("quick.modeCatalog", { mode: modeLabel(officialModes[0]) }) : "") : ""}</Text>
-          <Button size="sm" variant="plain" icon="magnify" title={t("quick.search")} onPress={() => setSheet("game")} />
+          <Button size="sm" variant="plain" icon="magnify" title={t("quick.search")} onPress={() => setSheet(true)} />
         </View>
         {strip.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
           {strip.map(game => {
@@ -170,16 +164,11 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
         {draft.game && officialModes.length > 1 && <Segmented role="button" value={draft.mode} onChange={m => setDraft(d => withMode(d, m))}
           items={officialModes.map(m => ({ key: m, label: modeLabel(m) }))} />}
         {/* A mode outside the catalogue needs a justification: the full registration asks for it. */}
-        {draft.game && <View style={styles.headRow}><Button size="sm" variant="plain" title={t("quick.otherMode")} iconEnd="chevron-right" onPress={() => onExpand(effective())} /></View>}
+        {draft.game && <View style={styles.headRow}><Button size="sm" variant="plain" title={t("quick.otherMode")} iconEnd="chevron-right" onPress={() => onExpand(draft)} /></View>}
       </Section>
 
       {draft.game && <Section title={t("quick.players")}>
-        {solo ? <Note>{t("quick.soloOnly")}</Note> : <View style={styles.tokens}>
-          {me && <PersonToken name={t("quick.you")} tint={tint(me.id)} selected disabled />}
-          {shown.map(p => <PersonToken key={p.id} name={p.name} uri={p.uri} tint={tint(p.id)} selected={chosen(p.id)} onPress={() => togglePerson(p)} />)}
-          {pool.length > SHOWN_PEOPLE && <Button size="sm" title={t("quick.morePlayers", { count: pool.length - SHOWN_PEOPLE })} onPress={() => setSheet("players")} />}
-          {pool.length === 0 && <Note>{t("quick.noFriends")}</Note>}
-        </View>}
+        {solo ? <Note>{t("quick.soloOnly")}</Note> : <PlayerTokens me={me} pool={pool} players={draft.players} onToggle={togglePerson} tint={tint} />}
       </Section>}
 
       {draft.game && <Section title={t(draft.mode === "multiplayer" ? "quick.whoWon" : "quick.howWent")}>
@@ -209,22 +198,13 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
     <View style={styles.footer}>
       {!!(problem || error) && <Text style={[type.caption, { color: colors.danger }]} accessibilityRole="alert">{problem ? t(problemText[problem]) : error}</Text>}
       <Button variant="primary" title={t("quick.save")} onPress={save} loading={loading} disabled={!draft.game} />
-      <Button variant="plain" title={t("quick.more")} iconEnd="chevron-right" onPress={() => onExpand(effective())} disabled={loading} />
+      <Button variant="plain" title={t("quick.more")} iconEnd="chevron-right" onPress={() => onExpand(draft)} disabled={loading} />
     </View>
 
-    <Sheet visible={sheet === "game"} title={t("quick.searchTitle")} onClose={() => setSheet("none")} closeLabel={t("navigation.back")} minHeight={520}
-      left={{ label: i18n.t("navigation:cancel"), onPress: () => setSheet("none") }}
+    <Sheet visible={sheet} title={t("quick.searchTitle")} onClose={() => setSheet(false)} closeLabel={t("navigation.back")} minHeight={520}
+      left={{ label: i18n.t("navigation:cancel"), onPress: () => setSheet(false) }}
       right={{ label: t("quick.choose"), bold: true, disabled: !picked || resolving, onPress: confirmPick }}>
       <GamePicker value={picked} onPick={setPicked} />
-    </Sheet>
-    <Sheet visible={sheet === "players"} title={t("quick.playersTitle")} onClose={() => setSheet("none")} closeLabel={t("navigation.back")} minHeight={520}
-      right={{ label: t("quick.choose"), bold: true, onPress: () => setSheet("none") }}>
-      <SearchField value={friendQuery} onChangeText={setFriendQuery} placeholder={t("quick.searchFriends")} />
-      <List>
-        {pool.filter(p => p.name.toLocaleLowerCase().includes(friendQuery.trim().toLocaleLowerCase())).map((p, i) =>
-          <Row key={p.id} first={i === 0} inset={68} lead={<Avatar name={p.name} uri={p.uri} tint={tint(p.id)} />} title={p.name}
-            end="check" selected={chosen(p.id)} onPress={() => togglePerson(p)} />)}
-      </List>
     </Sheet>
   </View>;
 }

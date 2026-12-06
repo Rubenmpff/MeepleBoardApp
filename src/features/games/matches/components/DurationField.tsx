@@ -3,11 +3,11 @@
  * default). An unusual value (below 5 min or above 6 h) asks for confirmation and is never changed.
  * Used by the registration (required answer) and by the duration correction of a recorded match.
  */
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
-import { Glyph, Segmented } from "@/src/ui/components";
-import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { Badge, Button, Card, Chip, Glyph, Segmented } from "@/src/ui/components";
+import { colors, radius, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { checkDuration, DurationDraft, emptyDuration } from "../utils/matchDuration";
 import { formatDuration } from "@/src/ui/format";
 
@@ -38,20 +38,17 @@ export default function DurationField({ value, onChange, showError = false, requ
     return { tone: "hint" as const, text: t("duration.hint") };
   })();
 
-  return <View style={styles.card}>
+  return <Card padded style={styles.card}>
     <View style={styles.head}>
-      <View style={styles.titleRow}><Text style={type.head}>{t("duration.title")}</Text>{required && <Text style={styles.tag}>{t("duration.required").toUpperCase()}</Text>}</View>
-      {(hasValue || unknown) && <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("duration.clearLabel")} onPress={() => onChange(emptyDuration)} style={styles.link}>
-        <Text style={styles.linkText}>{t("duration.clear")}</Text>
-      </TouchableOpacity>}
+      <View style={styles.titleRow}><Text style={type.head}>{t("duration.title")}</Text>{required && <Badge label={t("duration.required")} />}</View>
+      {(hasValue || unknown) && <Button size="sm" variant="plain" title={t("duration.clear")} accessibilityLabel={t("duration.clearLabel")} onPress={() => onChange(emptyDuration)} />}
     </View>
     <View style={styles.row}>
       {field("hours")}{field("minutes")}
-      <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: unknown }} accessibilityLabel={t("duration.unknown")}
-        onPress={() => onChange(unknown ? emptyDuration : { ...emptyDuration, method: "Unknown" })} style={[styles.chip, unknown && styles.chipOn]}>
-        {unknown && <Glyph name="check" size={16} color={colors.primary} />}
-        <Text style={[type.body, strong, unknown && { color: colors.primary }]}>{t("duration.unknown")}</Text>
-      </TouchableOpacity>
+      <View style={styles.unknown}>
+        <Chip label={t("duration.unknown")} selected={unknown} accessibilityRole="checkbox" accessibilityState={{ checked: unknown }}
+          onPress={() => onChange(unknown ? emptyDuration : { ...emptyDuration, method: "Unknown" })} />
+      </View>
     </View>
     {hasValue && !unknown && <Segmented role="button" items={[{ key: "Measured", label: t("duration.measured") }, { key: "Estimated", label: t("duration.estimated") }]}
       value={value.method === "Measured" ? "Measured" : value.method === "Estimated" ? "Estimated" : ("" as "Measured")} onChange={method => set({ method })} />}
@@ -59,29 +56,21 @@ export default function DurationField({ value, onChange, showError = false, requ
     <View style={styles.message} accessibilityLiveRegion="polite">
       {message.tone !== "hint" && <Glyph name="alert-circle-outline" size={16} color={message.tone === "error" ? colors.danger : colors.pendingText} />}
       <Text style={[type.caption, styles.flex, message.tone === "error" && { color: colors.danger }, message.tone === "confirm" && { color: colors.pendingText }]}>{message.text}</Text>
-      {message.tone === "confirm" && <TouchableOpacity accessibilityRole="button" onPress={() => set({ confirmed: true })} style={styles.link}>
-        <Text style={styles.linkText}>{t("duration.confirm")}</Text>
-      </TouchableOpacity>}
+      {message.tone === "confirm" && <Button size="sm" variant="plain" title={t("duration.confirm")} onPress={() => set({ confirmed: true })} />}
     </View>
-  </View>;
+  </Card>;
 }
 
 const styles = themedStyles(() => ({
-  card: { backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", borderWidth: 1, borderColor: colors.line, padding: space.lg, gap: space.md },
+  card: { gap: space.md },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
-  title: { flexShrink: 1 },
   titleRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.sm, flexShrink: 1 },
-  tag: { fontSize: 10.5, fontWeight: "700", letterSpacing: 0.3, color: colors.muted, backgroundColor: colors.track, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: "hidden" },
-  link: { minHeight: touch, minWidth: touch, justifyContent: "center", alignItems: "flex-end" },
-  linkText: { ...type.body, ...strong, color: colors.primary },
   row: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.sm },
   box: { flexDirection: "row", alignItems: "baseline", gap: 4 },
   input: { minWidth: 56, minHeight: touch + 2, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.background,
     paddingHorizontal: space.sm, fontSize: 20, fontWeight: "700", color: colors.text, textAlign: "center", fontVariant: ["tabular-nums"] },
   dim: { opacity: 0.45 },
-  chip: { marginLeft: "auto", minHeight: touch, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card,
-    flexDirection: "row", alignItems: "center", gap: 6 },
-  chipOn: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  unknown: { marginLeft: "auto" },
   message: { flexDirection: "row", alignItems: "center", gap: 6 },
   flex: { flex: 1 },
 }));

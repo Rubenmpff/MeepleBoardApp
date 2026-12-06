@@ -1,6 +1,6 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useState } from "react";
-import { Glyph, Button } from "@/src/ui/components";
+import { Glyph, Button, Chip } from "@/src/ui/components";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
@@ -33,10 +33,8 @@ export default function FriendSelector({ friends, loading, error, selectedIds, o
         placeholderTextColor={colors.textMuted} autoCorrect={false} returnKeyType="search" editable={!busy} />
       <Text accessibilityLiveRegion="polite" style={UI_STYLES.caption}>{t("sessions.selectedFriends", { count: selectedIds.length })}</Text>
       {!!selected.length && <View style={styles.summary}>{selected.map(friend => (
-        <TouchableOpacity key={friend.id} style={styles.chip} onPress={() => onChange(selectedIds.filter(id => id !== friend.id))} disabled={busy}
-          accessibilityRole="button" accessibilityLabel={t("sessions.removeSelected", { name: friend.userName })} accessibilityState={{ disabled: busy }}>
-          <Text style={styles.chipText}>{friend.userName}</Text><Glyph name="close" size={18} color={colors.primary} />
-        </TouchableOpacity>
+        <Chip key={friend.id} label={friend.userName} removable onPress={() => { if (!busy) onChange(selectedIds.filter(id => id !== friend.id)); }}
+          accessibilityLabel={t("sessions.removeSelected", { name: friend.userName })} accessibilityState={{ disabled: busy }} />
       ))}</View>}
       {loading ? <ActivityIndicator color={colors.primary} accessibilityLabel={t("sessions.loadingFriends")} /> : error ? (
         <><Text accessibilityRole="alert" style={styles.error}>{error}</Text><Button title={t("common:retry")} variant="secondary" onPress={onRetry} disabled={busy} /></>
@@ -61,8 +59,6 @@ export default function FriendSelector({ friends, loading, error, selectedIds, o
 }
 const styles = themedStyles(() => ({
   container: { gap: 12 }, summary: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { minHeight: 44, maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: 16, backgroundColor: colors.primarySoft },
-  chipText: { ...UI_STYLES.body, color: colors.primary, flexShrink: 1 },
   row: { ...UI_STYLES.card, minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
   rowSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft }, name: { flex: 1, minWidth: 0 },
   avatar: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.librarySoft, alignItems: "center", justifyContent: "center" },

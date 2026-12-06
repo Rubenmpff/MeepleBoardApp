@@ -107,14 +107,3 @@ test('Register separates previous step from cancelling and preserves zero while 
   assert.equal(ui.calls.some(call => call[0] === 'submitMatch'), false);
 });
 
-test('Cancelling inline registration clears only its draft after confirmation', async () => {
-  const ui = await renderNative('src/features/games/matches/components/RegisterMatchForm.tsx', 'default', { currentUser: { id: 'me' }, disableScroll: true, sessionId: 'session-id' }, {
-    states: { 0: { id: 'session-id', status: 'Active', players: [{ userId: 'me', status: 'Accepted' }] }, 3: { id: 'game', name: 'Fixture' }, 4: false },
-  });
-  await ui.press('Cancelar');
-  assert.equal(ui.updates.some(update => update[0] === 3), false);
-  ui.calls.find(call => call[0] === 'alert')[3][1].onPress();
-  assert.deepEqual(ui.updates.find(update => update[0] === 3), [3, null]);
-  assert.equal(ui.routes.length, 0);
-  assert.equal(ui.calls.some(call => call[0] === 'submitMatch'), false);
-});

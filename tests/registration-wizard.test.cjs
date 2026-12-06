@@ -7,21 +7,22 @@ const me = { id: 'me', userName: 'Author' };
 const game = { id: 'game', name: 'Fixture game', imageUrl: 'fixture://cover', minPlayers: 2, maxPlayers: 4 };
 const players = [{ id: 'me', username: 'Author', score: '-17', isWinner: true }, { id: 'peer', username: 'Peer', score: '0', isWinner: false }];
 const session = { id: 'session', name: 'Private context', status: 'Active', players: [{ userId: 'me', userName: 'Author', status: 'Accepted' }, { userId: 'peer', userName: 'Peer', status: 'Accepted' }, { userId: 'declined', userName: 'Declined', status: 'Declined' }, { userId: 'pending', userName: 'Pending', status: 'Pending' }] };
-// Steps: 0 Jogo, 1 Jogadores, 2 Resultado, 3 Avaliação e data, 4 Rever. State 10 is the duration answer; 36 opens «Quando».
+// Steps: 0 Partida (jogo, modo, jogadores), 1 Resultado, 2 Detalhes. State 10 is the duration answer; 26 opens the notes; 36 opens «Quando».
 const answered = { hours: '', minutes: '', method: 'Unknown', confirmed: false };
-const states = { 0: session, 2: 2, 3: game, 4: false, 8: players, 12: 7.5, 23: true, 24: new Date('2026-10-01T14:30:00Z') };
+const states = { 0: session, 2: 1, 3: game, 4: false, 8: players, 12: 7.5, 23: true, 24: new Date('2026-10-01T14:30:00Z') };
 const render = (overrides = {}, options = {}, props = {}) => renderNative(form, 'default', { currentUser: me, sessionId: session.id, ...props }, { ...options, states: { ...states, ...overrides } });
 
-test('five steps keep cover and mode accessible, and review lists names/zero/negatives with correction links', async () => {
-  const view = await render({ 2: 4, 9: 'Table', 10: { hours: '', minutes: '45', method: 'Estimated', confirmed: false }, 13: 'Private notes', 14: 'test', 15: ['fixture://photo'] });
-  assert.match(view.html, /Passo 5 de 5 · Rever/); assert.match(view.html, /45 min · estimativa/);
-  assert.match(view.html, /Fixture game/); assert.match(view.html, /Author.*-17/); assert.match(view.html, /Peer.*0/);
-  assert.equal(view.images[0].resizeMode, 'contain');
-  for (const [label, step] of [['Corrigir Jogo', 0], ['Corrigir Jogadores', 1], ['Corrigir Resultado', 2], ['Corrigir Avaliação', 3]]) {
+test('three steps keep cover and mode accessible; Detalhes shows what was chosen with correction links', async () => {
+  const start = await render({ 2: 0 });
+  assert.match(start.html, /Passo 1 de 3 · Partida/); assert.equal(start.images[0].resizeMode, 'contain');
+  const view = await render({ 2: 2, 9: 'Table', 10: { hours: '', minutes: '45', method: 'Estimated', confirmed: false }, 13: 'Private notes', 14: 'test', 15: ['fixture://photo'], 26: true });
+  assert.match(view.html, /Passo 3 de 3 · Detalhes/);
+  assert.match(view.html, /Fixture game · Competitivo · Tu, Peer/); assert.match(view.html, /Vencedor: Tu · Com pontuação/);
+  for (const [label, step] of [['Corrigir Jogo', 0], ['Corrigir Resultado', 1]]) {
     await view.press(label); assert.deepEqual(view.updates.filter(([i]) => i === 2).at(-1), [2, step]);
   }
-  assert.match(view.html, /Private notes/);
-  assert.equal(view.controls.some(c => c.accessibilityLabel === 'Adicionar fotografia'), false);
+  assert.equal(view.inputs.find(p => p.accessibilityLabel === 'Notas privadas').value, 'Private notes'); assert.match(view.html, /1\/5/);
+  assert.equal(view.inputs.find(p => p.accessibilityLabel === 'Minutos da partida').value, '45');
 });
 
 test('every active score is mandatory; blank, decimal, invalid and overflow never reach submit', async () => {
@@ -30,7 +31,7 @@ test('every active score is mandatory; blank, decimal, invalid and overflow neve
     await view.press('Continuar');
     assert.equal(view.updates.some(([i]) => i === 2), false);
     assert.deepEqual(view.updates.find(([i]) => i === 27), [27, true]);
-    const guarded = await render({ 2: 4, 10: answered, 8: [players[0], { ...players[1], score }] });
+    const guarded = await render({ 2: 2, 10: answered, 8: [players[0], { ...players[1], score }] });
     await guarded.press('Guardar partida'); assert.equal(guarded.calls.some(c => c[0] === 'submitMatch'), false);
   }
 });
@@ -39,7 +40,7 @@ test('no scores omits all values including invalid saved draft text; toggling pr
   const view = await render({ 23: false, 8: [players[0], { ...players[1], score: 'unfinished' }] });
   await view.press('Com pontuação'); assert.deepEqual(view.updates.find(([i]) => i === 23), [23, true]);
   assert.equal(view.updates.some(([i]) => i === 8), false);
-  const review = await render({ 2: 4, 10: answered, 23: false, 8: [players[0], { ...players[1], score: 'unfinished' }] });
+  const review = await render({ 2: 2, 10: answered, 23: false, 8: [players[0], { ...players[1], score: 'unfinished' }] });
   await review.press('Guardar partida');
   const payload = review.calls.find(c => c[0] === 'submitMatch')[1];
   assert.equal(payload.scoresEnabled, false); assert.ok(payload.players.every(p => p.score === undefined));
@@ -53,7 +54,7 @@ test('no scores omits all values including invalid saved draft text; toggling pr
 test('manual winner is required even with one competitive player and never follows higher score', async () => {
   const missing = await render({ 8: [{ ...players[0], isWinner: false }] });
   await missing.press('Continuar'); assert.equal(missing.updates.some(([i]) => i === 2), false);
-  const valid = await render({ 2: 4, 10: answered }); await valid.press('Guardar partida');
+  const valid = await render({ 2: 2, 10: answered }); await valid.press('Guardar partida');
   const payload = valid.calls.find(c => c[0] === 'submitMatch')[1];
   assert.equal(payload.winnerId, 'me'); assert.deepEqual(payload.players.map(p => p.score), [-17, 0]);
   assert.equal(payload.matchDate, '2026-10-01T14:30:00.000Z');
@@ -72,18 +73,17 @@ test('iPhone sign button edits negatives and pending minus without inventing zer
   }
 });
 
-test('session selection locks current actor and exposes only accepted participants in a single list', async () => {
-  const view = await render({ 2: 1, 8: [players[0]] });
-  assert.match(view.html, /a tua presença é obrigatória/);
-  assert.equal(view.controls.some(c => c.accessibilityLabel === 'Remover Author'), false);
-  assert.equal(view.controls.some(c => c.accessibilityLabel === 'Adicionar Peer'), true);
-  for (const name of ['Declined', 'Pending']) assert.equal(view.controls.some(c => c.accessibilityLabel === 'Adicionar ' + name), false);
+test('session selection locks current actor and exposes only accepted participants', async () => {
+  const view = await render({ 2: 0, 8: [players[0]] });
+  const you = view.controls.find(c => c.accessibilityLabel === 'Tu');
+  assert.equal(you.disabled, true, 'you take part and cannot be removed');
+  assert.equal(view.controls.some(c => c.accessibilityLabel === 'Peer'), true);
+  for (const name of ['Declined', 'Pending']) assert.equal(view.controls.some(c => c.accessibilityLabel === name), false);
   assert.equal(view.inputs.some(p => p.accessibilityLabel?.startsWith('Pontuação')), false);
-  assert.equal((view.html.match(/Author/g) || []).length, 1);
 });
 
-test('optional details and native date controls occur before review; invalid future date and duration block it', async () => {
-  const view = await render({ 2: 3, 25: 'date', 26: true, 36: true });
+test('date controls, duration and optional details sit in Detalhes; invalid future date and duration block saving', async () => {
+  const view = await render({ 2: 2, 25: 'date', 26: true, 36: true });
   assert.equal(view.datePickers.length, 1);
   view.datePickers[0].onChange({}, new Date('2026-10-02T14:30:00Z'));
   assert.equal(view.updates.some(([i]) => i === 24), false);
@@ -92,8 +92,8 @@ test('optional details and native date controls occur before review; invalid fut
   assert.deepEqual(view.updates.find(([i]) => i === 25), [25, null]);
   assert.equal(view.inputs.some(p => p.accessibilityLabel === 'Minutos da partida'), true, 'duration is outside the optional details');
   for (const values of [{ 24: new Date(Date.now() + 3600000), 10: answered }, { 10: { hours: '', minutes: '1.5', method: 'Estimated', confirmed: false } }, { 10: { hours: '', minutes: '-1', method: 'Estimated', confirmed: false } }, { 10: { hours: '', minutes: '0', method: 'Estimated', confirmed: false } }]) {
-    const invalid = await render({ 2: 3, ...values }); await invalid.press('Rever partida');
-    assert.equal(invalid.updates.some(([i]) => i === 2), false); assert.equal(invalid.calls.some(c => c[0] === 'alert'), true);
+    const invalid = await render({ 2: 2, ...values }); await invalid.press('Guardar partida');
+    assert.equal(invalid.calls.some(c => c[0] === 'submitMatch'), false); assert.equal(invalid.calls.some(c => c[0] === 'alert'), true);
   }
 });
 
@@ -119,6 +119,6 @@ test('quick saved confirmation protects the match and retries photos against its
 });
 
 test('cooperative preview never labels an unselected team result as a defeat', async () => {
-  const view = await render({ 2: 4, 6: 'cooperative', 8: players.map(p => ({ ...p, isWinner: false })) });
+  const view = await render({ 2: 2, 6: 'cooperative', 8: players.map(p => ({ ...p, isWinner: false })) });
   assert.match(view.html, /Não definido/); assert.doesNotMatch(view.html, /Perdemos|Derrota/);
 });

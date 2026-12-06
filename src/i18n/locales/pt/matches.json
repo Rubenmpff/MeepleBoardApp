@@ -6,7 +6,8 @@
     "details": "Detalhes",
     "result": "Resultado",
     "review": "Rever",
-    "ratingDate": "Avaliação e data"
+    "ratingDate": "Avaliação e data",
+    "match": "Partida"
   },
   "header": {
     "addMatch": "Adicionar partida",
@@ -80,7 +81,8 @@
     "useAnyway": "Usar mesmo assim",
     "competitive": "Competitivo",
     "inCatalog": "No catálogo",
-    "chooseMode": "Escolhe o modo desta partida: o catálogo indica mais de um."
+    "chooseMode": "Escolhe o modo desta partida: o catálogo indica mais de um.",
+    "other": "Outro modo (não oficial)"
   },
   "players": {
     "player": "Jogador",
@@ -105,7 +107,7 @@
     "notesPlaceholder": "Ex.: Última ronda incrível, a estratégia funcionou!",
     "tagsLabel": "Tags (separadas por vírgula)",
     "tagsPlaceholder": "Ex.: épico, reviravolta, difícil",
-    "optionalSubtitle": "Local, comentários, notas, etiquetas, fotografias"
+    "optionalSubtitle": "Comentários, notas, etiquetas, fotografias"
   },
   "summary": {
     "title": "Resumo da partida",
@@ -587,7 +589,9 @@
     "iWon": "Ganhei",
     "iLost": "Perdi",
     "teamNote": "Aplica-se a todos os jogadores; sem vencedor individual.",
-    "soloNote": "O teu resultado contra o jogo."
+    "soloNote": "O teu resultado contra o jogo.",
+    "winners": "Vencedor(es)",
+    "tapWinners": "Toca na coroa de quem venceu; mais de um é vitória partilhada."
   },
   "modeNotice": {
     "mode": "Mudaste para {{mode}}: as escolhas de resultado que deixaram de fazer sentido foram limpas.",
@@ -596,7 +600,7 @@
   },
   "rating": {
     "title": "A tua avaliação",
-    "required": "obrigatória",
+    "required": "Obrigatória",
     "clear": "Limpar",
     "clearLabel": "Limpar a avaliação",
     "notRated": "Ainda sem avaliação",
@@ -607,11 +611,13 @@
     "spoken": "{{value}} de 10",
     "hint": "Só a tua experiência; cada pessoa avalia a sua.",
     "error": "Escolhe a tua avaliação (0 a 10) para continuar.",
-    "closedOnSave": "Ao guardares a partida, esta fica a tua avaliação desta experiência, fechada. Podes ajustá-la até lá."
+    "closedOnSave": "Ao guardares a partida, esta fica a tua avaliação desta experiência, fechada. Podes ajustá-la até lá.",
+    "later": "Avaliar depois",
+    "laterHint": "Fica nas avaliações pendentes; avalias quando quiseres, uma vez."
   },
   "duration": {
     "title": "Duração da partida",
-    "required": "obrigatória",
+    "required": "Obrigatória",
     "clear": "Limpar",
     "clearLabel": "Limpar a duração",
     "h": "h",
@@ -649,7 +655,8 @@
     "today": "Hoje",
     "edit": "Alterar",
     "editLabel": "Alterar data e hora",
-    "done": "Concluir"
+    "done": "Concluir",
+    "whereTitle": "Quando e onde"
   },
   "review": {
     "title": "Confirma antes de guardar",

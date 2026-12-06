@@ -7,28 +7,32 @@ import { useState } from "react";
 import { Pressable, TouchableOpacity, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
-import { Glyph } from "@/src/ui/components";
+import { Badge, Button, Card, Chip, Glyph } from "@/src/ui/components";
 import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
-/** note: the closed-rating rule, shown above the hint (the registration and the diary word it differently). */
-type Props = { value?: number; onChange: (value: number | undefined) => void; showError?: boolean; note?: string };
+/**
+ * note: the closed-rating rule, shown above the hint (the registration and the diary word it differently).
+ * deferred/onDefer: «Avaliar depois» (registration only): no rating now; it waits in the pending ratings.
+ */
+type Props = { value?: number; onChange: (value: number | undefined) => void; showError?: boolean; note?: string; deferred?: boolean; onDefer?: (deferred: boolean) => void };
 
 const clamp = (v: number) => Math.min(10, Math.max(0, Math.round(v * 2) / 2));
 
-export default function RatingControl({ value, onChange, showError = false, note }: Props) {
+export default function RatingControl({ value, onChange, showError = false, note, deferred = false, onDefer }: Props) {
   useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const [width, setWidth] = useState(0);
   const format = (v: number) => new Intl.NumberFormat(i18n.language, { minimumFractionDigits: v % 1 ? 1 : 0, maximumFractionDigits: 1 }).format(v);
   const step = (delta: number) => onChange(clamp(value === undefined ? (delta > 0 ? 0.5 : 0) : value + delta));
   const pct = value === undefined ? 0 : value * 10;
-  return <View style={styles.card}>
-    <View style={styles.head}>
-      <View style={styles.titleRow}><Text style={type.head}>{t("rating.title")}</Text><Text style={styles.tag}>{t("rating.required").toUpperCase()}</Text></View>
-      {value !== undefined && <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("rating.clearLabel")} onPress={() => onChange(undefined)} style={styles.link}>
-        <Text style={styles.linkText}>{t("rating.clear")}</Text>
-      </TouchableOpacity>}
-    </View>
+  const head = <View style={styles.head}>
+    <View style={styles.titleRow}><Text style={type.head}>{t("rating.title")}</Text>{!deferred && <Badge label={t("rating.required")} />}</View>
+    {!deferred && value !== undefined && <Button size="sm" variant="plain" title={t("rating.clear")} accessibilityLabel={t("rating.clearLabel")} onPress={() => onChange(undefined)} />}
+  </View>;
+  const later = onDefer && <View style={styles.later}><Chip label={t("rating.later")} selected={deferred} accessibilityRole="checkbox" accessibilityState={{ checked: deferred }} onPress={() => onDefer(!deferred)} /></View>;
+  if (deferred) return <Card padded style={styles.card}>{head}{later}<Text style={type.caption}>{t("rating.laterHint")}</Text></Card>;
+  return <Card padded style={styles.card}>
+    {head}
     <View style={styles.big} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <Text style={[styles.value, value === undefined && styles.empty]}>{value === undefined ? "—" : format(value)}</Text>
       <Text style={styles.scale}> / 10</Text>
@@ -58,18 +62,16 @@ export default function RatingControl({ value, onChange, showError = false, note
     {showError && value === undefined
       ? <View style={styles.message} accessibilityLiveRegion="polite"><Glyph name="alert-circle-outline" size={16} color={colors.danger} /><Text style={[type.caption, { color: colors.danger, flex: 1 }]}>{t("rating.error")}</Text></View>
       : <Text style={type.caption}>{t("rating.hint")}</Text>}
-  </View>;
+    {later}
+  </Card>;
 }
 
 const KNOB = 26;
 const styles = themedStyles(() => ({
-  card: { backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", borderWidth: 1, borderColor: colors.line, padding: space.lg, gap: space.sm },
+  card: { gap: space.sm },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
-  title: { flexShrink: 1 },
   titleRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.sm, flexShrink: 1 },
-  tag: { fontSize: 10.5, fontWeight: "700", letterSpacing: 0.3, color: colors.muted, backgroundColor: colors.track, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: "hidden" },
-  link: { minHeight: touch, minWidth: touch, justifyContent: "center", alignItems: "flex-end" },
-  linkText: { ...type.body, ...strong, color: colors.primary },
+  later: { flexDirection: "row" },
   big: { flexDirection: "row", alignItems: "baseline", justifyContent: "center" },
   value: { fontSize: 40, lineHeight: 46, fontWeight: "800", color: colors.text, fontVariant: ["tabular-nums"] },
   empty: { color: colors.empty },

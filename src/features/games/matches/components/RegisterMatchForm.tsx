@@ -1,23 +1,26 @@
 /**
- * Register a match in five short steps: Jogo → Jogadores → Resultado → Avaliação e data → Rever.
- * - Jogo: library grid and a search over library and catalogue; any catalogue game can be chosen. Then a summary
- *   with «Mudar», the mode and the expansions used. A game chosen before opening with a single catalogue mode and
- *   none of your expansions to indicate opens directly at Jogadores.
- * - Changing mode or answer keeps what stays valid and clears, at that moment, the selections that no longer apply,
- *   with a notice and «Desfazer»; nothing incompatible stays hidden to be saved.
- * - Rating is required (0–10 in half points, zero ≠ not rated); duration needs an answer: a value (estimate by
- *   default) or «Não sei». Scores never decide the winner. Rules, calculations and permissions are unchanged.
+ * The full registration (direction C, «Partida completa»), in three steps: Partida → Resultado → Detalhes.
+ * - Partida: the game (library grid and a search over library and catalogue; any catalogue game can be chosen), its
+ *   mode (another mode is unofficial and needs a reason), the expansions used and who played (the same pieces as the
+ *   quick registration).
+ * - Resultado: the result chosen by mode, the crown (winner) or scale (tied) per player, and points when wanted.
+ *   Scores never decide the winner; more than one winner is a shared victory that must be confirmed.
+ * - Detalhes: what was chosen (tap to correct), when and where, the duration, the rating and the optional notes,
+ *   tags and photos; «Guardar partida».
+ * Changing mode or answer keeps what stays valid and clears, at that moment, what no longer applies, with «Desfazer».
+ * Going back never loses anything. Rating is required (0–10 in half points, zero ≠ not rated) unless «Avaliar depois»;
+ * duration needs an answer: a value (estimate by default) or «Não sei». Same draft and rules as the quick registration.
  */
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import DialogSurface from "@/src/ui/DialogSurface";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { View, TouchableOpacity, Alert, ActivityIndicator, Image, Platform, ScrollView, ScrollViewInstance, KeyboardAvoidingView, Keyboard } from "react-native";
-import { Text, TextInput } from "@/src/ui/Text";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import * as ImagePicker from "expo-image-picker";
 
-import { Glyph, Button, Badge } from "@/src/ui/components";
+import { Badge, Button, Chip, EmptyState, Field, Glyph, List, Note, Row, Section, Segmented } from "@/src/ui/components";
 import { colors, radius, space, strong, touch, type, themedStyles, media, useThemeScheme } from "@/src/ui/theme";
 import { useRegisterMatch } from "../hooks/useRegisterMatch";
 import matchService from "../services/matchService";
@@ -28,7 +31,6 @@ import { useUserLibrary } from "@/src/features/library/hooks/useUserLibrary";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
 import { toMatchPlayerDto } from "../../../users/utils/playerMappers";
 import { ExpansionSelector } from "../../catalog/components/ExpansionSelector";
-import PlayerSelector from "../../../users/components/PlayerSelector";
 import { Game } from "../../catalog/types/Game";
 import { useRouter } from "expo-router";
 import MatchSummary from "./MatchSummary";
@@ -36,6 +38,7 @@ import MatchResultFields from "./MatchResultFields";
 import ResultChoices from "./ResultChoices";
 import GamePicker, { PickedGame, resolvePicked } from "./GamePicker";
 import GameSummaryCard from "./GameSummaryCard";
+import PlayerTokens, { Person, peoplePool, usePersonTints } from "./PlayerTokens";
 import RatingControl from "./RatingControl";
 import DurationField from "./DurationField";
 import { hasCompleteScores } from "../utils/registrationScores";
@@ -49,7 +52,6 @@ import { PlayerState } from "../../../users/types/PlayerState";
 import { useFriends } from "../../../friends/hooks/useFriends";
 import { GameSession } from "../../sessions/types/GameSession";
 import { sessionPlayerGuards } from "../../sessions/types/GameSessionPlayer";
-import { User } from "../../../users/types/User";
 import {
   getAvailableModes, getDefaultMode,
   GameMode, AvailableModes, GameSuggestion,
@@ -58,7 +60,6 @@ import {
 type Props = {
   sessionId?: string;
   currentUser?: { id: string; userName: string };
-  disableScroll?: boolean;
   onRegistered?: () => void;
   /** Game chosen before opening the form (e.g. from a game page); the user can still change it. */
   initialGame?: Game | null;
@@ -66,25 +67,26 @@ type Props = {
   initialDraft?: MatchDraft;
 };
 
-type Step = 0 | 1 | 2 | 3 | 4;
+type Step = 0 | 1 | 2;
 /** The message for each rule broken (utils/matchDraft), as before. */
 const problemText = { game: "validation.selectGame", twoPlayers: "form.twoPlayers", sessionNoSolo: "form.sessionNoSolo", selectWinner: "validation.selectWinner",
   twoDrawPlayers: "outcomes.twoDrawPlayers", sharedRequired: "result.sharedRequired", date: "form.dateInvalid" } as const;
-const LAST: Step = 4;
-const MODES: GameMode[] = ["solo", "multiplayer", "cooperative"];
+const LAST: Step = 2;
+const MODES: GameMode[] = ["multiplayer", "cooperative", "solo"];
+const MAX_PHOTOS = 5;
 
 /** What a mode or answer change cleared, so «Desfazer» can put it back. */
 type Snapshot = { gameMode: GameMode; unofficialMode: GameMode | null; soloResult: SoloResult; teamResult: "win" | "loss" | "draw" | null;
   competitiveResult: "Win" | "Draw" | "Undefined"; sharedVictoryAllowed: boolean; winners: string[] };
 type Notice = { kind: "mode" | "result"; mode?: GameMode; snapshot: Snapshot } | null;
 
-export default function RegisterMatchForm({ sessionId, currentUser, disableScroll = false, onRegistered, initialGame, initialDraft }: Props) {
+export default function RegisterMatchForm({ sessionId, currentUser, onRegistered, initialGame, initialDraft }: Props) {
   useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const scrollRef = useRef<ScrollViewInstance>(null);
   const isSessionMatch = !!sessionId;
 
-  const steps = useMemo(() => [t("steps.game"), t("steps.players"), t("steps.result"), t("steps.ratingDate"), t("steps.review")], [t]);
+  const steps = useMemo(() => [t("steps.match"), t("steps.result"), t("steps.details")], [t]);
   const locale = i18n.resolvedLanguage === "pt" ? "pt-PT" : "en-GB";
   const getModeLabel = (mode: GameMode): string => t(mode === "solo" ? "modes.solo" : mode === "cooperative" ? "modes.cooperative" : "modes.competitive");
 
@@ -95,7 +97,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
 
   const [session, setSession] = useState<GameSession | null>(null);
   const [sessionLoading, setSessionLoading] = useState(false);
-  const [step, setStep] = useState<Step>(initialDraft ? 2 : 0);
+  const [step, setStep] = useState<Step>(initialDraft ? 1 : 0);
   useEffect(() => {
     Keyboard.dismiss();
     setDatePicker(null);
@@ -118,7 +120,6 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
   const [tags, setTags] = useState("");
   const [pendingPhotos, setPendingPhotos] = useState<string[]>([]);
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
-  const MAX_PHOTOS = 5;
   const router = useRouter();
   const [savedMatch, setSavedMatch] = useState<MatchDto | null>(null);
   const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
@@ -126,7 +127,6 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
   const submitting = useRef(false);
   const photoBusy = useRef(false);
   const durationTouched = !!(duration.hours || duration.minutes || duration.method);
-  const navigationGuard = useUnsavedChanges(!savedMatch && ((!!selectedGame && selectedGame.id !== initialGame?.id) || !!location || durationTouched || !!comments || personalRating !== undefined || !!notes || !!tags || pendingPhotos.length > 0), loading || uploadingPhotos, sessionId ? `/games/sessions/${sessionId}` : undefined);
 
   const [unofficialMode, setUnofficialMode] = useState<GameMode | null>(null);
   const [unofficialJustification, setUnofficialJustification] = useState("");
@@ -149,12 +149,14 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
   const [editingWhen, setEditingWhen] = useState(false);
   const [ownedExpansions, setOwnedExpansions] = useState<GameSuggestion[] | null>(null);
   const [showExpansions, setShowExpansions] = useState(false);
+  const [ratingDeferred, setRatingDeferred] = useState(false);
   const initializedSessionDate = useRef<string | null>(null);
   const matchDateEdited = useRef(!!initialDraft);
-  const autoStarted = useRef(false);
   const restoreWinners = useRef<string[] | null>(null);
   // A draft from the quick registration keeps its mode and result: the catalogue default is not applied over it.
   const keepDraftMode = useRef(!!initialDraft);
+  const navigationGuard = useUnsavedChanges(!savedMatch && ((!!selectedGame && selectedGame.id !== initialGame?.id) || !!location || durationTouched || !!comments
+    || personalRating !== undefined || ratingDeferred || !!notes || !!tags || pendingPhotos.length > 0), loading || uploadingPhotos, sessionId ? `/games/sessions/${sessionId}` : undefined);
 
   useEffect(() => {
     let mounted = true;
@@ -178,14 +180,15 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
   }, [sessionId]);
 
   const sessionIsActive = session?.status === "Active";
-  const acceptedUsersFromSession: User[] = useMemo(() => (session?.players ?? [])
-    .filter(sessionPlayerGuards.isAccepted).map((p) => ({ id: p.userId, userName: p.userName } as User)), [session]);
-  const availableUsers: User[] = useMemo(() => isSessionMatch ? acceptedUsersFromSession : friends ?? [], [isSessionMatch, acceptedUsersFromSession, friends]);
+  const acceptedSessionPlayers = useMemo(() => (session?.players ?? []).filter(sessionPlayerGuards.isAccepted), [session]);
   const currentUserForSelector = useMemo(() => {
     if (!currentUser?.id) return undefined;
     if (!isSessionMatch) return currentUser;
-    return acceptedUsersFromSession.some((u) => u.id === currentUser.id) ? currentUser : undefined;
-  }, [currentUser, isSessionMatch, acceptedUsersFromSession]);
+    return acceptedSessionPlayers.some(p => p.userId === currentUser.id) ? currentUser : undefined;
+  }, [currentUser, isSessionMatch, acceptedSessionPlayers]);
+  const pool = useMemo(() => peoplePool(friends, isSessionMatch ? acceptedSessionPlayers : null, currentUser?.id),
+    [friends, isSessionMatch, acceptedSessionPlayers, currentUser?.id]);
+  const tint = usePersonTints(pool, currentUser?.id);
 
   const ownedLibrary = useMemo(() => (library ?? []).filter(e => e.status === GameLibraryStatus.Owned), [library]);
   const ownedBggKey = ownedLibrary.map(e => e.bggId).sort().join(",");
@@ -211,7 +214,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
     setTeamResult(null);
   }, [selectedGame?.id, selectedExpansions]);
 
-  // Expansions of this game that you own: when there are some, the configuration asks about them first.
+  // Expansions of this game that you own: the expansions row asks about them.
   useEffect(() => {
     let on = true;
     setOwnedExpansions(null);
@@ -230,14 +233,10 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
   const { result, resultPlayerIds, outcomeFor } = draftResult(draft);
   const isUnofficial = unofficialMode === gameMode;
   const officialModes = MODES.filter(m => availableModes[m].available && !(isSessionMatch && m === "solo"));
+  const otherModes = MODES.filter(m => !availableModes[m].available && !(isSessionMatch && m === "solo"));
+  const modeItems = officialModes.includes(gameMode) ? officialModes : [...officialModes, gameMode];
 
-  // A game chosen before opening, with a single catalogue mode and none of your expansions to indicate: start at Jogadores.
-  useEffect(() => {
-    if (autoStarted.current || !initialGame || selectedGame?.id !== initialGame.id || editingGame || ownedExpansions === null || step !== 0) return;
-    autoStarted.current = true;
-    if (officialModes.length <= 1 && ownedExpansions.length === 0) setStep(1);
-  }, [initialGame?.id, selectedGame?.id, editingGame, ownedExpansions, step, officialModes.length]);
-
+  // Solo: only you take part; the people chosen before come back when you leave solo.
   useEffect(() => {
     if (isSolo && currentUser?.id) {
       setPlayerState(prev => {
@@ -252,6 +251,12 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
         score: p.id === currentUser?.id ? prev.find(player => player.id === p.id)?.score ?? p.score : p.score })));
     }
   }, [isSolo, currentUser?.id, currentUser?.userName]);
+  // You always take part (in a session, when you are one of its accepted players).
+  useEffect(() => {
+    const me = currentUserForSelector;
+    if (isSolo || !me || playerState.some(p => p.id === me.id)) return;
+    setPlayerState(prev => prev.some(p => p.id === me.id) ? prev : [{ id: me.id, username: me.userName, score: "", isWinner: false }, ...prev]);
+  }, [isSolo, currentUserForSelector?.id, playerState.length]);
   // A game chosen before opening (e.g. from a game page) arrives asynchronously.
   useEffect(() => {
     if (initialGame && !selectedGame) { setSelectedGame(initialGame); setEditingGame(false); }
@@ -290,17 +295,17 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
   const handleModePress = (mode: GameMode) => {
     if (isSessionMatch && mode === "solo") return;
     if (availableModes[mode].available) switchMode(mode, false);
-    else { setPendingUnofficialMode(mode); setUnofficialJustification(""); setShowUnofficialModal(true); }
   };
+  const openOtherMode = () => { setPendingUnofficialMode(otherModes.length === 1 ? otherModes[0] : null); setUnofficialJustification(""); setShowUnofficialModal(true); };
   const handleConfirmUnofficial = () => {
     if (!pendingUnofficialMode || (isSessionMatch && pendingUnofficialMode === "solo") || unofficialJustification.trim().length < 5) return;
     switchMode(pendingUnofficialMode, true);
     setShowUnofficialModal(false);
     setPendingUnofficialMode(null);
   };
-  const handleCancelUnofficial = () => { setShowUnofficialModal(false); setPendingUnofficialMode(null); setUnofficialJustification(""); };
+  const handleCancelUnofficial = () => { setShowUnofficialModal(false); setPendingUnofficialMode(null); if (!isUnofficial) setUnofficialJustification(""); };
 
-  /* ── Game choice ── */
+  /* ── Game and people ── */
   const chooseGame = (game: Game) => {
     if (game.id !== selectedGame?.id) { setSelectedGame(game); setSelectedExpansions([]); }
     setEditingGame(false); setPickError(false); setShowExpansions(false);
@@ -316,6 +321,8 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
     } finally { setResolvingGame(false); }
   };
   const changeGame = () => { setStep(0); setEditingGame(true); setPicked(null); };
+  const togglePerson = (person: Person) => setPlayerState(prev => prev.some(p => p.id === person.id)
+    ? prev.filter(p => p.id !== person.id) : [...prev, { id: person.id, username: person.name, score: "", isWinner: false }]);
 
   /* ── Validation by step ── */
   const participants = participantsProblem(draft);
@@ -334,7 +341,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
   };
   const validateRatingDate = (): boolean => {
     setShowRatingErrors(true);
-    if (personalRating === undefined || !Number.isFinite(personalRating) || personalRating < 0 || personalRating > 10 || !Number.isInteger(personalRating * 2)) {
+    if (!ratingDeferred && (personalRating === undefined || !Number.isFinite(personalRating) || personalRating < 0 || personalRating > 10 || !Number.isInteger(personalRating * 2))) {
       Alert.alert(t("validation.errorTitle"), t("rating.error")); return false;
     }
     if (!durationComplete(duration)) {
@@ -347,17 +354,12 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
     }
     return true;
   };
-  const canGoNext = (): boolean => {
-    if (step === 0) return editingGame ? !!picked && !resolvingGame : !!selectedGame;
-    if (step === 1 || step === 2) return playerState.length > 0;
-    return true;
-  };
+  const canGoNext = (): boolean => step === 0 ? (editingGame ? !!picked && !resolvingGame : !!selectedGame) : playerState.length > 0;
   const goNext = () => {
     if (step === 0 && editingGame) return confirmPick();
-    if (step === 1 && !validateParticipants()) return;
-    if (step === 2 && !validateResult()) return;
-    if (step === 3 && !validateRatingDate()) return;
-    if (step === 2) setNotice(null);
+    if (step === 0 && !validateParticipants()) return;
+    if (step === 1 && !validateResult()) return;
+    if (step === 1) setNotice(null);
     if (step < LAST && canGoNext()) setStep((s) => (s + 1) as Step);
   };
   const goPrev = () => { if (step > 0) setStep((s) => (s - 1) as Step); };
@@ -380,7 +382,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
     navigationGuard.markUnsaved();
     setSelectedGame(null); setSelectedExpansions([]); setPlayerState([]);
     setLocation(""); setDuration(emptyDuration); setComments("");
-    setPersonalRating(undefined); setNotes(""); setTags(""); setPendingPhotos([]);
+    setPersonalRating(undefined); setRatingDeferred(false); setNotes(""); setTags(""); setPendingPhotos([]);
     setUnofficialMode(null); setUnofficialJustification("");
     setSavedMatch(null); setFailedPhotos([]); setScoresEnabled(false);
     setMatchDate(isSessionMatch && session ? initialSessionMatchDate(session, new Date()) : new Date());
@@ -396,9 +398,9 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
     if (playerState.length === 0) return Alert.alert(t("validation.errorTitle"), t("validation.addPlayer"));
     if (currentUserForSelector && !playerState.some(p => p.id === currentUserForSelector.id))
       return Alert.alert(t("validation.errorTitle"), t("selector.participationRequired"));
-    if (!validateParticipants()) { setStep(1); return; }
-    if (!validateResult()) { setStep(2); return; }
-    if (!validateRatingDate()) { setStep(3); return; }
+    if (!validateParticipants()) { setStep(0); return; }
+    if (!validateResult()) { setStep(1); return; }
+    if (!validateRatingDate()) return;
 
     const winnerId = result === "Win" && !isCooperative ? isSolo ? currentUser?.id : resultPlayerIds.length === 1 ? resultPlayerIds[0] : undefined : undefined;
     let players: MatchFormData["players"];
@@ -416,7 +418,8 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
       players: players.map(p => ({ ...p, isWinner: outcomeFor(p.userId) === "Win", outcome: outcomeFor(p.userId) })),
       winnerId,
       expansions: selectedExpansions.map((e) => ({ bggId: e.bggId!, name: e.name })),
-      personalRating,
+      personalRating: ratingDeferred ? undefined : personalRating,
+      ratingDeferred: ratingDeferred || undefined,
       notes: notes.trim() || undefined,
       tags: tags.trim() || undefined,
       unofficialModeJustification: isUnofficial ? unofficialJustification : undefined,
@@ -462,14 +465,14 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
     else if (sessionId) router.dismissTo({ pathname: "/games/sessions/[id]", params: { id: sessionId } });
   };
 
-  if (savedMatch) return <View style={{ flex: 1, backgroundColor: colors.background }}>
+  if (savedMatch) return <View style={styles.screen}>
     <ScreenHeader title={t("success.savedTitle")} appearance="refresh" subtitle={session?.name}
       onLeftPress={isSessionMatch ? returnToSession : navigationGuard.cancel} />
     <ScrollView contentContainerStyle={styles.scrollContent}>
-      <View style={{ gap: 16 }}>
+      <View style={styles.stack}>
         <MatchSummary match={savedMatch} />
         {uploadingPhotos && <Text style={type.caption}>{t("photos.uploading")}</Text>}
-        {!uploadingPhotos && failedPhotos.length > 0 && <View style={{ gap: 8 }}>
+        {!uploadingPhotos && failedPhotos.length > 0 && <View style={{ gap: space.sm }}>
           <Text style={type.caption}>{t("success.photosFailed", { count: failedPhotos.length })}</Text>
           <Button title={t("success.retryPhotos")} variant="secondary" onPress={retryPhotos} />
         </View>}
@@ -484,33 +487,25 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
   if (isSessionMatch && sessionLoading)
     return <View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /></View>;
   if (isSessionMatch && !sessionLoading && !session)
-    return <View style={styles.noticeDanger}>
-      <Text style={styles.noticeTitle}>{t("session.notFoundTitle")}</Text>
-      <Text style={styles.noticeText}>{t("session.notFoundDescription")}</Text>
-    </View>;
+    return <View style={styles.screen}><EmptyState icon="alert-circle-outline" title={t("session.notFoundTitle")} message={t("session.notFoundDescription")} /></View>;
   if (isSessionMatch && session && !sessionIsActive) {
     // An ended session never becomes active again: say when it ended and where the match can still be recorded.
     const upcoming = session.status === "Upcoming";
     const when = upcoming
       ? session.scheduledStartDate && t("sessions.end.starts", { date: formatDateTime(session.scheduledStartDate, i18n.language) })
       : session.endDate && t(session.closedAutomatically ? "sessions.end.endedAuto" : "sessions.end.ended", { date: formatDateTime(session.endDate, i18n.language) });
-    return <View style={styles.noticeWarn}>
-      <Text style={styles.noticeTitle}>{upcoming ? t("session.upcomingTitle") : t("session.closedTitle")}</Text>
-      {!!when && <Text style={styles.noticeText}>{when}</Text>}
-      <Text style={styles.noticeText}>{upcoming ? t("session.inactiveDescription") : t("session.closedDescription")}</Text>
-    </View>;
+    return <View style={styles.screen}><EmptyState icon="calendar-outline" title={upcoming ? t("session.upcomingTitle") : t("session.closedTitle")}
+      message={[when, upcoming ? t("session.inactiveDescription") : t("session.closedDescription")].filter(Boolean).join("\n")} /></View>;
   }
-  if (isSessionMatch && session && (acceptedUsersFromSession.length === 0 || !currentUserForSelector))
-    return <View style={styles.noticeWarn}>
-      <Text style={styles.noticeTitle}>{t(currentUserForSelector ? "session.noAcceptedTitle" : "session.notEligibleTitle")}</Text>
-      <Text style={styles.noticeText}>{t(currentUserForSelector ? "session.noAcceptedDescription" : "session.notEligibleDescription")}</Text>
-    </View>;
+  if (isSessionMatch && session && (acceptedSessionPlayers.length === 0 || !currentUserForSelector))
+    return <View style={styles.screen}><EmptyState icon="account-outline" title={t(currentUserForSelector ? "session.noAcceptedTitle" : "session.notEligibleTitle")}
+      message={t(currentUserForSelector ? "session.noAcceptedDescription" : "session.notEligibleDescription")} /></View>;
 
-  const summary = selectedGame && <GameSummaryCard game={selectedGame} modeLabel={getModeLabel(gameMode) + (isUnofficial ? ` · ${t("header.unofficialBadge")}` : "")} onChange={changeGame} />;
+  const modeLabel = getModeLabel(gameMode) + (isUnofficial ? ` · ${t("header.unofficialBadge")}` : "");
   const noticeBar = notice && <View style={styles.notice} accessibilityLiveRegion="polite">
-    <Glyph name="information-outline" size={20} color={colors.friend} />
+    <Glyph name="information-outline" size={20} color={colors.info} />
     <Text style={[type.caption, styles.flex, { color: colors.text }]}>{notice.kind === "mode" ? t("modeNotice.mode", { mode: getModeLabel(notice.mode!) }) : t("modeNotice.result")}</Text>
-    <TouchableOpacity accessibilityRole="button" onPress={undo} style={styles.link}><Text style={styles.linkText}>{t("modeNotice.undo")}</Text></TouchableOpacity>
+    <Button size="sm" variant="plain" title={t("modeNotice.undo")} onPress={undo} />
   </View>;
   const sameDay = matchDate.toDateString() === new Date().toDateString();
   // «Hoje · qua., 15 out. 2026 · 21:30»: composed from parts so every engine shows the short month name.
@@ -518,233 +513,171 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
   const month = new Intl.DateTimeFormat(locale, { month: "short" }).format(matchDate);
   const whenText = [sameDay ? t("when.today") : null, `${weekday} ${matchDate.getDate()} ${month} ${matchDate.getFullYear()}`.replace(/^(\S+?),?\s/, "$1, "),
     matchDate.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })].filter(Boolean).join(" · ");
-  const durationCheck = checkDuration(duration);
-  const durationReview = durationCheck.state === "unknown" ? t("duration.reviewUnknown") : durationCheck.state === "value"
-    ? t("duration.review", { value: formatDuration(durationCheck.minutes, i18n.language), method: t(durationCheck.method === "Measured" ? "duration.reviewMeasured" : "duration.reviewEstimated") }) : "—";
+  const nameOf = (p: PlayerState) => p.id === currentUser?.id ? t("quick.you") : p.username || t("sessions.playerNameUnavailable");
+  const winnersText = playerState.filter(p => p.isWinner).map(nameOf).join(", ");
   const resultText = isSolo ? t(result === "Win" ? "result.iWon" : result === "Loss" ? "result.iLost" : result === "Draw" ? "result.draw" : "result.undefined")
     : isCooperative ? t(result === "Win" ? "result.weWon" : result === "Loss" ? "result.weLost" : result === "Draw" ? "result.draw" : "result.undefined")
-    : result === "Undefined" ? t("result.undefined") : result === "Draw" ? t("outcomes.tiedNamed", { name: playerState.filter(p => p.isWinner).map(p => p.username).join(", ") })
-    : resultPlayerIds.length > 1 ? t("outcomes.winnersNamed", { name: playerState.filter(p => p.isWinner).map(p => p.username).join(", ") })
-    : `${t("summary.winner")}: ${playerState.find(p => p.isWinner)?.username ?? "—"}`;
+    : result === "Undefined" ? t("result.undefined") : result === "Draw" ? t("outcomes.tiedNamed", { name: winnersText })
+    : resultPlayerIds.length > 1 ? t("outcomes.winnersNamed", { name: winnersText })
+    : `${t("summary.winner")}: ${winnersText || "—"}`;
+  const competitive = !isSolo && !isCooperative;
+  const resultKind = isSolo ? "solo" : isCooperative ? "cooperative" : "competitive";
 
-  const footer = <View style={disableScroll ? styles.footerInline : styles.footer}>
+  const footer = <View style={styles.footer}>
     {step === 0 && editingGame && picked && <View style={styles.pickbar} accessibilityLiveRegion="polite">
       <Glyph name="check-circle" size={20} color={colors.primary} />
       <Text style={[type.caption, styles.flex, { color: colors.text }]}><Text style={strong}>{t("picker.chosen")}:</Text> {picked.game.name}{picked.owned ? "" : <Text style={{ color: colors.muted }}>{` · ${t("picker.notOwned")}`}</Text>}</Text>
     </View>}
     {step === 0 && pickError && <Text style={[type.caption, { color: colors.danger }]}>{t("picker.notFound")}</Text>}
+    {step === LAST && !!error && <Text style={[type.caption, { color: colors.danger }]} accessibilityRole="alert">{error}</Text>}
     <View style={styles.navRow}>
-      {step > 0 && <View style={{ flex: 1, minWidth: 100 }}><Button title={t("navigation.back")} variant="secondary" onPress={goPrev} /></View>}
-      <View style={{ flex: 2, minWidth: 140 }}>
+      {step > 0 && <View style={styles.back}><Button title={t("navigation.back")} variant="secondary" onPress={goPrev} /></View>}
+      <View style={styles.next}>
         {step < LAST
-          ? <Button variant="primary" title={t(step === 3 ? "navigation.review" : "navigation.continue")} onPress={goNext} disabled={!canGoNext()} loading={resolvingGame} />
+          ? <Button variant="primary" title={t("navigation.continue")} onPress={goNext} disabled={!canGoNext()} loading={resolvingGame} />
           : <Button variant="primary" title={uploadingPhotos ? t("photos.uploading") : t("navigation.save")} onPress={handleSubmit} loading={loading || uploadingPhotos} />}
       </View>
     </View>
   </View>;
 
-  const content = <View style={styles.page}>
-    {!disableScroll && <ScreenHeader mode="cancel" title={t("header.registerMatch")} subtitle={session?.name} onLeftPress={navigationGuard.cancel} />}
-    {disableScroll && <View style={styles.inlineHeader}>
-      <Button title={i18n.t("navigation:cancel")} variant="secondary" onPress={() => navigationGuard.discard(clearAll)} />
-      <Text style={type.title}>{isSessionMatch ? t("header.addMatch") : t("header.registerMatch")}</Text>
-    </View>}
-    <ProgressBar current={step} labels={steps} />
+  const context = step > 0 && selectedGame && <Text style={type.caption} numberOfLines={2}>{`${selectedGame.name} · ${modeLabel}`}</Text>;
 
-    {/* ══ 1 · Jogo ══ */}
-    {step === 0 && (editingGame ? <GamePicker value={picked} onPick={p => { setPicked(p); setPickError(false); }} /> : selectedGame && <View style={styles.stack}>
-      {summary}
-      {!selectedOwned && <View style={styles.note}><Glyph name="information-outline" size={16} color={colors.friend} /><Text style={[type.caption, styles.flex]}>{t("picker.notOwnedNote")}</Text></View>}
-      <View style={styles.card}>
-        <Text style={styles.label}>{t("modes.sectionTitle")}</Text>
-        {isSessionMatch && <Text style={type.caption}>{t("form.sessionNoSolo")}</Text>}
-        <View style={styles.segment}>
-          {MODES.map(mode => {
-            const info = availableModes[mode];
-            const blocked = isSessionMatch && mode === "solo";
-            const on = gameMode === mode;
-            return <TouchableOpacity key={mode} disabled={blocked} onPress={() => handleModePress(mode)} accessibilityRole="radio"
-              accessibilityLabel={getModeLabel(mode) + (!info.available && !blocked ? `, ${t("modes.force")}` : "")} accessibilityState={{ selected: on, disabled: blocked }}
-              style={[styles.segmentItem, on && styles.segmentOn, (blocked || !info.available) && styles.segmentDim]}>
-              <Text style={[type.body, on && strong, (blocked || !info.available) && { color: colors.muted }]}>{getModeLabel(mode)}</Text>
-              {!blocked && !info.available && <Text style={type.micro}>{t("modes.force")}</Text>}
-            </TouchableOpacity>;
-          })}
-        </View>
-        {officialModes.length > 1 && !isUnofficial && <Text style={type.caption}>{t("modes.chooseMode")}</Text>}
-        {availableModes[gameMode].available && availableModes[gameMode].source && <View style={styles.inline}>
-          <Glyph name="check-circle" size={14} color={colors.primary} />
-          <Text style={type.caption}>{[availableModes[gameMode].source === "expansion" ? t("modes.expansionShort") : t("modes.inCatalog"),
-            selectedGame.minPlayers || selectedGame.maxPlayers ? t("modes.playersRange", { min: selectedGame.minPlayers ?? 1, max: selectedGame.maxPlayers ?? selectedGame.minPlayers }) : null].filter(Boolean).join(" · ")}</Text>
-        </View>}
-        {isUnofficial && <View style={styles.warning}><Glyph name="alert" size={14} color={colors.pendingIcon} /><Text style={[type.caption, styles.flex, { color: colors.pendingText }]}>{t("modes.unofficialWarning", { justification: unofficialJustification })}</Text></View>}
-      </View>
-      {noticeBar}
-      {!selectedGame.isExpansion && <View style={styles.card}>
-        <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: showExpansions }} onPress={() => setShowExpansions(v => !v)} style={styles.rowButton}>
-          <Glyph name="layers-outline" size={20} color={colors.friend} />
-          <View style={styles.flex}>
-            <Text style={[type.body, strong]}>{t("picker.expansionsUsed")}</Text>
-            <Text style={type.caption}>{selectedExpansions.length ? selectedExpansions.map(e => e.name).join(", ")
-              : ownedExpansions?.length ? t("picker.ownedExpansionsQuestion", { count: ownedExpansions.length, names: ownedExpansions.map(e => e.name).join(", ") }) : t("picker.noExpansions")}</Text>
-          </View>
-          <Glyph name={showExpansions ? "chevron-up" : "chevron-down"} size={22} color={colors.chevron} />
-        </TouchableOpacity>
-        {showExpansions && <ExpansionSelector appearance="refresh" baseGameId={selectedGame.id} selectedExpansions={selectedExpansions} onChange={setSelectedExpansions} />}
-      </View>}
-      <DialogSurface visible={showUnofficialModal}>
-        <Text style={styles.modalTitle}>{t("modes.modalTitle")}</Text>
-        <Text style={styles.modalDesc}>
-          {t("modes.modalBeforeMode")}
-          <Text style={{ fontWeight: "800" }}>{pendingUnofficialMode ? getModeLabel(pendingUnofficialMode) : ""}</Text>{t("modes.modalAfterMode")}
-          <Text style={{ fontWeight: "800", color: colors.danger }}>{t("modes.modalRankingWarning")}</Text>
-        </Text>
-        <Text style={styles.modalLabel}>{t("modes.reasonLabel")}</Text>
-        <TextInput style={styles.modalInput} value={unofficialJustification} onChangeText={setUnofficialJustification} accessibilityLabel={t("modes.reasonLabel")}
-          placeholder={t("modes.reasonPlaceholder")} placeholderTextColor={colors.placeholder} multiline numberOfLines={3} textAlignVertical="top" maxLength={200} />
-        <Text style={styles.modalHint}>{unofficialJustification.length}/200</Text>
-        <View style={styles.modalActions}>
-          <TouchableOpacity style={styles.modalCancelBtn} onPress={handleCancelUnofficial}><Text style={styles.modalCancelText}>{t("modes.cancel")}</Text></TouchableOpacity>
-          <TouchableOpacity style={[styles.modalConfirmBtn, unofficialJustification.trim().length < 5 && { opacity: 0.4 }]} onPress={handleConfirmUnofficial}
-            disabled={unofficialJustification.trim().length < 5}><Text style={styles.modalConfirmText}>{t("modes.useAnyway")}</Text></TouchableOpacity>
-        </View>
-      </DialogSurface>
-    </View>)}
-
-    {/* ══ 2 · Jogadores ══ */}
-    {step === 1 && <View style={styles.stack}>
-      {summary}
-      {!!participants && <View style={styles.note}>
-        <Glyph name="information-outline" size={16} color={colors.friend} />
-        <View style={styles.flex}>
-          <Text style={type.caption}>{t(isSessionMatch && isSolo ? "form.sessionNoSolo" : "form.twoPlayers")}</Text>
-          <Text style={type.caption}>{t(isSessionMatch ? "form.sessionPlayersHint" : "form.quickPlayersHint")}</Text>
-          {!isSessionMatch && <TouchableOpacity accessibilityRole="button" onPress={() => setStep(0)} style={styles.link}>
-            <Text style={styles.linkText}>{t("form.changeMode")}</Text>
-          </TouchableOpacity>}
-        </View>
-      </View>}
-      {isSolo ? <View style={styles.card}>
-        <Text style={[type.body, strong]}>{currentUser?.userName ?? t("players.you")}</Text>
-        <Text style={type.caption}>{t("selector.participationRequired")}</Text>
-      </View> : !isSessionMatch && friendsLoading ? <ActivityIndicator color={colors.primary} /> :
-        <PlayerSelector title={t("steps.players")} users={availableUsers} players={playerState} onChange={setPlayerState}
-          currentUser={currentUserForSelector} lockCurrentUser selectionOnly mode={isSessionMatch ? "session" : "quick"} maxResults={12} />}
-    </View>}
-
-    {/* ══ 3 · Resultado ══ */}
-    {step === 2 && <View style={styles.stack}>
-      {summary}
-      {noticeBar}
-      <ResultChoices kind={isSolo ? "solo" : isCooperative ? "cooperative" : "competitive"} value={result} onChange={value => {
-        if (isSolo) setSoloResult(value === "Win" ? "player_win" : value === "Loss" ? "game_win" : value === "Draw" ? "draw" : "none");
-        else if (isCooperative) setTeamResult(value === "Win" ? "win" : value === "Loss" ? "loss" : value === "Draw" ? "draw" : null);
-        else changeCompetitiveResult(value as "Win" | "Draw" | "Undefined");
-      }} />
-      <MatchResultFields players={playerState} onChange={setPlayerState} scoresEnabled={scoresEnabled} onScoresEnabled={setScoresEnabled}
-        selection={!isSolo && !isCooperative && result !== "Undefined" ? (result === "Draw" ? "tied" : "winner") : null} outcomeFor={outcomeFor} showErrors={showResultErrors} />
-      {!isSolo && !isCooperative && result !== "Undefined" && showResultErrors && resultPlayerIds.length < (result === "Draw" ? 2 : 1) &&
-        <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.danger }]}>{t(result === "Draw" ? "outcomes.twoDrawPlayers" : "validation.selectWinner")}</Text>}
-      {!isSolo && !isCooperative && result === "Win" && resultPlayerIds.length > 1 && <View style={styles.shared}>
-        <Text style={[type.caption, { color: colors.pendingText }]}>{t("result.shared")}</Text>
-        <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: sharedVictoryAllowed }} onPress={() => setSharedVictoryAllowed(v => !v)} style={styles.rowButton}>
-          <Glyph name={sharedVictoryAllowed ? "checkbox-marked" : "checkbox-blank-outline"} size={24} color={colors.primary} />
-          <Text style={[type.body, strong, styles.flex]}>{t("result.sharedConfirm")}</Text>
-        </TouchableOpacity>
-      </View>}
-      <View style={styles.note}><Glyph name="information-outline" size={16} color={colors.friend} /><Text style={[type.caption, styles.flex]}>{t("result.explain")}</Text></View>
-    </View>}
-
-    {/* ══ 4 · Avaliação e data ══ */}
-    {step === 3 && <View style={styles.stack}>
-      {summary}
-      <RatingControl value={personalRating} onChange={setPersonalRating} showError={showRatingErrors} note={t("rating.closedOnSave")} />
-      <DurationField value={duration} onChange={setDuration} showError={showRatingErrors} />
-      <View style={styles.card}>
-        <View style={styles.rowButton}>
-          <Glyph name="calendar-outline" size={20} color={colors.primary} />
-          <View style={styles.flex}><Text style={type.caption}>{t("when.title")}</Text><Text style={[type.body, strong]}>{whenText}</Text></View>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("when.editLabel")} accessibilityState={{ expanded: editingWhen }} onPress={() => setEditingWhen(v => !v)} style={styles.link}>
-            <Text style={styles.linkText}>{editingWhen ? t("when.done") : t("when.edit")}</Text>
-          </TouchableOpacity>
-        </View>
-        {editingWhen && <MatchDateFields value={matchDate} locale={locale} picker={datePicker} onPickerChange={setDatePicker}
-          onChange={date => { matchDateEdited.current = true; setMatchDate(date); }} />}
-      </View>
-      <View style={styles.card}>
-        <TouchableOpacity style={styles.rowButton} accessibilityRole="button" accessibilityState={{ expanded: showDetails }} onPress={() => setShowDetails(v => !v)}>
-          <Glyph name="text-box-outline" size={20} color={colors.primary} />
-          <View style={styles.flex}><Text style={[type.body, strong]}>{t("details.optionalTitle")}</Text>{!showDetails && <Text style={type.caption}>{t("details.optionalSubtitle")}</Text>}</View>
-          <Glyph name={showDetails ? "chevron-up" : "chevron-down"} size={22} color={colors.chevron} />
-        </TouchableOpacity>
-        {showDetails && <View style={{ gap: space.md }}>
-          <DetailField label={t("details.locationLabel")} placeholder={t("details.locationPlaceholder")} value={location} onChangeText={setLocation} />
-          <DetailField label={t("details.commentsLabel")} placeholder={t("details.commentsPlaceholder")} value={comments} onChangeText={setComments} multiline numberOfLines={3} />
-          <DetailField label={t("details.notesLabel")} placeholder={t("details.notesPlaceholder")} value={notes} onChangeText={setNotes} multiline numberOfLines={4} />
-          <DetailField label={t("details.tagsLabel")} placeholder={t("details.tagsPlaceholder")} value={tags} onChangeText={setTags} />
-          {tags.trim() !== "" && <View style={styles.tags}>{tags.split(",").filter(tag => tag.trim()).map((tag, i) => <Badge key={i} label={`#${tag.trim()}`} tone="primary" />)}</View>}
-          <Text style={[type.caption, strong, { color: colors.text }]}>{t("photos.label")} {pendingPhotos.length > 0 ? `— ${pendingPhotos.length}/${MAX_PHOTOS}` : ""}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {pendingPhotos.map((uri, pi) => <View key={pi} style={styles.photoThumbWrap}>
-              <Image source={{ uri }} style={styles.photoThumb} />
-              <TouchableOpacity style={styles.photoRemoveBtn} accessibilityRole="button" accessibilityLabel={t("photos.remove")} onPress={() => handleRemovePendingPhoto(uri)}>
-                <Glyph name="close" size={14} color={media.on} />
-              </TouchableOpacity>
-            </View>)}
-            {pendingPhotos.length < MAX_PHOTOS && <TouchableOpacity style={styles.photoAddBtn} accessibilityRole="button" accessibilityLabel={t("photos.add")} onPress={handlePickPendingPhoto} activeOpacity={0.8}>
-              <Glyph name="camera-plus-outline" size={20} color={colors.primary} />
-              <Text style={styles.photoAddText}>{t("photos.add")}</Text>
-            </TouchableOpacity>}
-          </ScrollView>
-          <Text style={type.caption}>{t("photos.hint")}</Text>
-        </View>}
-      </View>
-    </View>}
-
-    {/* ══ 5 · Rever ══ */}
-    {step === 4 && selectedGame && <View style={styles.stack}>
-      <Text style={type.caption}>{t("review.title")}</Text>
-      <ReviewSection title={t("review.game")} onFix={() => setStep(0)}>
-        <GameSummaryCard game={selectedGame} modeLabel={getModeLabel(gameMode) + (isUnofficial ? ` · ${t("header.unofficialBadge")}` : "")} />
-        {selectedExpansions.length > 0 && <SummaryRow label={t("summary.expansions")} value={selectedExpansions.map(e => e.name).join(", ")} />}
-        {isUnofficial && <SummaryRow label={t("modes.reasonLabel")} value={unofficialJustification} />}
-      </ReviewSection>
-      <ReviewSection title={t("review.result")} onFix={() => setStep(2)}>
-        <View style={styles.card}>
-          <SummaryRow label={t("review.result")} value={resultText} />
-          <SummaryRow label={t("review.scores")} value={t(scoresEnabled ? "form.withScores" : "form.withoutScores")} />
-        </View>
-      </ReviewSection>
-      <ReviewSection title={t("steps.players")} onFix={() => setStep(1)}>
-        <View style={styles.card}>
-          {playerState.map(p => <SummaryRow key={p.id} label={p.username || t("sessions.playerNameUnavailable")}
-            value={[scoresEnabled ? p.score?.trim() : null, t(`result.${{ Win: "win", Loss: "loss", Draw: "draw", Undefined: "undefined" }[outcomeFor(p.id)]}`)].filter(Boolean).join(" · ")} />)}
-        </View>
-      </ReviewSection>
-      <ReviewSection title={t("review.rating")} onFix={() => setStep(3)}>
-        <View style={styles.card}>
-          <SummaryRow label={t("rating.title")} value={personalRating === undefined ? "—" : `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(personalRating)} / 10`} large />
-          <Text style={[type.micro, { textAlign: "right" }]}>{t("review.ratingClosed")}</Text>
-          <SummaryRow label={t("review.duration")} value={durationReview} />
-          <SummaryRow label={t("review.when")} value={whenText} />
-          {location.trim() !== "" && <SummaryRow label={t("summary.location")} value={location.trim()} />}
-          {!!comments.trim() && <SummaryRow label={t("details.commentsLabel")} value={comments.trim()} />}
-          {!!notes.trim() && <SummaryRow label={t("details.notesLabel")} value={notes.trim()} />}
-          {!!tags.trim() && <SummaryRow label={t("details.tagsLabel")} value={tags.trim()} />}
-          {pendingPhotos.length > 0 && <SummaryRow label={t("photos.label")} value={String(pendingPhotos.length)} />}
-        </View>
-      </ReviewSection>
-      {!!error && <Text style={styles.errorText}>{error}</Text>}
-    </View>}
-
-    {disableScroll && footer}
-  </View>;
-
-  if (disableScroll) return content;
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView ref={scrollRef} keyboardDismissMode="on-drag" contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
-        {content}
+        <View style={styles.page}>
+          <ScreenHeader mode="cancel" title={t("header.registerMatch")} subtitle={session?.name} onLeftPress={navigationGuard.cancel} />
+          <ProgressBar current={step} labels={steps} />
+          {context}
+
+          {/* ══ 1 · Partida: jogo, modo, expansões, quem jogou ══ */}
+          {step === 0 && (editingGame ? <GamePicker value={picked} onPick={p => { setPicked(p); setPickError(false); }} /> : selectedGame && <>
+            <Section title={t("quick.game")}>
+              <GameSummaryCard game={selectedGame} onChange={changeGame} />
+              {!selectedOwned && <Note>{t("picker.notOwnedNote")}</Note>}
+              {!selectedGame.isExpansion && <List>
+                <Row first title={t("picker.expansionsUsed")} end={showExpansions ? "collapse" : "expand"} onPress={() => setShowExpansions(v => !v)}
+                  subtitle={selectedExpansions.length ? selectedExpansions.map(e => e.name).join(", ")
+                    : ownedExpansions?.length ? t("picker.ownedExpansionsQuestion", { count: ownedExpansions.length, names: ownedExpansions.map(e => e.name).join(", ") }) : t("picker.noExpansions")} />
+              </List>}
+              {showExpansions && <ExpansionSelector appearance="refresh" baseGameId={selectedGame.id} selectedExpansions={selectedExpansions} onChange={setSelectedExpansions} />}
+            </Section>
+
+            <Section title={t("modes.sectionTitle")}>
+              {modeItems.length > 1
+                ? <Segmented role="button" value={gameMode} onChange={handleModePress} items={modeItems.map(m => ({ key: m, label: getModeLabel(m) }))} />
+                : <Note>{t("quick.modeCatalog", { mode: getModeLabel(gameMode) })}</Note>}
+              {isUnofficial ? <View style={styles.warning}>
+                <Badge label={t("header.unofficialBadge")} tone="pending" />
+                <Text style={[type.caption, { color: colors.pendingText }]}>{t("modes.unofficialWarning", { justification: unofficialJustification })}</Text>
+              </View> : <Note>{[officialModes.length > 1 ? t("modes.chooseMode") : null, isSessionMatch ? t("form.sessionNoSolo") : null,
+                selectedGame.minPlayers || selectedGame.maxPlayers ? t("modes.playersRange", { min: selectedGame.minPlayers ?? 1, max: selectedGame.maxPlayers ?? selectedGame.minPlayers }) : null].filter(Boolean).join(" · ")}</Note>}
+              {otherModes.length > 0 && <View style={styles.inline}><Button size="sm" variant="plain" title={t("modes.other")} iconEnd="chevron-right" onPress={openOtherMode} /></View>}
+              {noticeBar}
+            </Section>
+
+            <Section title={t("quick.players")}>
+              {isSolo ? <Note>{t("quick.soloOnly")}</Note> : !isSessionMatch && friendsLoading ? <ActivityIndicator color={colors.primary} />
+                : <PlayerTokens me={currentUserForSelector} pool={pool} players={playerState} onToggle={togglePerson} tint={tint} />}
+              {!isSolo && <Note>{t(isSessionMatch ? "form.sessionPlayersHint" : "form.quickPlayersHint")}</Note>}
+            </Section>
+
+            <DialogSurface visible={showUnofficialModal} onRequestClose={handleCancelUnofficial}>
+              <Text style={type.head} accessibilityRole="header">{t("modes.modalTitle")}</Text>
+              <View style={styles.chips}>
+                {otherModes.map(m => <Chip key={m} label={getModeLabel(m)} selected={pendingUnofficialMode === m} onPress={() => setPendingUnofficialMode(m)}
+                  accessibilityRole="radio" accessibilityState={{ selected: pendingUnofficialMode === m }} />)}
+              </View>
+              <Text style={type.caption}>
+                {t("modes.modalBeforeMode")}<Text style={[type.caption, strong]}>{pendingUnofficialMode ? getModeLabel(pendingUnofficialMode) : "…"}</Text>{t("modes.modalAfterMode")}
+                <Text style={[type.caption, strong, { color: colors.danger }]}>{t("modes.modalRankingWarning")}</Text>
+              </Text>
+              <Field label={t("modes.reasonLabel")} value={unofficialJustification} onChangeText={setUnofficialJustification} placeholder={t("modes.reasonPlaceholder")}
+                multiline maxLength={200} style={styles.multiline} textAlignVertical="top" help={`${unofficialJustification.length}/200`} />
+              <View style={styles.navRow}>
+                <View style={styles.back}><Button title={t("modes.cancel")} onPress={handleCancelUnofficial} /></View>
+                <View style={styles.back}><Button variant="primary" title={t("modes.useAnyway")} onPress={handleConfirmUnofficial}
+                  disabled={!pendingUnofficialMode || unofficialJustification.trim().length < 5} /></View>
+              </View>
+            </DialogSurface>
+          </>)}
+
+          {/* ══ 2 · Resultado ══ */}
+          {step === 1 && <>
+            {noticeBar}
+            <Section title={t(competitive ? "quick.whoWon" : "quick.howWent")}>
+              <ResultChoices kind={resultKind} value={result} onChange={value => {
+                if (isSolo) setSoloResult(value === "Win" ? "player_win" : value === "Loss" ? "game_win" : value === "Draw" ? "draw" : "none");
+                else if (isCooperative) setTeamResult(value === "Win" ? "win" : value === "Loss" ? "loss" : value === "Draw" ? "draw" : null);
+                else changeCompetitiveResult(value as "Win" | "Draw" | "Undefined");
+              }} />
+              {competitive && result !== "Undefined" && <Note>{t(result === "Draw" ? "quick.tapTied" : "result.tapWinners")}</Note>}
+            </Section>
+            <Section title={t("review.scores")}>
+              <MatchResultFields players={playerState} onChange={setPlayerState} scoresEnabled={scoresEnabled} onScoresEnabled={setScoresEnabled} tint={tint} nameOf={nameOf}
+                selection={competitive && result !== "Undefined" ? (result === "Draw" ? "tied" : "winner") : null} outcomeFor={outcomeFor} showErrors={showResultErrors} />
+              {competitive && result !== "Undefined" && showResultErrors && resultPlayerIds.length < (result === "Draw" ? 2 : 1) &&
+                <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.danger }]}>{t(result === "Draw" ? "outcomes.twoDrawPlayers" : "validation.selectWinner")}</Text>}
+              {competitive && result === "Win" && resultPlayerIds.length > 1 && <View style={styles.shared}>
+                <Text style={[type.caption, { color: colors.pendingText }]}>{t("result.shared")}</Text>
+                <TouchableOpacity accessibilityRole="checkbox" accessibilityLabel={t("result.sharedConfirm")} accessibilityState={{ checked: sharedVictoryAllowed }} onPress={() => setSharedVictoryAllowed(v => !v)} style={styles.rowButton}>
+                  <Glyph name={sharedVictoryAllowed ? "checkbox-marked" : "checkbox-blank-outline"} size={24} color={colors.primary} />
+                  <Text style={[type.body, strong, styles.flex]}>{t("result.sharedConfirm")}</Text>
+                </TouchableOpacity>
+              </View>}
+              <Note>{t("result.explain")}</Note>
+            </Section>
+          </>}
+
+          {/* ══ 3 · Detalhes: o que foi escolhido, quando e onde, duração, avaliação, notas ══ */}
+          {step === 2 && selectedGame && <>
+            <List>
+              <Row first title={t("review.game")} subtitle={[selectedGame.name, modeLabel, playerState.map(nameOf).join(", ")].join(" · ")} onPress={() => setStep(0)}
+                accessibilityLabel={t("review.fixLabel", { section: t("review.game") })} />
+              <Row title={t("review.result")} subtitle={[resultText, scoresEnabled ? t("form.withScores") : null].filter(Boolean).join(" · ")} onPress={() => setStep(1)}
+                accessibilityLabel={t("review.fixLabel", { section: t("review.result") })} />
+            </List>
+
+            <Section title={t("when.whereTitle")}>
+              <View style={styles.rowButton}>
+                <View style={styles.flex}><Text style={type.caption}>{t("when.title")}</Text><Text style={[type.body, strong]}>{whenText}</Text></View>
+                <Button size="sm" variant="plain" title={editingWhen ? t("when.done") : t("when.edit")} accessibilityLabel={t("when.editLabel")} onPress={() => setEditingWhen(v => !v)} />
+              </View>
+              {editingWhen && <MatchDateFields value={matchDate} locale={locale} picker={datePicker} onPickerChange={setDatePicker}
+                onChange={date => { matchDateEdited.current = true; setMatchDate(date); }} />}
+              <Field label={t("details.locationLabel")} placeholder={t("details.locationPlaceholder")} value={location} onChangeText={setLocation} />
+            </Section>
+
+            <DurationField value={duration} onChange={setDuration} showError={showRatingErrors} />
+            <RatingControl value={personalRating} onChange={setPersonalRating} showError={showRatingErrors} note={t("rating.closedOnSave")}
+              deferred={ratingDeferred} onDefer={setRatingDeferred} />
+
+            <List>
+              <Row first title={t("details.optionalTitle")} subtitle={showDetails ? undefined : t("details.optionalSubtitle")}
+                end={showDetails ? "collapse" : "expand"} onPress={() => setShowDetails(v => !v)} />
+            </List>
+            {showDetails && <View style={styles.stack}>
+              <Field label={t("details.commentsLabel")} placeholder={t("details.commentsPlaceholder")} value={comments} onChangeText={setComments} multiline style={styles.multiline} textAlignVertical="top" />
+              <Field label={t("details.notesLabel")} placeholder={t("details.notesPlaceholder")} value={notes} onChangeText={setNotes} multiline style={styles.multiline} textAlignVertical="top" />
+              <Field label={t("details.tagsLabel")} placeholder={t("details.tagsPlaceholder")} value={tags} onChangeText={setTags} />
+              {tags.trim() !== "" && <View style={styles.chips}>{tags.split(",").filter(tag => tag.trim()).map((tag, i) => <Badge key={i} label={`#${tag.trim()}`} tone="primary" />)}</View>}
+              <Text style={[type.body, strong]}>{t("photos.label")}{pendingPhotos.length > 0 ? ` · ${pendingPhotos.length}/${MAX_PHOTOS}` : ""}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                {pendingPhotos.map((uri, pi) => <View key={pi} style={styles.photoThumbWrap}>
+                  <Image source={{ uri }} style={styles.photoThumb} />
+                  <TouchableOpacity style={styles.photoRemoveBtn} accessibilityRole="button" accessibilityLabel={t("photos.remove")} onPress={() => handleRemovePendingPhoto(uri)}>
+                    <Glyph name="close" size={14} color={media.on} />
+                  </TouchableOpacity>
+                </View>)}
+                {pendingPhotos.length < MAX_PHOTOS && <TouchableOpacity style={styles.photoAddBtn} accessibilityRole="button" accessibilityLabel={t("photos.add")} onPress={handlePickPendingPhoto} activeOpacity={0.8}>
+                  <Glyph name="camera-plus-outline" size={22} color={colors.primary} />
+                  <Text style={[type.caption, strong, { color: colors.primary }]}>{t("photos.add")}</Text>
+                </TouchableOpacity>}
+              </ScrollView>
+              <Note>{t("photos.hint")}</Note>
+            </View>}
+          </>}
+        </View>
       </ScrollView>
       {footer}
     </KeyboardAvoidingView>
@@ -763,92 +696,31 @@ function ProgressBar({ current, labels }: { current: number; labels: readonly st
   </View>;
 }
 
-function ReviewSection({ title, onFix, children }: { title: string; onFix: () => void; children: React.ReactNode }) {
-  useThemeScheme();
-  const { t } = useTranslation("matches");
-  return <View style={{ gap: space.sm }}>
-    <View style={styles.reviewHead}>
-      <Text style={type.head}>{title}</Text>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("review.fixLabel", { section: title })} onPress={onFix} style={styles.link}>
-        <Text style={styles.linkText}>{t("review.fix")}</Text>
-      </TouchableOpacity>
-    </View>
-    {children}
-  </View>;
-}
-
-function DetailField({ label, placeholder, value, onChangeText, multiline, numberOfLines }: {
-  label: string; placeholder: string; value: string; onChangeText: (v: string) => void; multiline?: boolean; numberOfLines?: number;
-}) {
-  useThemeScheme();
-  return <View style={{ gap: 6 }}>
-    <Text style={[type.caption, strong]}>{label}</Text>
-    <TextInput style={[styles.input, multiline && { minHeight: Math.min(numberOfLines ?? 3, 3) * 22, paddingTop: 10 }]}
-      accessibilityLabel={label} placeholder={placeholder} placeholderTextColor={colors.placeholder} value={value} onChangeText={onChangeText}
-      multiline={multiline} numberOfLines={numberOfLines} textAlignVertical={multiline ? "top" : "center"} />
-  </View>;
-}
-
-function SummaryRow({ label, value, large }: { label: string; value: string; large?: boolean }) {
-  useThemeScheme();
-  return <View style={styles.summaryRow}>
-    <Text style={[type.caption, styles.flex]}>{label}</Text>
-    <Text style={[type.body, strong, styles.summaryValue, large && { fontSize: 18 }]}>{value}</Text>
-  </View>;
-}
-
 const styles = themedStyles(() => ({
+  screen: { flex: 1, backgroundColor: colors.background },
   scrollContent: { padding: space.lg, paddingBottom: space.xl, backgroundColor: colors.background },
-  page: { backgroundColor: colors.background, gap: space.md },
-  center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  inlineHeader: { gap: space.sm },
+  page: { backgroundColor: colors.background, gap: space.xl },
+  center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: colors.background },
   stack: { gap: space.md },
   flex: { flex: 1, minWidth: 0 },
-  card: { backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", borderWidth: 1, borderColor: colors.line, padding: space.md, gap: space.sm },
-  label: { ...type.micro, ...strong, letterSpacing: 0.3, textTransform: "uppercase" },
-  note: { flexDirection: "row", gap: space.sm, alignItems: "flex-start" },
-  inline: { flexDirection: "row", alignItems: "center", gap: 6 },
-  warning: { flexDirection: "row", alignItems: "flex-start", gap: 6, backgroundColor: colors.pendingSoft, borderRadius: radius.control, padding: space.sm, borderWidth: 1, borderColor: colors.pendingLine },
-  notice: { flexDirection: "row", alignItems: "center", gap: space.sm, padding: space.md, borderRadius: radius.hero, backgroundColor: colors.band, borderWidth: 1, borderColor: colors.line },
-  shared: { gap: space.xs, padding: space.md, borderRadius: radius.hero, backgroundColor: colors.pendingSoft, borderWidth: 1, borderColor: colors.pendingLine },
-  link: { minHeight: touch, minWidth: touch, justifyContent: "center", alignItems: "flex-end" },
-  linkText: { ...type.body, ...strong, color: colors.primary },
+  inline: { flexDirection: "row", marginTop: -space.xs },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  warning: { gap: space.xs, alignItems: "flex-start" },
+  notice: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingLeft: space.md, paddingVertical: space.xs, borderRadius: radius.control, backgroundColor: colors.infoSoft },
+  shared: { gap: space.xs, padding: space.md, borderRadius: radius.control, backgroundColor: colors.pendingSoft },
   rowButton: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: touch },
-  segment: { flexDirection: "row", backgroundColor: colors.track, borderRadius: radius.control, padding: 3, gap: 2 },
-  segmentItem: { flex: 1, minHeight: touch, borderRadius: radius.control - 3, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  segmentOn: { backgroundColor: colors.card, shadowColor: colors.shadow, shadowOpacity: 0.16, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } },
-  segmentDim: { opacity: 0.75 },
-  progress: { gap: 6 },
+  multiline: { minHeight: 88 },
+  progress: { gap: 6, marginTop: -space.md },
   progressTrack: { flexDirection: "row", gap: 4 },
   progressSegment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.field },
   progressDone: { backgroundColor: colors.primary },
-  pickbar: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingBottom: space.sm },
-  footer: { padding: space.lg, backgroundColor: colors.background, borderTopWidth: 1, borderTopColor: colors.line, gap: space.xs },
-  footerInline: { paddingTop: space.md, borderTopWidth: 1, borderTopColor: colors.line, gap: space.xs },
-  navRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 10 },
-  reviewHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  summaryRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: space.md, paddingVertical: 6 },
-  summaryValue: { flex: 1.5, textAlign: "right" },
-  input: { minHeight: touch + 2, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.background, paddingHorizontal: space.md, ...type.body },
-  tags: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  photoThumb: { width: 96, height: 96, borderRadius: 12, backgroundColor: colors.line },
-  photoThumbWrap: { position: "relative", marginRight: 12 },
+  pickbar: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  footer: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.lg, backgroundColor: colors.background, borderTopWidth: 1, borderTopColor: colors.line, gap: space.xs },
+  navRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.sm },
+  back: { flex: 1, minWidth: 110 },
+  next: { flex: 2, minWidth: 140 },
+  photoThumb: { width: 96, height: 96, borderRadius: radius.control, backgroundColor: colors.track },
+  photoThumbWrap: { position: "relative", marginRight: space.md },
   photoRemoveBtn: { position: "absolute", top: 0, right: 0, width: touch, height: touch, borderRadius: touch / 2, alignItems: "center", justifyContent: "center", backgroundColor: media.strong },
-  photoAddBtn: { width: 96, height: 96, borderRadius: 12, borderWidth: 1, borderColor: colors.primary, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
-  photoAddText: { ...type.caption, color: colors.primary, fontWeight: "700", marginTop: 4 },
-  errorText: { color: colors.danger, fontWeight: "700", textAlign: "center", marginTop: 10, fontSize: 14 },
-  noticeWarn: { backgroundColor: colors.pendingSoft, borderRadius: 14, padding: 16, margin: 16, borderWidth: 1, borderColor: colors.pendingLine, alignItems: "center" },
-  noticeDanger: { backgroundColor: colors.dangerSoft, borderRadius: 14, padding: 16, margin: 16, borderWidth: 1, borderColor: colors.dangerLine, alignItems: "center" },
-  noticeTitle: { fontWeight: "800", color: colors.text, fontSize: 16, marginBottom: 8, textAlign: "center" },
-  noticeText: { color: colors.muted, fontWeight: "600", textAlign: "center", marginTop: 4 },
-  modalTitle: { fontSize: 18, fontWeight: "800", color: colors.text, marginBottom: 10 },
-  modalDesc: { fontSize: 14, color: colors.muted, lineHeight: 20, marginBottom: 16 },
-  modalLabel: { fontSize: 13, fontWeight: "700", color: colors.text, marginBottom: 6 },
-  modalInput: { minHeight: 100, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, padding: space.md, textAlignVertical: "top", ...type.body },
-  modalHint: { fontSize: 11, color: colors.muted, textAlign: "right", marginTop: 4, marginBottom: 16 },
-  modalActions: { flexDirection: "row", gap: 10 },
-  modalCancelBtn: { flex: 1, minHeight: touch, borderRadius: radius.control, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
-  modalCancelText: { color: colors.muted, fontWeight: "600" },
-  modalConfirmBtn: { flex: 1, minHeight: touch, borderRadius: radius.control, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary },
-  modalConfirmText: { color: colors.onPrimary, fontWeight: "700" },
+  photoAddBtn: { width: 96, height: 96, borderRadius: radius.control, alignItems: "center", justifyContent: "center", gap: 4, backgroundColor: colors.primarySoft },
 }));

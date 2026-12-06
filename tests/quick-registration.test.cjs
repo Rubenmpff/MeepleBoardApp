@@ -95,7 +95,12 @@ test('«Pontos, duração e avaliação» and «Outro modo» continue in the ful
   await r.press('Pontos, duração e avaliação');
   await r.press('Outro modo');
   assert.equal(expanded.length, 2);
-  assert.equal(expanded[0].soloResult, 'draw'); assert.deepEqual(expanded[0].players.map(p => p.id), ['me']);
+  // The whole draft: the friends chosen before solo come back if the mode changes in the full registration.
+  assert.equal(expanded[0].soloResult, 'draw'); assert.deepEqual(expanded[0].players.map(p => p.id), ['me', 'f1']);
+  const full = await renderNative('src/features/games/matches/components/RegisterMatchForm.tsx', 'default', { currentUser: me, initialDraft: expanded[0] }, { friends, captureEffects: true });
+  for (const effect of full.effects) try { effect(); } catch { /* services not needed here */ }
+  const solo = full.updates.filter(u => u[0] === 8).map(u => typeof u[1] === 'function' ? u[1](expanded[0].players) : u[1]).at(-1);
+  assert.deepEqual(solo.map(p => p.id), ['me'], 'in solo only you take part; the others wait for a change of mode');
 });
 
 test('the full registration resumes the draft at Resultado, without reapplying the catalogue mode', async () => {

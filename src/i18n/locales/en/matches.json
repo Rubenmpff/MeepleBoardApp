@@ -6,7 +6,8 @@
     "details": "Details",
     "result": "Result",
     "review": "Review",
-    "ratingDate": "Rating and date"
+    "ratingDate": "Rating and date",
+    "match": "Match"
   },
   "header": {
     "addMatch": "Add match",
@@ -80,7 +81,8 @@
     "useAnyway": "Use anyway",
     "competitive": "Competitive",
     "inCatalog": "In catalogue",
-    "chooseMode": "Choose this match's mode: the catalogue lists more than one."
+    "chooseMode": "Choose this match's mode: the catalogue lists more than one.",
+    "other": "Another mode (unofficial)"
   },
   "players": {
     "player": "Player",
@@ -105,7 +107,7 @@
     "notesPlaceholder": "E.g. Incredible final round, the strategy worked!",
     "tagsLabel": "Tags (comma-separated)",
     "tagsPlaceholder": "E.g. epic, comeback, difficult",
-    "optionalSubtitle": "Place, comments, notes, tags, photos"
+    "optionalSubtitle": "Comments, notes, tags, photos"
   },
   "summary": {
     "title": "Match summary",
@@ -587,7 +589,9 @@
     "iWon": "I won",
     "iLost": "I lost",
     "teamNote": "Applies to every player; no individual winner.",
-    "soloNote": "Your result against the game."
+    "soloNote": "Your result against the game.",
+    "winners": "Winner(s)",
+    "tapWinners": "Tap the crown of whoever won; more than one is a shared victory."
   },
   "modeNotice": {
     "mode": "You switched to {{mode}}: result choices that no longer apply were cleared.",
@@ -596,7 +600,7 @@
   },
   "rating": {
     "title": "Your rating",
-    "required": "required",
+    "required": "Required",
     "clear": "Clear",
     "clearLabel": "Clear the rating",
     "notRated": "Not rated yet",
@@ -607,11 +611,13 @@
     "spoken": "{{value}} out of 10",
     "hint": "Only your experience; each person rates their own.",
     "error": "Choose your rating (0 to 10) to continue.",
-    "closedOnSave": "When you save the match, this becomes your rating of this experience, closed. You can adjust it until then."
+    "closedOnSave": "When you save the match, this becomes your rating of this experience, closed. You can adjust it until then.",
+    "later": "Rate later",
+    "laterHint": "It waits in your pending ratings; you rate it once, whenever you like."
   },
   "duration": {
     "title": "Match duration",
-    "required": "required",
+    "required": "Required",
     "clear": "Clear",
     "clearLabel": "Clear the duration",
     "h": "h",
@@ -649,7 +655,8 @@
     "today": "Today",
     "edit": "Change",
     "editLabel": "Change date and time",
-    "done": "Done"
+    "done": "Done",
+    "whereTitle": "When and where"
   },
   "review": {
     "title": "Check before saving",

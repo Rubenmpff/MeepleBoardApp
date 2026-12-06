@@ -6,6 +6,7 @@ import { Alert, Pressable, View, ActivityIndicator } from "react-native";
 import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Toast from "react-native-toast-message";
+import { Segmented } from "@/src/ui/components";
 
 import { useSelector } from "react-redux";
 import { RootState } from "@/src/store/store";
@@ -27,9 +28,9 @@ type Props = {
   entry?: UserGameLibrary;
 };
 
-const STATUS_OPTIONS: { value: GameLibraryStatus; label: string; icon: string }[] = [
-  { value: GameLibraryStatus.Owned, label: "ownedOption", icon: "📦" },
-  { value: GameLibraryStatus.Wishlist, label: "wishlistOption", icon: "❤️" },
+const STATUS_OPTIONS: { value: GameLibraryStatus; label: string }[] = [
+  { value: GameLibraryStatus.Owned, label: "ownedOption" },
+  { value: GameLibraryStatus.Wishlist, label: "wishlistOption" },
 ];
 
 export default function ManageLibraryEntryModal({ visible, onClose, game, entry: entryProp }: Props) {
@@ -132,22 +133,8 @@ export default function ManageLibraryEntryModal({ visible, onClose, game, entry:
           <Text style={styles.sectionLabel}>{t("ui.status")}
           </Text>
           <View style={styles.statusRow}>
-            {STATUS_OPTIONS.map((opt) => {
-              const active = status === opt.value;
-              return (
-                <Pressable
-                  disabled={saving}
-                  key={opt.value} accessibilityRole="radio" accessibilityState={{ checked: active }} accessibilityLabel={t(`ui.${opt.label}`)}
-                  style={[styles.statusPill, active && styles.statusPillActive]}
-                  onPress={() => setStatus(opt.value)}
-                >
-                  <Text style={styles.statusIcon}>{opt.icon}</Text>
-                  <Text style={[styles.statusText, active && styles.statusTextActive]}>
-                    {t(`ui.${opt.label}`)}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            <Segmented role="button" value={String(status)} onChange={value => { if (!saving) setStatus(Number(value) as GameLibraryStatus); }}
+              items={STATUS_OPTIONS.map(opt => ({ key: String(opt.value), label: t(`ui.${opt.label}`) }))} />
           </View>
 
           {status === GameLibraryStatus.Owned && (
@@ -204,21 +191,7 @@ const styles = themedStyles(() => ({
 
   sectionLabel: { ...UI_STYLES.body, fontWeight: "700", color: colors.muted, marginBottom: 8 },
 
-  statusRow: { flexDirection: "row", gap: 6, marginBottom: 16 },
-  statusPill: {
-    ...UI_STYLES.control,
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: 10,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.tint,
-    gap: 2,
-  },
-  statusPillActive: { borderColor: COLORS.primary, backgroundColor: COLORS.primary + "14" },
-  statusIcon: { fontSize: 16 },
-  statusText: { ...UI_STYLES.muted, fontWeight: "700", textAlign: "center" },
-  statusTextActive: { color: COLORS.primary },
+  statusRow: { marginBottom: 16 },
 
   priceInput: { ...UI_STYLES.field, marginBottom: 16 },
 
