@@ -53,6 +53,137 @@
   {
    "id": "10-sessao",
    "route": "/games/sessions/{{session}}"
+  },
+  {
+   "id": "cat-claro-1",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "light",
+   "scroll": 0
+  },
+  {
+   "id": "cat-claro-2",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "light",
+   "scroll": 900
+  },
+  {
+   "id": "cat-claro-3",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "light",
+   "scroll": 1800
+  },
+  {
+   "id": "cat-claro-4",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "light",
+   "scroll": 2700
+  },
+  {
+   "id": "cat-claro-5",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "light",
+   "scroll": 3600
+  },
+  {
+   "id": "cat-escuro-1",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "dark",
+   "scroll": 0
+  },
+  {
+   "id": "cat-escuro-2",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "dark",
+   "scroll": 900
+  },
+  {
+   "id": "cat-escuro-3",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "dark",
+   "scroll": 1800
+  },
+  {
+   "id": "cat-escuro-4",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "dark",
+   "scroll": 2700
+  },
+  {
+   "id": "cat-escuro-5",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "dark",
+   "scroll": 3600
+  },
+  {
+   "id": "cat-claro-135-1",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "light",
+   "scroll": 0,
+   "fontScale": 1.35
+  },
+  {
+   "id": "cat-claro-135-2",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "light",
+   "scroll": 900,
+   "fontScale": 1.35
+  },
+  {
+   "id": "cat-claro-135-3",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "light",
+   "scroll": 1800,
+   "fontScale": 1.35
+  },
+  {
+   "id": "cat-claro-135-4",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "light",
+   "scroll": 2700,
+   "fontScale": 1.35
+  },
+  {
+   "id": "cat-claro-135-5",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "light",
+   "scroll": 3600,
+   "fontScale": 1.35
+  },
+  {
+   "id": "cat-folha",
+   "route": "/dev-kit",
+   "dev": true,
+   "steps": [
+    {
+     "click": "Folha"
+    }
+   ]
+  },
+  {
+   "id": "cat-dialogo-escuro",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "dark",
+   "steps": [
+    {
+     "click": "Diálogo"
+    }
+   ]
   }
  ]
 }

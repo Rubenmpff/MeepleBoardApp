@@ -260,6 +260,11 @@ export default function SettingsScreen() {
             <Row title={t("deleteAccount.title")} tone="danger" end="none" accessibilityLabel={t("deleteAccount.title")} onPress={() => router.push("/settings/delete-account" as never)} />
           </List>
         </Section>
+
+        {/* Development only (not in published builds): the component catalogue. */}
+        {__DEV__ && <Section title="Desenvolvimento">
+          <List><Row first title="Catálogo de componentes" subtitle="Claro, escuro e texto grande" onPress={() => router.push("/dev-kit" as never)} /></List>
+        </Section>}
       </ScrollView>
     </ScreenLayout>
   );

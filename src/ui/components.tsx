@@ -241,14 +241,16 @@ export function Button({ title, onPress, variant = "secondary", size = "md", ico
  return <TouchableOpacity style={[s.button, size === "sm" && s.buttonSmall, variant === "primary" && s.buttonPrimary, variant === "secondary" && s.buttonSecondary,
   !!description && s.buttonDescribed, disabled && s.disabled, style]} disabled={off} onPress={onPress}
   accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} accessibilityHint={description} accessibilityState={{ disabled: off, busy: !!loading }}>
-  {loading ? <ActivityIndicator color={fg} /> : <>
+  {/* While busy the label keeps its place (the button does not change size) and the indicator sits over it. */}
+  <View style={[s.buttonContent, !!description && s.buttonContentDescribed, loading && s.hidden]}>
    {typeof icon === "string" ? <Glyph name={icon as Icon} size={20} color={fg} /> : icon}
    <View style={description ? s.flex : s.buttonLabel}>
     <Text style={[size === "sm" ? s.buttonTextSmall : s.buttonText, variant === "primary" && s.buttonTextPrimary, { color: fg }, !description && s.center]}>{title}</Text>
     {!!description && <Text style={[type.caption, { color: fg }]}>{description}</Text>}
    </View>
    {iconEnd && <Glyph name={iconEnd} size={18} color={fg} />}
-  </>}
+  </View>
+  {loading && <ActivityIndicator style={StyleSheet.absoluteFill} color={fg} />}
  </TouchableOpacity>;
 }
 
@@ -330,7 +332,10 @@ export const s = themedStyles(() => ({
  buttonSmall: { minHeight: touch, paddingVertical: 8, paddingHorizontal: space.lg, borderRadius: radius.control },
  buttonPrimary: { backgroundColor: colors.primary },
  buttonSecondary: { backgroundColor: colors.track },
- buttonDescribed: { justifyContent: "flex-start", gap: space.md },
+ buttonContent: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, flexShrink: 1 },
+ buttonDescribed: { justifyContent: "flex-start" },
+ buttonContentDescribed: { flex: 1, justifyContent: "flex-start", gap: space.md },
+ hidden: { opacity: 0 },
  buttonLabel: { flexShrink: 1 },
  buttonText: { fontSize: 16, lineHeight: 21, fontWeight: "700" },
  buttonTextSmall: { fontSize: 15, lineHeight: 20, fontWeight: "700" },

@@ -47,3 +47,14 @@ test('Empty, loading and error states are short and useful, without generic illu
   const error = await renderNative('src/ui/ScreenState.tsx', 'default', { message: 'Não foi possível carregar.', error: true, onRetry: () => { retried = true; }, retryLabel: 'Tentar de novo' });
   await error.press('Tentar de novo'); assert.ok(retried);
 });
+
+test('The component catalogue exists only in development builds', () => {
+  const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..');
+  const route = fs.readFileSync(path.join(root, 'src/app/dev-kit.tsx'), 'utf8');
+  assert.match(route, /export default __DEV__ \? require\("@\/src\/dev\/KitCatalog"\)\.default : /, 'folded away by Metro when __DEV__ is false');
+  const users = [];
+  const walk = d => { for (const n of fs.readdirSync(d)) { const f = path.join(d, n); if (fs.statSync(f).isDirectory()) walk(f); else if (/\.tsx?$/.test(n) && /src\/dev\//.test(fs.readFileSync(f, 'utf8')) && !f.includes(path.join('src', 'dev'))) users.push(path.relative(root, f)); } };
+  walk(path.join(root, 'src'));
+  assert.deepEqual(users, ['src/app/dev-kit.tsx']);
+  assert.match(fs.readFileSync(path.join(root, 'src/features/settings/screens/SettingsScreen.tsx'), 'utf8'), /\{__DEV__ && <Section title="Desenvolvimento">/);
+});

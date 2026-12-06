@@ -8,6 +8,8 @@ import { RouteChild } from './mocks';
 const W = window as any;
 const sc = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));
 W.__fontScale = sc.fontScale || 1;
+// "dev": true renders development-only routes (the component catalogue), as in Expo Go.
+W.__DEV__ = !!sc.dev;
 // The app's bundled fonts (declared in harness.html), as after loading on the phone.
 require('@/src/ui/fonts').setFontsState('ready');
 // "colorScheme": "dark" renders the screen in the dark theme.
