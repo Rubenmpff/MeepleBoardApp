@@ -55,6 +55,7 @@ Implementado e verificado com testes, verificadores e capturas WebKit, mas sem v
 | Navegação e redesenho | Barra e folha ＋, Início com e sem sessão, Jogar › Partidas, regressos | Contas do roteiro |
 | Autenticação | Registo, confirmação, recuperação, ligações com a app aberta e fechada, «Manter sessão iniciada», teclado e preenchimento automático | Contas novas de teste |
 | Geral | Texto ampliado, VoiceOver, áreas seguras, seletores nativos, toques de 51 × 31 nos interruptores | — |
+| Fundações do design (4.1–4.3) | Tema claro e escuro (automático e mudança sem reiniciar), cores por pessoa, Bricolage e Figtree com texto a 135 %, kit no catálogo de desenvolvimento (Definições › Desenvolvimento) | Contas do roteiro |
 
 Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetests.md`. Usar só as pessoas de cada conjunto; o roteiro das quatro contas principais não pode ser alterado sem autorização.
 
@@ -87,6 +88,8 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | C01 | Convidar membros a partir do detalhe da campanha (o botão mostra «Em breve») | 6 |
 | DEV01 | Script para a primeira preparação do SQL de testes no Mac | 1 ou 2 |
 | QUAL01 | Testes que fixam estados por índice de `useState` (5.8) e ESLint (5.9) | 7 |
+| KIT05 | Migrar para o kit (4.3) o que ficou no registo: selos «JOGO BASE» e «OBRIGATÓRIA» (`GamePicker`, `RatingControl`, `DurationField`), diálogo de data/hora do iOS (`MatchDateFields`), chips de jogadores (`PlayerSelector`, `FriendSelector`), chip «Não sei» da duração, seletor de estado da biblioteca (`ManageLibraryEntryModal`) | 5 |
+| KIT06 | Migrar para o kit a janela «O que podemos jogar» (`WhatCanWePlayModal`) e os estilos antigos por área (`UI_STYLES`, `APP_THEME`, `COLORS`) ao rever cada ecrã | 6 |
 
 ## 4. Propostas e ideias por aprovar
 
@@ -155,6 +158,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | A07 | Login social retirado do ecrã; documentos legais não abrem a partir do registo | Aberto |
 | A08 | Logout do antigo menu sem limpar o token temporário | Resolvido no código (o único logout é `authService.logout`, que limpa tudo; reverificado) |
 | ERR01 | Registo e aviso de email por confirmar ainda comparam frases em inglês da API | Aberto |
+| LINT01 | `npm run lint` (ESLint) não corre: falta a configuração no formato atual (flat config). Até ser corrigido, a verificação de símbolos sem uso faz-se com `tsc --noUnusedLocals` | Aberto |
 | SC01 | Índice do catálogo em falta no snapshot | Resolvido no código; chega ao QA com o script de migração |
 | PR01 | Leitura de partidas e diários sem verificar participação | Resolvido no código; chega ao QA com a publicação |
 | UPD01, JRN01, S01–S03, M01–M03, S-CANCEL01, COMP-ZERO01, DT-DESC01, RESULT01, P01 | Corrigidos entre 6 e 19 de outubro de 2026 (detalhes no histórico do Git) | Resolvidos; S01, S02 e RESULT01 por validar no iPhone |
