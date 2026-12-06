@@ -43,3 +43,21 @@ test('Modes, results and campaigns use their registry icons on every screen', ()
   for (const f of ['src/features/navigation/components/NewSheet.tsx', 'src/features/games/catalog/components/GameExperience.tsx', 'src/features/games/campaigns/screens/CreateCampaignScreen.tsx'])
     assert.match(text[f], /"hexagon-outline"/, `${f}: campaign`);
 });
+
+test('Every button made only of an icon has an accessibility label', () => {
+  const missing = [];
+  for (const [f, src] of sources.filter(([f]) => f.endsWith('.tsx'))) {
+    const re = /<(TouchableOpacity|Pressable|TouchableHighlight)\b/g;
+    for (let m; (m = re.exec(src));) {
+      let i = m.index + m[0].length, depth = 0;
+      for (; i < src.length; i++) { const c = src[i]; if (c === '{') depth++; else if (c === '}') depth--; else if (depth === 0 && c === '>') break; }
+      const open = src.slice(m.index, i + 1);
+      if (open.endsWith('/>')) continue;
+      const body = src.slice(i + 1, src.indexOf(`</${m[1]}>`, i));
+      const iconOnly = /<(Glyph|MaterialCommunityIcons|Image)\b/.test(body) && !/<Text\b|<Row\b|<Avatar\b|title=|label=/.test(body);
+      if (iconOnly && !/accessibilityLabel=/.test(open) && !/accessible=\{false\}/.test(open)) missing.push(`${f}:${src.slice(0, m.index).split('\n').length}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+  assert.match(sources.find(([f]) => f === 'src/ui/components.tsx')[1], /export function IconButton\(\{[^)]*\}: \{ icon: Icon; onPress: \(\) => void; accessibilityLabel: string;/, 'IconButton requires a label');
+});

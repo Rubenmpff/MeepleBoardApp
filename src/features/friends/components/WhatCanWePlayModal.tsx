@@ -1,7 +1,8 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import React, { useEffect, useState } from "react";
-import { Glyph } from "@/src/ui/components";
-import { ActivityIndicator, FlatList, Image, Modal, TouchableOpacity, View } from "react-native";
+import { Glyph, IconButton } from "@/src/ui/components";
+import { useTranslation } from "react-i18next";
+import { ActivityIndicator, FlatList, Image, Modal, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 
 import { useSelector } from "react-redux";
@@ -22,6 +23,7 @@ type Props = {
 
 export function WhatCanWePlayModal({ visible, onClose, friendId, friendName, playedTogetherGameIds }: Props) {
   useThemeScheme();
+  const { t } = useTranslation("library");
   const currentUser = useSelector((state: RootState) => state.auth.user);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,9 +70,7 @@ export function WhatCanWePlayModal({ visible, onClose, friendId, friendName, pla
             <Text style={styles.title}>O que podemos jogar?</Text>
             <Text style={styles.subtitle}>Jogos que ambos têm na coleção</Text>
           </View>
-          <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <Glyph name="close" size={26} color={COLORS.onBackground} />
-          </TouchableOpacity>
+          <IconButton icon="close" plain accessibilityLabel={t("manageModal.close")} onPress={onClose} />
         </View>
 
         {loading && <View style={styles.center}><ActivityIndicator color={COLORS.primary} /></View>}
