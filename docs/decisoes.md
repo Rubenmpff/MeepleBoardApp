@@ -25,7 +25,7 @@ A **direção C evoluída «Peças em Jogo»** é a referência visual única; n
 | C11 | «O que podemos jogar» no perfil do amigo: «Tens tu», «Tem a Carla», «Ambos têm»; filtros «Vamos ser» (2), duração e modo; «Já jogaram juntos»; liga a registar e combinar; usa os endpoints existentes |
 | C12 | Versões dos documentos legais geridas pelo administrador |
 
-Pendentes: P1 (arte final da marca), P2 (encontros de campanha), P3 (retenção das aceitações).
+Pendentes: P2 (encontros de campanha), P3 (retenção das aceitações). P1 resolvida a 2026-12-06: marca final aprovada (meeple sobre três casas nas cores das pessoas, tijolo #C8461A, «meepleboard» em Bricolage ExtraBold); arquivo em `~/Projects/MeepleBoard-backups/marca/2026-12-06/`.
 
 **Regras que o novo registo tem de respeitar:** modos do catálogo; modo não oficial com justificação (fora dos rankings e da média MeepleBoard, dentro da média pessoal); solo com um participante e nunca em sessão; resultado sempre escolhido, nunca calculado pelos pontos; pontos opcionais e inteiros com sinal; jogadores amigos, participantes aceites da sessão ou membros da campanha; expansões passam a ser guardadas; duração medida, estimada ou «Não sei», com o estado novo «por indicar» distinto de «Não sei» e de «método não indicado»; avaliação 0–10 em meios pontos, fechada depois de guardar, adiável para as pendentes; só quem criou edita.
 

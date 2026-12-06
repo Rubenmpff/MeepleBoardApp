@@ -10,6 +10,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | --- | --- | --- |
 | MIG-QA01 | Regenerar o script SQL idempotente: o atual não inclui `20261019161601_AddFriendRankings` nem `20261019181810_AddPublicRankingConsent` (ver `MeepleBoardApi/docs/publicacao.md`) | Antes do QA |
 | QA01 | Definir as contas de teste do QA e onde ficam as credenciais, fora do Git | Antes do QA |
+| BRAND01 | Validar num build nativo (iOS e Android) o ícone da app (claro, escuro, tingido; adaptativo e temático), o splash claro e escuro e o ícone de notificação. O Expo Go não mostra estes recursos | Antes da publicação |
 | TXT01 | Retirar «DeviceTests» dos textos para quem usa a app (`friendRankings.json`, `shareCard.loadError`) e a mensagem técnica «…não tem um ID válido.» (`library.json`) | 6 |
 
 **Segurança (etapa 3):**
@@ -107,7 +108,6 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 
 | ID | Decisão |
 | --- | --- |
-| P1 | Arte final do logótipo, símbolo, ícone e splash |
 | P2 | Unificar os encontros de campanha com o registo (um só pedido atómico, componentes do registo, campo «Título do encontro»); resolve C03–C06 e C05 |
 | P3 | Retenção dos registos de aceitação depois da eliminação (análise jurídica) |
 | SESS-CANCEL | Cancelar versus eliminar: hoje cancelar apaga a sessão e os convites; decidir se fica um histórico «Cancelada» |

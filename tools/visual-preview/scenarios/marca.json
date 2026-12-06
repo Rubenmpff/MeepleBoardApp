@@ -1,0 +1,41 @@
+{
+ "name": "marca",
+ "screens": [
+  {
+   "id": "01-entrada",
+   "route": "/welcome"
+  },
+  {
+   "id": "02-entrada-escuro",
+   "route": "/welcome",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-entrar",
+   "route": "/signin"
+  },
+  {
+   "id": "04-entrar-escuro",
+   "route": "/signin",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "05-entrar-135",
+   "route": "/signin",
+   "fontScale": 1.35
+  },
+  {
+   "id": "06-estatisticas",
+   "route": "/statistics"
+  },
+  {
+   "id": "07-estatisticas-escuro",
+   "route": "/statistics",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "08-partilha",
+   "route": "/games/matches/{{match}}/share"
+  }
+ ]
+}

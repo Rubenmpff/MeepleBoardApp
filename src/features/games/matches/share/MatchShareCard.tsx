@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, View } from 'react-native';
+import BrandLogo from '@/src/ui/BrandLogo';
 import { Text } from '@/src/ui/Text';
 import { CARD_HEIGHT, CARD_WIDTH, CardDisplay, CardPhoto, PhotoCrop, photoFrame } from './model';
 import { palettes, themedStyles, useThemeScheme } from '@/src/ui/theme';
@@ -23,7 +24,7 @@ export default function MatchShareCard({ display, photo, crop, resultLabel, onPh
     </View>}
     <View style={[s.area, veryLong && photo ? { padding: 16 } : undefined]}>
       <View style={[s.paper, photo ? s.photoPaper : undefined, long && { gap: 12 }, veryLong && photo ? { padding: 12 } : undefined]} onLayout={e => onContentHeight?.(e.nativeEvent.layout.height)}>
-        <View style={[s.logoWindow, long && { width: 108, height: 72 }, veryLong && { width: 92, height: 60 }]}><Image source={require('@/assets/MeepleBoardLogo.png')} style={[s.logo, long && { width: 184, height: 184, left: -40, top: -55 }, veryLong && { width: 156, height: 156, left: -34, top: -47 }]} onLoad={onLogoReady} accessibilityLabel="MeepleBoard" /></View>
+        <BrandLogo tone="light" height={veryLong ? 34 : long ? 40 : 52} onLoad={onLogoReady} />
         <View style={[s.content, long && { gap: 14 }, veryLong && { gap: 8 }]}>
           {display.ordinal != null && <Text allowFontScaling={false} style={s.ordinal}>{display.ordinal}</Text>}
           <Text allowFontScaling={false} style={[s.title, { fontSize: titleFont, lineHeight: titleFont * 1.13 }]}>{display.title}</Text>
@@ -48,8 +49,6 @@ const s = themedStyles(() => ({
   token: { position: 'absolute', bottom: 172, right: 72, width: 30, height: 30, borderRadius: 15, backgroundColor: colors.gold },
   photo: { position: 'absolute' }, area: { flex: 1, padding: 24, justifyContent: 'center' },
   paper: { padding: 4, gap: 18 }, photoPaper: { backgroundColor: '#FBF7EC', padding: 22, borderRadius: 24 },
-  logoWindow: { width: 148, height: 98, overflow: 'hidden' },
-  logo: { position: 'absolute', width: 252, height: 252, left: -55, top: -75 },
   content: { gap: 18 }, title: { color: colors.text, fontWeight: '800', flexShrink: 0 },
   ordinal: { color: colors.primary, fontSize: 17, lineHeight: 22, fontWeight: '600' },
   resultBlock: { backgroundColor: colors.primary, padding: 26, borderTopRightRadius: 36, borderBottomLeftRadius: 36, gap: 14, minHeight: 146, justifyContent: 'center' },

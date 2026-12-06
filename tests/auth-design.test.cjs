@@ -297,33 +297,32 @@ test('Welcome describes existing features without promising messages and auth ne
   for (const file of ['src/features/dashboard/screens/DashboardScreen.tsx', 'src/features/games/catalog/components/GameSelector.tsx']) assert.match(fs.readFileSync(file,'utf8'), /ghost.json/);
 });
 
-test('Board-game details and curve use existing header space and disappear with keyboard or enlarged text', async () => {
+test('Brand header: no decorations or curve; the symbol on the welcome page, the logo above the forms', async () => {
   const source = 'src/features/auth/components/AuthLayout.tsx';
-  const normal = await renderNative(source,'default',{title:'Entrada',children:'FIELDS'},{captureDecoration:true});
-  const decorations=normal.calls.filter(c=>c[0]==='authDecoration').map(c=>c[1]);
-  assert.deepEqual(decorations.map(p=>p.testID),['auth-playful-details','auth-header-curve']);
-  for(const p of decorations) {
-    assert.equal(p.pointerEvents,'none'); assert.equal(p.accessibilityElementsHidden,true);
-    assert.equal(p.importantForAccessibility,'no-hide-descendants');
-  }
-  assert.equal(decorations[0].style.height,40); // Smaller than the existing 68 pt logo row.
-  assert.equal(decorations[1].style[0].position,'absolute'); // No added flow height.
-  for (const options of [{states:{0:true}},{height:568,width:320},{fontScale:2}]) {
-    const r=await renderNative(source,'default',{title:'Entrada',children:'FIELDS'},{...options,captureDecoration:true});
-    assert.equal(r.calls.filter(c=>c[0]==='authDecoration').length,0); assert.match(r.html,/FIELDS/);
-  }
+  const fs = require('node:fs');
+  const layout = fs.readFileSync(source, 'utf8');
+  assert.doesNotMatch(layout, /AuthPlayfulDetails|auth-header-curve|MeepleBoardLogo/);
+  const welcome = await renderNative(source, 'default', { title: 'Entrada', children: 'FIELDS' }, { captureDecoration: true });
+  assert.equal(welcome.calls.filter(c => c[0] === 'authDecoration').length, 0);
+  assert.equal(welcome.images.length, 1); assert.equal(welcome.images[0].accessibilityLabel, 'MeepleBoard');
+  assert.equal(welcome.images[0].style.height, 56); assert.equal(welcome.images[0].style.width, 56);
+  const form = await renderNative(source, 'default', { title: 'Entrar', children: 'FIELDS', onBack() {} });
+  assert.equal(form.images[0].style.height, 40); assert.ok(form.images[0].style.width > 150, 'horizontal logo');
+  const typing = await renderNative(source, 'default', { title: 'Entrar', children: 'FIELDS', onBack() {} }, { states: { 0: true } });
+  assert.equal(typing.images.length, 0); assert.match(typing.html, /FIELDS/);
 });
 
-
-test('Logo centers against the full header on all six screens, with separate controls on narrow screens', async () => {
+test('Logo centers against the full header above the forms (symbol on welcome), with separate controls on narrow screens', async () => {
   for (const name of ['welcome', 'signin', 'signup', 'forgot-password', 'reset-password', 'confirm-email']) {
     for (const options of [{width:390}, {width:320}, {width:320,fontScale:2}]) {
       const r=await render(name,{...options,captureLayout:true});
       const logo=r.calls.find(c=>c[0]==='headerLayout'&&c[1].testID==='authentication-logo')[1];
-      assert.equal(logo.style[0].left,0); assert.equal(logo.style[0].right,0);
-      assert.equal(logo.style[0].alignItems,'center'); assert.equal(r.images.length,1);
+      assert.equal(r.images.length,1);
+      // Pages without a back control (welcome, email confirmation) show the symbol on the left.
+      if (!Array.isArray(logo.style)) { assert.ok(['welcome','confirm-email'].includes(name), name); assert.equal(logo.style.alignItems,'flex-start'); continue; }
+      assert.equal(logo.style[0].left,0); assert.equal(logo.style[0].right,0); assert.equal(logo.style[0].alignItems,'center');
       const header=r.calls.find(c=>c[0]==='headerLayout'&&c[1].testID==='authentication-header')[1];
-      if(options.width===320 && ['signin','signup','forgot-password','reset-password'].includes(name)) assert.equal(header.style[2].paddingTop,68);
+      if(options.width===320 && ['signin','signup','forgot-password','reset-password'].includes(name)) assert.equal(header.style[2].paddingTop,52);
     }
   }
 });
