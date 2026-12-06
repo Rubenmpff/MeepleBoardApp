@@ -641,7 +641,8 @@
     "save": "Save",
     "cancel": "Cancel",
     "saveError": "The duration could not be saved.",
-    "none": "No duration"
+    "none": "No duration",
+    "pending": "Duration to be added"
   },
   "when": {
     "title": "When",
@@ -879,5 +880,39 @@
       "soloDraw": "Solo · draw",
       "soloUndefined": "Solo · result not set"
     }
+  },
+  "quick": {
+    "title": "New match",
+    "game": "Game",
+    "search": "Search",
+    "searchTitle": "Choose game",
+    "choose": "Choose",
+    "noGames": "Your library has no games yet: search for the game.",
+    "loadingGame": "Loading the game…",
+    "modeCatalog": "{{mode}} · from the catalogue",
+    "otherMode": "Other mode",
+    "players": "Who played?",
+    "you": "You",
+    "morePlayers": "More ({{count}})",
+    "playersTitle": "Who played",
+    "searchFriends": "Search friend",
+    "noFriends": "You have no friends to choose yet.",
+    "soloOnly": "Solo: only you played.",
+    "whoWon": "Who won?",
+    "howWent": "How did it go?",
+    "tieFirst": "Tie for 1st",
+    "tapWinner": "Tap who won.",
+    "tapTied": "Tap the tied players.",
+    "sharedInFull": "More than one winner: use «Scores, duration and rating».",
+    "when": "When",
+    "inSession": "In session {{name}}",
+    "noSession": "No session",
+    "later": "You rate later, in your pending ratings; the duration is added on the match.",
+    "save": "Save match",
+    "more": "Scores, duration and rating",
+    "saved": "Match saved",
+    "savedHint": "Your rating is waiting in your pending ratings.",
+    "winnerLabel": "{{name}}, winner",
+    "player": "{{name}}"
   }
 }

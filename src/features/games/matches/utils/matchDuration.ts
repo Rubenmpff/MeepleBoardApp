@@ -3,7 +3,8 @@
  * The answer is required on new matches: a duration above zero (estimate by default, «Medida» when timed)
  * or an explicit «Não sei». Never prefilled from BGG or from the time the form was open.
  */
-export type DurationMethod = "Measured" | "Estimated" | "Unknown";
+/** «Pending» = «por indicar»: left for later by the quick registration; no minutes, filled in on the match. */
+export type DurationMethod = "Measured" | "Estimated" | "Unknown" | "Pending";
 
 export type DurationDraft = { hours: string; minutes: string; method: DurationMethod | null; confirmed: boolean };
 

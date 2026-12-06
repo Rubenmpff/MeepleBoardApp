@@ -21,10 +21,18 @@ import { Game } from "../../catalog/types/Game";
 /** A choice: library games are ready to use; catalogue games are resolved by name when continuing. */
 export type PickedGame = { key: string; game: Game; owned: boolean };
 
-const fromLibrary = (e: UserGameLibrary): Game => ({ ...(e.game ?? {}), id: e.gameId, name: e.gameName, imageUrl: e.gameImageUrl ?? e.game?.imageUrl, bggId: e.bggId,
+export const fromLibrary = (e: UserGameLibrary): Game => ({ ...(e.game ?? {}), id: e.gameId, name: e.gameName, imageUrl: e.gameImageUrl ?? e.game?.imageUrl, bggId: e.bggId,
   isExpansion: e.isExpansion ?? e.game?.isExpansion, minPlayers: e.minPlayers ?? e.game?.minPlayers, maxPlayers: e.maxPlayers ?? e.game?.maxPlayers,
   isCooperative: e.isCooperative ?? e.game?.isCooperative, supportsSoloMode: e.supportsSoloMode ?? e.game?.supportsSoloMode } as Game);
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase();
+
+/** A picked game ready to register: library games as they are; catalogue games resolved (imported) first. Null if not found. */
+export async function resolvePicked(picked: PickedGame, searchGame: (name: string) => Promise<Game | null | undefined>): Promise<Game | null> {
+  if (picked.owned && picked.game.id) return picked.game;
+  const game = await searchGame(picked.game.name);
+  if (!game) return null;
+  return { ...game, isExpansion: game.isExpansion ?? picked.game.isExpansion, yearPublished: game.yearPublished ?? picked.game.yearPublished, imageUrl: game.imageUrl ?? picked.game.imageUrl };
+}
 
 type Props = { value: PickedGame | null; onPick: (picked: PickedGame) => void };
 

@@ -67,7 +67,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | C1 | Padrão único de listas (pesquisa, âmbito, barra, filtros rápidos, chips ativos, aviso de dados desconhecidos), mantendo todos os filtros | 6 |
 | C2 | Escolher o que jogar pela coleção filtrada | 6 |
 | C3 | Cor por pessoa, determinística pelo ID, 6 cores, regra de colisão; a cor nunca é o único sinal | 4 |
-| C5 | Avaliação e duração adiáveis (estados «por avaliar» e «por indicar»); a duração adiada preenche-se no detalhe, sem tarefa em «Por fazer». API feita (5.1); falta a app (5.2) | 5 |
+| C5 | Avaliação e duração adiáveis (estados «por avaliar» e «por indicar»); a duração adiada preenche-se no detalhe, sem tarefa em «Por fazer». API (5.1) e registo rápido na app (5.2) feitos: «Avaliar depois» e duração «por indicar»; o registo completo no novo design é a 5.3 | 5 |
 | C6, C7 | Filtros rápidos da coleção e escalões de duração (30, 60, 90, 120, mais de 120 minutos e intervalo personalizado) | 6 |
 | C8 | «Quem ganha» calculado na API | 6 |
 | C9 | Tipografia Bricolage Grotesque e Figtree, sujeita a validação com texto grande | 4 |

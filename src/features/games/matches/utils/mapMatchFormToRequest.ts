@@ -18,7 +18,7 @@ export interface CreateMatchRequest {
   winnerId?: string;
   isSoloGame: boolean;
   durationInMinutes?: number;
-  durationMethod?: "Measured" | "Estimated" | "Unknown";
+  durationMethod?: "Measured" | "Estimated" | "Unknown" | "Pending";
   location?: string;
   scoreSummary?: string;
   scoresEnabled?: boolean;
@@ -36,6 +36,9 @@ export interface CreateMatchRequest {
   // ── Diário de partida ──────────────────────────────────────────────────
   /** Avaliação pessoal (0–10). */
   personalRating?: number;
+
+  /** «Avaliar depois» (no rating now). */
+  ratingDeferred?: boolean;
 
   /** Notas livres sobre a partida. */
   notes?: string;
@@ -138,6 +141,7 @@ export function mapMatchFormToRequest(form: MatchFormData): CreateMatchRequest {
 
     // ── Diário ─────────────────────────────────────────────────────────
     personalRating: form.personalRating,
+    ratingDeferred: form.ratingDeferred || undefined,
     notes: form.notes?.trim() || undefined,
     tags: form.tags?.trim() || undefined,
 

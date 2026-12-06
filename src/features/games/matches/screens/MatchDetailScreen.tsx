@@ -148,7 +148,7 @@ export default function MatchDetailScreen() {
       publishedPhotos ? t("detailCard.photoCount", { count: publishedPhotos }) : null].filter(Boolean).join(" · ") || null;
   const isCreator = !!currentUser?.id && match.creatorId === currentUser.id;
   const method = match.durationMethod;
-  const durationText = method === "Unknown" ? t("duration.reviewUnknown") : typeof match.durationInMinutes === "number"
+  const durationText = method === "Pending" ? t("duration.pending") : method === "Unknown" ? t("duration.reviewUnknown") : typeof match.durationInMinutes === "number"
     ? t("duration.review", { value: match.durationInMinutes > 0 ? formatDuration(match.durationInMinutes, i18n.language) : formatDuration(0, i18n.language),
       method: t(method === "Measured" ? "duration.reviewMeasured" : method === "Estimated" ? "duration.reviewEstimated" : "duration.reviewNotStated") })
     : t("duration.none");

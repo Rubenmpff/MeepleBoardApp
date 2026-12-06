@@ -641,7 +641,8 @@
     "save": "Guardar",
     "cancel": "Cancelar",
     "saveError": "Não foi possível guardar a duração.",
-    "none": "Sem duração"
+    "none": "Sem duração",
+    "pending": "Duração por indicar"
   },
   "when": {
     "title": "Quando",
@@ -879,5 +880,39 @@
       "soloDraw": "Solo · empate",
       "soloUndefined": "Solo · resultado não definido"
     }
+  },
+  "quick": {
+    "title": "Nova partida",
+    "game": "Jogo",
+    "search": "Procurar",
+    "searchTitle": "Escolher jogo",
+    "choose": "Escolher",
+    "noGames": "Ainda não tens jogos na biblioteca: procura o jogo.",
+    "loadingGame": "A carregar o jogo…",
+    "modeCatalog": "{{mode}} · indicado no catálogo",
+    "otherMode": "Outro modo",
+    "players": "Quem jogou?",
+    "you": "Tu",
+    "morePlayers": "Mais ({{count}})",
+    "playersTitle": "Quem jogou",
+    "searchFriends": "Procurar amigo",
+    "noFriends": "Ainda não tens amigos para escolher.",
+    "soloOnly": "Solo: jogaste só tu.",
+    "whoWon": "Quem venceu?",
+    "howWent": "Como correu?",
+    "tieFirst": "Empate no 1.º",
+    "tapWinner": "Toca em quem venceu.",
+    "tapTied": "Toca nos jogadores empatados.",
+    "sharedInFull": "Mais de um vencedor: usa «Pontos, duração e avaliação».",
+    "when": "Quando",
+    "inSession": "Na sessão {{name}}",
+    "noSession": "Sem sessão",
+    "later": "Avalias depois, nas avaliações pendentes; a duração indica-se no detalhe da partida.",
+    "save": "Guardar partida",
+    "more": "Pontos, duração e avaliação",
+    "saved": "Partida registada",
+    "savedHint": "A tua avaliação ficou nas avaliações pendentes.",
+    "winnerLabel": "{{name}}, vencedor",
+    "player": "{{name}}"
   }
 }

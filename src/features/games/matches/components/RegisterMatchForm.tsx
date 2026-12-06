@@ -34,7 +34,7 @@ import { useRouter } from "expo-router";
 import MatchSummary from "./MatchSummary";
 import MatchResultFields from "./MatchResultFields";
 import ResultChoices from "./ResultChoices";
-import GamePicker, { PickedGame } from "./GamePicker";
+import GamePicker, { PickedGame, resolvePicked } from "./GamePicker";
 import GameSummaryCard from "./GameSummaryCard";
 import RatingControl from "./RatingControl";
 import DurationField from "./DurationField";
@@ -43,7 +43,8 @@ import MatchDateFields from "./MatchDateFields";
 import { initialSessionMatchDate } from "../utils/registrationDate";
 import { checkDuration, durationComplete, durationPayload, DurationDraft, emptyDuration } from "../utils/matchDuration";
 import { formatDateTime, formatDuration } from "@/src/ui/format";
-import { MatchDto, MatchFormData, MatchOutcome } from "../types/MatchForm";
+import { draftResult, draftToForm, participantsProblem, resultProblem, MatchDraft, SoloResult } from "../utils/matchDraft";
+import { MatchDto, MatchFormData } from "../types/MatchForm";
 import { PlayerState } from "../../../users/types/PlayerState";
 import { useFriends } from "../../../friends/hooks/useFriends";
 import { GameSession } from "../../sessions/types/GameSession";
@@ -54,8 +55,6 @@ import {
   GameMode, AvailableModes, GameSuggestion,
 } from "../../catalog/types/GameSuggestion";
 
-type SoloResult = "player_win" | "game_win" | "draw" | "none";
-
 type Props = {
   sessionId?: string;
   currentUser?: { id: string; userName: string };
@@ -63,9 +62,14 @@ type Props = {
   onRegistered?: () => void;
   /** Game chosen before opening the form (e.g. from a game page); the user can still change it. */
   initialGame?: Game | null;
+  /** What the quick registration already has («Pontos, duração e avaliação»): continues at Resultado, nothing lost. */
+  initialDraft?: MatchDraft;
 };
 
 type Step = 0 | 1 | 2 | 3 | 4;
+/** The message for each rule broken (utils/matchDraft), as before. */
+const problemText = { game: "validation.selectGame", twoPlayers: "form.twoPlayers", sessionNoSolo: "form.sessionNoSolo", selectWinner: "validation.selectWinner",
+  twoDrawPlayers: "outcomes.twoDrawPlayers", sharedRequired: "result.sharedRequired", date: "form.dateInvalid" } as const;
 const LAST: Step = 4;
 const MODES: GameMode[] = ["solo", "multiplayer", "cooperative"];
 
@@ -74,7 +78,7 @@ type Snapshot = { gameMode: GameMode; unofficialMode: GameMode | null; soloResul
   competitiveResult: "Win" | "Draw" | "Undefined"; sharedVictoryAllowed: boolean; winners: string[] };
 type Notice = { kind: "mode" | "result"; mode?: GameMode; snapshot: Snapshot } | null;
 
-export default function RegisterMatchForm({ sessionId, currentUser, disableScroll = false, onRegistered, initialGame }: Props) {
+export default function RegisterMatchForm({ sessionId, currentUser, disableScroll = false, onRegistered, initialGame, initialDraft }: Props) {
   useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -91,19 +95,19 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
 
   const [session, setSession] = useState<GameSession | null>(null);
   const [sessionLoading, setSessionLoading] = useState(false);
-  const [step, setStep] = useState<Step>(0);
+  const [step, setStep] = useState<Step>(initialDraft ? 2 : 0);
   useEffect(() => {
     Keyboard.dismiss();
     setDatePicker(null);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [step]);
 
-  const [selectedGame, setSelectedGame] = useState<Game | null>(initialGame ?? null);
-  const [editingGame, setEditingGame] = useState(!initialGame);
+  const [selectedGame, setSelectedGame] = useState<Game | null>(initialDraft?.game ?? initialGame ?? null);
+  const [editingGame, setEditingGame] = useState(!(initialDraft?.game ?? initialGame));
   const [selectedExpansions, setSelectedExpansions] = useState<Game[]>([]);
-  const [gameMode, setGameMode] = useState<GameMode>("multiplayer");
-  const [soloResult, setSoloResult] = useState<SoloResult>("none");
-  const [playerState, setPlayerState] = useState<PlayerState[]>([]);
+  const [gameMode, setGameMode] = useState<GameMode>(initialDraft?.mode ?? "multiplayer");
+  const [soloResult, setSoloResult] = useState<SoloResult>(initialDraft?.soloResult ?? "none");
+  const [playerState, setPlayerState] = useState<PlayerState[]>(initialDraft?.players ?? []);
   const multiplayerDraft = useRef<PlayerState[]>([]);
   const [location, setLocation] = useState("");
   const [duration, setDuration] = useState<DurationDraft>(emptyDuration);
@@ -129,13 +133,13 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
   const [showUnofficialModal, setShowUnofficialModal] = useState(false);
   const [pendingUnofficialMode, setPendingUnofficialMode] = useState<GameMode | null>(null);
   const [scoresEnabled, setScoresEnabled] = useState(false);
-  const [matchDate, setMatchDate] = useState(() => new Date());
+  const [matchDate, setMatchDate] = useState(() => initialDraft?.matchDate ?? new Date());
   const [datePicker, setDatePicker] = useState<"date" | "time" | null>(null);
   const [showDetails, setShowDetails] = useState(false);
   const [showResultErrors, setShowResultErrors] = useState(false);
-  const [teamResult, setTeamResult] = useState<"win" | "loss" | "draw" | null>(null);
-  const [competitiveResult, setCompetitiveResult] = useState<"Win" | "Draw" | "Undefined">("Win");
-  const [sharedVictoryAllowed, setSharedVictoryAllowed] = useState(false);
+  const [teamResult, setTeamResult] = useState<"win" | "loss" | "draw" | null>(initialDraft?.teamResult ?? null);
+  const [competitiveResult, setCompetitiveResult] = useState<"Win" | "Draw" | "Undefined">(initialDraft?.competitiveResult ?? "Win");
+  const [sharedVictoryAllowed, setSharedVictoryAllowed] = useState(initialDraft?.sharedVictoryAllowed ?? false);
   // New state goes after the existing state, in this order.
   const [picked, setPicked] = useState<PickedGame | null>(null);
   const [resolvingGame, setResolvingGame] = useState(false);
@@ -146,9 +150,11 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
   const [ownedExpansions, setOwnedExpansions] = useState<GameSuggestion[] | null>(null);
   const [showExpansions, setShowExpansions] = useState(false);
   const initializedSessionDate = useRef<string | null>(null);
-  const matchDateEdited = useRef(false);
+  const matchDateEdited = useRef(!!initialDraft);
   const autoStarted = useRef(false);
   const restoreWinners = useRef<string[] | null>(null);
+  // A draft from the quick registration keeps its mode and result: the catalogue default is not applied over it.
+  const keepDraftMode = useRef(!!initialDraft);
 
   useEffect(() => {
     let mounted = true;
@@ -196,6 +202,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
 
   useEffect(() => {
     if (!selectedGame) return;
+    if (keepDraftMode.current) { keepDraftMode.current = false; return; }
     const best = getDefaultMode(selectedGame, selectedExpansions[0] ?? null);
     setGameMode(isSessionMatch && best === "solo" ? "multiplayer" : best);
     setUnofficialMode(null);
@@ -218,10 +225,9 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
 
   const isSolo = gameMode === "solo";
   const isCooperative = gameMode === "cooperative";
-  const result: MatchOutcome = isSolo ? soloResult === "player_win" ? "Win" : soloResult === "game_win" ? "Loss" : soloResult === "draw" ? "Draw" : "Undefined"
-    : isCooperative ? teamResult === "win" ? "Win" : teamResult === "loss" ? "Loss" : teamResult === "draw" ? "Draw" : "Undefined" : competitiveResult;
-  const resultPlayerIds = !isSolo && !isCooperative && result !== "Undefined" ? playerState.filter(p => p.isWinner).map(p => p.id) : [];
-  const outcomeFor = (id: string): MatchOutcome => isSolo || isCooperative || result === "Undefined" ? result : resultPlayerIds.includes(id) ? result : "Loss";
+  // Same draft and rules as the quick registration (utils/matchDraft).
+  const draft: MatchDraft = { game: selectedGame, mode: gameMode, players: playerState, competitiveResult, soloResult, teamResult, sharedVictoryAllowed, matchDate, sessionId };
+  const { result, resultPlayerIds, outcomeFor } = draftResult(draft);
   const isUnofficial = unofficialMode === gameMode;
   const officialModes = MODES.filter(m => availableModes[m].available && !(isSessionMatch && m === "solo"));
 
@@ -304,29 +310,26 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
     if (picked.owned && picked.game.id) return chooseGame(picked.game);
     setResolvingGame(true);
     try {
-      const game = await searchGame(picked.game.name);
+      const game = await resolvePicked(picked, searchGame);
       if (!game) { setPickError(true); return; }
-      chooseGame({ ...game, isExpansion: game.isExpansion ?? picked.game.isExpansion, yearPublished: game.yearPublished ?? picked.game.yearPublished, imageUrl: game.imageUrl ?? picked.game.imageUrl });
+      chooseGame(game);
     } finally { setResolvingGame(false); }
   };
   const changeGame = () => { setStep(0); setEditingGame(true); setPicked(null); };
 
   /* ── Validation by step ── */
-  const participantsValid = !(isSessionMatch && isSolo) && (isSolo ? new Set(playerState.map(p => p.id).filter(Boolean)).size === 1 : new Set(playerState.map(p => p.id).filter(Boolean)).size >= 2);
+  const participants = participantsProblem(draft);
   const validateParticipants = () => {
-    if (participantsValid) return true;
-    Alert.alert(t("validation.errorTitle"), t(isSessionMatch && isSolo ? "form.sessionNoSolo" : "form.twoPlayers"));
+    if (!participants) return true;
+    Alert.alert(t("validation.errorTitle"), t(problemText[participants]));
     return false;
   };
-  const sharedNeedsConfirm = !isSolo && !isCooperative && result === "Win" && resultPlayerIds.length > 1 && !sharedVictoryAllowed;
   const validateResult = (): boolean => {
     setShowResultErrors(true);
     if (!validateParticipants()) return false;
     if (!hasCompleteScores(playerState, scoresEnabled)) return false;
-    if (!isSolo && !isCooperative && result !== "Undefined" && resultPlayerIds.length < (result === "Draw" ? 2 : 1)) {
-      Alert.alert(t("validation.errorTitle"), t(result === "Draw" ? "outcomes.twoDrawPlayers" : "validation.selectWinner")); return false;
-    }
-    if (sharedNeedsConfirm) { Alert.alert(t("validation.errorTitle"), t("result.sharedRequired")); return false; }
+    const problem = resultProblem(draft);
+    if (problem) { Alert.alert(t("validation.errorTitle"), t(problemText[problem])); return false; }
     return true;
   };
   const validateRatingDate = (): boolean => {
@@ -404,28 +407,20 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
     } catch (failure) {
       return Alert.alert(t("validation.errorTitle"), (failure as Error).message);
     }
-    const payload: MatchFormData = {
-      gameId: selectedGame.id,
-      gameName: selectedGame.name,
-      matchDate: matchDate.toISOString(),
+    const payload: MatchFormData = draftToForm(draft, {
       scoresEnabled,
       location: location.trim() || undefined,
       ...durationPayload(duration),
       scoreSummary: comments.trim() || undefined,
-      isSoloGame: isSolo,
-      gameMode: isSolo ? "SOLO" : isCooperative ? "COOPERATIVE" : "COMPETITIVE",
-      result,
-      resultPlayerIds,
-      sharedVictoryAllowed: !isSolo && !isCooperative && result === "Win" && sharedVictoryAllowed,
+      // Scores come with the players here (the quick registration has none).
       players: players.map(p => ({ ...p, isWinner: outcomeFor(p.userId) === "Win", outcome: outcomeFor(p.userId) })),
       winnerId,
       expansions: selectedExpansions.map((e) => ({ bggId: e.bggId!, name: e.name })),
-      sessionId: sessionId || undefined,
       personalRating,
       notes: notes.trim() || undefined,
       tags: tags.trim() || undefined,
       unofficialModeJustification: isUnofficial ? unofficialJustification : undefined,
-    };
+    });
 
     submitting.current = true;
     try {
@@ -619,7 +614,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
     {/* ══ 2 · Jogadores ══ */}
     {step === 1 && <View style={styles.stack}>
       {summary}
-      {!participantsValid && <View style={styles.note}>
+      {!!participants && <View style={styles.note}>
         <Glyph name="information-outline" size={16} color={colors.friend} />
         <View style={styles.flex}>
           <Text style={type.caption}>{t(isSessionMatch && isSolo ? "form.sessionNoSolo" : "form.twoPlayers")}</Text>

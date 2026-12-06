@@ -1,0 +1,115 @@
+const test = require('node:test'), assert = require('node:assert/strict');
+const { renderNative } = require('./helpers/renderNative.cjs');
+
+const quick = 'src/features/games/matches/components/QuickRegister.tsx';
+const full = 'src/features/games/matches/components/RegisterMatchForm.tsx';
+const me = { id: 'me', userName: 'Author' };
+const game = { id: 'game-a', name: 'Wingspan', minPlayers: 1, maxPlayers: 5, supportsSoloMode: true };
+const coop = { id: 'game-c', name: 'Pandemic', isCooperative: true, minPlayers: 2, maxPlayers: 4 };
+const friends = [{ id: 'f1', userName: 'Carla', sharedMatchesCount: 3 }, { id: 'f2', userName: 'Miguel', sharedMatchesCount: 9 }];
+const when = new Date('2026-12-05T20:30:00Z');
+const draft = (extra = {}) => ({ game, mode: 'multiplayer', competitiveResult: 'Win', soloResult: 'none', teamResult: null, sharedVictoryAllowed: false, matchDate: when,
+  players: [{ id: 'me', username: 'Author', isWinner: false }, { id: 'f1', username: 'Carla', isWinner: false }], ...extra });
+const render = (states = {}, options = {}) => renderNative(quick, 'default', { currentUser: me, onExpand: d => expanded.push(d), ...options.props }, { friends, states, ...options });
+let expanded = [];
+const submitted = r => r.calls.filter(c => c[0] === 'submitMatch').map(c => c[1]);
+
+test('shared rules: result, participants and request are the same for quick and full registration', async () => {
+  const r = await renderNative(quick, 'default', { currentUser: me, onExpand() {} }, { friends });
+  const rules = r.load('src/features/games/matches/utils/matchDraft.ts');
+  const win = draft({ players: [{ id: 'me', username: 'A', isWinner: true }, { id: 'f1', username: 'C', isWinner: false }] });
+  assert.deepEqual(rules.draftResult(win).resultPlayerIds, ['me']);
+  assert.equal(rules.draftResult(win).outcomeFor('f1'), 'Loss');
+  assert.equal(rules.draftProblem(draft()), 'selectWinner', 'a winner must be chosen; never computed');
+  assert.equal(rules.draftProblem(draft({ competitiveResult: 'Draw', players: [{ id: 'me', isWinner: true }, { id: 'f1', isWinner: false }] })), 'twoDrawPlayers');
+  assert.equal(rules.draftProblem(draft({ players: [{ id: 'me', isWinner: true }, { id: 'f1', isWinner: true }] })), 'sharedRequired', 'two winners need the shared victory');
+  assert.equal(rules.draftProblem(draft({ players: [{ id: 'me', isWinner: false }] })), 'twoPlayers');
+  assert.equal(rules.draftProblem(draft({ mode: 'solo', sessionId: 's1', players: [{ id: 'me' }] })), 'sessionNoSolo');
+  assert.equal(rules.draftProblem(draft({ competitiveResult: 'Undefined' })), null, '«Não definido» is a valid answer');
+  assert.equal(rules.draftProblem({ ...draft({ competitiveResult: 'Undefined' }), game: null }), 'game');
+  assert.equal(rules.draftProblem(draft({ competitiveResult: 'Undefined', matchDate: new Date(Date.now() + 3600e3) })), 'date');
+  const form = rules.quickForm(win);
+  assert.equal(form.ratingDeferred, true); assert.equal(form.durationMethod, 'Pending'); assert.equal(form.scoresEnabled, false);
+  assert.equal(form.personalRating, undefined); assert.equal(form.gameMode, 'COMPETITIVE'); assert.equal(form.result, 'Win');
+  const request = r.load('src/features/games/matches/utils/mapMatchFormToRequest.ts').mapMatchFormToRequest(form);
+  assert.equal(request.ratingDeferred, true); assert.equal(request.durationMethod, 'Pending'); assert.deepEqual(request.playerIds, ['me', 'f1']);
+  assert.equal(request.winnerId, 'me'); assert.equal(request.personalRating, undefined);
+});
+
+test('quick registration shows your games, the people you play with most first, and saves in one tap', async () => {
+  expanded = [];
+  const library = [{ gameId: 'game-a', gameName: 'Wingspan', status: 0, lastPlayedAt: '2026-11-01' }, { gameId: 'game-b', gameName: 'Azul', status: 0, lastPlayedAt: '2026-12-01' }];
+  const r = await render({ 0: draft({ players: [{ id: 'me', username: 'Author', isWinner: true }, { id: 'f1', username: 'Carla', isWinner: false }] }) },
+    { library, createdMatch: { id: 'match-1' } });
+  assert.ok(r.html.indexOf('Azul') < r.html.indexOf('Wingspan'), 'most recently played first');
+  assert.ok(r.html.indexOf('Miguel') < r.html.indexOf('Carla'), 'friends you play with most first');
+  assert.match(r.html, /Avalias depois/);
+  await r.press('Guardar partida');
+  const [payload] = submitted(r);
+  assert.equal(payload.ratingDeferred, true); assert.equal(payload.durationMethod, 'Pending'); assert.equal(payload.scoresEnabled, false);
+  assert.deepEqual(payload.resultPlayerIds, ['me']);
+  assert.ok(r.calls.some(c => c[0] === 'toast' && c[1].text1 === 'Partida registada'));
+  assert.deepEqual(r.routes.at(-1), ['replace', { pathname: '/games/matches/[id]', params: { id: 'match-1' } }], 'opens the saved match');
+});
+
+test('nothing is sent until the rules are met; the reason is said and the draft stays', async () => {
+  const r = await render({ 0: draft() });
+  await r.press('Guardar partida');
+  assert.equal(submitted(r).length, 0);
+  assert.deepEqual(r.updates.find(u => u[0] === 5), [5, 'selectWinner']);
+  assert.ok(!r.updates.some(u => u[0] === 0), 'the draft is not touched');
+});
+
+test('several taps on Guardar send one request', async () => {
+  const r = await render({ 0: draft({ competitiveResult: 'Undefined' }) }, { createdMatch: { id: 'm' } });
+  await Promise.all([r.press('Guardar partida'), r.press('Guardar partida'), r.press('Guardar partida')]);
+  assert.equal(submitted(r).length, 1);
+});
+
+test('a communication error is shown and everything chosen stays', async () => {
+  const r = await render({ 0: draft({ competitiveResult: 'Undefined' }) }, { error: 'Sem ligação à Internet.' });
+  assert.match(r.html, /Sem ligação à Internet\./);
+  await r.press('Guardar partida');
+  assert.equal(submitted(r).length, 1);
+  assert.ok(!r.updates.some(u => u[0] === 0) && !r.routes.length, 'no reset, no navigation');
+});
+
+test('cooperative, solo and tie results follow the mode', async () => {
+  let r = await render({ 0: draft({ game: coop, mode: 'cooperative', teamResult: 'loss' }) });
+  assert.match(r.html, /Como correu\?/); assert.match(r.html, /Ganhámos/); assert.doesNotMatch(r.html, /Quem venceu\?/);
+  await r.press('Guardar partida');
+  assert.equal(submitted(r)[0].gameMode, 'COOPERATIVE'); assert.equal(submitted(r)[0].result, 'Loss');
+  r = await render({ 0: draft({ mode: 'solo', soloResult: 'player_win' }) });
+  assert.match(r.html, /Solo: jogaste só tu\./);
+  await r.press('Guardar partida');
+  const solo = submitted(r)[0];
+  assert.equal(solo.isSoloGame, true); assert.deepEqual(solo.players.map(p => p.userId), ['me'], 'the friends chosen before stay out of a solo match');
+  r = await render({ 0: draft({ competitiveResult: 'Draw', players: [{ id: 'me', username: 'Author', isWinner: true }, { id: 'f1', username: 'Carla', isWinner: true }] }) });
+  await r.press('Guardar partida');
+  assert.equal(submitted(r)[0].result, 'Draw'); assert.deepEqual(submitted(r)[0].resultPlayerIds, ['me', 'f1']);
+});
+
+test('«Pontos, duração e avaliação» and «Outro modo» continue in the full registration with the same draft', async () => {
+  expanded = [];
+  const r = await render({ 0: draft({ mode: 'solo', soloResult: 'draw' }) });
+  await r.press('Pontos, duração e avaliação');
+  await r.press('Outro modo');
+  assert.equal(expanded.length, 2);
+  assert.equal(expanded[0].soloResult, 'draw'); assert.deepEqual(expanded[0].players.map(p => p.id), ['me']);
+});
+
+test('the full registration resumes the draft at Resultado, without reapplying the catalogue mode', async () => {
+  const d = draft({ players: [{ id: 'me', username: 'Author', isWinner: true }, { id: 'f1', username: 'Carla', isWinner: false }] });
+  const r = await renderNative(full, 'default', { currentUser: me, initialDraft: d }, { friends });
+  assert.match(r.html, /Carla/);
+  assert.match(r.html, /Resultado/);
+  assert.ok(!r.updates.length, 'no state reset on opening');
+});
+
+test('a session that is not active is explained by the full registration', async () => {
+  expanded = [];
+  const r = await render({}, { props: { sessionId: 's1' }, captureEffects: true, game: { id: 's1', status: 'Closed', players: [] } });
+  for (const effect of r.effects) effect();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(expanded.length, 1);
+});

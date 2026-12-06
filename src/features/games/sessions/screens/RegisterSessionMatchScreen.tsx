@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import { SafeAreaView } from "react-native-safe-area-context";
-import RegisterMatchForm from "../../matches/components/RegisterMatchForm";
+import MatchRegistration from "../../matches/components/MatchRegistration";
 import gameService from "@/src/features/games/catalog/services/gameService";
 import { Game } from "@/src/features/games/catalog/types/Game";
 import { RootState } from "@/src/store/store";
@@ -22,7 +22,7 @@ export default function RegisterSessionMatchScreen() {
     return () => { active = false; };
   }, [gameId]);
   return <SafeAreaView style={{ flex: 1 }}>
-    <RegisterMatchForm sessionId={sessionId || "invalid-session"} currentUser={user ?? undefined} initialGame={initialGame}
+    <MatchRegistration sessionId={sessionId || "invalid-session"} currentUser={user ?? undefined} initialGame={initialGame}
       onRegistered={() => router.dismissTo({ pathname: "/games/sessions/[id]", params: { id: sessionId } })} />
   </SafeAreaView>;
 }

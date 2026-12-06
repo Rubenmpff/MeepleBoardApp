@@ -43,6 +43,9 @@ export interface MatchFormData {
   /** Avaliação pessoal (0–10). A média dá o rating pessoal do jogo. */
   personalRating?: number;
 
+  /** «Avaliar depois»: no rating now; the match waits in the pending ratings. */
+  ratingDeferred?: boolean;
+
   /** Notas livres — momentos épicos, estratégias, história. */
   notes?: string;
 

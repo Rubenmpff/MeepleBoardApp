@@ -6,7 +6,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useSelector } from "react-redux";
 
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
-import RegisterMatchForm from "@/src/features/games/matches/components/RegisterMatchForm";
+import MatchRegistration from "@/src/features/games/matches/components/MatchRegistration";
 import gameService from "@/src/features/games/catalog/services/gameService";
 import { Game } from "@/src/features/games/catalog/types/Game";
 import { RootState } from "@/src/store/store";
@@ -26,7 +26,7 @@ export default function RegisterMatchScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <RegisterMatchForm initialGame={initialGame} currentUser={user ? { id: user.id, userName: user.userName } : undefined} />
+      <MatchRegistration initialGame={initialGame} currentUser={user ? { id: user.id, userName: user.userName } : undefined} />
     </SafeAreaView>
   );
 }

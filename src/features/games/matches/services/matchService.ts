@@ -7,6 +7,7 @@ import { JournalEntry, UpsertJournalEntryPayload } from "../../campaigns/types/C
 import { mapMatchFormToRequest } from "../utils/mapMatchFormToRequest";
 import getEnvVars from "@/src/constants/env";
 import type { ShareCardData } from "../share/model";
+import type { DurationMethod } from "../utils/matchDuration";
 
 /**
  * Match lists: the API answers 204 No Content when there are none (axios then gives data ""),
@@ -184,7 +185,7 @@ const matchService = {
    * Fechar o diário de uma partida manualmente (só o criador).
    */
   /** Corrects the duration of a match and how it was obtained; only its creator may do it. */
-  async updateDuration(matchId: string, durationInMinutes: number | null, durationMethod: "Measured" | "Estimated" | "Unknown" | null): Promise<void> {
+  async updateDuration(matchId: string, durationInMinutes: number | null, durationMethod: DurationMethod | null): Promise<void> {
     try {
       await api.patch(`/matches/${matchId}/duration`, { durationInMinutes, durationMethod });
     } catch (error: any) {

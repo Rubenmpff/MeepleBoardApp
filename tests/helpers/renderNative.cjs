@@ -125,7 +125,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
       if (options.stubFriendActions && id.endsWith('/FriendActionsMenu')) return {
         FriendActionsMenu: p => { calls.push(['friendActions', p]); return null; },
       };
-      if (options.stubRegisterForm && id.endsWith('/RegisterMatchForm')) return { __esModule: true,
+      if (options.stubRegisterForm && (id.endsWith('/RegisterMatchForm') || id.endsWith('/MatchRegistration'))) return { __esModule: true,
         default: p => { calls.push(['registerForm', p]); return null; } };
       const hook = id.split('/').pop();
       if (!options.realReportHook && id.endsWith('/hooks/useReport')) return { __esModule:true, default: (key) => { calls.push(['reportKey',key]); return { data: options.statisticsReport || null, busy:!!options.reportBusy, error:!!options.reportError, refresh:()=>calls.push(['refreshReport']) }; } };

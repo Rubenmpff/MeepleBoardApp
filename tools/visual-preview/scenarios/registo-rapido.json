@@ -1,0 +1,93 @@
+{
+ "name": "registo-rapido",
+ "screens": [
+  {
+   "id": "01-rapido",
+   "route": "/games/register-match"
+  },
+  {
+   "id": "02-rapido-jogo",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "03-rapido-vencedor",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante"
+    },
+    {
+     "scroll": 420
+    },
+    {
+     "click": "Tu"
+    }
+   ]
+  },
+  {
+   "id": "04-rapido-escuro",
+   "route": "/games/register-match",
+   "colorScheme": "dark",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante"
+    }
+   ]
+  },
+  {
+   "id": "05-rapido-coop",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Cooperativo}}"
+   }
+  },
+  {
+   "id": "06-rapido-135",
+   "route": "/games/register-match",
+   "fontScale": 1.35,
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "07-completo",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante"
+    },
+    {
+     "click": "Pontos, duração e avaliação"
+    }
+   ]
+  },
+  {
+   "id": "08-completo-escuro",
+   "route": "/games/register-match",
+   "colorScheme": "dark",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "steps": [
+    {
+     "click": "Teste-participante"
+    },
+    {
+     "click": "Pontos, duração e avaliação"
+    }
+   ]
+  }
+ ]
+}

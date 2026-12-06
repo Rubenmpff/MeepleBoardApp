@@ -275,6 +275,24 @@ export function EmptyState({ title, message, action, icon }: { title: string; me
  </View>;
 }
 
+/**
+ * A person as a piece at the table (direction C): avatar and name, chosen or not. selected shows a tick; winner a crown
+ * and a gold ring. Not chosen is dimmed, never hidden. The whole piece is the touch target (≥ 80 × 88 pt).
+ */
+export function PersonToken({ name, tint, uri, selected, winner, disabled, onPress, accessibilityLabel, role = "checkbox" }: { name: string; tint?: PersonTint; uri?: string | null;
+  selected: boolean; winner?: boolean; disabled?: boolean; onPress?: () => void; accessibilityLabel?: string; role?: "checkbox" | "radio" }) {
+ useThemeScheme();
+ return <TouchableOpacity style={s.token} onPress={onPress} disabled={disabled || !onPress} accessibilityRole={role} accessibilityLabel={accessibilityLabel ?? name}
+  accessibilityState={role === "radio" ? { selected: !!winner, disabled: !!disabled } : { checked: selected, disabled: !!disabled }}>
+  <View style={[s.tokenAvatar, winner && s.tokenWinner, !selected && s.tokenOff]}>
+   <Avatar name={name} uri={uri} tint={tint} size={52} />
+   {winner ? <View style={s.tokenCrown}><Glyph name={icons.winner} size={16} color={colors.starOutline} /></View>
+    : selected && role === "checkbox" && <View style={s.tokenCheck}><Glyph name={icons.done} size={14} color={colors.onPrimary} /></View>}
+  </View>
+  <Text style={[type.micro, s.center, selected ? { color: colors.text } : null]} numberOfLines={2}>{name}</Text>
+ </TouchableOpacity>;
+}
+
 // The person's photo when there is one (and it loads); otherwise their initial. tint = [background, initial colour];
 // without it, the colour of userId (C3), or neutral when the person is unknown. Screens with several people pass tints from personTints.
 export function Avatar({ name, size = 40, uri, tint: given, userId }: { name: string; size?: number; uri?: string | null; tint?: PersonTint; userId?: string | null }) {
@@ -353,4 +371,10 @@ export const s = themedStyles(() => ({
  chipText: { fontSize: 14, lineHeight: 19, fontWeight: "700" },
  avatar: { backgroundColor: colors.track, alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden" },
  initial: { fontFamily: fonts.display, fontWeight: "800", textAlign: "center" },
+ token: { width: 80, minHeight: 88, alignItems: "center", gap: 4, paddingVertical: 4 },
+ tokenAvatar: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: "transparent" },
+ tokenWinner: { borderColor: colors.starOutline },
+ tokenOff: { opacity: 0.4 },
+ tokenCheck: { position: "absolute", right: -2, top: -2, width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: colors.primary, borderWidth: 2, borderColor: colors.background },
+ tokenCrown: { position: "absolute", top: -12, alignSelf: "center", backgroundColor: colors.background, borderRadius: 10, paddingHorizontal: 2 },
 }));
