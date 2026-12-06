@@ -22,6 +22,8 @@ export interface MatchFormData {
 
   /** Para match dentro de uma campanha */
   campaignId?: string;
+  /** P2: a campaign encounter — the match and its place in the campaign are saved together. */
+  addToCampaign?: boolean;
   campaignSessionNumber?: number;
   campaignSessionTitle?: string;
 

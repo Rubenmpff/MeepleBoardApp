@@ -36,7 +36,8 @@ test('Different functions never share an icon (only true synonyms do)', async ()
 
 test('Modes, results and campaigns use their registry icons on every screen', () => {
   const text = Object.fromEntries(sources);
-  for (const f of ['src/features/games/matches/components/RegisterMatchForm.tsx', 'src/features/games/campaigns/screens/CreateCampaignEncounterScreen.tsx'])
+  // Encounters use the registration itself (P2), so its mode icons are the registration's.
+  for (const f of ['src/features/games/matches/components/RegisterMatchForm.tsx'])
     for (const name of ['account-outline', 'sword-cross', 'handshake-outline']) assert.match(text[f], new RegExp(`"${name}"`), `${f}: ${name}`);
   for (const f of ['src/features/statistics/screens/StatisticsScreen.tsx', 'src/features/statistics/screens/CompanyScreen.tsx', 'src/features/statistics/screens/ExploreScreen.tsx'])
     for (const name of ['trophy-outline', 'close-thick', 'scale-balance']) assert.match(text[f], new RegExp(`["']${name}["']`), `${f}: ${name}`);

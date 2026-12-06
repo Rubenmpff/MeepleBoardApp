@@ -933,5 +933,18 @@
     "none": "O MeepleBoard ainda não conhece expansões deste jogo.",
     "hint": "Só aparecem expansões deste jogo. Todos os jogadores veem a correção.",
     "saveError": "Não foi possível guardar as expansões."
+  },
+  "campaignEncounter": {
+    "title": "Novo encontro",
+    "back": "Voltar à campanha",
+    "gameFixed": "O jogo da campanha; não muda num encontro.",
+    "titleLabel": "Título do encontro",
+    "titlePlaceholder": "Ex.: Cenário 3 — A Cripta",
+    "titleHelp": "Opcional. Aparece na campanha.",
+    "playersHint": "Só membros da campanha podem jogar um encontro.",
+    "loading": "A carregar a campanha…",
+    "loadError": "Não foi possível carregar a campanha.",
+    "notMember": "Só membros da campanha podem registar encontros.",
+    "retry": "Tentar novamente"
   }
 }

@@ -933,5 +933,18 @@
     "none": "MeepleBoard does not know any expansion of this game yet.",
     "hint": "Only expansions of this game are shown. Every player sees the correction.",
     "saveError": "The expansions could not be saved."
+  },
+  "campaignEncounter": {
+    "title": "New encounter",
+    "back": "Back to the campaign",
+    "gameFixed": "The campaign's game; it does not change in an encounter.",
+    "titleLabel": "Encounter title",
+    "titlePlaceholder": "E.g. Scenario 3 — The Crypt",
+    "titleHelp": "Optional. Shown in the campaign.",
+    "playersHint": "Only campaign members can play an encounter.",
+    "loading": "Loading the campaign…",
+    "loadError": "The campaign could not be loaded.",
+    "notMember": "Only campaign members can register encounters.",
+    "retry": "Try again"
   }
 }

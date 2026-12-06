@@ -34,6 +34,10 @@ export interface JournalEntry {
 
 export interface CampaignMatch {
   canReadJournal?: boolean;
+  /** The viewer may correct the title (manages the campaign or registered the match). */
+  canEdit?: boolean;
+  /** The viewer may take the encounter out of the campaign (manages it, or played the match). */
+  canRemove?: boolean;
   id: string;
   matchId: string;
   gameName?: string | null;

@@ -106,7 +106,12 @@
       "savedMessage": "Your perspective has been saved.",
       "saveError": "The rating could not be saved.",
       "journalLoadError": "The journal could not be loaded.",
-      "participantsOnly": "Participants only"
+      "participantsOnly": "Participants only",
+      "editTitle": "Change title",
+      "titleLabel": "Encounter title",
+      "remove": "Take out of the campaign",
+      "removeTitle": "Take out of the campaign?",
+      "removeConfirm": "«{{title}}» stops being part of the campaign. The match and its ratings stay saved."
     },
     "members": {
       "invite": "Invite member",

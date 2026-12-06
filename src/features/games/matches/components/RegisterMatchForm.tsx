@@ -10,6 +10,8 @@
  * Changing mode or answer keeps what stays valid and clears, at that moment, what no longer applies, with «Desfazer».
  * Going back never loses anything. Rating is required (0–10 in half points, zero ≠ not rated) unless «Avaliar depois»;
  * duration needs an answer: a value (estimate by default) or «Não sei». Same draft and rules as the quick registration.
+ * A campaign encounter (P2) is this same registration: the campaign's game, fixed; its accepted members as the players;
+ * «Título do encontro»; the match and the encounter saved together in one request.
  */
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import ScreenHeader from "@/src/ui/ScreenHeader";
@@ -65,6 +67,8 @@ type Props = {
   initialGame?: Game | null;
   /** What the quick registration already has («Pontos, duração e avaliação»): continues at Resultado, nothing lost. */
   initialDraft?: MatchDraft;
+  /** P2: register a campaign encounter (game fixed, members as players, «Título do encontro», one atomic request). */
+  campaign?: { id: string; name: string; game: Game; members: { userId: string; userName: string }[] };
 };
 
 type Step = 0 | 1 | 2;
@@ -80,7 +84,7 @@ type Snapshot = { gameMode: GameMode; unofficialMode: GameMode | null; soloResul
   competitiveResult: "Win" | "Draw" | "Undefined"; sharedVictoryAllowed: boolean; winners: string[] };
 type Notice = { kind: "mode" | "result"; mode?: GameMode; snapshot: Snapshot } | null;
 
-export default function RegisterMatchForm({ sessionId, currentUser, onRegistered, initialGame, initialDraft }: Props) {
+export default function RegisterMatchForm({ sessionId, currentUser, onRegistered, initialGame, initialDraft, campaign }: Props) {
   useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -104,8 +108,8 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [step]);
 
-  const [selectedGame, setSelectedGame] = useState<Game | null>(initialDraft?.game ?? initialGame ?? null);
-  const [editingGame, setEditingGame] = useState(!(initialDraft?.game ?? initialGame));
+  const [selectedGame, setSelectedGame] = useState<Game | null>(initialDraft?.game ?? campaign?.game ?? initialGame ?? null);
+  const [editingGame, setEditingGame] = useState(!(initialDraft?.game ?? campaign?.game ?? initialGame));
   const [selectedExpansions, setSelectedExpansions] = useState<ExpansionOption[]>(initialDraft?.expansions ?? []);
   const [gameMode, setGameMode] = useState<GameMode>(initialDraft?.mode ?? "multiplayer");
   const [soloResult, setSoloResult] = useState<SoloResult>(initialDraft?.soloResult ?? "none");
@@ -152,13 +156,15 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   const [ratingDeferred, setRatingDeferred] = useState(false);
   // The draft's idempotency key (utils/matchDraft): kept across attempts; a new one only for a new match.
   const [requestId, setRequestId] = useState(() => initialDraft?.requestId ?? newRequestId());
+  const [encounterTitle, setEncounterTitle] = useState("");
   const initializedSessionDate = useRef<string | null>(null);
   const matchDateEdited = useRef(!!initialDraft);
   const restoreWinners = useRef<string[] | null>(null);
   // A draft from the quick registration keeps its mode and result: the catalogue default is not applied over it.
   const keepDraftMode = useRef(!!initialDraft);
   const navigationGuard = useUnsavedChanges(!savedMatch && ((!!selectedGame && selectedGame.id !== initialGame?.id) || !!location || durationTouched || !!comments
-    || personalRating !== undefined || ratingDeferred || !!notes || !!tags || pendingPhotos.length > 0), loading || uploadingPhotos, sessionId ? `/games/sessions/${sessionId}` : undefined);
+    || personalRating !== undefined || ratingDeferred || !!notes || !!tags || !!encounterTitle || pendingPhotos.length > 0), loading || uploadingPhotos,
+    sessionId ? `/games/sessions/${sessionId}` : campaign ? `/games/campaigns/${campaign.id}` : undefined);
 
   useEffect(() => {
     let mounted = true;
@@ -188,8 +194,9 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
     if (!isSessionMatch) return currentUser;
     return acceptedSessionPlayers.some(p => p.userId === currentUser.id) ? currentUser : undefined;
   }, [currentUser, isSessionMatch, acceptedSessionPlayers]);
-  const pool = useMemo(() => peoplePool(friends, isSessionMatch ? acceptedSessionPlayers : null, currentUser?.id),
-    [friends, isSessionMatch, acceptedSessionPlayers, currentUser?.id]);
+  // In a session its accepted players; in a campaign its accepted members; otherwise your friends.
+  const pool = useMemo(() => peoplePool(friends, isSessionMatch ? acceptedSessionPlayers : campaign ? campaign.members : null, currentUser?.id),
+    [friends, isSessionMatch, acceptedSessionPlayers, campaign, currentUser?.id]);
   const tint = usePersonTints(pool, currentUser?.id);
 
   const ownedLibrary = useMemo(() => (library ?? []).filter(e => e.status === GameLibraryStatus.Owned), [library]);
@@ -425,6 +432,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
       notes: notes.trim() || undefined,
       tags: tags.trim() || undefined,
       unofficialModeJustification: isUnofficial ? unofficialJustification : undefined,
+      ...(campaign ? { campaignId: campaign.id, addToCampaign: true, campaignSessionTitle: encounterTitle.trim() || undefined } : {}),
     });
 
     submitting.current = true;
@@ -465,11 +473,12 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
     if (uploadingPhotos || photoBusy.current) return;
     if (onRegistered) onRegistered();
     else if (sessionId) router.dismissTo({ pathname: "/games/sessions/[id]", params: { id: sessionId } });
+    else if (campaign) router.dismissTo({ pathname: "/games/campaigns/[id]", params: { id: campaign.id } } as never);
   };
 
   if (savedMatch) return <View style={styles.screen}>
-    <ScreenHeader title={t("success.savedTitle")} appearance="refresh" subtitle={session?.name}
-      onLeftPress={isSessionMatch ? returnToSession : navigationGuard.cancel} />
+    <ScreenHeader title={t("success.savedTitle")} appearance="refresh" subtitle={session?.name ?? campaign?.name}
+      onLeftPress={isSessionMatch || campaign ? returnToSession : navigationGuard.cancel} />
     <ScrollView contentContainerStyle={styles.scrollContent}>
       <View style={styles.stack}>
         <MatchSummary match={savedMatch} />
@@ -478,8 +487,8 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
           <Text style={type.caption}>{t("success.photosFailed", { count: failedPhotos.length })}</Text>
           <Button title={t("success.retryPhotos")} variant="secondary" onPress={retryPhotos} />
         </View>}
-        <Button variant="primary" title={t(isSessionMatch ? "sessions.backToSession" : "form.newMatch")} disabled={uploadingPhotos}
-          onPress={isSessionMatch ? returnToSession : () => { if (onRegistered) onRegistered(); else clearAll(); }} />
+        <Button variant="primary" title={t(isSessionMatch ? "sessions.backToSession" : campaign ? "campaignEncounter.back" : "form.newMatch")} disabled={uploadingPhotos}
+          onPress={isSessionMatch || campaign ? returnToSession : () => { if (onRegistered) onRegistered(); else clearAll(); }} />
         <Button title={t("success.viewMatch")} variant="secondary" disabled={uploadingPhotos}
           onPress={() => router.push({ pathname: "/games/matches/[id]", params: { id: savedMatch.id, originSessionId: sessionId } })} />
       </View>
@@ -550,15 +559,17 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView ref={scrollRef} keyboardDismissMode="on-drag" contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
         <View style={styles.page}>
-          <ScreenHeader mode="cancel" title={t("header.registerMatch")} subtitle={session?.name} onLeftPress={navigationGuard.cancel} />
+          <ScreenHeader mode="cancel" title={t(campaign ? "campaignEncounter.title" : "header.registerMatch")} subtitle={session?.name ?? campaign?.name} onLeftPress={navigationGuard.cancel} />
           <ProgressBar current={step} labels={steps} />
           {context}
 
           {/* ══ 1 · Partida: jogo, modo, expansões, quem jogou ══ */}
           {step === 0 && (editingGame ? <GamePicker value={picked} onPick={p => { setPicked(p); setPickError(false); }} /> : selectedGame && <>
             <Section title={t("quick.game")}>
-              <GameSummaryCard game={selectedGame} onChange={changeGame} />
-              {!selectedOwned && <Note>{t("picker.notOwnedNote")}</Note>}
+              <GameSummaryCard game={selectedGame} onChange={campaign ? undefined : changeGame} />
+              {campaign ? <Note>{t("campaignEncounter.gameFixed")}</Note> : !selectedOwned && <Note>{t("picker.notOwnedNote")}</Note>}
+              {campaign && <Field label={t("campaignEncounter.titleLabel")} placeholder={t("campaignEncounter.titlePlaceholder")} value={encounterTitle}
+                onChangeText={setEncounterTitle} maxLength={200} help={t("campaignEncounter.titleHelp")} />}
             </Section>
 
             {!selectedGame.isExpansion && !!expansionOptions?.length && <Section title={t("picker.expansionsUsed")}>
@@ -583,7 +594,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
             <Section title={t("quick.players")}>
               {isSolo ? <Note>{t("quick.soloOnly")}</Note> : !isSessionMatch && friendsLoading ? <ActivityIndicator color={colors.primary} />
                 : <PlayerTokens me={currentUserForSelector} pool={pool} players={playerState} onToggle={togglePerson} tint={tint} />}
-              {!isSolo && <Note>{t(isSessionMatch ? "form.sessionPlayersHint" : "form.quickPlayersHint")}</Note>}
+              {!isSolo && <Note>{t(isSessionMatch ? "form.sessionPlayersHint" : campaign ? "campaignEncounter.playersHint" : "form.quickPlayersHint")}</Note>}
             </Section>
 
             <DialogSurface visible={showUnofficialModal} onRequestClose={handleCancelUnofficial}>
@@ -636,7 +647,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
           {/* ══ 3 · Detalhes: o que foi escolhido, quando e onde, duração, avaliação, notas ══ */}
           {step === 2 && selectedGame && <>
             <List>
-              <Row first title={t("review.game")} subtitle={[selectedGame.name, modeLabel, selectedExpansions.length ? t("summary.withExpansions", { names: selectedExpansions.map(e => e.name).join(", ") }) : null, playerState.map(nameOf).join(", ")].filter(Boolean).join(" · ")} onPress={() => setStep(0)}
+              <Row first title={t("review.game")} subtitle={[encounterTitle.trim() || null, selectedGame.name, modeLabel, selectedExpansions.length ? t("summary.withExpansions", { names: selectedExpansions.map(e => e.name).join(", ") }) : null, playerState.map(nameOf).join(", ")].filter(Boolean).join(" · ")} onPress={() => setStep(0)}
                 accessibilityLabel={t("review.fixLabel", { section: t("review.game") })} />
               <Row title={t("review.result")} subtitle={[resultText, scoresEnabled ? t("form.withScores") : null].filter(Boolean).join(" · ")} onPress={() => setStep(1)}
                 accessibilityLabel={t("review.fixLabel", { section: t("review.result") })} />

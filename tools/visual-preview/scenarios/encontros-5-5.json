@@ -1,0 +1,135 @@
+{
+ "name": "encontros-5-5",
+ "screens": [
+  {
+   "id": "01-campanha-claro",
+   "route": "/games/campaigns/{{campaign}}",
+   "steps": []
+  },
+  {
+   "id": "02-encontro-claro",
+   "route": "/games/campaigns/encounter/create",
+   "steps": [
+    {
+     "type": [
+      "Título do encontro",
+      "Cenário 3 — A Cripta"
+     ]
+    }
+   ],
+   "params": {
+    "campaignId": "{{campaign}}"
+   }
+  },
+  {
+   "id": "03-encontro-jogadores-claro",
+   "route": "/games/campaigns/encounter/create",
+   "steps": [
+    {
+     "scroll": "end"
+    }
+   ],
+   "params": {
+    "campaignId": "{{campaign}}"
+   }
+  },
+  {
+   "id": "04-encontro-detalhes-claro",
+   "route": "/games/campaigns/encounter/create",
+   "steps": [
+    {
+     "type": [
+      "Título do encontro",
+      "Cenário 3 — A Cripta"
+     ]
+    },
+    {
+     "click": "Teste-participante",
+     "wait": 300
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Não definido",
+     "wait": 300
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    }
+   ],
+   "params": {
+    "campaignId": "{{campaign}}"
+   }
+  },
+  {
+   "id": "01-campanha-escuro",
+   "route": "/games/campaigns/{{campaign}}",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-encontro-escuro",
+   "route": "/games/campaigns/encounter/create",
+   "steps": [
+    {
+     "type": [
+      "Título do encontro",
+      "Cenário 3 — A Cripta"
+     ]
+    }
+   ],
+   "params": {
+    "campaignId": "{{campaign}}"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-encontro-jogadores-escuro",
+   "route": "/games/campaigns/encounter/create",
+   "steps": [
+    {
+     "scroll": "end"
+    }
+   ],
+   "params": {
+    "campaignId": "{{campaign}}"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "04-encontro-detalhes-escuro",
+   "route": "/games/campaigns/encounter/create",
+   "steps": [
+    {
+     "type": [
+      "Título do encontro",
+      "Cenário 3 — A Cripta"
+     ]
+    },
+    {
+     "click": "Teste-participante",
+     "wait": 300
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Não definido",
+     "wait": 300
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    }
+   ],
+   "params": {
+    "campaignId": "{{campaign}}"
+   },
+   "colorScheme": "dark"
+  }
+ ]
+}

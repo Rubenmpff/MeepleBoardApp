@@ -6,6 +6,7 @@ import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import { CAMPAIGN_STATUS_TONES } from "@/src/styles/statusColors";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
+import Sheet from "@/src/ui/Sheet";
 import GameCover from "@/src/ui/GameCover";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -16,7 +17,7 @@ import { useTranslation } from "react-i18next";
 import campaignService from "@/src/features/games/campaigns/services/campaignService";
 import { Campaign, CampaignMatch, JournalEntry, getCampaignStatusKey, getCampaignMemberStatusKey } from "@/src/features/games/campaigns/types/Campaign";
 import { StarRating } from "@/src/features/games/campaigns/components/StarRating";
-import { Avatar, Card, EmptyState, Note, Row, Section, Segmented, Glyph, Button, List, Badge } from "@/src/ui/components";
+import { Avatar, Card, EmptyState, Field, Note, Row, Section, Segmented, Glyph, Button, List, Badge } from "@/src/ui/components";
 import { colors, personTints, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDuration, formatRating } from "@/src/ui/format";
 import { RootState } from "@/src/store/store";
@@ -68,6 +69,8 @@ export default function CampaignDetailScreen() {
   const [editingNotes, setEditingNotes] = useState(false);
   const [notesDraft, setNotesDraft] = useState("");
   const [loadError, setLoadError] = useState(false);
+  // Correcting an encounter's title: which one, and the text.
+  const [titleEdit, setTitleEdit] = useState<{ matchId: string; title: string } | null>(null);
   const currentEntry = expandedMatch ? journalEntries[expandedMatch]?.find(entry => entry.userId === currentUser?.id) : undefined;
   const entryDirty = !!expandedMatch && !!journalEntries[expandedMatch] && JSON.stringify([entryDraft.personalRating, entryDraft.notes, entryDraft.tags]) !== JSON.stringify([currentEntry?.personalRating ?? undefined, currentEntry?.notes ?? "", currentEntry?.tags ?? ""]);
   const navigationGuard = useUnsavedChanges((editingNotes && notesDraft !== (campaign?.notes ?? "")) || entryDirty, savingEntry || actionLoading, "/(app)/games/campaigns");
@@ -115,6 +118,8 @@ export default function CampaignDetailScreen() {
     if (expandedMatch === matchId) { selectedJournalMatch.current = null; setExpandedMatch(null); return; }
     selectedJournalMatch.current = matchId;
     setExpandedMatch(matchId);
+    // Managers who did not play only see the encounter's actions, never its diary.
+    if (!campaign?.matches.find(m => m.matchId === matchId)?.canReadJournal) return;
     if (!journalEntries[matchId]) await loadJournal(matchId);
     else {
       const mine = journalEntries[matchId].find(e => e.userId === currentUser?.id);
@@ -176,6 +181,20 @@ export default function CampaignDetailScreen() {
       }},
     ]);
   };
+  const saveTitle = async () => {
+    if (!titleEdit) return;
+    setActionLoading(true);
+    try { await campaignService.updateEncounter(id!, titleEdit.matchId, titleEdit.title.trim() || null); setTitleEdit(null); await fetchCampaign(true); }
+    catch (err: any) { Alert.alert(t("common.error"), err?.message ?? t("detail.loadError")); }
+    finally { setActionLoading(false); }
+  };
+  const removeEncounter = (matchId: string, title: string) => Alert.alert(t("detail.sessions.removeTitle"), t("detail.sessions.removeConfirm", { title }), [
+    { text: t("common.no"), style: "cancel" },
+    { text: t("detail.sessions.remove"), style: "destructive", onPress: async () => {
+      try { await campaignService.removeMatch(id!, matchId); await fetchCampaign(true); }
+      catch (err: any) { Alert.alert(t("common.error"), err?.message ?? t("detail.loadError")); }
+    }},
+  ]);
   const confirmStatus = (title: string, message: string, confirmLabel: string, destructive: boolean, action: () => Promise<void>) =>
     Alert.alert(title, message, [
       { text: t("common.no"), style: "cancel" },
@@ -231,13 +250,8 @@ export default function CampaignDetailScreen() {
           {isMember && <Button variant="primary" title={t("detail.sessions.newEncounter")} icon={<Glyph name="plus" size={20} color={colors.onPrimary} />}
             onPress={() => router.push({
               pathname: "/(app)/games/campaigns/encounter/create" as any,
-              params: {
-                campaignId: campaign.id,
-                gameId: campaign.gameId,
-                gameName: campaign.gameName ?? "",
-                memberNames: campaign.members.filter(m => m.status === "Accepted").map(m => m.userName).join(","),
-                memberIds: campaign.members.filter(m => m.status === "Accepted").map(m => m.userId).join(","),
-              }
+              // Only the campaign: its game and members are read from the API (C06).
+              params: { campaignId: campaign.id }
             })} />}
           {daySessions.length === 0 ? <EmptyState title={t("detail.sessions.emptyTitle")} message={t("detail.sessions.emptyMessage")} />
             : daySessions.map(session => <Section key={session.dateKey} title={t("detail.sessions.session", { number: session.sessionNumber })}
@@ -250,7 +264,7 @@ export default function CampaignDetailScreen() {
                   const title = cm.sessionTitle || cm.gameName || t("detail.sessions.encounter");
                   const readable = cm.canReadJournal === true;
                   return <View key={cm.id} style={index > 0 && styles.divider}>
-                    <TouchableOpacity style={styles.matchHeader} disabled={!readable} onPress={() => entryDirty ? navigationGuard.discard(() => { void toggleMatch(cm.matchId); }) : void toggleMatch(cm.matchId)}
+                    <TouchableOpacity style={styles.matchHeader} disabled={!readable && !cm.canEdit && !cm.canRemove} onPress={() => entryDirty ? navigationGuard.discard(() => { void toggleMatch(cm.matchId); }) : void toggleMatch(cm.matchId)}
                       accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded: isExp, disabled: !readable }}>
                       <View style={styles.flex}>
                         <Text style={[type.body, strong]}>{title}</Text>
@@ -259,8 +273,12 @@ export default function CampaignDetailScreen() {
                           {!myEntry && isMember && readable && <Badge label={t("detail.sessions.evaluate")} tone="pending" />}
                         </View>
                       </View>
-                      {readable ? <Glyph name={isExp ? "chevron-up" : "chevron-down"} size={22} color={colors.chevron} /> : <Text style={type.caption}>{t("detail.sessions.participantsOnly")}</Text>}
+                      {readable || cm.canEdit || cm.canRemove ? <Glyph name={isExp ? "chevron-up" : "chevron-down"} size={22} color={colors.chevron} /> : <Text style={type.caption}>{t("detail.sessions.participantsOnly")}</Text>}
                     </TouchableOpacity>
+                    {isExp && (cm.canEdit || cm.canRemove) && <View style={styles.encounterActions}>
+                      {cm.canEdit && <Button size="sm" variant="plain" icon="pencil-outline" title={t("detail.sessions.editTitle")} onPress={() => setTitleEdit({ matchId: cm.matchId, title: cm.sessionTitle ?? "" })} />}
+                      {cm.canRemove && <Button size="sm" variant="plain" icon="delete-outline" title={t("detail.sessions.remove")} onPress={() => removeEncounter(cm.matchId, title)} />}
+                    </View>}
                     {isExp && readable && <View style={styles.journal}>
                       {entries.map((entry: JournalEntry) => <View key={entry.id} style={styles.entry}>
                         <Avatar name={entry.userName} size={32} tint={tint(entry.userId)} />
@@ -338,10 +356,15 @@ export default function CampaignDetailScreen() {
           <Note inset>{t("detail.actions.manageHint")}</Note>
         </Section>}
       </ScrollView>
+    <Sheet visible={!!titleEdit} title={t("detail.sessions.editTitle")} onClose={() => setTitleEdit(null)} closeLabel={t("common.cancel")}
+        left={{ label: t("common.cancel"), onPress: () => setTitleEdit(null) }} right={{ label: t("common.save"), bold: true, disabled: actionLoading, onPress: saveTitle }}>
+        <Field label={t("detail.sessions.titleLabel")} value={titleEdit?.title ?? ""} maxLength={200} onChangeText={title => setTitleEdit(e => e && { ...e, title })} />
+      </Sheet>
     </ScreenLayout>
   );
 }
 const styles = themedStyles(() => ({
+  encounterActions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingHorizontal: space.lg },
   scroll: { padding: space.lg, paddingTop: space.xs, paddingBottom: 40, gap: space.xl },
   flex: { flex: 1, minWidth: 0 },
   hero: { flexDirection: "row", alignItems: "center", gap: space.lg },

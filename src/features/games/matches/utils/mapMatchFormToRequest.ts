@@ -11,8 +11,12 @@ export interface CreateMatchRequest {
   /** Se preenchido, match pertence a uma sessão de jogo */
   gameSessionId?: string;
 
-  /** Se preenchido, match pertence a uma sessão de campanha */
-  campaignSessionId?: string;
+  /** Campaign of the match: its members are the players allowed (outside sessions). */
+  campaignId?: string;
+  /** P2: the match is a campaign encounter, stored with it in this one request. */
+  addToCampaign?: boolean;
+  /** «Título do encontro» (with addToCampaign). */
+  campaignSessionTitle?: string;
 
   matchDate: string;
   winnerId?: string;
@@ -122,7 +126,9 @@ export function mapMatchFormToRequest(form: MatchFormData): CreateMatchRequest {
     gameName: form.gameName,
 
     gameSessionId: normalizeId(form.sessionId) ?? undefined,
-    campaignSessionId: normalizeId(form.campaignId) ?? undefined,
+    campaignId: normalizeId(form.campaignId) ?? undefined,
+    addToCampaign: form.addToCampaign || undefined,
+    campaignSessionTitle: form.addToCampaign ? form.campaignSessionTitle?.trim() || undefined : undefined,
 
     matchDate: form.matchDate,
     winnerId,

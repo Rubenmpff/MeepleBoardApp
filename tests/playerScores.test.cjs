@@ -29,7 +29,8 @@ test('legacy and campaign forms without scores omit the optional field', () => {
   const input = { ...form([{ userId: 'a', isWinner: true }]), campaignId: 'campaign' };
   const payload = JSON.parse(JSON.stringify(mapMatchFormToRequest(input)));
   assert.equal('playerScores' in payload, false);
-  assert.equal(payload.campaignSessionId, 'campaign');
+  assert.equal(payload.campaignId, 'campaign', 'the campaign goes as campaignId, so the API checks the players are its members');
+  assert.equal('campaignSessionId' in payload, false);
 });
 
 test('session requests preserve scores through the shared mapping', () => {

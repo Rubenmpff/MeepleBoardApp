@@ -106,7 +106,12 @@
       "savedMessage": "A tua perspetiva foi guardada.",
       "saveError": "Não foi possível guardar a avaliação.",
       "journalLoadError": "Não foi possível carregar o diário.",
-      "participantsOnly": "Apenas participantes"
+      "participantsOnly": "Apenas participantes",
+      "editTitle": "Mudar título",
+      "titleLabel": "Título do encontro",
+      "remove": "Retirar da campanha",
+      "removeTitle": "Retirar da campanha?",
+      "removeConfirm": "«{{title}}» deixa de fazer parte da campanha. A partida e as avaliações ficam guardadas."
     },
     "members": {
       "invite": "Convidar membro",

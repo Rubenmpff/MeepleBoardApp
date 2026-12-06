@@ -12,7 +12,9 @@ const session = { id: 'session-test', name: 'Test-only session', organizerId: 'm
 const campaign = { id: 'campaign-test', name: 'Test-only campaign', gameId: 'game-test', gameName: 'Test-only game', status: 'Active', creatorId: 'me', memberCount: 2, matchCount: 1, averagePersonalRating: 0, notes: 'Test-only notes',
   members: [{ userId: 'me', userName: 'Test player', isCreator: true, status: 'Accepted' }, { userId: 'other', userName: 'Other player', status: 'Accepted' }],
   matches: [{ canReadJournal: true, id: 'campaign-match', matchId: 'match-test', matchDate: '2026-09-01T12:00:00Z', gameName: 'Test-only game', sessionTitle: 'Test-only encounter' }] };
-const params = { campaignId: campaign.id, gameId: campaign.gameId, gameName: campaign.gameName, memberIds: 'me,other', memberNames: 'Test player,Other player' };
+// «Novo encontro» passes only the campaign (C06); its game and members are read from the API.
+const params = { campaignId: campaign.id };
+const campaignGame = { id: 'game-test', name: 'Test-only game', minPlayers: 1, maxPlayers: 4 };
 const render = (file, options = {}) => renderNative(file, 'default', {}, options);
 const confirm = async (view, style) => {
   const buttons = view.calls.filter(c => c[0] === 'alert').at(-1)[3];
@@ -249,7 +251,7 @@ test('campaign invitation response and member removal preserve requests and conf
   assert.deepEqual(members.calls.find(c => c[0] === 'removeMember'), ['removeMember', 'game-id', 'other']);
 });
 
-test('campaign new encounter retains accepted member parameters on narrow screens', async () => {
+test('campaign new encounter passes only the campaign id, on narrow screens too', async () => {
   const view = await render(campaignDetail, { states: { 0: campaign, 1: false }, width: 320, fontScale: 1.6 });
   await view.press('Novo encontro');
   assert.deepEqual(view.routes[0].params, params);
@@ -292,40 +294,54 @@ test('campaign notes and journal requests preserve trimmed text, optional rating
   assert.deepEqual(diary.calls.find(c => c[0] === 'upsertJournalEntry'), ['upsertJournalEntry', 'match-test', { personalRating: 0, notes: 'Notes', tags: 'tag' }]);
 });
 
-test('encounter submission preserves score-less request, association and photo order', async () => {
-  const view = await render(encounter, { params, states: { 0: ['me', 'other'], 2: 'competitive', 16: 'Undefined', 6: ' Encounter ', 7: ' Outcome ', 8: '90', 9: ' Table ', 10: 0, 13: ['test-only-photo'] }, services: { registerMatch: { id: 'created-match' }, addMatch: undefined, uploadJournalPhoto: undefined } });
-  await view.press('Registar encontro');
-  const payload = view.calls.find(c => c[0] === 'registerMatch')[1];
-  assert.deepEqual(payload.players, [{ userId: 'me', isWinner: false }, { userId: 'other', isWinner: false }]);
-  assert.equal(payload.personalRating, 0);
-  assert.equal(payload.durationInMinutes, 90);
-  assert.equal(payload.scoreSummary, 'Outcome');
-  assert.equal('playerScores' in payload, false);
-  assert.deepEqual(view.calls.find(c => c[0] === 'addMatch'), ['addMatch', campaign.id, { matchId: 'created-match', sessionTitle: 'Encounter' }]);
-  assert.ok(view.calls.findIndex(c => c[0] === 'addMatch') < view.calls.findIndex(c => c[0] === 'uploadJournalPhoto'));
+test('the encounter opens the match registration with the campaign: its game, fixed, and its accepted members', async () => {
+  const view = await render(encounter, { params, stubRegisterForm: true, captureEffects: true, services: { getById: id => id === campaign.id ? campaign : campaignGame } });
+  for (const effect of view.effects) effect();
+  await new Promise(setImmediate); await new Promise(setImmediate);
+  const pending = { ...campaign, members: [...campaign.members, { userId: 'invited', userName: 'Invited', status: 'Pending' }] };
+  const loaded = await render(encounter, { params, stubRegisterForm: true, states: { 0: { campaign: pending, game: campaignGame } } });
+  const props = loaded.calls.find(c => c[0] === 'registerForm')[1];
+  assert.equal(props.campaign.id, campaign.id); assert.equal(props.campaign.game.id, 'game-test');
+  assert.deepEqual(props.campaign.members.map(m => m.userId), ['me', 'other'], 'accepted members only');
+  assert.deepEqual(view.calls.filter(c => c[0] === 'getById').map(c => c[1]), [campaign.id, 'game-test'], 'read from the API, not from the route');
+  const outsider = await render(encounter, { params, stubRegisterForm: true, user: { id: 'stranger' }, states: { 0: { campaign, game: campaignGame } } });
+  assert.equal(outsider.calls.some(c => c[0] === 'registerForm'), false); assert.match(outsider.html, /Só membros da campanha podem registar encontros/);
+  const failed = await render(encounter, { params, stubRegisterForm: true, states: { 1: true } });
+  assert.match(failed.html, /Não foi possível carregar a campanha/); assert.ok(failed.controls.some(c => c.accessibilityLabel === 'Tentar novamente'));
 });
 
-test('encounter preserves mode controls and sends explicit team results', async () => {
-  const view = await render(encounter, { params, states: { 0: ['me', 'other'], 1: true, 2: 'competitive', 10: 7.5, 16: 'Win' } });
-  await view.press('Registar encontro');
-  assert.equal(view.calls.some(c => c[0] === 'registerMatch'), false);
-  assert.equal(view.calls.some(c => c[0] === 'alert'), true);
-  await view.press('Cooperativo');
-  assert.deepEqual(view.updates.find(c => c[0] === 2), [2, 'cooperative']);
-  const coop = await render(encounter, { params, states: { 0: ['me', 'other'], 2: 'cooperative', 5: true, 10: 7.5 }, services: { registerMatch: { id: 'created' }, addMatch: undefined } });
-  await coop.press('Registar encontro');
-  const payload = coop.calls.find(c => c[0] === 'registerMatch')[1];
-  assert.equal(payload.gameMode, 'COOPERATIVE'); assert.equal(payload.result, 'Win'); assert.equal(payload.winnerId, undefined);
+test('an encounter is the registration: game cannot change, members only, title, and one atomic request with the draft key', async () => {
+  const form = 'src/features/games/matches/components/RegisterMatchForm.tsx';
+  const props = { currentUser: { id: 'me', userName: 'Test player' }, campaign: { id: campaign.id, name: campaign.name, game: campaignGame, members: [{ userId: 'me', userName: 'Test player' }, { userId: 'other', userName: 'Other player' }] } };
+  const start = await renderNative(form, 'default', props, { friends: [{ id: 'friend', userName: 'Not a member' }] });
+  assert.match(start.html, /Novo encontro/); assert.match(start.html, /Test-only campaign/); assert.match(start.html, /Título do encontro/);
+  assert.equal(start.controls.some(c => c.accessibilityLabel === 'Mudar de jogo'), false, 'the game is the campaign\'s');
+  assert.ok(start.controls.some(c => c.accessibilityLabel === 'Other player')); assert.equal(start.controls.some(c => c.accessibilityLabel === 'Not a member'), false);
+  const players = [{ id: 'me', username: 'Test player', score: '', isWinner: true }, { id: 'other', username: 'Other player', score: '', isWinner: false }];
+  const save = await renderNative(form, 'default', props, { states: { 2: 2, 8: players, 10: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, 12: 0, 40: ' Cenário 3 ' }, services: { addMatch: undefined } });
+  await Promise.all([save.press('Guardar partida'), save.press('Guardar partida')]);
+  const sent = save.calls.filter(c => c[0] === 'submitMatch').map(c => c[1]);
+  assert.equal(sent.length, 1, 'several taps send one request');
+  const request = save.load('src/features/games/matches/utils/mapMatchFormToRequest.ts').mapMatchFormToRequest(sent[0]);
+  assert.equal(request.campaignId, campaign.id); assert.equal(request.addToCampaign, true); assert.equal(request.campaignSessionTitle, 'Cenário 3');
+  assert.equal(request.gameId, 'game-test'); assert.match(request.clientRequestId, /^[0-9a-f-]{36}$/); assert.equal(request.personalRating, 0);
+  assert.equal(save.calls.some(c => c[0] === 'addMatch'), false, 'no second request to associate it');
+  const failed = await renderNative(form, 'default', props, { error: 'Sem ligação à Internet.', states: { 2: 2, 8: players, 10: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, 12: 0, 40: 'X' } });
+  await failed.press('Guardar partida'); await failed.press('Guardar partida');
+  const tries = failed.calls.filter(c => c[0] === 'submitMatch').map(c => c[1].clientRequestId);
+  assert.equal(tries.length, 2); assert.equal(tries[0], tries[1], 'a retry after a failure sends the same key');
+  assert.ok(!failed.updates.some(u => u[0] === 40), 'the title stays');
 });
 
-test('encounter photos keep pending selection, permission guard and existing five-photo cap', async () => {
-  const denied = await render(encounter, { params, photoPermission: false });
-  await denied.press('Adicionar fotografia');
-  assert.equal(denied.calls.some(c => c[0] === 'pickPhoto'), false);
-  const full = await render(encounter, { params, states: { 13: ['1', '2', '3', '4', '5'] } });
-  assert.equal(full.controls.some(c => c.accessibilityLabel === 'Adicionar fotografia'), false);
-  await full.press('Remover fotografia');
-  assert.deepEqual(full.updates.find(c => c[0] === 13), [13, ['2', '3', '4', '5']]);
+test('campaign detail: encounter title and removal only for who may, with confirmation', async () => {
+  const withRights = { ...campaign, matches: [{ ...campaign.matches[0], canEdit: true, canRemove: true }] };
+  const view = await render(campaignDetail, { params: { id: campaign.id }, states: { 0: withRights, 1: false, 6: 'match-test', 12: { matchId: 'match-test', title: ' Novo título ' } }, services: { updateEncounter: undefined, removeMatch: undefined, getById: withRights } });
+  await view.press('Guardar');
+  assert.deepEqual(view.calls.find(c => c[0] === 'updateEncounter'), ['updateEncounter', campaign.id, 'match-test', 'Novo título']);
+  await view.press('Retirar da campanha'); await confirm(view, 'destructive');
+  assert.deepEqual(view.calls.find(c => c[0] === 'removeMatch'), ['removeMatch', campaign.id, 'match-test']);
+  const reader = await render(campaignDetail, { states: { 0: campaign, 1: false, 6: 'match-test' } });
+  assert.equal(reader.controls.some(c => c.accessibilityLabel === 'Mudar título' || c.accessibilityLabel === 'Retirar da campanha'), false);
 });
 
 test('all seven screens translate headings and existing actions in English', async () => {

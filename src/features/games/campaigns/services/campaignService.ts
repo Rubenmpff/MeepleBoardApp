@@ -74,6 +74,11 @@ const campaignService = {
     await api.post(`${BASE}/${campaignId}/matches`, payload);
   },
 
+  /** Corrects an encounter's title; empty clears it. */
+  async updateEncounter(campaignId: string, matchId: string, sessionTitle: string | null): Promise<void> {
+    await api.patch(`${BASE}/${campaignId}/matches/${matchId}`, { sessionTitle });
+  },
+
   async removeMatch(campaignId: string, matchId: string): Promise<void> {
     await api.delete(`${BASE}/${campaignId}/matches/${matchId}`);
   },

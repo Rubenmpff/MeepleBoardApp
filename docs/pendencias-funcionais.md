@@ -108,7 +108,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 
 | ID | Decisão |
 | --- | --- |
-| P2 | Unificar os encontros de campanha com o registo (um só pedido atómico, componentes do registo, campo «Título do encontro»); resolve C03–C06 e C05 |
+| P2 | Unificar os encontros de campanha com o registo (um só pedido atómico, componentes do registo, campo «Título do encontro»); resolve C03–C06 e C05. Feito a 2026-12-06 (5.5); falta confirmar no iPhone |
 | P3 | Retenção dos registos de aceitação depois da eliminação (análise jurídica) |
 | SESS-CANCEL | Cancelar versus eliminar: hoje cancelar apaga a sessão e os convites; decidir se fica um histórico «Cancelada» |
 | SESS-ESQ01 | Associar uma partida esquecida a uma sessão terminada (quem, até quando, como aparece) |
@@ -134,9 +134,9 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | H-LIST01 | Histórico limitado a 10 anos (3660 dias) | Aberto (reverificado) |
 | C02 | Rascunhos dos encontros: protegidos contra cache e respostas fora de ordem; restantes cenários por testar | Parcial |
 | C03 | Modo e resultado nos encontros | Resolvido (o ecrã envia modo e resultado explícitos; reverificado) |
-| C04 | Encontro: remover o vencedor ou mudar para solo com vários jogadores | Absorvido por P2 |
-| C05 | Encontro gravado em dois pedidos, sem atomicidade | Aberto; resolve com P2 |
-| C06 | Membros passados em listas separadas por vírgulas; `decodeURIComponent` do nome do jogo | Aberto (reverificado); resolve com P2 |
+| C04 | Encontro: remover o vencedor ou mudar para solo com vários jogadores | Resolvido com P2 (5.5): o encontro usa o registo e as suas regras |
+| C05 | Encontro gravado em dois pedidos, sem atomicidade | Resolvido (5.5): um só pedido, partida e encontro no mesmo `SaveChanges`, com proteção contra duplicados (`verify-campaign-encounters.cjs`) |
+| C06 | Membros passados em listas separadas por vírgulas; `decodeURIComponent` do nome do jogo | Resolvido (5.5): a rota leva só `campaignId`; campanha, jogo e membros vêm da API. Também corrigido o envio de `campaignId` (ia como `campaignSessionId`, sem validar membros) |
 | C08 | Concluir e abandonar campanha sem tratamento de erro nem bloqueio de toque duplo | Aberto (registado a 2026-10-05) |
 | C09 | Criar campanha a partir do jogo: aviso de suporte incorreto e jogo apagado ao perder foco | Aberto (registado a 2026-10-05) |
 | C10 | Permissões de membros | Resolvido (regras de gestão de 2026-10-17) |
