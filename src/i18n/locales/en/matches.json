@@ -470,7 +470,9 @@
     "notRated": "Not rated",
     "starRating": "Rate {{value}} out of 10",
     "stepOf": "Step {{current}} of {{total}} · {{label}}",
-    "ratingValue": "Rating {{value}} out of 10"
+    "ratingValue": "Rating {{value}} out of 10",
+    "savedWithOtherData": "This match was already saved earlier, with other details. Open it to correct it.",
+    "openSavedMatch": "Open the saved match"
   },
   "outcomes": {
     "Win": "Win",

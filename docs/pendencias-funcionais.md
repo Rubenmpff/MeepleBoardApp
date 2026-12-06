@@ -8,7 +8,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 
 | ID | Pendência | Etapa |
 | --- | --- | --- |
-| MIG-QA01 | Regenerar o script SQL idempotente: o atual não inclui `20261019161601_AddFriendRankings`, `20261019181810_AddPublicRankingConsent` nem `20261206091710_AddMatchExpansionsAndDeferredRating` (ver `MeepleBoardApi/docs/publicacao.md`) | Antes do QA |
+| MIG-QA01 | Regenerar o script SQL idempotente: o atual não inclui `20261019161601_AddFriendRankings`, `20261019181810_AddPublicRankingConsent` nem `20261206091710_AddMatchExpansionsAndDeferredRating` nem `20261206194708_AddMatchClientRequest` (ver `MeepleBoardApi/docs/publicacao.md`) | Antes do QA |
 | QA01 | Definir as contas de teste do QA e onde ficam as credenciais, fora do Git | Antes do QA |
 | BRAND01 | Validar num build nativo (iOS e Android) o ícone da app (claro, escuro, tingido; adaptativo e temático), o splash claro e escuro e o ícone de notificação. O Expo Go não mostra estes recursos | Antes da publicação |
 | TXT01 | Retirar «DeviceTests» dos textos para quem usa a app (`friendRankings.json`, `shareCard.loadError`) e a mensagem técnica «…não tem um ID válido.» (`library.json`) | 6 |

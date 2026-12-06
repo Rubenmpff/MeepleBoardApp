@@ -53,7 +53,7 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
   const { friends } = useFriends();
   const { library } = useUserLibrary();
   const { searchGame } = useGameSearch();
-  const { submitMatch, loading, error } = useRegisterMatch();
+  const { submitMatch, loading, error, savedMatchId } = useRegisterMatch();
   const me = currentUser;
   const [draft, setDraft] = useState<MatchDraft>(() => ({ ...emptyDraft(sessionId, null), players: me ? [{ id: me.id, username: me.userName, isWinner: false }] : [] }));
   const [session, setSession] = useState<GameSession | null>(null);
@@ -196,7 +196,9 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
     </ScrollView>
 
     <View style={styles.footer}>
-      {!!(problem || error) && <Text style={[type.caption, { color: colors.danger }]} accessibilityRole="alert">{problem ? t(problemText[problem]) : error}</Text>}
+      {!!(problem || error) && <Text style={[type.caption, { color: colors.danger }]} accessibilityRole="alert">{problem ? t(problemText[problem]) : savedMatchId ? t("form.savedWithOtherData") : error}</Text>}
+      {!problem && !!savedMatchId && <Button size="sm" variant="plain" title={t("form.openSavedMatch")} iconEnd="chevron-right"
+        onPress={() => { guard.allowExit(); router.replace({ pathname: "/games/matches/[id]", params: { id: savedMatchId } } as never); }} />}
       <Button variant="primary" title={t("quick.save")} onPress={save} loading={loading} disabled={!draft.game} />
       <Button variant="plain" title={t("quick.more")} iconEnd="chevron-right" onPress={() => onExpand(draft)} disabled={loading} />
     </View>

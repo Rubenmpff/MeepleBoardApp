@@ -470,7 +470,9 @@
     "notRated": "Não avaliado",
     "starRating": "Avaliar com {{value}} de 10",
     "stepOf": "Passo {{current}} de {{total}} · {{label}}",
-    "ratingValue": "Avaliação {{value}} de 10"
+    "ratingValue": "Avaliação {{value}} de 10",
+    "savedWithOtherData": "Esta partida já ficou guardada antes, com outros dados. Abre-a para a corrigir.",
+    "openSavedMatch": "Abrir a partida guardada"
   },
   "outcomes": {
     "Win": "Vitória",

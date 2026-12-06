@@ -101,7 +101,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
     useGameSearch: () => ({ searchGame: async name => { calls.push(['searchGame', name]); return options.searchResult ?? null; }, loading: false }),
     useGameExperiences: id => { calls.push(['gameExperiences', id]); return { data: options.experiences ?? null, loading: false, error: !!options.experiencesError, reload: async () => calls.push(['reloadExperiences']) }; },
     useGameDurations: id => { calls.push(['gameDurations', id]); return { data: options.durations ?? null, loading: !!options.durationsLoading, error: !!options.durationsError, reload: async () => calls.push(['reloadDurations']) }; },
-    useRegisterMatch: () => ({ loading: !!options.saving, error: options.error,
+    useRegisterMatch: () => ({ loading: !!options.saving, error: options.error, savedMatchId: options.registerHook?.savedMatchId ?? null,
       submitMatch: async payload => { calls.push(['submitMatch', payload]); return options.createdMatch || null; } }),
     useGameSessions: () => ({ error: options.createSessionError, createSession: async payload => { calls.push(['createSession', payload]); return options.createdSession || null; } }),
     useResourceLanguage: () => ({ language: options.resourceLanguage || 'pt', appLanguage: 'pt', loaded: true, setLanguage: value => calls.push(['resourceLanguage', value]) }),

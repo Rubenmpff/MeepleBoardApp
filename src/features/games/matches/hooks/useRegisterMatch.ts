@@ -33,6 +33,8 @@ function extractApiMessage(err: any): string | null {
 export function useRegisterMatch() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  /** The match already saved with this draft's key but other data (409 «requestKeyReused»): offered to open. */
+  const [savedMatchId, setSavedMatchId] = useState<string | null>(null);
 
   /**
    * Submete a partida e retorna o MatchDto criado (ou null em caso de erro).
@@ -44,6 +46,7 @@ export function useRegisterMatch() {
   ): Promise<MatchDto | null> => {
     setLoading(true);
     setError(null);
+    setSavedMatchId(null);
 
     try {
       const payload: MatchFormData = options?.sessionId
@@ -54,6 +57,8 @@ export function useRegisterMatch() {
       return created;
     } catch (err: any) {
       console.error("❌ Failed to register match:", err);
+      const data = err?.response?.data;
+      if (err?.response?.status === 409 && data?.code === "requestKeyReused" && data?.matchId) setSavedMatchId(String(data.matchId));
       setError(extractApiMessage(err) ?? "Não foi possível registar a partida. Tenta novamente.");
       return null;
     } finally {
@@ -61,5 +66,5 @@ export function useRegisterMatch() {
     }
   };
 
-  return { submitMatch, loading, error };
+  return { submitMatch, loading, error, savedMatchId };
 }

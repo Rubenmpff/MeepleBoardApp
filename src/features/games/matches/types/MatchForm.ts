@@ -11,6 +11,9 @@ export type GameMode = "SOLO" | "COOPERATIVE" | "COMPETITIVE";
    📥 Modelo usado para ENVIAR dados para o backend
    ============================================================ */
 export interface MatchFormData {
+  /** Idempotency key of the draft (the same in every attempt to save it). */
+  clientRequestId?: string;
+
   gameId: string;
   gameName: string;
 

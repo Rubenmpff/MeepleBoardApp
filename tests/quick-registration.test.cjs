@@ -2,7 +2,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { renderNative } = require('./helpers/renderNative.cjs');
 
 const quick = 'src/features/games/matches/components/QuickRegister.tsx';
-const full = 'src/features/games/matches/components/RegisterMatchForm.tsx';
+const full = 'src/features/games/matches/components/RegisterMatchForm.tsx', full_ = full;
 const me = { id: 'me', userName: 'Author' };
 const game = { id: 'game-a', name: 'Wingspan', minPlayers: 1, maxPlayers: 5, supportsSoloMode: true };
 const coop = { id: 'game-c', name: 'Pandemic', isCooperative: true, minPlayers: 2, maxPlayers: 4 };
@@ -117,4 +117,26 @@ test('a session that is not active is explained by the full registration', async
   for (const effect of r.effects) effect();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(expanded.length, 1);
+});
+
+test('one idempotency key per draft: the same in every attempt, kept into the full registration, new only for a new match', async () => {
+  const rules = (await renderNative(quick, 'default', { currentUser: me, onExpand() {} }, { friends })).load('src/features/games/matches/utils/matchDraft.ts');
+  const a = rules.emptyDraft(), b = rules.emptyDraft();
+  assert.match(a.requestId, /^[0-9a-f-]{36}$/); assert.notEqual(a.requestId, b.requestId, 'each draft has its own key');
+  const key = a.requestId;
+  const failed = await render({ 0: draft({ competitiveResult: 'Undefined', requestId: key }) }, { error: 'Sem ligação à Internet.' });
+  await failed.press('Guardar partida'); await failed.press('Guardar partida');
+  assert.deepEqual(submitted(failed).map(p => p.clientRequestId), [key, key], 'a retry after a lost response sends the same key');
+  assert.equal(failed.load('src/features/games/matches/utils/mapMatchFormToRequest.ts').mapMatchFormToRequest(submitted(failed)[0]).clientRequestId, key);
+  const d = draft({ players: [{ id: 'me', username: 'Author', isWinner: true }, { id: 'f1', username: 'Carla', isWinner: false }], requestId: key });
+  const full = await renderNative(full_, 'default', { currentUser: me, initialDraft: d }, { friends, states: { 2: 2, 10: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, 12: 7 } });
+  await full.press('Guardar partida');
+  assert.equal(full.calls.find(c => c[0] === 'submitMatch')[1].clientRequestId, key, 'the full registration keeps the quick draft key');
+});
+
+test('the same key with other data: the saved match is offered instead of a second one', async () => {
+  const r = await render({ 0: draft({ competitiveResult: 'Undefined' }) }, { error: 'x', registerHook: { savedMatchId: 'saved-1' } });
+  assert.match(r.html, /já ficou guardada antes, com outros dados/);
+  await r.press('Abrir a partida guardada');
+  assert.deepEqual(r.routes.at(-1), ['replace', { pathname: '/games/matches/[id]', params: { id: 'saved-1' } }]);
 });

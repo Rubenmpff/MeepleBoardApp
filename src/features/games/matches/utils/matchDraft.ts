@@ -7,6 +7,7 @@
  * happens in a session; a competitive draw needs two players; more than one winner is a shared victory and must be
  * confirmed; cooperative and solo results apply to everyone.
  */
+import { v4 as uuidv4 } from "uuid";
 import type { Game } from "../../catalog/types/Game";
 import type { GameMode as UiMode } from "../../catalog/types/GameSuggestion";
 import type { PlayerState } from "../../../users/types/PlayerState";
@@ -27,11 +28,18 @@ export type MatchDraft = {
   sharedVictoryAllowed: boolean;
   matchDate: Date;
   sessionId?: string;
+  /**
+   * Idempotency key of this draft: made once, kept by the quick and the full registration and sent in every attempt to
+   * save it, so a retry after a lost response returns the match already saved instead of a second one.
+   */
+  requestId: string;
 };
+
+export const newRequestId = (): string => uuidv4();
 
 export const emptyDraft = (sessionId?: string, game: Game | null = null): MatchDraft => ({
   game, mode: "multiplayer", players: [], competitiveResult: "Win", soloResult: "none", teamResult: null,
-  sharedVictoryAllowed: false, matchDate: new Date(), sessionId,
+  sharedVictoryAllowed: false, matchDate: new Date(), sessionId, requestId: newRequestId(),
 });
 
 /** The chosen result as the API stores it, and who it applies to. */
@@ -88,6 +96,7 @@ export function draftToForm(d: MatchDraft, extra: Partial<MatchFormData> = {}): 
     sharedVictoryAllowed: competitive && result === "Win" && d.sharedVictoryAllowed,
     players: d.players.map(p => ({ userId: p.id, userName: p.username, isWinner: outcomeFor(p.id) === "Win", outcome: outcomeFor(p.id) })),
     sessionId: d.sessionId || undefined,
+    clientRequestId: d.requestId,
     ...extra,
   };
 }

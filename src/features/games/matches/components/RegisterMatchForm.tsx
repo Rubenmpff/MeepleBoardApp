@@ -46,7 +46,7 @@ import MatchDateFields from "./MatchDateFields";
 import { initialSessionMatchDate } from "../utils/registrationDate";
 import { checkDuration, durationComplete, durationPayload, DurationDraft, emptyDuration } from "../utils/matchDuration";
 import { formatDateTime, formatDuration } from "@/src/ui/format";
-import { draftResult, draftToForm, participantsProblem, resultProblem, MatchDraft, SoloResult } from "../utils/matchDraft";
+import { draftResult, draftToForm, newRequestId, participantsProblem, resultProblem, MatchDraft, SoloResult } from "../utils/matchDraft";
 import { MatchDto, MatchFormData } from "../types/MatchForm";
 import { PlayerState } from "../../../users/types/PlayerState";
 import { useFriends } from "../../../friends/hooks/useFriends";
@@ -90,7 +90,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   const locale = i18n.resolvedLanguage === "pt" ? "pt-PT" : "en-GB";
   const getModeLabel = (mode: GameMode): string => t(mode === "solo" ? "modes.solo" : mode === "cooperative" ? "modes.cooperative" : "modes.competitive");
 
-  const { submitMatch, loading, error } = useRegisterMatch();
+  const { submitMatch, loading, error, savedMatchId: existingMatchId } = useRegisterMatch();
   const { friends, loading: friendsLoading } = useFriends();
   const { searchGame } = useGameSearch();
   const { library } = useUserLibrary();
@@ -150,6 +150,8 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   const [ownedExpansions, setOwnedExpansions] = useState<GameSuggestion[] | null>(null);
   const [showExpansions, setShowExpansions] = useState(false);
   const [ratingDeferred, setRatingDeferred] = useState(false);
+  // The draft's idempotency key (utils/matchDraft): kept across attempts; a new one only for a new match.
+  const [requestId, setRequestId] = useState(() => initialDraft?.requestId ?? newRequestId());
   const initializedSessionDate = useRef<string | null>(null);
   const matchDateEdited = useRef(!!initialDraft);
   const restoreWinners = useRef<string[] | null>(null);
@@ -229,7 +231,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   const isSolo = gameMode === "solo";
   const isCooperative = gameMode === "cooperative";
   // Same draft and rules as the quick registration (utils/matchDraft).
-  const draft: MatchDraft = { game: selectedGame, mode: gameMode, players: playerState, competitiveResult, soloResult, teamResult, sharedVictoryAllowed, matchDate, sessionId };
+  const draft: MatchDraft = { game: selectedGame, mode: gameMode, players: playerState, competitiveResult, soloResult, teamResult, sharedVictoryAllowed, matchDate, sessionId, requestId };
   const { result, resultPlayerIds, outcomeFor } = draftResult(draft);
   const isUnofficial = unofficialMode === gameMode;
   const officialModes = MODES.filter(m => availableModes[m].available && !(isSessionMatch && m === "solo"));
@@ -389,7 +391,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
     setCompetitiveResult("Win"); setSharedVictoryAllowed(false);
     setShowDetails(false); setShowResultErrors(false); setShowRatingErrors(false); setDatePicker(null); setTeamResult(null);
     setPicked(null); setNotice(null); setEditingWhen(false); setShowExpansions(false);
-    setEditingGame(true); setGameMode("multiplayer"); setSoloResult("none"); setStep(0);
+    setEditingGame(true); setGameMode("multiplayer"); setSoloResult("none"); setStep(0); setRequestId(newRequestId());
   };
 
   const handleSubmit = async () => {
@@ -529,7 +531,9 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
       <Text style={[type.caption, styles.flex, { color: colors.text }]}><Text style={strong}>{t("picker.chosen")}:</Text> {picked.game.name}{picked.owned ? "" : <Text style={{ color: colors.muted }}>{` · ${t("picker.notOwned")}`}</Text>}</Text>
     </View>}
     {step === 0 && pickError && <Text style={[type.caption, { color: colors.danger }]}>{t("picker.notFound")}</Text>}
-    {step === LAST && !!error && <Text style={[type.caption, { color: colors.danger }]} accessibilityRole="alert">{error}</Text>}
+    {step === LAST && !!error && <Text style={[type.caption, { color: colors.danger }]} accessibilityRole="alert">{existingMatchId ? t("form.savedWithOtherData") : error}</Text>}
+    {step === LAST && !!existingMatchId && <Button size="sm" variant="plain" title={t("form.openSavedMatch")} iconEnd="chevron-right"
+      onPress={() => { navigationGuard.allowExit(); router.replace({ pathname: "/games/matches/[id]", params: { id: existingMatchId } } as never); }} />}
     <View style={styles.navRow}>
       {step > 0 && <View style={styles.back}><Button title={t("navigation.back")} variant="secondary" onPress={goPrev} /></View>}
       <View style={styles.next}>

@@ -23,6 +23,9 @@ export interface CreateMatchRequest {
   scoreSummary?: string;
   scoresEnabled?: boolean;
 
+  /** Idempotency key: a repeat returns the match already saved; the same key with other data is refused. */
+  clientRequestId?: string;
+
   /** Apenas IDs, sem duplicados */
   playerIds: string[];
   playerScores?: { userId: string; score: number }[];
@@ -129,6 +132,7 @@ export function mapMatchFormToRequest(form: MatchFormData): CreateMatchRequest {
     location: form.location?.trim() || undefined,
     scoreSummary: form.scoreSummary?.trim() || undefined,
 
+    clientRequestId: form.clientRequestId,
     scoresEnabled: form.scoresEnabled,
     playerIds: finalPlayerIds,
     playerScores: playerScores.length ? playerScores : undefined,
