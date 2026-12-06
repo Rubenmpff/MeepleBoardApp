@@ -1,0 +1,59 @@
+{
+ "name": "icones",
+ "screens": [
+  {
+   "id": "01-catalogo-icones",
+   "route": "/dev-kit",
+   "dev": true,
+   "steps": [
+    {
+     "scrollTo": "Ícones",
+     "offset": 110
+    }
+   ]
+  },
+  {
+   "id": "02-catalogo-icones-escuro",
+   "route": "/dev-kit",
+   "dev": true,
+   "colorScheme": "dark",
+   "steps": [
+    {
+     "scrollTo": "Ícones",
+     "offset": 110
+    }
+   ]
+  },
+  {
+   "id": "03-estatisticas",
+   "route": "/statistics",
+   "scroll": 300
+  },
+  {
+   "id": "04-jogos",
+   "route": "/library"
+  },
+  {
+   "id": "05-novo",
+   "route": "/dashboard",
+   "steps": [
+    {
+     "click": "Novo"
+    }
+   ]
+  },
+  {
+   "id": "06-amigos",
+   "route": "/people"
+  },
+  {
+   "id": "07-jogo",
+   "route": "/games/details/{{game}}"
+  },
+  {
+   "id": "08-jogar-escuro",
+   "route": "/play",
+   "colorScheme": "dark"
+  }
+ ]
+}

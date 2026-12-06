@@ -69,16 +69,16 @@ export default function StatisticsScreen() {
       <Hero>
        <View style={s.pair}>
         <TouchableOpacity style={s.stat} accessibilityRole="button" accessibilityLabel={`${t("matches")}: ${number(data.matches)}`} accessibilityHint={t("viewSupporting")} onPress={() => show("all")}>
-         <View style={s.label}><Glyph name="dice-5" size={16} color={colors.icon} /><Text style={type.caption}>{t("matches")}</Text></View>
+         <View style={s.label}><Glyph name="dice-multiple-outline" size={16} color={colors.icon} /><Text style={type.caption}>{t("matches")}</Text></View>
          <Text style={type.display}>{number(data.matches)}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={s.stat} accessibilityRole="button" accessibilityLabel={`${t("gamesLabel", { count: data.distinctGames })}: ${number(data.distinctGames)}`} accessibilityHint={t("viewSupporting")} onPress={() => show("games")}>
-         <View style={s.label}><Glyph name="chess-pawn" size={16} color={colors.icon} /><Text style={type.caption}>{t("gamesLabel", { count: data.distinctGames })}</Text></View>
+         <View style={s.label}><Glyph name="package-variant-closed" size={16} color={colors.icon} /><Text style={type.caption}>{t("gamesLabel", { count: data.distinctGames })}</Text></View>
          <Text style={type.display}>{number(data.distinctGames)}</Text>
         </TouchableOpacity>
        </View>
        <TouchableOpacity style={s.heroFoot} accessibilityRole="button" accessibilityLabel={`${t("recordedTime")}: ${data.recordedMinutes == null ? t("noDuration") : formatDuration(data.recordedMinutes, i18n.language)}`} accessibilityHint={t("viewSupporting")} onPress={() => show(data.recordedMinutes == null ? "missing-duration" : "duration")}>
-        <Glyph name="clock-outline" size={18} color={colors.muted} />
+        <Glyph name="timer-outline" size={18} color={colors.muted} />
         <Text style={[type.body, s.flex]}>{data.recordedMinutes == null ? t("noDuration") : t("recordedSummary", { duration: formatDuration(data.recordedMinutes, i18n.language) })}</Text>
         {data.recordedMinutes != null && <Text style={type.caption}>{t("durationShare", { known: data.matchesWithDuration, total: data.matches })}</Text>}
         <Glyph name="chevron-right" />
@@ -93,9 +93,9 @@ export default function StatisticsScreen() {
        <Card>
         {data.results.known > 0 ? <View style={s.results}>
          <ResultsTrio items={[
-          { icon: "trophy", color: colors.primary, value: number(data.results.wins), label: t("wins"), accessibilityLabel: `${t("wins")}: ${number(data.results.wins)}`, onPress: () => show("wins") },
-          { icon: "close-thick", color: colors.loss, value: number(data.results.losses), label: t("losses"), accessibilityLabel: `${t("losses")}: ${number(data.results.losses)}`, onPress: () => show("losses") },
-          { icon: "handshake", color: colors.draw, value: number(data.results.draws), label: t("draws"), accessibilityLabel: `${t("draws")}: ${number(data.results.draws)}`, onPress: () => show("draws") },
+          { icon: "trophy-outline", color: colors.primary, value: number(data.results.wins), label: t("wins"), accessibilityLabel: `${t("wins")}: ${number(data.results.wins)}`, onPress: () => show("wins") },
+          { icon: "close-thick", color: colors.icon, value: number(data.results.losses), label: t("losses"), accessibilityLabel: `${t("losses")}: ${number(data.results.losses)}`, onPress: () => show("losses") },
+          { icon: "scale-balance", color: colors.icon, value: number(data.results.draws), label: t("draws"), accessibilityLabel: `${t("draws")}: ${number(data.results.draws)}`, onPress: () => show("draws") },
          ]} />
          <ProportionBar parts={[{ value: data.results.wins, color: colors.primary }, { value: data.results.losses, color: colors.loss }, { value: data.results.draws, color: colors.draw }]} />
          <TouchableOpacity style={s.rate} accessibilityRole="button" accessibilityLabel={`${t("winRate")}: ${data.results.winRate == null ? t("unavailable") : `${number(data.results.winRate)}%`}`} accessibilityHint={t("viewSupporting")} onPress={() => show("known")}>

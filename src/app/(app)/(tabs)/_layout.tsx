@@ -1,21 +1,20 @@
 import React, { useState } from "react";
 import { TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Text } from "@/src/ui/Text";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Glyph, icons, type Icon } from "@/src/ui/components";
 import { Tabs } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import NewSheet from "@/src/features/navigation/components/NewSheet";
 import { colors, isLarge, touch, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
-type Glyph = keyof typeof MaterialCommunityIcons.glyphMap;
 // Five places: what to do now, my games, start something new, play with others, me.
-const items: { name: string | null; label: string; icon: Glyph; activeIcon: Glyph }[] = [
-  { name: "(home)", label: "home", icon: "home-variant-outline", activeIcon: "home-variant" },
-  { name: "(library)", label: "games", icon: "dice-multiple-outline", activeIcon: "dice-multiple" },
-  { name: null, label: "new", icon: "plus", activeIcon: "plus" },
-  { name: "(play)", label: "play", icon: "calendar-star", activeIcon: "calendar-star" },
-  { name: "(me)", label: "me", icon: "account-circle-outline", activeIcon: "account-circle" },
+const items: { name: string | null; label: string; icon: Icon; activeIcon: Icon }[] = [
+  { name: "(home)", label: "home", icon: icons.home, activeIcon: icons.homeOn },
+  { name: "(library)", label: "games", icon: icons.games, activeIcon: icons.games },
+  { name: null, label: "new", icon: icons.add, activeIcon: icons.add },
+  { name: "(play)", label: "play", icon: icons.play, activeIcon: icons.play },
+  { name: "(me)", label: "me", icon: icons.profile, activeIcon: icons.profileOn },
 ];
 // Routes without their own tab highlight the place they belong to.
 const owner: Record<string, string> = { "(friends)": "(me)", "(more)": "(me)" };
@@ -60,7 +59,7 @@ function MainBottomBar({ state, emitter, navigateToTab }: TabBarProps) {
       return <TouchableOpacity key={item.label} style={styles.item} onPress={() => open(item.name)} accessibilityRole={item.name ? "tab" : "button"}
         accessibilityLabel={t("tabs." + item.label)} accessibilityState={item.name ? { selected: on } : undefined}>
         <View style={[styles.iconBox, item.name === null && styles.plus]}>
-          <MaterialCommunityIcons name={on ? item.activeIcon : item.icon} size={item.name === null ? 28 : 26} color={item.name === null ? colors.onPrimary : on ? colors.primary : colors.muted} />
+          <Glyph name={on ? item.activeIcon : item.icon} size={item.name === null ? 28 : 26} color={item.name === null ? colors.onPrimary : on ? colors.primary : colors.muted} />
         </View>
         <Text style={[styles.label, on && styles.labelOn, isLarge(width, fontScale) && styles.labelLarge]} numberOfLines={1}>{t("tabs." + item.label)}</Text>
       </TouchableOpacity>;

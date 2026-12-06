@@ -25,7 +25,7 @@ export function CollectionToolbar({ viewMode, onChangeViewMode, activeFilterCoun
     </TouchableOpacity>;
   return <View style={styles.wrap}>
     <ListToolbar filterCount={activeFilterCount} onFilters={onFiltersPress} sortLabel={uiT(`ui.sort.${sort}`)} onSort={onSortPress}
-      end={<View style={styles.modes} accessibilityRole="radiogroup">{mode("grid", "view-grid-outline", uiT("ui.grid"))}{mode("list", "view-list", uiT("ui.list"))}</View>} />
+      end={<View style={styles.modes} accessibilityRole="radiogroup">{mode("grid", "view-grid-outline", uiT("ui.grid"))}{mode("list", "view-list-outline", uiT("ui.list"))}</View>} />
     {!!count && <ListToolbar count={count} filterCount={0} />}
   </View>;
 }

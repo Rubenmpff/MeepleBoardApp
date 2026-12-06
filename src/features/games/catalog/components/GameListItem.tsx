@@ -3,7 +3,7 @@ import { TouchableOpacity, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Glyph } from "@/src/ui/components";
 import { colors, radius, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { Game } from "../types/Game";
 import { GameSuggestion } from "../types/GameSuggestion";
@@ -44,7 +44,7 @@ export function GameListItem({ game, inLibrary, libraryStatus, timesPlayed = 0, 
     <TouchableOpacity style={styles.row} onPress={onPress} accessibilityRole="button" accessibilityLabel={t("listItem.viewDetailsAccessibility", { name })}>
       <View style={styles.cover}>
         {game.imageUrl ? <Image source={{ uri: game.imageUrl }} style={styles.image} contentFit="cover" transition={180} cachePolicy="memory-disk" />
-          : <MaterialCommunityIcons name="dice-5" size={24} color={colors.icon} />}
+          : <Glyph name="package-variant-closed" size={24} color={colors.icon} />}
       </View>
       <View style={styles.main}>
         <Text style={[type.body, styles.name]} numberOfLines={3}>{name}</Text>
@@ -58,11 +58,11 @@ export function GameListItem({ game, inLibrary, libraryStatus, timesPlayed = 0, 
       </View>
       {inLibrary
         ? <TouchableOpacity style={styles.action} onPress={(e) => { e.stopPropagation(); onManageLibrary?.(); }} accessibilityRole="button" accessibilityLabel={t("listItem.manageAccessibility", { name })}>
-          <MaterialCommunityIcons name="dots-horizontal" size={22} color={colors.muted} />
+          <Glyph name="dots-horizontal" size={22} color={colors.muted} />
         </TouchableOpacity>
         : <TouchableOpacity style={[styles.action, styles.add, !game.bggId && styles.off]} disabled={!game.bggId}
           onPress={(e) => { e.stopPropagation(); onAdd?.(); }} accessibilityRole="button" accessibilityLabel={t("listItem.addAccessibility", { name })}>
-          <MaterialCommunityIcons name="plus" size={22} color={colors.primary} />
+          <Glyph name="plus" size={22} color={colors.primary} />
         </TouchableOpacity>}
     </TouchableOpacity>
   );

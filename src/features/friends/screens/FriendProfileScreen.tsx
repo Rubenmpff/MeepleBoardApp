@@ -586,7 +586,7 @@ function SummaryTab({
       {profile.sharedMatches === 0 && (
         <View style={styles.emptyCard}>
           <Glyph
-            name="dice-5-outline"
+            name="package-variant-closed"
             size={34}
             color={COLORS.primary}
           />
@@ -679,7 +679,7 @@ function SummaryTab({
                       }
                     >
                       <Glyph
-                        name="dice-5-outline"
+                        name="package-variant-closed"
                         size={18}
                         color={
                           COLORS.primary
@@ -881,7 +881,7 @@ function SummaryTab({
                         ]}
                       >
                         <Glyph
-                          name="dice-5-outline"
+                          name="package-variant-closed"
                           size={26}
                           color={
                             COLORS.textMuted
@@ -1000,7 +1000,7 @@ function SharedGameCard({
           ]}
         >
           <Glyph
-            name="dice-5-outline"
+            name="package-variant-closed"
             size={28}
             color={COLORS.textMuted}
           />
@@ -1136,7 +1136,7 @@ function MatchesTab({
     return (
       <View style={styles.emptyCard}>
         <Glyph
-          name="dice-5-outline"
+          name="package-variant-closed"
           size={36}
           color={COLORS.primary}
         />
@@ -1185,7 +1185,7 @@ function MatchesTab({
               }
             >
               <Glyph
-                name="dice-5-outline"
+                name="package-variant-closed"
                 size={18}
                 color={
                   COLORS.textMuted
@@ -1485,7 +1485,7 @@ function CollectionTab({
     return (
       <View style={styles.emptyCard}>
         <Glyph
-          name="cards-outline"
+          name="bookshelf"
           size={36}
           color={COLORS.primary}
         />
@@ -1633,7 +1633,7 @@ function CollectionGridItem({
             ]}
           >
             <Glyph
-              name="dice-5-outline"
+              name="package-variant-closed"
               size={28}
               color={COLORS.textMuted}
             />
@@ -1647,7 +1647,7 @@ function CollectionGridItem({
             }
           >
             <Glyph
-              name="account-multiple"
+              name="account-multiple-outline"
               size={11}
               color={colors.onPrimary}
             />

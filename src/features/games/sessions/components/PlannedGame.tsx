@@ -19,7 +19,7 @@ export type PlannedGame = { id: string; name: string; imageUrl?: string | null }
 export function GameThumb({ game, size = 44 }: { game?: PlannedGame | null; size?: number }) {
   useThemeScheme();
   return <View style={[styles.thumb, { width: size, height: size }]} accessible={false}>
-    {game?.imageUrl ? <Image source={{ uri: game.imageUrl }} style={styles.image} resizeMode="contain" accessible={false} /> : <Glyph name="dice-5" size={size / 2} color={colors.icon} />}
+    {game?.imageUrl ? <Image source={{ uri: game.imageUrl }} style={styles.image} resizeMode="contain" accessible={false} /> : <Glyph name="package-variant-closed" size={size / 2} color={colors.icon} />}
   </View>;
 }
 

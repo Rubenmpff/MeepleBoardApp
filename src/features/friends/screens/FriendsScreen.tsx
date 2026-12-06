@@ -1,13 +1,13 @@
 import i18n from "i18next";
 import React, { useMemo, useState } from "react";
 import { FlatList, Image, RefreshControl, TouchableOpacity, View } from "react-native";
-import { Text, TextInput } from "@/src/ui/Text";
+import { Text } from "@/src/ui/Text";
 
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Avatar, Button, EmptyState, Glyph, Row, Segmented, List, LeadIcon, Field } from "@/src/ui/components";
-import { colors, personTints, radius, space, touch, type, themedStyles, useThemeScheme, type PersonTint } from "@/src/ui/theme";
+import { colors, personTints, space, touch, type, themedStyles, useThemeScheme, type PersonTint } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 import { useFriends } from "../hooks/useFriends";
 import { FriendLite } from "../services/friendshipService";
@@ -59,7 +59,7 @@ export default function FriendsScreen() {
             {!!query && <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("card.clearSearch")} style={styles.clear} onPress={() => setQuery("")}><Glyph name="close-circle" size={18} color={colors.placeholder} /></TouchableOpacity>}
           </Field>
           <List>
-            <Row first inset={68} title={t("screen.requests")} lead={<LeadIcon name="account-multiple-outline" tone="info" />}
+            <Row first inset={68} title={t("screen.requests")} lead={<LeadIcon name="account-plus-outline" tone="info" />}
               onPress={() => router.push(ROUTES.FRIEND_REQUESTS as never)} />
           </List>
           <View style={styles.sortRow}>

@@ -187,9 +187,9 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
 
   const availableModes = useMemo((): AvailableModes => {
     if (!selectedGame) return {
-      solo:        { available: true,  source: null, label: t("modes.solo"),        icon: "account"   },
-      multiplayer: { available: true,  source: null, label: t("modes.competitive"), icon: "account-multiple"   },
-      cooperative: { available: false, source: null, label: t("modes.cooperative"), icon: "heart" },
+      solo:        { available: true,  source: null, label: t("modes.solo"),        icon: "account-outline"   },
+      multiplayer: { available: true,  source: null, label: t("modes.competitive"), icon: "sword-cross"   },
+      cooperative: { available: false, source: null, label: t("modes.cooperative"), icon: "handshake-outline" },
     };
     return getAvailableModes(selectedGame, selectedExpansions[0] ?? null);
   }, [selectedGame, selectedExpansions, t]);
@@ -667,7 +667,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
       <DurationField value={duration} onChange={setDuration} showError={showRatingErrors} />
       <View style={styles.card}>
         <View style={styles.rowButton}>
-          <Glyph name="calendar-clock" size={20} color={colors.primary} />
+          <Glyph name="calendar-outline" size={20} color={colors.primary} />
           <View style={styles.flex}><Text style={type.caption}>{t("when.title")}</Text><Text style={[type.body, strong]}>{whenText}</Text></View>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("when.editLabel")} accessibilityState={{ expanded: editingWhen }} onPress={() => setEditingWhen(v => !v)} style={styles.link}>
             <Text style={styles.linkText}>{editingWhen ? t("when.done") : t("when.edit")}</Text>

@@ -97,7 +97,7 @@ export default function YearScreen(){
      <Note>{t('shareLocalNote')}</Note>
      {shareError&&<Text style={[type.body,{color:colors.loss}]} accessibilityRole="alert">{t('shareFailed')}</Text>}
      <Button variant="primary" icon="share-variant-outline" title={sharing?t('preparingShare'):t('shareYearCard')} disabled={sharing} onPress={share}/>
-     <Button icon="arrow-left" title={t('backToYearCard')} disabled={sharing} onPress={()=>setPreview(false)}/>
+     <Button icon="chevron-left" title={t('backToYearCard')} disabled={sharing} onPress={()=>setPreview(false)}/>
     </View>
    </ScreenScroll>
   </SafeAreaView>

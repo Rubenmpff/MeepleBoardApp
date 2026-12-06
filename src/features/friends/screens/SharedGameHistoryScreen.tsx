@@ -408,7 +408,7 @@ function GameHeader({
           ]}
         >
           <Glyph
-            name="controller-classic-outline"
+            name="package-variant-closed"
             size={28}
             color={
               COLORS.primary
@@ -445,7 +445,7 @@ function GameHeader({
           }
         >
           <QuickMeta
-            icon="dice-5-outline"
+            icon="dice-multiple-outline"
             label={`${matchesCount} ${matchesCount ===
                 1
                 ? t("text.match")
@@ -454,7 +454,7 @@ function GameHeader({
           />
 
           <QuickMeta
-            icon="clock-outline"
+            icon="timer-outline"
             label={duration(
               totalMinutes
             )}
@@ -634,7 +634,7 @@ function MatchCard({
               }
             >
               <Glyph
-                name="clock-outline"
+                name="timer-outline"
                 size={11}
                 color={
                   COLORS.textMuted
@@ -1048,7 +1048,7 @@ function MatchesEmptyState() {
         }
       >
         <Glyph
-          name="dice-5-outline"
+          name="package-variant-closed"
           size={34}
           color={
             COLORS.primary

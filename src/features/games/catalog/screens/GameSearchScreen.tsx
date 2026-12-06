@@ -21,7 +21,6 @@ import { EmbeddedScreen } from "@/src/ui/ScreenLayout";
 import { Card, Row, Glyph } from "@/src/ui/components";
 import { colors as ui, themedStyles, media, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES as APP_ROUTES } from "@/src/constants/routes";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
@@ -1180,7 +1179,7 @@ export default function GameSearchScreen() {
     {!embedded && <ScreenHeader mode="back" leftAccessibilityLabel={t("ui.back")} title={t("ui.searchTitle")} />}
 
     <View style={styles.searchBox}>
-      <MaterialCommunityIcons name="magnify" size={20} color={ui.muted} />
+      <Glyph name="magnify" size={20} color={ui.muted} />
       <TextInput
       placeholder={t(
         "search.placeholder"
@@ -1299,7 +1298,7 @@ export default function GameSearchScreen() {
     {showInitialContent && (
       <Card style={styles.rankings}>
         <Row first strongTitle title={t("ui.rankingsTitle")} subtitle={t("ui.rankingsHint")}
-          lead={<View style={styles.rankIcon}><MaterialCommunityIcons name="podium" size={22} color={ui.primary} /></View>} inset={72}
+          lead={<View style={styles.rankIcon}><Glyph name="podium" size={22} color={ui.primary} /></View>} inset={72}
           onPress={() => router.push(APP_ROUTES.RANKINGS as never)} />
       </Card>
     )}
@@ -1395,7 +1394,7 @@ export default function GameSearchScreen() {
                       ]}
                     >
                       <Glyph
-                        name="dice-5" size={26} color={ui.icon}
+                        name="package-variant-closed" size={26} color={ui.icon}
                       />
                     </View>
                   )}
@@ -1486,7 +1485,7 @@ export default function GameSearchScreen() {
                         ]}
                       >
                         <Glyph
-                          name="dice-5" size={26} color={ui.icon}
+                          name="package-variant-closed" size={26} color={ui.icon}
                         />
                       </View>
                     )}

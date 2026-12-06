@@ -5,9 +5,8 @@ import GameCover from "@/src/ui/GameCover";
 import { useTranslation } from "react-i18next";
 // src/features/library/components/CollectionListItem.tsx
 import React from "react";
-import { Image, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Text } from "@/src/ui/Text";
-import { MaterialIcons } from "@expo/vector-icons";
 import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
 import { UI_STYLES } from "@/src/styles/clubTheme";
 import { GameLibraryStatus } from "../types/GameLibraryStatus";
@@ -56,7 +55,7 @@ export function CollectionListItem({ entry, onPress, onLongPress, onPrimaryActio
           <Text style={styles.name}>{entry.gameName}</Text>
           {onMenuPress && (
             <Pressable accessibilityRole="button" accessibilityLabel={uiT("ui.menuGame", { name: entry.gameName })} style={styles.menuBtn} onPress={(event) => { event.stopPropagation(); onMenuPress?.(); }} hitSlop={8}>
-              <Glyph name="dots-vertical" size={18} color={COLORS.textMuted} />
+              <Glyph name="dots-horizontal" size={18} color={COLORS.textMuted} />
             </Pressable>
           )}
         </View>

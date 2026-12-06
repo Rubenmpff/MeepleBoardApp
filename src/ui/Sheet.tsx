@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "./Text";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Glyph } from "./components";
+import { Glyph, icons } from "./components";
 import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "./theme";
 
 export type SheetAction = { label: string; onPress: () => void; accessibilityLabel?: string; back?: boolean; bold?: boolean; disabled?: boolean };
@@ -13,7 +13,7 @@ export default function Sheet({ visible, title, onClose, closeLabel, left, right
  useThemeScheme();
  const action = (a: SheetAction | undefined, align: "flex-start" | "flex-end") => <View style={[s.side, { alignItems: align }]}>
   {a && <TouchableOpacity style={[s.action, a.disabled && { opacity: 0.4 }]} accessibilityRole="button" accessibilityLabel={a.accessibilityLabel ?? a.label} accessibilityState={{ disabled: !!a.disabled }} disabled={a.disabled} onPress={a.onPress}>
-   {a.back && <Glyph name="chevron-left" size={24} color={colors.primary} />}
+   {a.back && <Glyph name={icons.back} size={24} color={colors.primary} />}
    <Text style={[type.body, { color: colors.primary }, a.bold && strong]}>{a.label}</Text>
   </TouchableOpacity>}
  </View>;

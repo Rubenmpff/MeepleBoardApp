@@ -146,7 +146,7 @@ export default function CreateCampaignScreen() {
               } accessibilityRole="button" accessibilityLabel={t("ui.changeGame")}
             >
               <Glyph
-                name="controller-classic-outline"
+                name="package-variant-closed"
                 size={14}
                 color={COLORS.primary}
               />
@@ -169,7 +169,7 @@ export default function CreateCampaignScreen() {
           <View style={styles.card}>
             <View style={styles.cardTitleRow}>
               <Glyph
-                name="controller-classic-outline"
+                name="package-variant-closed"
                 size={18}
                 color={COLORS.primary}
               />
@@ -195,7 +195,7 @@ export default function CreateCampaignScreen() {
             <View style={styles.card}>
               <View style={styles.cardTitleRow}>
                 <Glyph
-                  name="flag"
+                  name="hexagon-outline"
                   size={18}
                   color={COLORS.primary}
                 />

@@ -13,7 +13,7 @@ import { TouchableOpacity, View } from "react-native";
 import { Text } from "./Text";
 import { useTranslation } from "react-i18next";
 import Sheet from "./Sheet";
-import { Button, Chip, EmptyState, Glyph, List, Row } from "./components";
+import { Button, Chip, EmptyState, Glyph, List, Row, icons } from "./components";
 import { colors, space, strong, touch, type, themedStyles, useThemeScheme } from "./theme";
 
 export type Option<K> = { key: K; label: string };
@@ -104,15 +104,15 @@ export function ListToolbar({ count, filterCount, onFilters, sortLabel, onSort, 
   return <View style={s.toolbar}>
     {onFilters && <TouchableOpacity style={s.action} onPress={onFilters} accessibilityRole="button"
       accessibilityLabel={filterCount ? t("filters.openCount", { count: filterCount }) : t("filters.open")}>
-      <Glyph name="tune-variant" size={20} color={colors.primary} />
+      <Glyph name={icons.filters} size={20} color={colors.primary} />
       <Text style={[type.body, strong, { color: colors.primary }]}>{t("filters.title")}</Text>
       {filterCount > 0 && <View style={s.badge}><Text style={s.badgeText}>{filterCount}</Text></View>}
     </TouchableOpacity>}
     {!!count && <Text style={[type.caption, s.count]} numberOfLines={2}>{count}</Text>}
     {onSort && sortLabel && <TouchableOpacity style={[s.action, s.sort]} onPress={onSort} accessibilityRole="button" accessibilityLabel={t("filters.sort", { label: sortLabel })}>
-      <Glyph name="sort-variant" size={20} color={colors.primary} />
+      <Glyph name={icons.sort} size={20} color={colors.primary} />
       <Text style={[type.body, strong, s.shrink, { color: colors.primary }]} numberOfLines={1}>{sortLabel}</Text>
-      <Glyph name="chevron-down" size={18} color={colors.primary} />
+      <Glyph name={icons.expand} size={18} color={colors.primary} />
     </TouchableOpacity>}
     {end}
   </View>;

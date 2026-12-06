@@ -18,7 +18,7 @@ type Props = {
 
 const CONTENT: Record<Variant, { icon: string; title: string; subtitle: string; action?: string }> = {
   collection: {
-    icon: "cards-outline",
+    icon: "bookshelf",
     title: "emptyCollection",
     subtitle: "emptyCollectionDescription",
     action: "addFirst",
@@ -30,12 +30,12 @@ const CONTENT: Record<Variant, { icon: string; title: string; subtitle: string; 
     action: "explore",
   },
   played: {
-    icon: "controller-classic-outline",
+    icon: "dice-multiple-outline",
     title: "emptyPlayed",
     subtitle: "emptyPlayedDescription",
   },
   all: {
-    icon: "cards-outline",
+    icon: "bookshelf",
     title: "emptyCollection",
     subtitle: "emptyCollectionDescription",
     action: "addFirst",

@@ -101,7 +101,7 @@ export default function CompanyScreen(){
 
    <Hero>
     <TouchableOpacity style={s.total} accessibilityRole="button" accessibilityLabel={`${t('jointMatches')}: ${data.matches}`} accessibilityHint={t('viewSupporting')} onPress={()=>show('pair-all')}>
-     <View style={s.label}><Glyph name="account-group" size={16} color={colors.icon}/><Text style={type.caption}>{t('jointMatches')}</Text></View>
+     <View style={s.label}><Glyph name="account-multiple-outline" size={16} color={colors.icon}/><Text style={type.caption}>{t('jointMatches')}</Text></View>
      <Text style={type.display}>{num(data.matches)}</Text>
      <Text style={type.caption}>{data.matches===0?t('empty'):known>0?t('pairConfirmedOf',{known,total:data.matches}):t('pairNoneConfirmed')}</Text>
     </TouchableOpacity>
@@ -147,9 +147,9 @@ export default function CompanyScreen(){
 
    {known>0&&(!query.mode||query.mode==='COOPERATIVE')&&<Section title={t('modes.COOPERATIVE')} note={t('teamResult')}>
     <Card padded><ResultsTrio items={[
-     {icon:'trophy',color:colors.primary,value:num(r.teamWins),label:t('wins'),accessibilityLabel:`${t('metrics.team-win')}: ${r.teamWins}`,onPress:()=>show('team-win',{mode:'COOPERATIVE'})},
-     {icon:'close-thick',color:colors.loss,value:num(r.teamLosses),label:t('losses'),accessibilityLabel:`${t('metrics.team-loss')}: ${r.teamLosses}`,onPress:()=>show('team-loss',{mode:'COOPERATIVE'})},
-     {icon:'handshake',color:colors.draw,value:num(r.teamDraws),label:t('draws'),accessibilityLabel:`${t('metrics.team-draw')}: ${r.teamDraws}`,onPress:()=>show('team-draw',{mode:'COOPERATIVE'})},
+     {icon:'trophy-outline',color:colors.primary,value:num(r.teamWins),label:t('wins'),accessibilityLabel:`${t('metrics.team-win')}: ${r.teamWins}`,onPress:()=>show('team-win',{mode:'COOPERATIVE'})},
+     {icon:'close-thick',color:colors.icon,value:num(r.teamLosses),label:t('losses'),accessibilityLabel:`${t('metrics.team-loss')}: ${r.teamLosses}`,onPress:()=>show('team-loss',{mode:'COOPERATIVE'})},
+     {icon:'scale-balance',color:colors.icon,value:num(r.teamDraws),label:t('draws'),accessibilityLabel:`${t('metrics.team-draw')}: ${r.teamDraws}`,onPress:()=>show('team-draw',{mode:'COOPERATIVE'})},
     ]}/></Card>
    </Section>}
 

@@ -30,6 +30,17 @@ test('Text, actions and states reach WCAG AA on every surface in light and dark'
   }
 });
 
+test('Icons reach 3:1 on every surface in light and dark', async () => {
+  const { palettes } = await theme('light');
+  for (const [scheme, c] of Object.entries(palettes)) {
+    for (const surface of ['background', 'card', 'hero'])
+      for (const ink of ['icon', 'chevron', 'placeholder', 'primary', 'info', 'danger', 'starOutline'])
+        assert.ok(contrast(c[ink], c[surface]) >= 3, `${scheme}: ${ink} icon on ${surface} ${contrast(c[ink], c[surface]).toFixed(2)}`);
+    for (const [ink, surface] of [['pendingIcon', 'pendingSoft'], ['primaryText', 'primarySoft'], ['info', 'infoSoft'], ['danger', 'dangerSoft'], ['text', 'track']])
+      assert.ok(contrast(c[ink], c[surface]) >= 3, `${scheme}: ${ink} on ${surface}`);
+  }
+});
+
 test('The active scheme switches every themed value without a restart', async () => {
   const dark = await theme('dark');
   assert.equal(dark.colors.background, '#111215');

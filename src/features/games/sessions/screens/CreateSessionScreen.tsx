@@ -154,7 +154,7 @@ export default function CreateSessionScreen() {
         <Text style={styles.headerSub}>{t("sessions.createWarmIntro")}</Text>
         {/* ── Card: Detalhes ── */}
         <View style={styles.card}>
-          <CardTitle icon="calendar" label={t("sessions.about")} />
+          <CardTitle icon="calendar-star" label={t("sessions.about")} />
           <Field label={t("sessions.plannedGameOptional")}>
             <PlannedGameField game={plannedGame} note={plannedGame && plannedGame.id === fromPage?.id ? t("sessions.plannedFromGame") : undefined} onChange={() => { Keyboard.dismiss(); setPickingGame(true); }} />
           </Field>
@@ -182,7 +182,7 @@ export default function CreateSessionScreen() {
           <CardTitle icon="clock-outline" label={t("sessions.when")} />
           <View style={styles.dateRow}>
             <DateButton
-              icon="calendar-today" label={t("sessions.date")}
+              icon="calendar-outline" label={t("sessions.date")}
               value={formatDate(sessionDate, locale)}
               onPress={() => showPicker("session_date")}
             />
@@ -235,7 +235,7 @@ export default function CreateSessionScreen() {
             <>
               <View style={[styles.dateRow, { marginTop: 12 }]}>
                 <DateButton
-                  icon="calendar-today" label={t("sessions.deadlineDate")}
+                  icon="calendar-outline" label={t("sessions.deadlineDate")}
                   value={formatDate(deadlineDate, locale)}
                   onPress={() => showPicker("deadline_date")}
                 />
@@ -281,7 +281,7 @@ export default function CreateSessionScreen() {
         {/* ── Card: Quem vem ── */}
         <View style={styles.card}>
           <CardTitle
-            icon="account-multiple"
+            icon="account-multiple-outline"
             label={t("sessions.who")}
           />
           {inviteValidation && selectedIds.length === 0 && (

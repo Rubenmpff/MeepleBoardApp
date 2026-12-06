@@ -19,9 +19,8 @@ import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
 import { useMemo, useState, useCallback } from "react";
 import { View, RefreshControl, Alert, ScrollView, TouchableOpacity } from "react-native";
 import { Text } from "@/src/ui/Text";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import GameCover from "@/src/ui/GameCover";
-import { Avatar, Card, Note, Row, Section, Button, List, Badge } from "@/src/ui/components";
+import { Avatar, Card, Note, Row, Section, Button, List, Badge, Glyph, type Icon } from "@/src/ui/components";
 import { colors, personTints, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDateTime } from "@/src/ui/format";
 import { matchResultText } from "../utils/matchResultKey";
@@ -202,7 +201,7 @@ export default function GameSessionDetailScreen() {
             <View style={styles.flex}><Button title={t("sessions.decline")} variant="secondary" disabled={actionLoading} onPress={() => handleRespondInvite(false)} /></View>
           </View>
         </View>}
-        {isActive && myStatus === "Accepted" && <Button variant="primary" title={t("sessions.registerMatchHere")} icon={<MaterialCommunityIcons name="plus" size={20} color={COLORS.onPrimary} />}
+        {isActive && myStatus === "Accepted" && <Button variant="primary" title={t("sessions.registerMatchHere")} icon="plus"
           disabled={actionLoading} onPress={() => router.push({ pathname: "/games/sessions/register", params: { sessionId: session.id, ...(session.plannedGameId ? { gameId: session.plannedGameId } : {}) } })} />}
         {isUpcoming && <Note inset>{t("sessions.upcomingHint")}</Note>}
         <SessionEndTime session={session} canChange={isOrganizer} onChanged={setSession} />
@@ -248,9 +247,9 @@ function matchTime(value: string | undefined, language: string) {
   const date = value ? new Date(value) : null;
   return date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit" }).format(date) : null;
 }
-function InfoRow({ icon, text }: { icon: React.ComponentProps<typeof MaterialCommunityIcons>["name"]; text: string }) {
+function InfoRow({ icon, text }: { icon: Icon; text: string }) {
   useThemeScheme();
-  return <View style={styles.infoRow}><MaterialCommunityIcons name={icon} size={18} color={COLORS.textMuted} /><Text style={[type.body, styles.flex]}>{text}</Text></View>;
+  return <View style={styles.infoRow}><Glyph name={icon} size={18} color={COLORS.textMuted} /><Text style={[type.body, styles.flex]}>{text}</Text></View>;
 }
 const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: COLORS.background },

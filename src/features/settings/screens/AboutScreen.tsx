@@ -23,7 +23,7 @@ export default function AboutScreen() {
     <ScreenLayout title={t("about.title")}>
       <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
         <List>
-          <Row first inset={68} lead={<LeadIcon name="dice-5" />} strongTitle title="MeepleBoard"
+          <Row first inset={68} lead={<LeadIcon name="package-variant-closed" />} strongTitle title="MeepleBoard"
             subtitle={version ? t("about.version", { version }) : undefined} />
         </List>
 

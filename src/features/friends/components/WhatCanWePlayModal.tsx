@@ -92,7 +92,7 @@ export function WhatCanWePlayModal({ visible, onClose, friendId, friendName, pla
                 {item.gameImageUrl ? (
                   <Image source={{ uri: item.gameImageUrl }} style={styles.cover} />
                 ) : (
-                  <View style={[styles.cover, styles.coverPlaceholder]}><Glyph name="dice-5-outline" size={22} color={COLORS.textMuted} /></View>
+                  <View style={[styles.cover, styles.coverPlaceholder]}><Glyph name="package-variant-closed" size={22} color={COLORS.textMuted} /></View>
                 )}
                 <View style={styles.cardInfo}>
                   <Text style={styles.cardTitle} numberOfLines={1}>{item.gameName}</Text>
@@ -112,7 +112,7 @@ export function WhatCanWePlayModal({ visible, onClose, friendId, friendName, pla
             )}
             ListEmptyComponent={
               <View style={styles.center}>
-                <Glyph name="controller-classic-outline" size={40} color={COLORS.primary} />
+                <Glyph name="package-variant-closed" size={40} color={COLORS.primary} />
                 <Text style={styles.emptyTitle}>Ainda não têm jogos em comum na coleção.</Text>
               </View>
             }

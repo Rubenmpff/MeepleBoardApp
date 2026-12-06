@@ -76,7 +76,7 @@ export default function GameDurationsSection({ game, onOpenDetails }: Props) {
         <View style={styles.flex} /><Text style={[type.body, strong]}>{bgg}</Text>
       </View>}
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("details.durations.details")} onPress={onOpenDetails} style={styles.row}>
-        <Glyph name="chart-box-outline" size={20} color={colors.icon} />
+        <Glyph name="chart-bar" size={20} color={colors.icon} />
         <Text style={[type.body, styles.flex]}>{t("details.durations.details")}</Text>
         <Glyph name="chevron-right" size={20} color={colors.chevron} />
       </TouchableOpacity>

@@ -20,7 +20,7 @@ export type ThemePreference = "system" | "light" | "dark";
 
 const light = {
   background: "#F3F3F0", card: "#FFFFFF", hero: "#E8E8E2", band: "#EDEDE7", tint: "#F8F8F5", track: "#E8E8E2",
-  text: "#16171A", muted: "#5A5E65", placeholder: "#6B6F76", icon: "#5A5E65", chevron: "#8A8D93", empty: "#B5B7BC",
+  text: "#16171A", muted: "#5A5E65", placeholder: "#6B6F76", icon: "#5A5E65", chevron: "#787C82", empty: "#B5B7BC",
   line: "#DCDCD5", hair: "#E6E6E0", heroLine: "#DCDCD5", field: "#DCDCD5", fieldStrong: "#8A8D93",
   primary: "#B53E16", onPrimary: "#FFFFFF", primarySoft: "#FBE4D8", primaryText: "#9C3410",
   info: "#2A64C2", infoSoft: "#E3ECFB", friend: "#2A64C2", shared: "#9DB8E8",

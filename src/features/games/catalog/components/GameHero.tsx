@@ -29,7 +29,7 @@ export default function GameHero({ game, language, onOpenBgg, topInset }: HeroPr
   return <View style={[styles.hero, { paddingTop: topInset + 56 }]}>
     <View style={styles.cover}>
       {game.imageUrl ? <Image source={{ uri: game.imageUrl }} style={styles.image} resizeMode="contain" accessible={false} />
-        : <View style={styles.placeholder}><Glyph name="dice-5" size={56} color={colors.icon} /></View>}
+        : <View style={styles.placeholder}><Glyph name="package-variant-closed" size={56} color={colors.icon} /></View>}
     </View>
     <Text style={styles.name} accessibilityRole="header">{game.name}</Text>
     {!!subtitle && <Text style={[type.caption, styles.center]}>{subtitle}</Text>}
@@ -107,8 +107,8 @@ export function GameFacts({ game, language, onOpenBgg }: Props) {
   const large = isLarge(width, fontScale);
   const range = (min?: number | null, max?: number | null) => min && max ? (min === max ? String(min) : `${min}–${max}`) : String(min || max || "");
   const facts: Fact[] = [
-    game.minPlayers || game.maxPlayers ? { key: "players", icon: "account-group", value: range(game.minPlayers, game.maxPlayers), label: t("details.facts.players") } : null,
-    game.minPlayTime || game.maxPlayTime ? { key: "minutes", icon: "clock-outline", value: range(game.minPlayTime, game.maxPlayTime), label: t("details.facts.minutes") } : null,
+    game.minPlayers || game.maxPlayers ? { key: "players", icon: "account-multiple-outline", value: range(game.minPlayers, game.maxPlayers), label: t("details.facts.players") } : null,
+    game.minPlayTime || game.maxPlayTime ? { key: "minutes", icon: "timer-outline", value: range(game.minPlayTime, game.maxPlayTime), label: t("details.facts.minutes") } : null,
     game.minAge ? { key: "age", icon: "human-male-child", value: t("details.facts.ageValue", { value: game.minAge }), label: t("details.facts.age") } : null,
     game.averageWeight ? { key: "weight", icon: "puzzle-outline", value: t("details.facts.weightValue", { value: formatRating(game.averageWeight, language) }), label: t("details.facts.weight") } : null,
   ].filter((f): f is Fact => !!f);

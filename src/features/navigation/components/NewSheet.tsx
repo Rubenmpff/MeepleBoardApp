@@ -12,10 +12,10 @@ export default function NewSheet({ visible, onClose }: { visible: boolean; onClo
   const { t } = useTranslation("navigation");
   const router = useRouter();
   const items: { key: string; icon: Icon; route: string; params?: Record<string, string>; primary?: boolean }[] = [
-    { key: "registerMatch", icon: "dice-5", route: ROUTES.REGISTER_MATCH, primary: true },
+    { key: "registerMatch", icon: "dice-multiple-outline", route: ROUTES.REGISTER_MATCH, primary: true },
     { key: "newSession", icon: "calendar-star", route: ROUTES.SESSION_CREATE },
     { key: "addGame", icon: "bookshelf", route: ROUTES.LIBRARY, params: { area: "discover" } },
-    { key: "newCampaign", icon: "sword-cross", route: ROUTES.CAMPAIGN_CREATE },
+    { key: "newCampaign", icon: "hexagon-outline", route: ROUTES.CAMPAIGN_CREATE },
   ];
   return <Sheet visible={visible} title={t("newSheet.title")} closeLabel={t("newSheet.close")} onClose={onClose} right={{ label: t("newSheet.close"), onPress: onClose }}>
     <List>

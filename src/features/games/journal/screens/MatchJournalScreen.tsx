@@ -196,7 +196,7 @@ export default function MatchJournalScreen() {
       </View>
 
       <View style={styles.card}>
-        <View style={styles.row}><Glyph name="account-multiple" size={18} color={colors.icon} /><Text style={[type.head, styles.flex]}>{t("diary.shared")}</Text></View>
+        <View style={styles.row}><Glyph name="account-multiple-outline" size={18} color={colors.icon} /><Text style={[type.head, styles.flex]}>{t("diary.shared")}</Text></View>
         <Text style={type.caption}>{t("diary.sharedHint")}</Text>
         <TextInput style={[styles.input, { minHeight: touch + 2 }]} value={tags} onChangeText={setTags} placeholder={t("journal.tagsPlaceholder")} accessibilityLabel={t("journal.tags")}
           placeholderTextColor={colors.placeholder} maxLength={500} />

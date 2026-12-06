@@ -4,9 +4,8 @@ import { Glyph } from "@/src/ui/components";
 import { useTranslation } from "react-i18next";
 // src/features/library/components/CollectionGridCard.tsx
 import React from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Text } from "@/src/ui/Text";
-import { MaterialIcons } from "@expo/vector-icons";
 import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
 import { UI_STYLES } from "@/src/styles/clubTheme";
 import { GameLibraryStatus } from "../types/GameLibraryStatus";
@@ -62,7 +61,7 @@ export function CollectionGridCard({ entry, onPress, onLongPress, onPrimaryActio
           <View style={{ flex: 1 }} />
           {onMenuPress && (
             <Pressable accessibilityRole="button" accessibilityLabel={uiT("ui.menuGame", { name: entry.gameName })} style={styles.menuBtn} onPress={(event) => { event.stopPropagation(); onMenuPress?.(); }} hitSlop={8}>
-              <Glyph name="dots-vertical" size={18} color={media.on} />
+              <Glyph name="dots-horizontal" size={18} color={media.on} />
             </Pressable>
           )}
         </View>

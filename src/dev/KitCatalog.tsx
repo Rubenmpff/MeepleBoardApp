@@ -11,9 +11,9 @@ import Sheet from "@/src/ui/Sheet";
 import DialogSurface from "@/src/ui/DialogSurface";
 import { ActiveFilters, FilterSheet, ListToolbar, NoResults, OptionGroup, SortSheet } from "@/src/ui/Filters";
 import {
-  Avatar, Badge, Button, Card, Chip, Disclosure, EmptyState, Field, FilterChips, Hero, IconButton, LeadIcon, List, Note, Row, SearchField, Section, Segmented,
+  Avatar, Badge, Button, Card, Chip, Disclosure, EmptyState, Field, FilterChips, Glyph, Hero, IconButton, LeadIcon, List, Note, Row, SearchField, Section, Segmented, icons,
 } from "@/src/ui/components";
-import { applyThemePreference, getThemePreference, personTints, space, type, themedStyles, useThemeScheme, type ThemePreference } from "@/src/ui/theme";
+import { applyThemePreference, colors, getThemePreference, personTints, space, type, themedStyles, useThemeScheme, type ThemePreference } from "@/src/ui/theme";
 
 const people = ["me", "p-ana", "p-rui", "p-ines", "p-joao", "p-marta", "p-tiago", "p-sara"];
 const names: Record<string, string> = { me: "Tu", "p-ana": "Ana", "p-rui": "Rui", "p-ines": "Inês", "p-joao": "João", "p-marta": "Marta", "p-tiago": "Tiago", "p-sara": "Sara" };
@@ -123,6 +123,18 @@ export default function KitCatalog() {
         </View>
       </Section>
 
+      <Section title="Ícones" note="Uma função, um ícone">
+        <View style={s.wrap}>
+          {[16, 20, 24].map(size => <View key={size} style={s.size}><Glyph name={icons.game} size={size} color={colors.icon} /><Text style={type.micro}>{size} pt</Text></View>)}
+        </View>
+        <View style={s.icons}>
+          {Object.entries(icons).map(([key, name]) => <View key={key} style={s.icon} accessible accessibilityLabel={`${key}: ${name}`}>
+            <Glyph name={name} size={22} color={colors.text} />
+            <Text style={type.micro} numberOfLines={1}>{key}</Text>
+          </View>)}
+        </View>
+      </Section>
+
       <Section title="Menus, folhas e janelas">
         <View style={s.wrap}>
           <Button size="sm" title="Folha" onPress={() => setSheet("sheet")} />
@@ -167,4 +179,7 @@ const s = themedStyles(() => ({
   wrap: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },
   numbers: { flexDirection: "row", gap: space.md },
   person: { alignItems: "center", gap: 4, minWidth: 48 },
+  size: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 32 },
+  icons: { flexDirection: "row", flexWrap: "wrap" },
+  icon: { width: "25%", alignItems: "center", gap: 4, paddingVertical: space.sm },
 }));

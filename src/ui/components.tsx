@@ -4,16 +4,17 @@ import { Text, TextInput } from "./Text";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { colors, fonts, isLarge, personTints, radius, space, strong, touch, type, themedStyles, useThemeScheme, type PersonTint } from "./theme";
 import AvatarPhoto from "./AvatarPhoto";
+import { icons, type Icon } from "./icons";
 
-type Icon = keyof typeof MaterialCommunityIcons.glyphMap;
 export type { Icon };
+export { icons };
 
 export function Glyph({ name, size = 20, color = colors.chevron }: { name: Icon; size?: number; color?: string }) {
  useThemeScheme();
  return <MaterialCommunityIcons name={name} size={size} color={color} accessible={false} importantForAccessibility="no" />;
 }
-export const Chevron = () => { useThemeScheme(); return <Glyph name="chevron-right" />; };
-export const Expander = ({ open }: { open: boolean }) => { useThemeScheme(); return <Glyph name={open ? "chevron-up" : "chevron-down"} size={22} />; };
+export const Chevron = () => { useThemeScheme(); return <Glyph name={icons.next} />; };
+export const Expander = ({ open }: { open: boolean }) => { useThemeScheme(); return <Glyph name={open ? icons.collapse : icons.expand} size={22} />; };
 
 // Lists sit on the page with hairline separators (direction C); a Card is for a block that needs to stand apart.
 // Rows read this to know where they are.
@@ -88,10 +89,10 @@ export function Row({ title, subtitle, detail, lead, value, end: endProp, onPres
    {detail}
   </View>
   {value != null && <Text style={/^[-+−–—\d\s.,:%/]*$/.test(value) ? s.rowValue : s.rowText}>{value}</Text>}
-  {end === "chevron" && <Glyph name="chevron-right" color={tone === "link" ? colors.primary : colors.chevron} />}
-  {end === "down" && <Glyph name="arrow-down" color={colors.chevron} />}
+  {end === "chevron" && <Glyph name={icons.next} color={tone === "link" ? colors.primary : colors.chevron} />}
+  {end === "down" && <Glyph name={icons.jump} color={colors.chevron} />}
   {(end === "expand" || end === "collapse") && <Expander open={end === "collapse"} />}
-  {end === "check" && (selected ? <Glyph name="check" size={22} color={colors.primary} /> : <View style={{ width: 22 }} />)}
+  {end === "check" && (selected ? <Glyph name={icons.done} size={22} color={colors.primary} /> : <View style={{ width: 22 }} />)}
  </>;
  const style = [s.row, onPage && s.rowOnPage];
  if (!onPress) return <View style={style} accessible accessibilityLabel={accessibilityLabel}>{content}</View>;
@@ -138,7 +139,7 @@ export function Field({ label, help, error, lead, children, style, onFocus, onBl
 
 export function SearchField({ value, onChangeText, placeholder }: { value: string; onChangeText: (text: string) => void; placeholder: string }) {
  useThemeScheme();
- return <Field lead="magnify" value={value} onChangeText={onChangeText} placeholder={placeholder} autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" />;
+ return <Field lead={icons.search} value={value} onChangeText={onChangeText} placeholder={placeholder} autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" />;
 }
 
 export function Segmented<T extends string>({ items, value, onChange, role = "tab" }: { items: { key: T; label: string; count?: string }[]; value: T; onChange: (key: T) => void; role?: "tab" | "button" }) {
@@ -166,9 +167,9 @@ export function Chip({ label, selected, icon, onPress, removable, accessibilityR
  return <TouchableOpacity style={s.chipTouch} onPress={onPress} accessibilityRole={accessibilityRole} accessibilityLabel={accessibilityLabel ?? label}
   accessibilityState={accessibilityState ?? (removable ? undefined : { selected: !!selected })}>
   <View style={[s.chip, selected && s.chipOn]}>
-   {(icon || (selected && !removable)) && <Glyph name={icon ?? "check"} size={16} color={fg} />}
+   {(icon || (selected && !removable)) && <Glyph name={icon ?? icons.done} size={16} color={fg} />}
    <Text style={[s.chipText, { color: fg }]}>{label}</Text>
-   {removable && <Glyph name="close" size={16} color={fg} />}
+   {removable && <Glyph name={icons.close} size={16} color={fg} />}
   </View>
  </TouchableOpacity>;
 }
@@ -218,9 +219,9 @@ export function RankBar({ value, max }: { value: number; max: number }) {
 export function CoverageNotice({ label, onPress, accessibilityLabel, style }: { label: string; onPress: () => void; accessibilityLabel?: string; style?: StyleProp<ViewStyle> }) {
  useThemeScheme();
  return <TouchableOpacity style={[s.coverage, style]} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} onPress={onPress}>
-  <Glyph name="information-outline" color={colors.icon} />
+  <Glyph name={icons.info} color={colors.icon} />
   <Text style={[type.body, s.flex]}>{label}</Text>
-  <Glyph name="chevron-right" />
+  <Glyph name={icons.next} />
  </TouchableOpacity>;
 }
 

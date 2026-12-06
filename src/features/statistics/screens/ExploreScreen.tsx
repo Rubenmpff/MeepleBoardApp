@@ -46,9 +46,9 @@ export default function ExploreScreen(){
   {multi&&<Text style={[type.body,strong]} accessibilityRole="header">{t(`modes.${g.mode}`)} · {t('matchCount',{count:g.matches})}</Text>}
   {section==='ratings'?<Row first title={t('averageRating')} subtitle={t('ratingCoverage',{known:g.rated,total:g.matches})} value={num(g.averageRating)} accessibilityLabel={`${t('averageRating')}: ${num(g.averageRating)}`} onPress={()=>show('ratings',{gameId:g.gameId,mode:g.mode})}/>:<>
    <ResultsTrio items={[
-    {icon:'trophy',color:colors.primary,value:num(g.results.wins),label:t('wins'),accessibilityLabel:`${t('wins')}: ${num(g.results.wins)}`,onPress:()=>show('wins',{gameId:g.gameId,mode:g.mode})},
-    {icon:'close-thick',color:colors.loss,value:num(g.results.losses),label:t('losses'),accessibilityLabel:`${t('losses')}: ${num(g.results.losses)}`,onPress:()=>show('losses',{gameId:g.gameId,mode:g.mode})},
-    {icon:'handshake',color:colors.draw,value:num(g.results.draws),label:t('draws'),accessibilityLabel:`${t('draws')}: ${num(g.results.draws)}`,onPress:()=>show('draws',{gameId:g.gameId,mode:g.mode})},
+    {icon:'trophy-outline',color:colors.primary,value:num(g.results.wins),label:t('wins'),accessibilityLabel:`${t('wins')}: ${num(g.results.wins)}`,onPress:()=>show('wins',{gameId:g.gameId,mode:g.mode})},
+    {icon:'close-thick',color:colors.icon,value:num(g.results.losses),label:t('losses'),accessibilityLabel:`${t('losses')}: ${num(g.results.losses)}`,onPress:()=>show('losses',{gameId:g.gameId,mode:g.mode})},
+    {icon:'scale-balance',color:colors.icon,value:num(g.results.draws),label:t('draws'),accessibilityLabel:`${t('draws')}: ${num(g.results.draws)}`,onPress:()=>show('draws',{gameId:g.gameId,mode:g.mode})},
    ]}/>
    <View style={s.tiles}>
     {tile(t('winRate'),g.results.winRate,()=>show('known',{gameId:g.gameId,mode:g.mode}),'%')}
@@ -81,7 +81,7 @@ export default function ExploreScreen(){
      <Glyph name="sort-variant" size={18} color={colors.primary}/><Text style={[type.body,strong,{color:colors.primary}]}>{t(`sort.${sort}`)}</Text><Glyph name="chevron-down" size={18} color={colors.primary}/>
     </TouchableOpacity>
    </View>
-   {section==='ratings'&&!ratedAny&&<Card padded style={s.notice}><Glyph name="star-outline" size={24} color={colors.gold}/><View style={s.flex}><Text style={[type.body,strong]}>{t('noRatingsTitle')}</Text><Note>{t('noRatingsHint')}</Note></View></Card>}
+   {section==='ratings'&&!ratedAny&&<Card padded style={s.notice}><Glyph name="star-outline" size={24} color={colors.starOutline}/><View style={s.flex}><Text style={[type.body,strong]}>{t('noRatingsTitle')}</Text><Note>{t('noRatingsHint')}</Note></View></Card>}
    {ids.length===0?<Card padded><Text style={[type.body,{color:colors.muted}]}>{t('empty')}</Text></Card>:<Card>
     {ids.map((gameId,index)=>{
      const modes=games.filter(g=>g.gameId===gameId),first=modes[0],total=modes.reduce((sum,g)=>sum+g.matches,0),open=!!expanded[gameId];

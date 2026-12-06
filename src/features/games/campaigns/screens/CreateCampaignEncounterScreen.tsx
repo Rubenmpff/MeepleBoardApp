@@ -191,7 +191,7 @@ export default function CreateCampaignEncounterScreen() {
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.gameChip}>
-            <Glyph name="controller-classic-outline" size={14} color={COLORS.primary} />
+            <Glyph name="package-variant-closed" size={14} color={COLORS.primary} />
             <Text style={styles.gameChipText}>{gameName}</Text>
           </View>
         </View>
@@ -209,7 +209,7 @@ export default function CreateCampaignEncounterScreen() {
         </View>
         {/* ── Quem jogou ── */}
         <View style={styles.card}>
-          <SectionTitle icon="account-multiple" label={t("encounter.players.title")} />
+          <SectionTitle icon="account-multiple-outline" label={t("encounter.players.title")} />
           <Text style={styles.hint}>{t("encounter.players.hint")}</Text>
           <View style={styles.playersGrid}>
             {memberIds.map(memberId => {
@@ -238,7 +238,7 @@ export default function CreateCampaignEncounterScreen() {
         </View>
         {/* ── Resultado geral (campo livre) ── */}
         <View style={styles.card}>
-          <SectionTitle icon="flag" label={t("encounter.outcome")} />
+          <SectionTitle icon="trophy-outline" label={t("encounter.outcome")} />
           <TextInput
             style={[styles.input, { minHeight: 80, paddingTop: 10 }]}
             value={sessionOutcome}
@@ -260,7 +260,7 @@ export default function CreateCampaignEncounterScreen() {
             activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={t("encounter.mode.title")} accessibilityState={{ expanded: showMode }}
           >
             <View style={styles.collapsibleLeft}>
-              <Glyph name="gamepad-variant-outline" size={16} color={COLORS.primary} />
+              <Glyph name="package-variant-closed" size={16} color={COLORS.primary} />
               <Text style={styles.sectionTitleText}>{t("encounter.mode.title")}</Text>
               <View style={[styles.modePill, { backgroundColor: getModeColor() + "18" }]}>
                 <Text style={[styles.modePillText, { color: getModeColor() }]}>
@@ -278,9 +278,9 @@ export default function CreateCampaignEncounterScreen() {
               {/* Botões de modo */}
               <View style={styles.modeRow}>
                 {([
-                  { key: "competitive", label: t("encounter.mode.competitive"), icon: "trophy-outline", color: COLORS.primary },
-                  { key: "cooperative", label: t("encounter.mode.cooperative"), icon: "heart",     color: COLORS.success },
-                  { key: "solo",        label: t("encounter.mode.solo"),        icon: "account",       color: COLORS.secondary },
+                  { key: "competitive", label: t("encounter.mode.competitive"), icon: "sword-cross", color: COLORS.primary },
+                  { key: "cooperative", label: t("encounter.mode.cooperative"), icon: "handshake-outline", color: COLORS.success },
+                  { key: "solo",        label: t("encounter.mode.solo"),        icon: "account-outline", color: COLORS.secondary },
                 ] as { key: GameMode; label: string; icon: string; color: string }[]).map(m => (
                   <TouchableOpacity
                     key={m.key}
@@ -329,7 +329,7 @@ export default function CreateCampaignEncounterScreen() {
         </View>
         {/* ── Detalhes opcionais ── */}
         <View style={styles.card}>
-          <SectionTitle icon="information" label={t("encounter.details.title")} />
+          <SectionTitle icon="information-outline" label={t("encounter.details.title")} />
           <DetailField label={t("encounter.details.duration")} placeholder={t("encounter.details.durationPlaceholder")} value={duration} onChangeText={setDuration} keyboardType="numeric" />
           <DetailField label={t("encounter.details.location")} placeholder={t("encounter.details.locationPlaceholder")} value={location} onChangeText={setLocation} />
         </View>

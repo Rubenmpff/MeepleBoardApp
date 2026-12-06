@@ -143,7 +143,7 @@ export default function RankingsScreen() {
               <Image source={{ uri: item.imageUrl }} style={styles.thumb} />
             ) : (
               <View style={[styles.thumb, styles.thumbPlaceholder]}>
-                <Glyph name="dice-5" size={22} color={ui.icon} />
+                <Glyph name="package-variant-closed" size={22} color={ui.icon} />
               </View>
             )}
 

@@ -95,7 +95,7 @@ export function FiltersSheet({visible,query,period,games,onClose,onApply,periodE
     </View>}
     {draftPeriod==='custom'&&<List>
      {(['start','end'] as const).map((field,index)=><View key={field}>
-      <Row first={index===0} lead={<Glyph name="calendar-month-outline" size={22} color={colors.primary}/>} inset={50}
+      <Row first={index===0} lead={<Glyph name="calendar-outline" size={22} color={colors.primary}/>} inset={50}
        title={t(field==='start'?'calendarStart':'calendarEnd')} detail={<Text style={[type.body,strong]}>{dateLabel(field==='start'?customStart:customEnd)}</Text>}
        end={datePicker===field?'collapse':'expand'} accessibilityLabel={t(field==='start'?'calendarStart':'calendarEnd')} onPress={()=>setDatePicker(v=>v===field?null:field)}/>
       {datePicker===field&&<View style={s.picker}><DateTimePicker value={new Date(`${field==='start'?customStart:customEnd}T12:00:00`)} mode="date" display={Platform.OS==='ios'?(width>=360&&fontScale<=1.5?'inline':'spinner'):'default'} locale={i18n.language.startsWith('pt')?'pt-PT':i18n.language} themeVariant={currentScheme()} accentColor={colors.primary}

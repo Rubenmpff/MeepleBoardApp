@@ -1,7 +1,7 @@
 // src/features/library/components/CollectionSearchBar.tsx
 import { TouchableOpacity, View } from "react-native";
 import { TextInput } from "@/src/ui/Text";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Glyph } from "@/src/ui/components";
 import { useTranslation } from "react-i18next";
 import { colors, radius, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
@@ -12,11 +12,11 @@ export function CollectionSearchBar({ value, onChangeText }: Props) {
   const { t: uiT } = useTranslation("library");
   return (
     <View style={styles.wrap}>
-      <MaterialCommunityIcons name="magnify" size={20} color={colors.muted} />
+      <Glyph name="magnify" size={20} color={colors.muted} />
       <TextInput style={[type.body, styles.input]} value={value} onChangeText={onChangeText} placeholder={uiT("ui.searchPlaceholder")}
         accessibilityLabel={uiT("ui.searchPlaceholder")} placeholderTextColor={colors.muted} returnKeyType="search" autoCorrect={false} />
       {value.length > 0 && <TouchableOpacity onPress={() => onChangeText("")} style={styles.clear} accessibilityRole="button" accessibilityLabel={uiT("ui.clearSearch")}>
-        <MaterialCommunityIcons name="close-circle" size={18} color={colors.muted} />
+        <Glyph name="close-circle" size={18} color={colors.muted} />
       </TouchableOpacity>}
     </View>
   );

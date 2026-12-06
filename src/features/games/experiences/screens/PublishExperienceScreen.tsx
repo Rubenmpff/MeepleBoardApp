@@ -199,7 +199,7 @@ export default function PublishExperienceScreen() {
         <Glyph name="chevron-right" size={20} color={colors.chevron} />
       </TouchableOpacity>}
       {!!publication.comment && <TouchableOpacity accessibilityRole="button" onPress={() => change("delete-comment")} style={styles.row}>
-        <Glyph name="trash-can-outline" size={18} color={colors.danger} /><Text style={[type.body, strong, { color: colors.danger }]}>{t("publish.deleteComment")}</Text>
+        <Glyph name="delete-outline" size={18} color={colors.danger} /><Text style={[type.body, strong, { color: colors.danger }]}>{t("publish.deleteComment")}</Text>
       </TouchableOpacity>}
       <Text style={type.caption}>{t("publish.keepNote", { value: ratingText })}</Text>
     </ScrollView>

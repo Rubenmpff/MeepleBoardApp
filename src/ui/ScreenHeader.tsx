@@ -1,8 +1,7 @@
 import React from "react";
-import { IconButton, type Icon } from "@/src/ui/components";
+import { Glyph, IconButton, icons, type Icon } from "@/src/ui/components";
 import { TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Text } from "./Text";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { colors, isLarge, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
@@ -52,7 +51,7 @@ export default function ScreenHeader({ title, subtitle, mode = "back", rightIcon
   return <View style={styles.bar}>
     <View style={[styles.side, large && styles.sideLarge]}>
       <TouchableOpacity style={styles.leftAction} onPress={handleLeftPress} accessibilityRole="button" accessibilityLabel={leftAccessibilityLabel ?? t(mode === "cancel" ? "cancel" : "back")}>
-        {mode === "back" && <MaterialCommunityIcons name="chevron-left" size={26} color={colors.primary} />}
+        {mode === "back" && <Glyph name={icons.back} size={24} color={colors.primary} />}
         <Text style={[type.body, styles.leftLabel]} numberOfLines={1}>{t(mode === "cancel" ? "cancel" : "back")}</Text>
       </TouchableOpacity>
     </View>

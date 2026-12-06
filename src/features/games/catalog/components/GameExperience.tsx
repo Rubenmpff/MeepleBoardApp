@@ -74,7 +74,7 @@ export default function GameExperience(p: Props) {
   const campaignRows = <>
     {p.campaignsLoading || p.campaignsError ? <ScreenState loading={p.campaignsLoading} error={p.campaignsError} message={t(p.campaignsLoading ? "ui.loadingCampaigns" : "ui.loadError")}
       onRetry={p.campaignsError ? p.onRetryCampaigns : undefined} retryLabel={t("ui.retry")} />
-      : campaigns.map(c => <Row key={c.id} inset={68} lead={<LeadIcon name="flag-checkered" tone="info" />} strongTitle title={c.name} accessibilityLabel={c.name}
+      : campaigns.map(c => <Row key={c.id} inset={68} lead={<LeadIcon name="hexagon-outline" tone="info" />} strongTitle title={c.name} accessibilityLabel={c.name}
         subtitle={[c.status === "Active" ? t("details.campaignStatus.active") : c.status === "Completed" ? t("details.campaignStatus.completed") : t("details.campaignStatus.abandoned"),
           t("details.members", { count: c.memberCount }), t("details.matches", { count: c.matchCount }),
           c.averagePersonalRating ? `★ ${formatRating(c.averagePersonalRating, language)}` : null].filter(Boolean).join(" · ")}
@@ -137,7 +137,7 @@ export default function GameExperience(p: Props) {
 
       {pending > 0 && journal?.pending && <TouchableOpacity style={styles.pending} onPress={() => p.onOpenJournal(journal.id)} accessibilityRole="button"
         accessibilityLabel={`${t("details.experience.toRate", { count: pending })}. ${t("details.ratings.rateMatch", { date: formatDate(journal.date, language) })}`}>
-        <Glyph name="star-outline" size={18} color={colors.gold} />
+        <Glyph name="star-outline" size={18} color={colors.starOutline} />
         <Text style={[type.body, strong, styles.flex, { color: colors.pendingText }]}>{t("details.experience.toRate", { count: pending })}</Text>
         <Text style={[type.body, strong, { color: colors.pendingText }]}>{t("details.experience.rate")} ›</Text>
       </TouchableOpacity>}
@@ -150,7 +150,7 @@ export default function GameExperience(p: Props) {
         return <Row key={m.id} inset={52} title={formatDate(m.matchDate, language)} accessibilityLabel={`${formatDate(m.matchDate, language)}. ${result}`}
           lead={<View style={[styles.badge, mine.win ? styles.badgeWin : styles.badgeOther]}>
             {mine.place ? <Text style={[styles.badgeText, { color: mine.win ? colors.primary : colors.muted }]}>{t("details.experience.place", { place: mine.place })}</Text>
-              : <Glyph name={mine.win ? "trophy-outline" : "dice-5"} size={16} color={mine.win ? colors.primary : colors.icon} />}
+              : <Glyph name={mine.win ? "trophy-outline" : "dice-multiple-outline"} size={16} color={mine.win ? colors.primary : colors.icon} />}
           </View>}
           detail={<>
             <Text style={type.caption}>{result}</Text>

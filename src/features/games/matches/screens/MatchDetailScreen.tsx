@@ -182,7 +182,7 @@ export default function MatchDetailScreen() {
         </View>
 
         <Hero style={styles.result}>
-          <Glyph name={players.some(won) ? "trophy" : "flag-checkered"} size={22} color={colors.primary} />
+          <Glyph name={players.some(won) ? "crown" : "flag-checkered"} size={22} color={colors.primary} />
           <Text style={[type.head, styles.flex]}>{matchResultText(match, t)}</Text>
         </Hero>
 
@@ -195,7 +195,7 @@ export default function MatchDetailScreen() {
         <Section title={t("steps.players")} note={String(players.length)}>
           <List>
             {players.map((p, index) => <Row key={p.id ?? p.userId} first={index === 0} inset={68} strongTitle
-              lead={<View><Avatar name={p.userName ?? "?"} tint={tint(p.userId)} />{won(p) && <View style={styles.winner}><Glyph name="trophy" size={12} color={colors.onPrimary} /></View>}</View>}
+              lead={<View><Avatar name={p.userName ?? "?"} tint={tint(p.userId)} />{won(p) && <View style={styles.winner}><Glyph name="crown" size={12} color={colors.onPrimary} /></View>}</View>}
               title={isMine(p.userId) ? t("players.youNamed", { name: p.userName ?? t("players.player") }) : p.userName ?? t("players.player")}
               subtitle={p.outcome ? t(`outcomes.${p.outcome}`) : t("outcomes.noIndividualResult")}
               value={typeof p.score === "number" ? String(p.score) : undefined}

@@ -17,7 +17,7 @@ function Cover({ uri, style, onLayout, iconSize }: { uri?: string | null; style?
   const [failed, setFailed] = useState(false);
   return <View style={[styles.frame, style]} onLayout={onLayout} accessible={false}>
     {uri && !failed ? <Image source={{ uri }} style={styles.image} resizeMode="contain" onError={() => setFailed(true)} accessible={false} />
-      : <Glyph name="dice-5" size={iconSize} color={colors.icon} />}
+      : <Glyph name="package-variant-closed" size={iconSize} color={colors.icon} />}
   </View>;
 }
 
