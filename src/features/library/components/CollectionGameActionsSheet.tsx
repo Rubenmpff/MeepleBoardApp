@@ -1,5 +1,5 @@
 import Sheet from "@/src/ui/Sheet";
-import { Card, Glyph, Row } from "@/src/ui/components";
+import { Glyph, Row, List } from "@/src/ui/components";
 import { colors, useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 // src/features/library/components/CollectionGameActionsSheet.tsx
@@ -149,10 +149,10 @@ export function CollectionGameActionsSheet({ visible, entry, onClose, onEdit }: 
   return (
     <Sheet visible={visible} title={entry.gameName} onClose={onClose} closeLabel={tc("filters.cancel")} left={{ label: tc("filters.cancel"), onPress: onClose }}>
       {busy ? <ActivityIndicator style={{ marginVertical: 20 }} color={colors.primary} />
-        : <Card>
+        : <List>
           {actions.map((action, index) => <Row key={action.key} first={index === 0} title={action.label} tone={action.danger ? "danger" : "default"} end="none" inset={52}
             lead={<Glyph name={action.icon as any} size={20} color={action.danger ? colors.danger : colors.text} />} onPress={action.onPress} />)}
-        </Card>}
+        </List>}
     </Sheet>
   );
 }

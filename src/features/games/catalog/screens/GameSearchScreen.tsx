@@ -1961,11 +1961,6 @@ const styles =
       borderRadius: 14,
       backgroundColor: ui.track,
       marginBottom: 6,
-      shadowColor: ui.shadow,
-      shadowOpacity: 0.08,
-      shadowRadius: 5,
-      shadowOffset: { width: 0, height: 2, },
-      elevation: 2,
     },
 
     recentCardImgPlaceholder:

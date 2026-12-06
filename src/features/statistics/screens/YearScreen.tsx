@@ -1,7 +1,7 @@
 import { locale } from '@/src/ui/format';
 import {useStatisticsWorkspace} from '../components/Workspace';
 import {useRef,useState} from 'react';
-import { ActivityIndicator, Modal, ScrollView, ScrollViewInstance, TouchableOpacity, View, ViewInstance } from 'react-native';
+import { ActivityIndicator, Modal, ScrollViewInstance, TouchableOpacity, View, ViewInstance } from 'react-native';
 import { Text } from '@/src/ui/Text';
 import {SafeAreaView,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useRouter} from 'expo-router';
@@ -19,7 +19,8 @@ import YearCard from '../components/YearCard';
 import {YEAR_CARDS,publicYearCard} from '../utils/yearCards';
 import GameCover from '@/src/ui/GameCover';
 import ScreenScroll from '@/src/ui/Screen';
-import {Button,Card,Disclosure,EmptyState,Glyph,Note,Row,Section} from '@/src/ui/components';
+import { Button, Card, Disclosure, EmptyState, Glyph, Note, Row, Section, List } from '@/src/ui/components';
+import ScreenState from '@/src/ui/ScreenState';
 import {colors,space,touch,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 export default function YearScreen(){
  useThemeScheme();
@@ -62,7 +63,7 @@ export default function YearScreen(){
    </Card>
   </View>
   {report.busy&&<ActivityIndicator color={colors.primary}/>}
-  {report.error&&<Card padded style={s.state}><Text style={type.body} accessibilityRole="alert">{t('error')}</Text><Button title={t('retry')} onPress={report.refresh}/></Card>}
+  {report.error&&<ScreenState error message={t('error')} onRetry={report.refresh} retryLabel={t('retry')}/>}
   {data&&(data.summary.matches===0?<EmptyState title={t('emptyTitle',{period:String(year)})} message={t('emptyYear')} action={year>1900?<Button icon="chevron-left" title={t('viewYear',{year:year-1})} onPress={()=>goYear(year-1)}/>:undefined}/>:<>
    <View style={s.group}>
     <View style={s.progress}><View style={s.dots} accessible={false}>{YEAR_CARDS.map((card,i)=><View key={card} style={[s.dot,i<=index&&s.dotOn]}/>)}</View><Text style={type.caption}>{t('cardProgress',{current:index+1,total:YEAR_CARDS.length})}</Text></View>
@@ -72,17 +73,17 @@ export default function YearScreen(){
      <Button style={s.flex} variant="primary" iconEnd="chevron-right" title={t('nextCard')} disabled={index===YEAR_CARDS.length-1} onPress={()=>change(index+1)}/>
     </View>
    </View>
-   {access.length>0&&<Section title={t('inThisCard')}><Card>
+   {access.length>0&&<Section title={t('inThisCard')}><List>
     {access.map((a,i)=><Row key={a.key} first={i===0} inset={a.lead?72:16} lead={a.lead} title={a.title} subtitle={a.lead?t('viewMatches'):undefined} strongTitle={!!a.lead} accessibilityLabel={a.label} onPress={a.onPress}/>)}
-   </Card></Section>}
+   </List></Section>}
    <Section title={t('share')}><Card padded style={s.share}>
     <View style={s.privacy}><Glyph name="shield-check" size={24} color={colors.primary}/><View style={s.flex}><Text style={[type.body,{fontWeight:'600'}]}>{t('anonymousFriends')}</Text><Note>{t('anonymousShare')}</Note></View></View>
     <Button icon="share-variant-outline" title={t('previewShare')} onPress={()=>{setShareError(false);setPreview(true);}}/>
    </Card></Section>
   </>)}
-  <Section title={t('moreDetails')}><Card><Disclosure first title={t('howCalculated')}>
+  <Section title={t('moreDetails')}><List><Disclosure first title={t('howCalculated')}>
    <Note>{t('historyScope')}</Note><Note>{t('firstHistoryNote')}</Note><Note>{t('timeZone',{zone:query.timeZone})}</Note><Note>{t('yearFilters')}</Note>
-  </Disclosure></Card></Section>
+  </Disclosure></List></Section>
  </ScreenScroll>
  <FiltersSheet visible={filters} periodEditable={false} query={query} period="year" games={data?.summary.gameOptions??[]} onClose={()=>setFilters(false)} onApply={next=>{setQuery({...query,gameId:next.gameId,mode:next.mode});setFilters(false);}}/>
  <Modal visible={preview&&!!data} animationType="slide" onRequestClose={()=>{if(!sharing)setPreview(false);}}>
@@ -107,7 +108,6 @@ const s=themedStyles(() => ({
  screen:{flex:1,backgroundColor:colors.background},
  flex:{flex:1,minWidth:0},
  group:{gap:space.md},
- state:{gap:space.md,alignItems:'flex-start'},
  years:{flexDirection:'row',alignItems:'center',minHeight:52},
  arrow:{width:48,minHeight:touch,alignItems:'center',justifyContent:'center'},
  off:{opacity:0.35},

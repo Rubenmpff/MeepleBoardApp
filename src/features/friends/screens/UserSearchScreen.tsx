@@ -1,8 +1,8 @@
 import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
-import { Glyph } from "@/src/ui/components";
+import { Avatar, Glyph } from "@/src/ui/components";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Image, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/src/ui/Text";
 
 import { useRouter } from "expo-router";
@@ -12,7 +12,6 @@ import ScreenLayout from "@/src/ui/ScreenLayout";
 import { ROUTES } from "@/src/constants/routes";
 import { invalidateFriendsCache } from "../hooks/useFriends";
 import { sendFriendRequest, searchUsers, UserSearchResult } from "../services/friendshipService";
-import { avatarColors } from "../utils/avatarPalette";
 import OnlineDot from "../components/OnlineDot";
 import { FriendActionsMenu } from "../components/FriendActionsMenu";
 import ReasonReportSheet from "../components/ReasonReportSheet";
@@ -77,18 +76,11 @@ export default function UserSearchScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => {
-          const colors = avatarColors(item.id);
           return (
             <View style={styles.card}>
               <TouchableOpacity style={styles.identity} onPress={() => router.push({ pathname: ROUTES.USER_PROFILE, params: { id: item.id } } as never)}>
                 <View style={styles.avatarWrap}>
-                  {item.profilePictureUrl ? (
-                    <Image source={{ uri: item.profilePictureUrl }} style={styles.avatar} />
-                  ) : (
-                    <View style={[styles.avatar, { backgroundColor: colors.bg }]}>
-                      <Text style={[styles.avatarText, { color: colors.fg }]}>{item.userName.charAt(0).toUpperCase()}</Text>
-                    </View>
-                  )}
+                  <Avatar name={item.userName} uri={item.profilePictureUrl} size={46} userId={item.id} />
                   {item.isOnline && <OnlineDot />}
                 </View>
                 <View style={styles.nameBlock}><Text style={styles.name}>{item.userName}</Text><Text style={styles.username}>@{item.userName}</Text></View>
@@ -124,13 +116,6 @@ function RelationshipAction({ item, busy, onAdd, onRequests }: { item: UserSearc
   return <TouchableOpacity style={styles.addButton} onPress={onAdd}><Text style={styles.addText}>{t("text.add")}</Text></TouchableOpacity>;
 }
 
-const cardShadow = {
-  shadowColor: colors.shadow,
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.06,
-  shadowRadius: 12,
-  elevation: 2,
-};
 
 const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: COLORS.background },
@@ -138,19 +123,16 @@ const styles = themedStyles(() => ({
     ...UI_STYLES.body, color: COLORS.textMuted, paddingHorizontal: 16
   },
 
-  search: { marginHorizontal: 16, marginTop: 14, flexDirection: "row", alignItems: "center", backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, paddingHorizontal: 12, ...cardShadow },
+  search: { marginHorizontal: 16, marginTop: 14, flexDirection: "row", alignItems: "center", backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, paddingHorizontal: 12 },
   input: {
     ...UI_STYLES.body, flex: 1, minHeight: 52, marginLeft: 10, color: COLORS.onBackground
   },
   list: { padding: 16, flexGrow: 1 },
 
   card: {
-    flexWrap: "wrap", gap: 8, ...UI_STYLES.card, flexDirection: "row", alignItems: "center", padding: 13, marginBottom: 10, backgroundColor: COLORS.card, borderRadius: 20, ...cardShadow
-  },
+    flexWrap: "wrap", gap: 8, ...UI_STYLES.card, flexDirection: "row", alignItems: "center", padding: 13, marginBottom: 10, backgroundColor: COLORS.card, borderRadius: 20,  },
   identity: { minWidth: "45%", minHeight: 44, flex: 1, flexDirection: "row", alignItems: "center" },
   avatarWrap: {},
-  avatar: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
-  avatarText: { fontWeight: "800" },
   nameBlock: { marginLeft: 12, flex: 1 },
   name: { color: COLORS.onBackground, fontWeight: "800" },
   username: {

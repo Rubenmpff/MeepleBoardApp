@@ -1,6 +1,6 @@
 import {useStatisticsWorkspace} from '../components/Workspace';
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, TouchableOpacity, View } from "react-native";
+import { KeyboardAvoidingView, Platform, TouchableOpacity, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -14,7 +14,8 @@ import { Metric, Mode, Period, Query } from "../types/Statistics";
 import { localISO, periodQuery } from "../utils/period";
 import { formatDuration, formatPeriodLabel } from "../utils/presentation";
 import ScreenScroll from "@/src/ui/Screen";
-import { Button, Card, Disclosure, EmptyState, Glyph, Hero, CoverageNotice, ProportionBar, RankBar, ResultsTrio, Row, Section } from "@/src/ui/components";
+import { Button, Card, Disclosure, EmptyState, Glyph, Hero, CoverageNotice, ProportionBar, RankBar, ResultsTrio, Row, Section, List } from "@/src/ui/components";
+import ScreenState from "@/src/ui/ScreenState";
 import { colors, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
 export default function StatisticsScreen() {
@@ -37,7 +38,7 @@ export default function StatisticsScreen() {
  const show = (metric: Metric, extra: Partial<Query> & { bucket?: string } = {}) => router.push({ pathname: "/statistics/matches", params: { ...query, ...extra, metric } } as never);
  const team = query.mode === "COOPERATIVE";
 
- const notes = <Section title={t("moreDetails")}><Card>
+ const notes = <Section title={t("moreDetails")}><List>
   {!!data && data.matches > 0 && <>
    {data.matchesWithoutDuration > 0 && <Row first title={t("missingDurationRow")} value={number(data.matchesWithoutDuration)} accessibilityLabel={t("missingDuration", { count: data.matchesWithoutDuration })} accessibilityHint={t("viewSupporting")} onPress={() => show("missing-duration")} />}
    {data.results.legacy > 0 && <Row first={data.matchesWithoutDuration === 0} title={t("legacyRow")} subtitle={t("legacyIncluded", { count: data.results.withoutResult })} value={number(data.results.legacy)} accessibilityLabel={t("legacy", { count: data.results.legacy })} accessibilityHint={t("viewSupporting")} onPress={() => show("legacy")} />}
@@ -50,7 +51,7 @@ export default function StatisticsScreen() {
    <Text style={type.caption}>{t("historyScope")}</Text>
    {!!data && <TouchableOpacity style={s.link} accessibilityRole="button" onPress={refetch}><Text style={[type.body, strong, { color: colors.primary }]}>{t("refresh")}</Text></TouchableOpacity>}
   </Disclosure>
- </Card></Section>;
+ </List></Section>;
 
  const visibleGames = data ? data.games.filter((g, index) => allGames || index < 3 || g.matches === data.games[2]?.matches) : [];
  const topGame = Math.max(1, ...(data?.games.map(g => g.matches) ?? [1]));
@@ -61,8 +62,8 @@ export default function StatisticsScreen() {
      <AreaHeader area="summary" query={query} period={period} />
      <ExploreFilters query={query} onChange={setQuery} games={data?.gameOptions??[]} initialPeriod={period} onPeriodChange={setPeriod} visible={filtersOpen} onVisibilityChange={setFiltersOpen}/>
     </View>
-    {loading ? <Card padded style={s.state} ><ActivityIndicator color={colors.primary} /><Text style={[type.body, { color: colors.muted }]} accessibilityState={{ busy: true }}>{t("loading")}</Text></Card>
-     : error ? <Card padded style={s.state}><Text style={type.body} accessibilityRole="alert">{t("error")}</Text><Button title={t("retry")} onPress={refetch} /></Card>
+    {loading ? <ScreenState loading message={t("loading")} />
+     : error ? <ScreenState error message={t("error")} onRetry={refetch} retryLabel={t("retry")} />
      : data && (data.matches === 0 ? <EmptyState title={t("emptyTitle", { period: formatPeriodLabel(period, query, i18n.language) })} message={t("emptyHint")}
        action={<Button title={t("changeFilters")} icon="tune-variant" onPress={() => setFiltersOpen(true)} />} /> : <>
       <Hero>
@@ -108,12 +109,12 @@ export default function StatisticsScreen() {
       </Section>
 
       <Section title={t("mostPlayed")}>
-       <Card>
+       <List>
         {visibleGames.map((game, index) => <Row key={game.gameId} first={index === 0} inset={72} lead={<GameCover uri={game.imageUrl} style={s.cover} iconSize={22} />} title={game.name} strongTitle
          detail={<RankBar value={game.matches} max={topGame} />}
          value={number(game.matches)} accessibilityLabel={game.name} accessibilityHint={t("viewSupporting")} onPress={() => show("all", { gameId: game.gameId })} />)}
         {data.games.some((g, index) => index >= 3 && g.matches !== data.games[2]?.matches) && <Row title={t(allGames ? "showLessGames" : "showAllGames")} tone="link" end={allGames ? "collapse" : "expand"} onPress={() => setAllGames(v => !v)} />}
-       </Card>
+       </List>
       </Section>
      </>)}
     {!loading && !error && notes}

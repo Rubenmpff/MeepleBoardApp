@@ -10,7 +10,7 @@ import { RootState } from "@/src/store/store";
 import { useTranslation } from "react-i18next";
 import StatisticsHeader from "../components/StatisticsHeader";
 import GameCover from "@/src/ui/GameCover";
-import Button from "@/src/ui/PrimaryButton";
+import { Button } from "@/src/ui/components";
 import { APP_THEME as theme } from "@/src/styles/clubTheme";
 import { MatchPage, Metric, Mode, Query, GroupContext } from "../types/Statistics";
 import service from "../services/statisticsService";

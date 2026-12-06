@@ -10,7 +10,7 @@
  */
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Linking, NativeScrollEvent, NativeSyntheticEvent, ScrollView, ScrollViewInstance, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Linking, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -19,7 +19,7 @@ import Toast from "react-native-toast-message";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import ScreenScroll from "@/src/ui/Screen";
-import { Button, Glyph, Section, Segmented, Card, Row } from "@/src/ui/components";
+import { Button, Glyph, Section, Segmented, Row, List } from "@/src/ui/components";
 import { colors, isLarge, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 import { RootState } from "@/src/store/store";
@@ -204,7 +204,7 @@ export default function GameDetailsScreen() {
       onNewCampaign={() => router.push(`/(app)/games/campaigns/create?gameId=${game.id}&gameName=${encodeURIComponent(game.name)}`)}
       company={period ? { limited: period.limited, onOpen: openCompany } : undefined} />
 
-    {friendRankingsAvailable && <Card><Row first title={i18n.t("friendRankings:entry")} onPress={()=>router.push({pathname:"/games/friend-rankings",params:{id:game.id,name:game.name}} as never)}/></Card>}
+    {friendRankingsAvailable && <List><Row first title={i18n.t("friendRankings:entry")} onPress={()=>router.push({pathname:"/games/friend-rankings",params:{id:game.id,name:game.name}} as never)}/></List>}
 
     <GameDurationsSection game={game} onOpenDetails={() => router.push({ pathname: ROUTES.GAME_DURATIONS, params: { id: game.id, name: game.name, bgg: bggDuration(game) ?? "" } } as never)} />
 

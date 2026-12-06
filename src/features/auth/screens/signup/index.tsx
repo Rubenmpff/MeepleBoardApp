@@ -1,6 +1,6 @@
 import { media, useThemeScheme } from "@/src/ui/theme";
 import { useState } from "react";
-import { Glyph } from "@/src/ui/components";
+import { Glyph, Button } from "@/src/ui/components";
 import { Switch, TouchableOpacity, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 
@@ -10,7 +10,6 @@ import { AUTH_COLORS as AUTH } from "../../styles/authTheme";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import AuthLayout from "../../components/AuthLayout";
 import AuthField from "../../components/AuthField";
-import AuthButton from "../../components/AuthButton";
 import { AUTH_STYLES as styles } from "../../styles/authStyles";
 import { useRegister } from "../../hooks/useRegister";
 
@@ -243,7 +242,7 @@ export default function SignUpScreen() {
         </Text>
       </View>
 
-      <AuthButton title={t("signUp.button")} onPress={handleSignUp} loading={loading} accessibilityLabel={t(
+      <Button variant="primary" title={t("signUp.button")} onPress={handleSignUp} loading={loading} accessibilityLabel={t(
         "signUp.createAccessibility"
       )} />
 

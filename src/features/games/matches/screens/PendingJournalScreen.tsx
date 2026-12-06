@@ -12,7 +12,7 @@ import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import GameCover from "@/src/ui/GameCover";
 import ScreenScroll from "@/src/ui/Screen";
-import { Card, EmptyState, Note, Row } from "@/src/ui/components";
+import { EmptyState, Note, Row, List } from "@/src/ui/components";
 import { colors, space, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDate, formatDuration } from "@/src/ui/format";
 import matchService from "@/src/features/games/matches/services/matchService";
@@ -52,7 +52,7 @@ export default function PendingJournalScreen() {
           : matches.length === 0 ? <EmptyState title={t("ui.emptyTitle")} message={t("ui.emptyBody")} />
           : <View style={styles.group}>
             <Note inset>{t("ui.pendingCount", { count: matches.length })}</Note>
-            <Card>
+            <List>
               {matches.map((match, index) => {
                 const meta = [match.isSoloGame ? t("modes.solo") : null, match.durationInMinutes ? formatDuration(match.durationInMinutes, i18n.language) : null, match.location || null].filter(Boolean).join(" · ");
                 const players = (match.players ?? []).map(p => p.userName).filter(Boolean).join(", ");
@@ -63,7 +63,7 @@ export default function PendingJournalScreen() {
                   accessibilityLabel={t("ui.evaluate") + ": " + match.gameName}
                   onPress={() => router.push(`/(app)/games/matches/${match.id}/journal` as never)} />;
               })}
-            </Card>
+            </List>
           </View>}
       </ScreenScroll>
     </SafeAreaView>

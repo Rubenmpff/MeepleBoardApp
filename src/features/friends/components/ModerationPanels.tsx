@@ -9,10 +9,9 @@ import { Alert, View } from "react-native";
 import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import ScreenState from "@/src/ui/ScreenState";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import Sheet from "@/src/ui/Sheet";
 import { OptionGroup } from "@/src/ui/Filters";
-import { Card } from "@/src/ui/components";
+import { Card, Button } from "@/src/ui/components";
 import { formatDate } from "@/src/ui/format";
 import { colors, radius, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import JournalPhoto from "@/src/features/games/journal/components/JournalPhoto";
@@ -69,10 +68,10 @@ export function ModerationPeoplePanel() {
           ? t("moderation.suspendedUntil", { date: formatDate(person.suspendedUntil, i18n.language) }) : t("moderation.suspendedReview")}{person.suspensionReason ? ` · ${person.suspensionReason}` : ""}</Text>}
         <View style={styles.actions}>
           {person.suspended
-            ? <View style={styles.flex}><PrimaryButton title={t("moderation.lift")} variant="secondary" onPress={() => lift(person)} /></View>
+            ? <View style={styles.flex}><Button title={t("moderation.lift")} variant="secondary" onPress={() => lift(person)} /></View>
             : <>
-              {Object.keys(person.reasons).length > 0 && <View style={styles.flex}><PrimaryButton title={t("moderation.archive")} variant="secondary" onPress={() => act(() => communityService.archive(person.userId))} /></View>}
-              <View style={styles.flex}><PrimaryButton title={t("moderation.suspendAction")} onPress={() => setSuspending(person)} /></View>
+              {Object.keys(person.reasons).length > 0 && <View style={styles.flex}><Button title={t("moderation.archive")} variant="secondary" onPress={() => act(() => communityService.archive(person.userId))} /></View>}
+              <View style={styles.flex}><Button variant="primary" title={t("moderation.suspendAction")} onPress={() => setSuspending(person)} /></View>
             </>}
         </View>
       </View>
@@ -127,10 +126,10 @@ export function ModerationPhotosPanel() {
         {photo.autoHidden && <Text style={type.caption}>{t("moderation.hiddenFromCommunity")}</Text>}
         {photo.details.map((d, i) => <Text key={i} style={type.caption}>«{d}»</Text>)}
         <View style={styles.actions}>
-          <View style={styles.flex}><PrimaryButton title={t("moderation.keep")} variant="secondary" onPress={() => act(photo, "keep")} /></View>
-          {photo.published && <View style={styles.flex}><PrimaryButton title={t("moderation.withdrawFromCommunity")} variant="secondary" onPress={() => { setReason(null); setDeciding({ photo, decision: "withdraw" }); }} /></View>}
+          <View style={styles.flex}><Button title={t("moderation.keep")} variant="secondary" onPress={() => act(photo, "keep")} /></View>
+          {photo.published && <View style={styles.flex}><Button title={t("moderation.withdrawFromCommunity")} variant="secondary" onPress={() => { setReason(null); setDeciding({ photo, decision: "withdraw" }); }} /></View>}
         </View>
-        {photo.present && <PrimaryButton title={t("moderation.removeFromMatchAction")} variant="danger" onPress={() => { setReason(null); setDeciding({ photo, decision: "remove" }); }} />}
+        {photo.present && <Button title={t("moderation.removeFromMatchAction")} variant="danger" onPress={() => { setReason(null); setDeciding({ photo, decision: "remove" }); }} />}
         {photo.present && <Text style={type.micro}>{t(photo.published ? "moderation.photoActionsNote" : "moderation.photoRemoveNote")}</Text>}
       </View>
     </Card>)}

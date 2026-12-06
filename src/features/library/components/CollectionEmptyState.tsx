@@ -1,6 +1,6 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
-import { Glyph } from "@/src/ui/components";
+import { Glyph, Button } from "@/src/ui/components";
 // src/features/library/components/CollectionEmptyState.tsx
 import React from "react";
 import { View } from "react-native";
@@ -8,7 +8,6 @@ import { Text } from "@/src/ui/Text";
 
 import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
 import { UI_STYLES } from "@/src/styles/clubTheme";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 
 type Variant = "collection" | "wishlist" | "played" | "search" | "all" | "filters";
 
@@ -68,7 +67,7 @@ export function CollectionEmptyState({ variant, onActionPress }: Props) {
       {!!content.subtitle && <Text style={styles.subtitle}>{uiT(`ui.${content.subtitle}`)}
       </Text>}
       {content.action && onActionPress && (
-        <PrimaryButton title={uiT(`ui.${content.action}`)} onPress={onActionPress} />
+        <Button variant="primary" title={uiT(`ui.${content.action}`)} onPress={onActionPress} />
       )}
     </View>
   );

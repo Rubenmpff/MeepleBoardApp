@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import Sheet from "@/src/ui/Sheet";
-import { Card, Glyph, Icon, Row } from "@/src/ui/components";
+import { Glyph, Icon, Row, List } from "@/src/ui/components";
 import { colors, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 
@@ -18,11 +18,11 @@ export default function NewSheet({ visible, onClose }: { visible: boolean; onClo
     { key: "newCampaign", icon: "sword-cross", route: ROUTES.CAMPAIGN_CREATE },
   ];
   return <Sheet visible={visible} title={t("newSheet.title")} closeLabel={t("newSheet.close")} onClose={onClose} right={{ label: t("newSheet.close"), onPress: onClose }}>
-    <Card>
+    <List>
       {items.map((item, index) => <Row key={item.key} first={index === 0} inset={72} strongTitle title={t(`newSheet.${item.key}`)} subtitle={t(`newSheet.${item.key}Hint`)}
         lead={<View style={[styles.icon, item.primary && styles.primary]}><Glyph name={item.icon} size={22} color={item.primary ? colors.onPrimary : colors.primary} /></View>}
         onPress={() => { onClose(); router.push((item.params ? { pathname: item.route, params: item.params } : item.route) as never); }} />)}
-    </Card>
+    </List>
   </Sheet>;
 }
 

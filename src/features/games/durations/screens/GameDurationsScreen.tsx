@@ -10,7 +10,7 @@ import { Text } from "@/src/ui/Text";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
-import { Card, Glyph, Row, Section, Segmented } from "@/src/ui/components";
+import { Card, Glyph, Row, Section, Segmented, List, LeadIcon } from "@/src/ui/components";
 import { colors, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 import { formatDuration } from "@/src/ui/format";
@@ -45,9 +45,9 @@ export default function GameDurationsScreen() {
     const empty = personal ? d("mineEmpty") : d("communityEmpty");
     return <View style={styles.block}>
       <View style={styles.blockHead}><View style={[styles.dot, { backgroundColor: dot }]} /><Text style={type.head} accessibilityRole="header">{title}</Text></View>
-      <Card>
+      <List>
         {rows.length ? rows.map(([k, v], i) => <Row key={k} first={i === 0} title={k} value={v} />) : <Row first title={empty} subtitle={personal ? undefined : d("communityEmptyHint")} />}
-      </Card>
+      </List>
       {rows.length > 0 && <Text style={type.caption}>{s?.median == null ? d("fewValues") : personal ? d("yoursNote") : d("communityNote")}</Text>}
     </View>;
   };
@@ -89,10 +89,10 @@ export default function GameDurationsScreen() {
               </View>
             </Card>
           </Section>
-          <Card>
+          <List>
             <Row first title={d("contributes")} subtitle={data?.viewerContributes ? d("contributesOn") : d("contributesOff")}
-              lead={<Glyph name="shield-account-outline" size={20} color={colors.icon} />} onPress={() => router.push(ROUTES.SETTINGS as never)} />
-          </Card>
+              lead={<LeadIcon name="shield-account-outline" />} onPress={() => router.push(ROUTES.SETTINGS as never)} />
+          </List>
           {!!bgg && <View style={styles.note}><Glyph name="information-outline" size={14} color={colors.muted} /><Text style={[type.micro, styles.flex]}>{d("bggNote", { value: bgg })}</Text></View>}
         </>}
     </ScrollView>

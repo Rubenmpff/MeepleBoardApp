@@ -1,7 +1,7 @@
 import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import i18n from "i18next";
 import { formatDayMonth, formatDuration, formatMonthYear } from "@/src/ui/format";
-import { Glyph, type Icon } from "@/src/ui/components";
+import { Avatar, Chip, Glyph, Segmented } from "@/src/ui/components";
 import { useTranslation } from "react-i18next";
 /**
  * FriendProfileScreen.tsx
@@ -56,7 +56,6 @@ import { FriendActionsMenu } from "../components/FriendActionsMenu";
 import ReasonReportSheet from "../components/ReasonReportSheet";
 import communityService from "../services/communityService";
 import { PERSON_REPORT_REASONS } from "../types/Community";
-import { avatarColors } from "../utils/avatarPalette";
 import OnlineDot from "../components/OnlineDot";
 import libraryService from "@/src/features/library/services/libraryService";
 import {
@@ -224,21 +223,11 @@ export default function FriendProfileScreen() {
 
         {isFriend ? (
           <View style={styles.tabsBar}>
-            <TabButton
-              label={t("text.overview")}
-              active={tab === "summary"}
-              onPress={() => setTab("summary")}
-            />
-            <TabButton
-              label={t("text.matches")}
-              active={tab === "matches"}
-              onPress={() => setTab("matches")}
-            />
-            <TabButton
-              label={t("text.collection")}
-              active={tab === "collection"}
-              onPress={() => setTab("collection")}
-            />
+            <Segmented value={tab} onChange={setTab} items={[
+              { key: "summary", label: t("text.overview") },
+              { key: "matches", label: t("text.matches") },
+              { key: "collection", label: t("text.collection") },
+            ]} />
           </View>
         ) : null}
 
@@ -355,44 +344,13 @@ function ProfileHeader({
 }) {
   useThemeScheme();
   const { t } = useTranslation("friends");
-  const palette = avatarColors(profile.id);
 
   return (
     <View style={styles.profileHeader}>
       <View style={styles.profileTopRow}>
         <View style={styles.identityRow}>
           <View style={styles.largeAvatarWrap}>
-            {profile.profilePictureUrl ? (
-              <Image
-                source={{
-                  uri: profile.profilePictureUrl,
-                }}
-                style={styles.largeAvatar}
-              />
-            ) : (
-              <View
-                style={[
-                  styles.largeAvatar,
-                  {
-                    backgroundColor:
-                      palette.bg,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.largeAvatarText,
-                    {
-                      color: palette.fg,
-                    },
-                  ]}
-                >
-                  {profile.userName
-                    .charAt(0)
-                    .toUpperCase()}
-                </Text>
-              </View>
-            )}
+            <Avatar name={profile.userName} uri={profile.profilePictureUrl} size={66} userId={profile.id} />
 
             {profile.isOnline && (
               <OnlineDot size={14} />
@@ -551,37 +509,6 @@ function NonFriendAction({
     >
       <Text style={styles.primaryText}>
         {t("text.addFriend")}</Text>
-    </TouchableOpacity>
-  );
-}
-
-function TabButton({
-  label,
-  active,
-  onPress,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-}) {
-  useThemeScheme();
-  return (
-    <TouchableOpacity
-      style={[
-        styles.tabButton,
-        active && styles.tabButtonActive,
-      ]}
-      accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={onPress}
-      activeOpacity={0.85}
-    >
-      <Text
-        style={[
-          styles.tabButtonText,
-          active &&
-          styles.tabButtonTextActive,
-        ]}
-      >
-        {label}</Text>
     </TouchableOpacity>
   );
 }
@@ -1607,32 +1534,32 @@ function CollectionTab({
           styles.filterRow
         }
       >
-        <FilterChip
+        <Chip
           label={t("text.all")}
-          active={filter === "all"}
+          selected={filter === "all"}
           onPress={() =>
             setFilter("all")
           }
         />
-        <FilterChip
+        <Chip
           label={t("text.owned")}
-          active={filter === "owned"}
+          selected={filter === "owned"}
           onPress={() =>
             setFilter("owned")
           }
         />
-        <FilterChip
+        <Chip
           label={t("text.wishlist")}
-          active={
+          selected={
             filter === "wishlist"
           }
           onPress={() =>
             setFilter("wishlist")
           }
         />
-        <FilterChip
+        <Chip
           label={t("text.bothOwn")}
-          active={filter === "common"}
+          selected={filter === "common"}
           onPress={() =>
             setFilter("common")
           }
@@ -1771,37 +1698,6 @@ function statusLabel(
   return "—";
 }
 
-function FilterChip({
-  label,
-  active,
-  onPress,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-}) {
-  useThemeScheme();
-  return (
-    <TouchableOpacity
-      style={[
-        styles.chip,
-        active && styles.chipActive,
-      ]}
-      onPress={onPress}
-      activeOpacity={0.85}
-    >
-      <Text
-        style={[
-          styles.chipText,
-          active &&
-          styles.chipTextActive,
-        ]}
-      >
-        {label}</Text>
-    </TouchableOpacity>
-  );
-}
-
 /* ============================================================
    HELPERS
    ============================================================ */
@@ -1829,16 +1725,6 @@ function resultText(
   return i18n.t(`matches:outcomes.${keys[result] ?? "legacyUnknown"}`);
 }
 
-const cardShadow = {
-  shadowColor: colors.shadow,
-  shadowOffset: {
-    width: 0,
-    height: 3,
-  },
-  shadowOpacity: 0.055,
-  shadowRadius: 10,
-  elevation: 2,
-};
 
 const styles = themedStyles(() => ({
   screen: {
@@ -1891,22 +1777,6 @@ const styles = themedStyles(() => ({
 
   largeAvatarWrap: {
     position: "relative",
-  },
-
-  largeAvatar: {
-    width: 66,
-    height: 66,
-    borderRadius: 33,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor:
-      `${COLORS.primary}18`,
-  },
-
-  largeAvatarText: {
-    ...UI_STYLES.section,
-    fontSize: 24,
-    fontWeight: "800",
   },
 
   identityText: {
@@ -2002,41 +1872,11 @@ const styles = themedStyles(() => ({
     color: COLORS.textMuted,
   },
 
-  tabsBar: {
-flexWrap: "wrap",
-    flexDirection: "row",
-    marginTop: 14,
-    marginBottom: 10,
-    backgroundColor:
-      COLORS.surface,
-    padding: 4,
-    borderRadius: 12,
-  },
+  tabsBar: { marginTop: 14, marginBottom: 10 },
 
-  tabButton: {
-    ...UI_STYLES.control,
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: 9,
-    borderRadius: 9,
-  },
 
-  tabButtonActive: {
-    backgroundColor:
-      COLORS.card,
-    ...cardShadow,
-  },
 
-  tabButtonText: {
-    ...UI_STYLES.caption,
-    color: COLORS.textMuted,
-    fontWeight: "700",
-    fontSize: 13,
-  },
 
-  tabButtonTextActive: {
-    color: COLORS.primary,
-  },
 
   relationshipCard: {
     ...UI_STYLES.card,
@@ -2045,7 +1885,6 @@ flexWrap: "wrap",
     borderRadius: 20,
     backgroundColor:
       COLORS.card,
-    ...cardShadow,
   },
 
   relationshipHeader: {
@@ -2163,7 +2002,6 @@ flexWrap: "wrap",
       COLORS.card,
     borderRadius: 20,
     paddingHorizontal: 12,
-    ...cardShadow,
   },
 
   compactMatchRow: {
@@ -2258,7 +2096,6 @@ flexWrap: "wrap",
     alignItems: "center",
     backgroundColor:
       COLORS.card,
-    ...cardShadow,
   },
 
   privateIcon: {
@@ -2295,7 +2132,6 @@ flexWrap: "wrap",
     backgroundColor:
       COLORS.card,
     gap: 4,
-    ...cardShadow,
   },
 
   emptyTitle: {
@@ -2342,7 +2178,6 @@ flexWrap: "wrap",
     borderRadius: 20,
     padding: 12,
     marginBottom: 10,
-    ...cardShadow,
   },
 
   gameImage: {
@@ -2428,7 +2263,6 @@ flexWrap: "wrap",
     paddingHorizontal: 13,
     marginTop: 14,
     minHeight: 52,
-    ...cardShadow,
   },
 
   searchInput: {
@@ -2446,30 +2280,9 @@ flexWrap: "wrap",
     paddingRight: 10,
   },
 
-  chip: {
-    ...UI_STYLES.control,
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor:
-      COLORS.surface,
-  },
 
-  chipActive: {
-    backgroundColor:
-      `${COLORS.primary}18`,
-  },
 
-  chipText: {
-    ...UI_STYLES.caption,
-    fontSize: 13,
-    fontWeight: "700",
-    color: COLORS.textMuted,
-  },
 
-  chipTextActive: {
-    color: COLORS.primary,
-  },
 
   filterEmpty: {
     marginTop: 18,

@@ -9,7 +9,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
-import { Button, Card, FilterChips, Note, Row, Section } from "@/src/ui/components";
+import { Button, Card, FilterChips, Note, Row, Section, List } from "@/src/ui/components";
 import { colors, radius, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import { languageName } from "../components/ResourceRow";
@@ -102,10 +102,10 @@ export default function ResourceFormScreen() {
       {!administrator && <Note inset>{t("resources.form.pendingNote")}</Note>}
 
       <Section title={t("resources.form.kind")}>
-        <Card>{KINDS.map((k, i) => <Row key={k} first={i === 0} title={t(`resources.kinds.${k}`)} end="check" selected={kind === k} onPress={() => chooseKind(k)} />)}</Card>
+        <List>{KINDS.map((k, i) => <Row key={k} first={i === 0} title={t(`resources.kinds.${k}`)} end="check" selected={kind === k} onPress={() => chooseKind(k)} />)}</List>
       </Section>
       {kind === "PrintModel" && <Section title={t("resources.form.category")}>
-        <Card>{PRINT_CATEGORIES.map((c, i) => <Row key={c} first={i === 0} title={t(`resources.categories.${c}`)} end="check" selected={category === c} onPress={() => setCategory(c)} />)}</Card>
+        <List>{PRINT_CATEGORIES.map((c, i) => <Row key={c} first={i === 0} title={t(`resources.categories.${c}`)} end="check" selected={category === c} onPress={() => setCategory(c)} />)}</List>
         {submitted && !category && <Text style={[type.caption, styles.error]}>{t("resources.form.categoryRequired")}</Text>}
       </Section>}
 
@@ -127,9 +127,9 @@ export default function ResourceFormScreen() {
       </Section>
 
       <Section title={t("resources.form.more")}>
-        <Card>
+        <List>
           <Row first title={t("resources.form.official")} end="check" selected={official} onPress={() => setOfficial(v => !v)} />
-        </Card>
+        </List>
         <Text style={[type.caption, styles.pad]}>{t("resources.form.price")}</Text>
         <FilterChips items={(["unknown", "free", "paid"] as Price[]).map(key => ({ key, label: t(`resources.form.prices.${key}`) }))} value={price} onChange={setPrice} />
         <Note inset>{t("resources.form.priceHint")}</Note>

@@ -1,10 +1,10 @@
+import { Button } from "@/src/ui/components";
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { Linking, TouchableOpacity, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import AuthLayout from "../../components/AuthLayout";
-import AuthButton from "../../components/AuthButton";
 import { AUTH_COLORS } from "../../styles/authTheme";
 import { LEGAL_URLS } from "@/src/constants/legal";
 
@@ -23,8 +23,8 @@ export default function Welcome() {
   return (
     <AuthLayout title={t("welcome.title")}>
       <Text style={styles.subtitle}>{t("welcome.subtitle")}</Text>
-      <AuthButton title={t("welcome.login")} onPress={() => router.push("/signin")} />
-      <AuthButton variant="secondary" title={t("welcome.signUp")} onPress={() => router.push("/signup")} />
+      <Button variant="primary" title={t("welcome.login")} onPress={() => router.push("/signin")} />
+      <Button variant="secondary" title={t("welcome.signUp")} onPress={() => router.push("/signup")} />
       <View style={styles.documents}>
         <Text style={styles.subtitle}>{t("welcome.termsIntro")}</Text>
         <View style={styles.documentLinks}>

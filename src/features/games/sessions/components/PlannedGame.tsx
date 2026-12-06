@@ -8,7 +8,7 @@ import { Image, TouchableOpacity, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
-import { Card, Glyph, Row } from "@/src/ui/components";
+import { Glyph, Row, List } from "@/src/ui/components";
 import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { GameSelector } from "@/src/features/games/catalog/components/GameSelector";
 import { useUserLibrary } from "@/src/features/library/hooks/useUserLibrary";
@@ -52,19 +52,19 @@ export function PlannedGamePicker({ visible, current, onClose, onPick }: { visib
   // The current game first when it is not in your library, so the choice in use is always visible.
   const outside = current && !mine.some(e => e.gameId === current.id) ? current : null;
   return <Sheet visible={visible} title={t("sessions.plannedPickTitle")} onClose={onClose} closeLabel={t("sessions.plannedCancel")} left={{ label: t("sessions.plannedCancel"), onPress: onClose }}>
-    <Card>
+    <List>
       <Row first title={t("sessions.plannedNone")} subtitle={t("sessions.plannedNoneHint")} inset={68} lead={<View style={styles.thumbNone}><Glyph name="circle-off-outline" size={20} color={colors.icon} /></View>}
         end="check" selected={!current} onPress={() => pick(null)} />
-    </Card>
-    {outside && <Card>
+    </List>
+    {outside && <List>
       <Row first inset={68} title={outside.name} lead={<GameThumb game={outside} size={40} />} end="check" selected onPress={() => pick(outside)} />
-    </Card>}
+    </List>}
     {mine.length > 0 && <View style={styles.group}>
       <Text style={styles.overline}>{t("sessions.plannedFromLibrary")}</Text>
-      <Card>
+      <List>
         {mine.map((e, i) => <Row key={e.gameId} first={i === 0} inset={68} title={e.gameName} lead={<GameThumb game={{ id: e.gameId, name: e.gameName, imageUrl: e.gameImageUrl }} size={40} />}
           end="check" selected={current?.id === e.gameId} onPress={() => pick({ id: e.gameId, name: e.gameName, imageUrl: e.gameImageUrl })} />)}
-      </Card>
+      </List>
     </View>}
     <View style={styles.group}>
       <Text style={styles.overline}>{t("sessions.plannedSearch")}</Text>

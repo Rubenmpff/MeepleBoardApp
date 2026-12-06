@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -9,8 +9,8 @@ import { RootState } from "@/src/store/store";
 import { ROUTES } from "@/src/constants/routes";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenScroll from "@/src/ui/Screen";
-import { Avatar, Button, Card, Glyph, Hero, Row, Section } from "@/src/ui/components";
-import { colors, personTints, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { Avatar, Button, Hero, Row, Section, List, LeadIcon } from "@/src/ui/components";
+import { colors, personTints, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import useStatistics from "@/src/features/statistics/hooks/useStatistics";
 import { localISO, periodQuery } from "@/src/features/statistics/utils/period";
 import { useFriends } from "@/src/features/friends/hooks/useFriends";
@@ -59,24 +59,24 @@ export default function ProfileHomeScreen() {
       </Hero>
 
       <Section title={t("me.friends")} note={t("me.friendsCount", { count: friends.length })}>
-        <Card>
+        <List>
           {!!requests && <Row first inset={68} strongTitle title={t("me.requests", { count: requests })} subtitle={t("me.requestsHint")}
-            lead={<View style={[styles.round, styles.gold]}><Glyph name="account-plus-outline" size={20} color={colors.pendingIcon} /></View>} onPress={() => router.push(ROUTES.FRIEND_REQUESTS as never)} />}
+            lead={<LeadIcon name="account-plus-outline" tone="pending" />} onPress={() => router.push(ROUTES.FRIEND_REQUESTS as never)} />}
           {top.map((f, i) => <Row key={f.id} first={!requests && i === 0} inset={68} strongTitle title={f.userName} subtitle={t("me.sharedMatches", { count: f.sharedMatchesCount })}
             lead={<Avatar name={f.userName} tint={tint(f.id)} />} onPress={() => router.push({ pathname: ROUTES.USER_PROFILE, params: { id: f.id } } as never)} />)}
           {friends.length === 0 && !friendsError && <Text style={[type.body, styles.message]}>{t("me.noFriends")}</Text>}
           {!!friendsError && <Row first title={t("me.loadError")} subtitle={t("me.retry")} end="none" onPress={() => refetch(true)} />}
           <Row first={!requests && top.length === 0 && !friendsError && friends.length > 0} title={t("me.allFriends")} tone="link" onPress={() => router.push(ROUTES.FRIENDS as never)} />
-        </Card>
+        </List>
       </Section>
 
       <Section title={t("me.account")}>
-        <Card>
-          <Row first inset={52} lead={<Glyph name="cog-outline" size={22} color={colors.muted} />} title={t("settings")} subtitle={t("me.settingsHint")} onPress={() => router.push(ROUTES.SETTINGS as never)} />
-          <Row inset={52} lead={<Glyph name="star-outline" size={22} color={colors.muted} />} title={t("me.pendingJournal")} value={pendingRatings ? n(pendingRatings) : undefined} onPress={() => router.push(ROUTES.PENDING_JOURNAL as never)} />
-          {canModerate && <Row inset={52} lead={<Glyph name="shield-check-outline" size={22} color={colors.muted} />} title={t("me.moderation")} subtitle={t("me.moderationHint")} onPress={() => router.push(ROUTES.EXPERIENCE_MODERATION as never)} />}
-          <Row inset={52} lead={<Glyph name="information-outline" size={22} color={colors.muted} />} title={t("me.about")} subtitle={t("me.aboutHint")} onPress={() => router.push(ROUTES.ABOUT as never)} />
-        </Card>
+        <List>
+          <Row first inset={68} lead={<LeadIcon name="cog-outline" />} title={t("settings")} subtitle={t("me.settingsHint")} onPress={() => router.push(ROUTES.SETTINGS as never)} />
+          <Row inset={68} lead={<LeadIcon name="star-outline" />} title={t("me.pendingJournal")} value={pendingRatings ? n(pendingRatings) : undefined} onPress={() => router.push(ROUTES.PENDING_JOURNAL as never)} />
+          {canModerate && <Row inset={68} lead={<LeadIcon name="shield-check-outline" />} title={t("me.moderation")} subtitle={t("me.moderationHint")} onPress={() => router.push(ROUTES.EXPERIENCE_MODERATION as never)} />}
+          <Row inset={68} lead={<LeadIcon name="information-outline" />} title={t("me.about")} subtitle={t("me.aboutHint")} onPress={() => router.push(ROUTES.ABOUT as never)} />
+        </List>
       </Section>
     </ScreenScroll>
   </SafeAreaView>;
@@ -89,7 +89,5 @@ const styles = themedStyles(() => ({
   yearHead: { flexDirection: "row", alignItems: "baseline", gap: space.md },
   numbers: { flexDirection: "row", gap: space.md },
   white: { backgroundColor: colors.card },
-  round: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  gold: { backgroundColor: colors.pendingSoft },
   message: { padding: space.lg, color: colors.muted },
 }));

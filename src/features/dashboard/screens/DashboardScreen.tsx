@@ -9,7 +9,7 @@ import LottieView from "lottie-react-native";
 import GameCover from "@/src/ui/GameCover";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenScroll from "@/src/ui/Screen";
-import { Button, Card, Glyph, Hero, Icon, Row, Section } from "@/src/ui/components";
+import { Button, Card, Glyph, Hero, Row, Section, List, LeadIcon } from "@/src/ui/components";
 import { colors, isLarge, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDate, formatDateTime, locale } from "@/src/ui/format";
 import { ROUTES } from "@/src/constants/routes";
@@ -125,9 +125,9 @@ export default function DashboardScreen() {
 
         {hasTodo && (
           <Section title={t("todo.title")}>
-            <Card>
+            <List>
               {invites.slice(0, SHOWN_INVITES).map((session, index) => (
-                <Row key={session.id} first={index === 0} inset={68} strongTitle lead={<Badge icon="email-outline" />}
+                <Row key={session.id} first={index === 0} inset={68} strongTitle lead={<LeadIcon name="email-outline" tone="pending" />}
                   title={t("todo.invite", { name: session.name })} subtitle={[t("todo.from", { name: session.organizerUserName }), when(session)].join(" · ")}
                   onPress={() => openSession(session.id)} />
               ))}
@@ -135,20 +135,20 @@ export default function DashboardScreen() {
                 <Row inset={68} title={t("todo.allInvites", { count: invites.length })} tone="link" onPress={() => router.push(ROUTES.SESSIONS)} />
               )}
               {pendingRatings > 0 && (
-                <Row first={invites.length === 0} inset={68} strongTitle lead={<Badge icon="star-outline" />}
+                <Row first={invites.length === 0} inset={68} strongTitle lead={<LeadIcon name="star-outline" tone="pending" />}
                   title={t("todo.ratings", { count: pendingRatings })} subtitle={t("todo.ratingsHint")} onPress={() => router.push(ROUTES.PENDING_JOURNAL)} />
               )}
               {requests > 0 && (
-                <Row first={invites.length === 0 && pendingRatings === 0} inset={68} strongTitle lead={<Badge icon="account-plus-outline" />}
+                <Row first={invites.length === 0 && pendingRatings === 0} inset={68} strongTitle lead={<LeadIcon name="account-plus-outline" tone="pending" />}
                   title={t("todo.requests", { count: requests })} subtitle={t("todo.requestsHint")} onPress={() => router.push(ROUTES.FRIEND_REQUESTS as never)} />
               )}
-            </Card>
+            </List>
           </Section>
         )}
 
         {(upcoming.length > 0 || !active) && (
           <Section title={t("upcoming.title")} note={upcoming.length > SHOWN_UPCOMING ? String(upcoming.length) : undefined}>
-            <Card>
+            <List>
               {upcoming.slice(0, SHOWN_UPCOMING).map((session, index) => (
                 <Row key={session.id} first={index === 0} strongTitle title={session.name}
                   subtitle={[when(session), session.location || null].filter(Boolean).join(" · ")} onPress={() => openSession(session.id)} />
@@ -159,7 +159,7 @@ export default function DashboardScreen() {
               {upcoming.length === 0 && (
                 <Row first title={t("upcoming.create")} subtitle={t("upcoming.createHint")} tone="link" onPress={() => router.push(ROUTES.SESSION_CREATE)} />
               )}
-            </Card>
+            </List>
           </Section>
         )}
 
@@ -209,11 +209,6 @@ export default function DashboardScreen() {
 }
 
 // Gold marks something waiting for me.
-function Badge({ icon }: { icon: Icon }) {
-  useThemeScheme();
-  return <View style={styles.badge}><Glyph name={icon} size={20} color={colors.pendingIcon} /></View>;
-}
-
 const time = (value?: string | null) => (value ? new Date(value).getTime() || 0 : 0);
 const capitalize = (value: string) => value.charAt(0).toLocaleUpperCase() + value.slice(1);
 const timeOf = (value: string, language: string) => new Intl.DateTimeFormat(locale(language), { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
@@ -240,7 +235,6 @@ const styles = themedStyles(() => ({
   nowPillText: { ...type.micro, color: colors.onPrimary, fontWeight: "600" },
   buttons: { flexDirection: "row", gap: space.sm },
   buttonsLarge: { flexDirection: "column" },
-  badge: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: colors.pendingSoft },
   message: { padding: space.lg, gap: space.md, alignItems: "center" },
   lottie: { width: 72, height: 72 },
   numbers: { flexDirection: "row", gap: space.md, padding: space.lg },

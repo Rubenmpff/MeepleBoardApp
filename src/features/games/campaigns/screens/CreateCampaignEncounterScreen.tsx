@@ -1,6 +1,6 @@
 import { themedStyles, colors, media, useThemeScheme } from "@/src/ui/theme";
 import { MatchOutcome } from "../../matches/types/MatchForm";
-import { Glyph } from "@/src/ui/components";
+import { Glyph, Button, Badge } from "@/src/ui/components";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 /**
  * CreateCampaignEncounterScreen.tsx
@@ -11,7 +11,6 @@ import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
  */
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import { useState } from "react";
 import { View, TouchableOpacity, ScrollView, Alert, Image } from "react-native";
 import { Text, TextInput } from "@/src/ui/Text";
@@ -357,9 +356,7 @@ export default function CreateCampaignEncounterScreen() {
             {tags.trim() !== "" && (
               <View style={styles.tagsPreview}>
                 {tags.split(",").filter(t => t.trim()).map((tag, i) => (
-                  <View key={i} style={styles.tagChip}>
-                    <Text style={styles.tagChipText}>#{tag.trim()}</Text>
-                  </View>
+                  <Badge key={i} label={`#${tag.trim()}`} tone="primary" />
                 ))}
               </View>
             )}
@@ -388,7 +385,7 @@ export default function CreateCampaignEncounterScreen() {
         <View style={{ height: 16 }} />
       </ScrollView>
       <View style={styles.stickyBar}>
-        <PrimaryButton title={uploadingPhotos ? tm("photos.uploading") : t("encounter.submit")} onPress={handleSubmit} loading={saving || uploadingPhotos} />
+        <Button variant="primary" title={uploadingPhotos ? tm("photos.uploading") : t("encounter.submit")} onPress={handleSubmit} loading={saving || uploadingPhotos} />
       </View>
     </ScreenLayout>
   );
@@ -463,8 +460,6 @@ const styles = themedStyles(() => ({
   field: { marginBottom: 12 },
   fieldLabel: { ...UI_STYLES.body, color: COLORS.onBackground, fontWeight: "700", marginBottom: 8 },
   tagsPreview: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
-  tagChip: { backgroundColor: COLORS.primary + "14", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  tagChipText: { ...UI_STYLES.caption, color: COLORS.primary, fontWeight: "600" },
   photoThumb: { width: 96, height: 96, borderRadius: 12, backgroundColor: COLORS.border },
   photoThumbWrap: { position: "relative", marginRight: 12 },
   photoRemoveBtn: { ...UI_STYLES.iconButton, position: "absolute", top: 0, right: 0, backgroundColor: media.strong },

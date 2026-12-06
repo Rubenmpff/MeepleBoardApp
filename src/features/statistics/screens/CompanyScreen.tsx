@@ -1,7 +1,7 @@
 import { formatDate } from '@/src/ui/format';
 import {useStatisticsWorkspace} from '../components/Workspace';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollViewInstance, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/src/ui/Text';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useFocusEffect,useRouter} from 'expo-router';
@@ -17,7 +17,8 @@ import GameCover from '@/src/ui/GameCover';
 import ScreenScroll from '@/src/ui/Screen';
 import {formatBucket} from '../utils/presentation';
 import Sheet from '@/src/ui/Sheet';
-import {Avatar,Button,Card,Disclosure,Glyph,Hero,Note,CoverageNotice,ProportionBar,RankBar,ResultsTrio,Row,SearchField,Section,Segmented} from '@/src/ui/components';
+import { Avatar, Button, Card, Disclosure, Glyph, Hero, Note, CoverageNotice, ProportionBar, RankBar, ResultsTrio, Row, SearchField, Section, Segmented, List } from '@/src/ui/components';
+import ScreenState from '@/src/ui/ScreenState';
 import {colors,isLarge,personTints,space,strong,touch,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 export default function CompanyScreen(){
  useThemeScheme();
@@ -77,20 +78,20 @@ export default function CompanyScreen(){
   </View>
 
   {report.busy&&<ActivityIndicator color={colors.primary}/>}
-  {report.error&&<Card padded style={s.state}><Text style={type.body} accessibilityRole="alert">{t('error')}</Text><Button title={t('retry')} onPress={report.refresh}/></Card>}
+  {report.error&&<ScreenState error message={t('error')} onRetry={report.refresh} retryLabel={t('retry')}/>}
   {data&&!friendId&&<>
    <Section title={t('playedWith')} note={t('friendsCount',{count:data.companions.length})}>
     <View style={s.group}>
      {data.companions.length>0&&<SearchField value={search} onChangeText={setSearch} placeholder={t('searchFriend')}/>}
-     <Card>
+     <List>
       {matching(search).map((c,i)=>friendRow(c,i,false))}
       {data.companions.length===0&&<Text style={[type.body,s.message]}>{t('noCompany')}</Text>}
       {data.companions.length>0&&matching(search).length===0&&<Text style={[type.body,s.message]}>{t('noFriendFound')}</Text>}
-     </Card>
+     </List>
     </View>
     <Note inset>{t('companyScope')}</Note>
    </Section>
-   <Section title={t('moreDetails')}><Card>{calculation}</Card></Section>
+   <Section title={t('moreDetails')}><List>{calculation}</List></Section>
   </>}
   {data&&friendId&&r&&<>
    <View style={s.group}>
@@ -153,7 +154,7 @@ export default function CompanyScreen(){
    </Section>}
 
    <Section title={t('aboutUs')}>
-    <Card>
+    <List>
      <Row first title={t('viewPairMatches',{count:data.matches})} accessibilityLabel={t('viewMatches')} onPress={()=>show('pair-all')}/>
      <Disclosure flush title={t('mostPlayedTogether')}>
       {data.games.map((g,i)=><Row key={g.gameId} first={i===0} inset={72} lead={<GameCover uri={g.imageUrl} style={s.cover} iconSize={22}/>} title={g.name} value={num(g.matches)} accessibilityLabel={g.name} onPress={()=>show('pair-all',{gameId:g.gameId})}/>)}
@@ -173,16 +174,16 @@ export default function CompanyScreen(){
      <Disclosure title={t('howCalculated')}>
       <Text style={type.body}>{t('companyPrivacy')}</Text><Text style={type.caption}>{t('registeredParticipantsNote')}</Text><Text style={type.body}>{t('pairDrawNote')}</Text><Text style={type.caption}>{t('timeZone',{zone:query.timeZone})}</Text>
      </Disclosure>
-    </Card>
+    </List>
    </Section>
   </>}
  </ScreenScroll></KeyboardAvoidingView>
  {friendId&&<Sheet visible={chooser} minHeight={Math.min(440,height*0.55)} title={t('changeFriend')} closeLabel={t('closeFriendChooser')} onClose={closeChooser} right={{label:t('close'),accessibilityLabel:t('closeFriendChooser'),onPress:closeChooser}}>
   <SearchField value={friendSearch} onChangeText={setFriendSearch} placeholder={t('searchFriend')}/>
-  <Card>
+  <List>
    {matching(friendSearch).map((c,i)=>friendRow(c,i,true))}
    {!!data&&matching(friendSearch).length===0&&<Text style={[type.body,s.message]}>{t('noFriendFound')}</Text>}
-  </Card>
+  </List>
   <Note inset>{t('friendSheetNote')}</Note>
  </Sheet>}
  </SafeAreaView>;
@@ -193,7 +194,6 @@ const s=themedStyles(() => ({
  screen:{flex:1,backgroundColor:colors.background},
  flex:{flex:1,minWidth:0},
  group:{gap:space.md},
- state:{gap:space.md,alignItems:'flex-start'},
  identity:{flexDirection:'row',alignItems:'center',gap:space.md,minHeight:64,paddingVertical:space.sm,paddingHorizontal:space.lg,backgroundColor:colors.card,borderWidth:1,borderColor:colors.line,borderRadius:14,borderCurve:'continuous'},
  swap:{flexDirection:'row',alignItems:'center',gap:4,minHeight:touch},
  message:{padding:space.lg,color:colors.muted},

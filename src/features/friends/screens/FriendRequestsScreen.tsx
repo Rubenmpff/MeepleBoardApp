@@ -1,6 +1,6 @@
 import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
-import { Glyph } from "@/src/ui/components";
+import { Avatar, Glyph } from "@/src/ui/components";
 import React, { useCallback, useEffect, useState } from "react";
 import { Alert, ScrollView, TouchableOpacity, View } from "react-native";
 import { Text } from "@/src/ui/Text";
@@ -11,7 +11,6 @@ import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
 import { invalidateFriendsCache } from "../hooks/useFriends";
 import { acceptFriendRequest, cancelFriendRequest, getIncomingRequests, getOutgoingRequests, IncomingFriendRequest, OutgoingFriendRequest, rejectFriendRequest } from "../services/friendshipService";
-import { avatarColors } from "../utils/avatarPalette";
 
 export default function FriendRequestsScreen() {
   useThemeScheme();
@@ -52,7 +51,7 @@ export default function FriendRequestsScreen() {
         <SectionTitle title={t("text.received")} count={incoming.length} />
         {incoming.map((item) => (
           <View key={item.requestId} style={styles.card}>
-            <Avatar name={item.fromUserName} userId={item.fromUserId} />
+            <Avatar name={item.fromUserName} userId={item.fromUserId} size={46} />
             <View style={styles.info}>
               <Text style={styles.name}>{item.fromUserName}</Text>
               <Text style={styles.meta}>{t("text.sentYouARequest")}</Text>
@@ -72,7 +71,7 @@ export default function FriendRequestsScreen() {
         <SectionTitle title={t("text.sent")} count={outgoing.length} />
         {outgoing.map((item) => (
           <View key={item.requestId} style={styles.card}>
-            <Avatar name={item.toUserName} userId={item.toUserId} />
+            <Avatar name={item.toUserName} userId={item.toUserId} size={46} />
             <View style={styles.info}>
               <Text style={styles.name}>{item.toUserName}</Text>
               <View style={styles.pendingPill}><Text style={styles.pendingPillText}>{t("text.pending")}</Text></View>
@@ -88,11 +87,6 @@ export default function FriendRequestsScreen() {
   );
 }
 
-function Avatar({ name, userId }: { name: string; userId: string }) {
-  useThemeScheme();
-  const colors = avatarColors(userId);
-  return <View style={[styles.avatar, { backgroundColor: colors.bg }]}><Text style={[styles.avatarText, { color: colors.fg }]}>{name.charAt(0).toUpperCase()}</Text></View>;
-}
 function SectionTitle({ title, count }: { title: string; count: number }) {
   useThemeScheme();
   return <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>{title}</Text><View style={styles.badge}><Text style={styles.badgeText}>{count}</Text></View></View>;
@@ -102,13 +96,6 @@ function Empty({ text }: { text: string }) {
   return <View style={styles.empty}><Glyph name="check-circle-outline" size={22} color={COLORS.textMuted} /><Text style={styles.emptyText}>{text}</Text></View>;
 }
 
-const cardShadow = {
-  shadowColor: colors.shadow,
-  shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.06,
-  shadowRadius: 12,
-  elevation: 2,
-};
 
 const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: COLORS.background },
@@ -124,12 +111,7 @@ const styles = themedStyles(() => ({
   },
 
   card: {
-    ...UI_STYLES.card, flexDirection: "row", backgroundColor: COLORS.card, borderRadius: 20, padding: 14, marginBottom: 10, ...cardShadow
-  },
-  avatar: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
-  avatarText: {
-    ...UI_STYLES.body, fontWeight: "800", fontSize: 17
-  },
+    ...UI_STYLES.card, flexDirection: "row", backgroundColor: COLORS.card, borderRadius: 20, padding: 14, marginBottom: 10,  },
   info: { flex: 1, marginLeft: 13 },
   name: {
     ...UI_STYLES.body, fontWeight: "800", color: COLORS.onBackground, fontSize: 15

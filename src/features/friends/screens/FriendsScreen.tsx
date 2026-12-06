@@ -6,7 +6,7 @@ import { Text, TextInput } from "@/src/ui/Text";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Avatar, Button, Card, EmptyState, Glyph, Row, Segmented } from "@/src/ui/components";
+import { Avatar, Button, EmptyState, Glyph, Row, Segmented, List, LeadIcon, Field } from "@/src/ui/components";
 import { colors, personTints, radius, space, touch, type, themedStyles, useThemeScheme, type PersonTint } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 import { useFriends } from "../hooks/useFriends";
@@ -46,24 +46,22 @@ export default function FriendsScreen() {
     <SafeAreaView style={styles.screen} edges={["left", "right", "top"]}>
       <View style={styles.pad}>{header}</View>
       <FlatList keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" data={visibleFriends} keyExtractor={(item) => item.id}
-        renderItem={({ item, index }) => <View style={[styles.item, index === 0 && styles.itemFirst, index === visibleFriends.length - 1 && styles.itemLast]}>
+        renderItem={({ item, index }) => <List>
           <Row first={index === 0} inset={72} strongTitle title={item.userName} lead={<FriendAvatar friend={item} tint={tint(item.id)} />}
             subtitle={t("card.sharedMatches", { count: item.sharedMatchesCount })}
             detail={<Text style={type.caption} numberOfLines={1}>{item.lastPlayedAt ? t("card.lastPlayed", { date: relativeDate(item.lastPlayedAt) }) : item.mostPlayedGame ? t("card.mostPlayed", { game: item.mostPlayedGame }) : t("card.noMatches")}</Text>}
             accessibilityLabel={item.userName} onPress={() => router.push({ pathname: ROUTES.USER_PROFILE, params: { id: item.id } } as never)} />
-        </View>}
+        </List>}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
         contentContainerStyle={[styles.listContent, visibleFriends.length === 0 && styles.grow]}
         ListHeaderComponent={<View style={styles.headerBlock}>
-          <View style={styles.searchBox}>
-            <Glyph name="magnify" size={19} color={colors.placeholder} />
-            <TextInput value={query} onChangeText={setQuery} accessibilityLabel={t("screen.searchPlaceholder")} placeholder={t("screen.searchPlaceholder")} placeholderTextColor={colors.placeholder} style={[type.body, styles.searchInput]} autoCapitalize="none" />
+          <Field lead="magnify" value={query} onChangeText={setQuery} accessibilityLabel={t("screen.searchPlaceholder")} placeholder={t("screen.searchPlaceholder")} autoCapitalize="none">
             {!!query && <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("card.clearSearch")} style={styles.clear} onPress={() => setQuery("")}><Glyph name="close-circle" size={18} color={colors.placeholder} /></TouchableOpacity>}
-          </View>
-          <Card>
-            <Row first inset={52} title={t("screen.requests")} lead={<Glyph name="account-multiple-outline" size={22} color={colors.friend} />}
+          </Field>
+          <List>
+            <Row first inset={68} title={t("screen.requests")} lead={<LeadIcon name="account-multiple-outline" tone="info" />}
               onPress={() => router.push(ROUTES.FRIEND_REQUESTS as never)} />
-          </Card>
+          </List>
           <View style={styles.sortRow}>
             <Text style={[type.head, styles.flex]} accessibilityRole="header">{t("screen.count", { count: friends.length })}</Text>
           </View>
@@ -95,13 +93,7 @@ const styles = themedStyles(() => ({
   flex: { flex: 1, minWidth: 0 },
   listContent: { paddingHorizontal: space.lg, paddingBottom: 32 },
   headerBlock: { gap: space.lg, paddingTop: space.xs, paddingBottom: space.md },
-  searchBox: { flexDirection: "row", alignItems: "center", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.field, borderRadius: radius.control, paddingLeft: space.md },
-  searchInput: { flex: 1, minHeight: touch, marginLeft: space.sm, color: colors.text },
   clear: { width: touch, height: touch, alignItems: "center", justifyContent: "center" },
   sortRow: { flexDirection: "row", alignItems: "center", marginTop: space.xs, paddingHorizontal: space.xs },
-  // Rows of one card, split across FlatList items.
-  item: { backgroundColor: colors.card, borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.line },
-  itemFirst: { borderTopWidth: 1, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
-  itemLast: { borderBottomWidth: 1, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
   photo: { width: 40, height: 40, borderRadius: 20 },
 }));

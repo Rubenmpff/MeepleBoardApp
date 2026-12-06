@@ -5,14 +5,13 @@
  */
 import ScreenLayout, { EmbeddedScreen } from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import GameCover from "@/src/ui/GameCover";
 import { useCallback, useContext, useState } from "react";
-import { View, ScrollView, RefreshControl } from "react-native";
+import { ScrollView, RefreshControl } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Card, EmptyState, FilterChips, Row, SearchField, Glyph } from "@/src/ui/components";
+import { EmptyState, FilterChips, Row, SearchField, Glyph, Button, List } from "@/src/ui/components";
 import { ActiveFilters, FilterSheet, ListToolbar, NoResults, OptionGroup } from "@/src/ui/Filters";
 import { recall, useAccountId, useRemember } from "@/src/shared/hooks/useAccountMemory";
 import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
@@ -76,10 +75,10 @@ export default function CampaignListScreen() {
     <ScreenLayout title={t("list.title")}>
       <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(true); }} colors={[colors.primary]} tintColor={colors.primary} />}>
-        {!embedded && <PrimaryButton title={t("list.new")} icon={<Glyph name="plus" size={20} color={colors.onPrimary} />} onPress={goCreate} />}
+        {!embedded && <Button variant="primary" title={t("list.new")} icon={<Glyph name="plus" size={20} color={colors.onPrimary} />} onPress={goCreate} />}
         {loadError ? <ScreenState error message={t("list.loadError")} onRetry={() => load()} retryLabel={t("ui.retry")} />
           : campaigns.length === 0 ? <EmptyState title={t("list.emptyTitle")} message={t("list.emptyMessage")}
-            action={<PrimaryButton title={t("list.createFirst")} onPress={goCreate} />} />
+            action={<Button variant="primary" title={t("list.createFirst")} onPress={goCreate} />} />
           : <>
             <SearchField value={search} onChangeText={setSearch} placeholder={t("list.search")} />
             <FilterChips items={SECTIONS.map(({ status: key, title }) => ({ key, label: t(title), count: narrowed.filter(c => c.status === key).length }))} value={status} onChange={setStatus} />
@@ -87,14 +86,14 @@ export default function CampaignListScreen() {
             <ActiveFilters items={gameLabel ? [{ key: "game", label: `${t("list.gameFilter")}: ${gameLabel}`, onRemove: () => setGameId(undefined) }] : []} onClearAll={() => setGameId(undefined)} />
             {filteredOut ? <NoResults detail={t("list.noneFound")} onAdjust={() => setFiltersVisible(true)} onClear={() => { setSearch(""); setGameId(undefined); }} />
               : items.length === 0 ? <Text style={[type.body, { color: colors.muted }]}>{t("list.emptyStatus")}</Text>
-              : <Card>
+              : <List>
                 {items.map((c, index) => <Row key={c.id} first={index === 0} inset={72} strongTitle title={c.name}
                   lead={<GameCover uri={c.gameImageUrl} size={44} />}
                   subtitle={c.gameName ?? undefined}
                   detail={<Text style={type.caption}>{meta(c)}</Text>}
                   accessibilityLabel={c.name}
                   onPress={() => router.push(`/(app)/games/campaigns/${c.id}` as never)} />)}
-              </Card>}
+              </List>}
           </>}
       </ScrollView>
       <FilterSheet visible={filtersVisible} value={gameId} empty={undefined} onApply={setGameId} onClose={() => setFiltersVisible(false)} activeCount={v => v ? 1 : 0}>

@@ -1,3 +1,4 @@
+import { Button } from "@/src/ui/components";
 import { useThemeScheme } from "@/src/ui/theme";
 import { TouchableOpacity } from "react-native";
 import { Text } from "@/src/ui/Text";
@@ -7,7 +8,6 @@ import { AUTH_COLORS as AUTH } from "../../styles/authTheme";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import AuthLayout from "../../components/AuthLayout";
 import AuthField from "../../components/AuthField";
-import AuthButton from "../../components/AuthButton";
 import { AUTH_STYLES as styles } from "../../styles/authStyles";
 import { ROUTES } from "@/src/constants/routes";
 import { useForgotPassword } from "../../hooks/useForgotPassword";
@@ -56,7 +56,7 @@ export default function ForgotPasswordScreen() {
           "forgotPassword.emailAccessibility"
         )} />
 
-      <AuthButton title={t("forgotPassword.button")} onPress={handleSubmit} loading={loading} accessibilityLabel={t(
+      <Button variant="primary" title={t("forgotPassword.button")} onPress={handleSubmit} loading={loading} accessibilityLabel={t(
         "forgotPassword.buttonAccessibility"
       )} />
 

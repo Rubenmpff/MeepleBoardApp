@@ -15,8 +15,8 @@ test('Buttons: one component, 52 pt actions and 44 pt small ones, busy and disab
   assert.ok(flat(small.controls[0].style).minHeight >= 44);
   const busy = await kit('Button', { title: 'Enviar', loading: true, onPress() {} });
   assert.deepEqual(busy.controls[0].accessibilityState, { disabled: true, busy: true });
-  const legacy = await renderNative('src/ui/PrimaryButton.tsx', 'default', { title: 'Avaliar', onPress() {} });
-  assert.match(legacy.html, /Avaliar/);
+  const fs = require('node:fs'), path = require('node:path');
+  for (const gone of ['src/ui/PrimaryButton.tsx', 'src/features/auth/components/AuthButton.tsx']) assert.ok(!fs.existsSync(path.join(__dirname, '..', gone)), `${gone} was merged into Button`);
 });
 
 test('Chips and segmented controls keep a 44 pt touch area and say what is selected', async () => {

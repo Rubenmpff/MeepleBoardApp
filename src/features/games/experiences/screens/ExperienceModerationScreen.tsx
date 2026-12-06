@@ -10,12 +10,11 @@ import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import { colors, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import experienceService from "../services/experienceService";
 import { REPORT_REASONS, ReportedExperience, ReportReason } from "../types/Experience";
 import ExperienceCard from "../components/ExperienceCard";
-import { Segmented } from "@/src/ui/components";
+import { Segmented, Button } from "@/src/ui/components";
 import { ModerationPeoplePanel, ModerationPhotosPanel } from "@/src/features/friends/components/ModerationPanels";
 
 type ModerationSection = "comments" | "people" | "photos";
@@ -59,8 +58,8 @@ export default function ExperienceModerationScreen() {
           {item.hidden && <Text style={styles.reason}>{item.hiddenReason === "AutoReports" ? t("moderation.hiddenUntil") : t("moderation.hidden")}</Text>}
         </View>
         <View style={styles.actions}>
-          <View style={styles.flex}><PrimaryButton title={item.hidden ? t("moderation.restore") : t("moderation.keep")} variant="secondary" onPress={() => act(item.id, item.hidden ? "restore" : "keep")} /></View>
-          <View style={styles.flex}><PrimaryButton title={item.hidden ? t("moderation.keepHidden") : t("moderation.hide")} onPress={() => hide(item.id)} /></View>
+          <View style={styles.flex}><Button title={item.hidden ? t("moderation.restore") : t("moderation.keep")} variant="secondary" onPress={() => act(item.id, item.hidden ? "restore" : "keep")} /></View>
+          <View style={styles.flex}><Button variant="primary" title={item.hidden ? t("moderation.keepHidden") : t("moderation.hide")} onPress={() => hide(item.id)} /></View>
         </View>
       </View>)}
     </ScrollView>

@@ -11,7 +11,7 @@
  * - Jogo previsto: o organizador escolhe, altera ou retira enquanto a sessão está aberta; não limita
  *   os jogos registados nem muda partidas ou horas. Registar partida abre com ele, alterável.
  */
-import { SESSION_STATUS_COLORS } from "@/src/styles/statusColors";
+import { SESSION_STATUS_TONES } from "@/src/styles/statusColors";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
@@ -21,7 +21,7 @@ import { View, RefreshControl, Alert, ScrollView, TouchableOpacity } from "react
 import { Text } from "@/src/ui/Text";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import GameCover from "@/src/ui/GameCover";
-import { Avatar, Card, Note, Row, Section } from "@/src/ui/components";
+import { Avatar, Card, Note, Row, Section, Button, List, Badge } from "@/src/ui/components";
 import { colors, personTints, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDateTime } from "@/src/ui/format";
 import { matchResultText } from "../utils/matchResultKey";
@@ -29,7 +29,6 @@ import { useSelector } from "react-redux";
 import sessionService from "@/src/features/games/sessions/services/sessionService";
 import { GameSession } from "@/src/features/games/sessions/types/GameSession";
 import { normalizeInviteStatus } from "@/src/features/games/sessions/types/GameSessionPlayer";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 import { RootState } from "@/src/store/store";
 import SessionAttendance from "../components/SessionAttendance";
@@ -153,7 +152,6 @@ export default function GameSessionDetailScreen() {
   };
   if (loading) return <ScreenLayout title={t("sessions.details")}><ScreenState loading message={t("ui.loading")} /></ScreenLayout>;
   if (!session || loadError) return <ScreenLayout title={t("sessions.details")}><ScreenState error={loadError} message={t(loadError ? "sessions.loadError" : "sessions.notFound")} onRetry={() => fetchSession()} retryLabel={t("ui.retry")} /></ScreenLayout>;
-  const tone = SESSION_STATUS_COLORS[session.status];
   const tint = personTints((session.players ?? []).map(p => p.userId), currentUser?.id);
   const planned: PlannedGame | null = session.plannedGameId ? { id: session.plannedGameId, name: session.plannedGameName ?? "", imageUrl: session.plannedGameImageUrl } : null;
   const canPlan = isOrganizer && (isActive || isUpcoming);
@@ -164,7 +162,7 @@ export default function GameSessionDetailScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} tintColor={COLORS.primary} onRefresh={() => { setRefreshing(true); void fetchSession({ silent: true }); }} />}>
         <View style={styles.summary}>
           <View style={styles.statusRow}>
-            <Text style={[styles.pill, { color: tone, backgroundColor: tone + "1F" }]}>{t("sessions.status." + session.status)}</Text>
+            <Badge label={t("sessions.status." + session.status)} tone={SESSION_STATUS_TONES[session.status]} />
             <Text style={type.caption}>{isOrganizer ? t("sessions.youOrganize") : t("sessions.organizer", { name: session.organizerUserName })}</Text>
           </View>
           <Text style={styles.title} accessibilityRole="header">{session.name}</Text>
@@ -200,25 +198,25 @@ export default function GameSessionDetailScreen() {
         {isPending && session.inviteAvailable !== false && <View style={styles.invite}>
           <Text style={[type.body, strong, { color: colors.pendingText }]}>{t("sessions.inviteQuestion")}</Text>
           <View style={styles.actions}>
-            <View style={styles.flex}><PrimaryButton title={t("sessions.accept")} loading={actionLoading} onPress={() => handleRespondInvite(true)} /></View>
-            <View style={styles.flex}><PrimaryButton title={t("sessions.decline")} variant="secondary" disabled={actionLoading} onPress={() => handleRespondInvite(false)} /></View>
+            <View style={styles.flex}><Button variant="primary" title={t("sessions.accept")} loading={actionLoading} onPress={() => handleRespondInvite(true)} /></View>
+            <View style={styles.flex}><Button title={t("sessions.decline")} variant="secondary" disabled={actionLoading} onPress={() => handleRespondInvite(false)} /></View>
           </View>
         </View>}
-        {isActive && myStatus === "Accepted" && <PrimaryButton title={t("sessions.registerMatchHere")} icon={<MaterialCommunityIcons name="plus" size={20} color={COLORS.onPrimary} />}
+        {isActive && myStatus === "Accepted" && <Button variant="primary" title={t("sessions.registerMatchHere")} icon={<MaterialCommunityIcons name="plus" size={20} color={COLORS.onPrimary} />}
           disabled={actionLoading} onPress={() => router.push({ pathname: "/games/sessions/register", params: { sessionId: session.id, ...(session.plannedGameId ? { gameId: session.plannedGameId } : {}) } })} />}
         {isUpcoming && <Note inset>{t("sessions.upcomingHint")}</Note>}
         <SessionEndTime session={session} canChange={isOrganizer} onChanged={setSession} />
 
         <Section title={t("sessions.who")} note={String(session.players?.length ?? 0)}>
-          <Card>
+          <List>
             {session.players?.map((p, index) => {
               const status = statusOf(p.status);
               return <Row key={p.userId} first={index === 0} inset={68} strongTitle lead={<Avatar name={p.userName || "?"} tint={tint(p.userId)} />}
                 title={p.userName || t("sessions.playerNameUnavailable")} subtitle={p.isOrganizer ? t("sessions.organizerRole") : undefined}
-                detail={<Text style={[styles.pill, styles.pillStart, status === "Accepted" ? styles.accepted : status === "Declined" ? styles.declined : styles.pending]}>
-                  {t(status === "Accepted" ? "sessions.accepted" : status === "Declined" ? "sessions.declined" : "sessions.pending")}</Text>} />;
+                detail={<Badge label={t(status === "Accepted" ? "sessions.accepted" : status === "Declined" ? "sessions.declined" : "sessions.pending")}
+                  tone={status === "Accepted" ? "primary" : status === "Declined" ? "danger" : "pending"} />} />;
             })}
-          </Card>
+          </List>
           {isOrganizer && isUpcoming && <SessionInvitations session={session} />}
         </Section>
 
@@ -235,10 +233,10 @@ export default function GameSessionDetailScreen() {
         </Section>
 
         {isOrganizer && (isActive || isUpcoming) && <Section title={t("sessions.manage")}>
-          <Card>
+          <List>
             {isActive && <Row first title={t("sessions.closeTitle")} tone="danger" end="none" onPress={handleClose} accessibilityLabel={t("sessions.closeTitle")} />}
             {isUpcoming && <Row first title={t("sessions.cancelTitle")} tone="danger" end="none" onPress={handleCancel} accessibilityLabel={t("sessions.cancelTitle")} />}
-          </Card>
+          </List>
           <Note inset>{t("sessions.manageHint")}</Note>
         </Section>}
       </ScrollView>
@@ -263,11 +261,6 @@ const styles = themedStyles(() => ({
   title: { fontSize: 28, lineHeight: 34, fontWeight: "700", color: COLORS.onBackground },
   infoRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   scores: { marginTop: 2 },
-  pill: { fontSize: 12, lineHeight: 18, fontWeight: "600", paddingHorizontal: 9, paddingVertical: 1, borderRadius: 999, overflow: "hidden" },
-  pillStart: { alignSelf: "flex-start", marginTop: 2 },
-  accepted: { color: colors.primary, backgroundColor: colors.primarySoft },
-  declined: { color: colors.danger, backgroundColor: colors.dangerSoft },
-  pending: { color: colors.pendingText, backgroundColor: colors.pendingSoft },
   invite: { gap: space.md, padding: space.lg, borderRadius: 14, backgroundColor: colors.pendingSoft },
   actions: { flexDirection: "row", gap: space.md },
   planned: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingRight: space.sm },

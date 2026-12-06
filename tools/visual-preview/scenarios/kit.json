@@ -1,0 +1,58 @@
+{
+ "name": "kit",
+ "screens": [
+  {
+   "id": "01-inicio",
+   "route": "/dashboard"
+  },
+  {
+   "id": "02-definicoes",
+   "route": "/settings"
+  },
+  {
+   "id": "03-amigos",
+   "route": "/people"
+  },
+  {
+   "id": "04-partida-jogadores",
+   "route": "/games/matches/{{match}}",
+   "steps": [
+    {
+     "scrollTo": "Jogadores",
+     "offset": 120
+    }
+   ]
+  },
+  {
+   "id": "05-jogar",
+   "route": "/play"
+  },
+  {
+   "id": "06-perfil",
+   "route": "/me"
+  },
+  {
+   "id": "07-filtros",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Abrir filtros"
+    }
+   ]
+  },
+  {
+   "id": "08-definicoes-escuro",
+   "route": "/settings",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "09-amigos-135",
+   "route": "/people",
+   "fontScale": 1.35
+  },
+  {
+   "id": "10-sessao",
+   "route": "/games/sessions/{{session}}"
+  }
+ ]
+}

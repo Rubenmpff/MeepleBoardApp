@@ -8,7 +8,7 @@ import { TouchableOpacity, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
-import { Avatar, Card, Glyph, Row } from "@/src/ui/components";
+import { Avatar, Glyph, Row, List } from "@/src/ui/components";
 import { colors, personTints, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { GameFriendOwner } from "../services/gameService";
 
@@ -35,7 +35,7 @@ export default function FriendOwners({ owners, loading, error, onRetry, onOpen }
       </TouchableOpacity>}
     </View>
     {loading && !owners ? <Text style={[type.caption, styles.pad]}>{t("details.friends.loading")}</Text>
-      : error ? <Card><Row first title={t("details.friends.error")} subtitle={t("ui.retry")} tone="link" onPress={onRetry} /></Card>
+      : error ? <List><Row first title={t("details.friends.error")} subtitle={t("ui.retry")} tone="link" onPress={onRetry} /></List>
       : list.length === 0 ? <View style={styles.quiet}>
         <Glyph name="account-heart-outline" size={18} color={colors.icon} />
         <Text style={[type.caption, styles.flex]}>{t("details.friends.none")}</Text>
@@ -56,10 +56,10 @@ export default function FriendOwners({ owners, loading, error, onRetry, onOpen }
       </>}
     <Sheet visible={all} title={t("details.friends.title")} onClose={() => setAll(false)} closeLabel={t("details.friends.sheetClose")}
       right={{ label: t("details.friends.sheetClose"), onPress: () => setAll(false) }}>
-      <Card>
+      <List>
         {list.map((f, i) => <Row key={f.userId} first={i === 0} inset={68} lead={<Avatar name={f.userName} uri={f.profilePictureUrl} tint={tint(f.userId)} />}
           title={f.userName} accessibilityLabel={f.userName} accessibilityHint={t("details.friends.openProfile")} onPress={() => open(f.userId)} />)}
-      </Card>
+      </List>
       <Text style={type.micro}>{t("details.friends.note")}</Text>
     </Sheet>
   </View>;

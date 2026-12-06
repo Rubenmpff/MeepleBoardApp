@@ -1,10 +1,9 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useState } from "react";
-import { Glyph } from "@/src/ui/components";
+import { Glyph, Button } from "@/src/ui/components";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import { FriendLite } from "@/src/features/friends/services/friendshipService";
 import { UI_COLORS as colors } from "@/src/styles/appTheme";
 import { UI_STYLES } from "@/src/styles/uiStyles";
@@ -40,9 +39,9 @@ export default function FriendSelector({ friends, loading, error, selectedIds, o
         </TouchableOpacity>
       ))}</View>}
       {loading ? <ActivityIndicator color={colors.primary} accessibilityLabel={t("sessions.loadingFriends")} /> : error ? (
-        <><Text accessibilityRole="alert" style={styles.error}>{error}</Text><PrimaryButton title={t("common:retry")} variant="secondary" onPress={onRetry} disabled={busy} /></>
+        <><Text accessibilityRole="alert" style={styles.error}>{error}</Text><Button title={t("common:retry")} variant="secondary" onPress={onRetry} disabled={busy} /></>
       ) : !friends.length ? (
-        <><Text style={UI_STYLES.body}>{emptyMessage}</Text><PrimaryButton title={t("sessions.openFriends")} variant="secondary" onPress={onFriends} disabled={busy} /></>
+        <><Text style={UI_STYLES.body}>{emptyMessage}</Text><Button title={t("sessions.openFriends")} variant="secondary" onPress={onFriends} disabled={busy} /></>
       ) : !results.length ? <Text style={UI_STYLES.body}>{t("sessions.noFriendResults")}</Text> : results.map(friend => {
         const checked = selectedIds.includes(friend.id), status = unavailable[friend.id];
         return <TouchableOpacity key={friend.id} style={[styles.row, checked && styles.rowSelected]} onPress={() => toggle(friend.id)} disabled={busy || !!status}
@@ -55,7 +54,7 @@ export default function FriendSelector({ friends, loading, error, selectedIds, o
       })}
       {!loading && !error && !!friends.length && friends.every(friend => !!unavailable[friend.id]) && <>
         <Text style={UI_STYLES.body}>{t("sessions.noMoreFriends")}</Text>
-        <PrimaryButton title={t("sessions.openFriends")} variant="secondary" onPress={onFriends} disabled={busy} />
+        <Button title={t("sessions.openFriends")} variant="secondary" onPress={onFriends} disabled={busy} />
       </>}
     </View>
   );

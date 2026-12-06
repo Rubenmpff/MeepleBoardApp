@@ -19,8 +19,7 @@ import { useSelector } from "react-redux";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import ScreenState from "@/src/ui/ScreenState";
-import PrimaryButton from "@/src/ui/PrimaryButton";
-import { Glyph } from "@/src/ui/components";
+import { Glyph, Button } from "@/src/ui/components";
 import { colors, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { RootState } from "@/src/store/store";
 import matchService from "@/src/features/games/matches/services/matchService";
@@ -208,7 +207,7 @@ export default function PublishExperienceScreen() {
       {anythingPublished && changed && !!summary && <Text style={styles.summary}>{t("publish.sum.prefix", { changes: summary })}</Text>}
       {anythingPublished && !changed && <Text style={[type.caption, styles.center]}>{t("publish.noChanges")}</Text>}
       {adding.length > 0 && !consent && <Text style={[type.caption, styles.center]}>{t("publish.consentNeeded")}</Text>}
-      <PrimaryButton title={anythingPublished ? t("publish.saveChanges") : !somethingToPublish && !!text ? t("publish.saveDraft") : t("publish.submit")} onPress={submit} loading={saving}
+      <Button variant="primary" title={anythingPublished ? t("publish.saveChanges") : !somethingToPublish && !!text ? t("publish.saveDraft") : t("publish.submit")} onPress={submit} loading={saving}
         disabled={!changed || (!anythingPublished && !somethingToPublish && !text) || (publishComment && !text) || (adding.length > 0 && !consent)} />
     </View>
     </KeyboardAvoidingView>

@@ -1,6 +1,6 @@
 import { useThemeScheme } from "@/src/ui/theme";
 import { useState } from "react";
-import { Glyph } from "@/src/ui/components";
+import { Glyph, Button } from "@/src/ui/components";
 import { TouchableOpacity } from "react-native";
 import { Text } from "@/src/ui/Text";
 
@@ -9,9 +9,8 @@ import { useTranslation } from "react-i18next";
 import { AUTH_COLORS as AUTH } from "../../styles/authTheme";
 import AuthLayout from "../../components/AuthLayout";
 import AuthField from "../../components/AuthField";
-import AuthButton from "../../components/AuthButton";
 import { AUTH_STYLES as styles } from "../../styles/authStyles";
-import { ROUTES } from "@/src/constants/routes";
+
 import { useResetPassword } from "../../hooks/useResetPassword";
 
 const COLORS = { ...AUTH, textMuted: AUTH.muted, onBackground: AUTH.text, border: AUTH.border, onPrimary: AUTH.onPrimary, success: AUTH.primary };
@@ -150,7 +149,7 @@ export default function ResetPasswordScreen() {
         </TouchableOpacity>
       </AuthField>
 
-      <AuthButton title={t("resetPassword.button")} onPress={handleReset} loading={loading} accessibilityLabel={t(
+      <Button variant="primary" title={t("resetPassword.button")} onPress={handleReset} loading={loading} accessibilityLabel={t(
         "resetPassword.submitAccessibility"
       )} />
     </AuthLayout>

@@ -7,9 +7,8 @@
  * match page. Opened from «Adicionar nota pessoal» (focus=note) it goes to the private note with the keyboard open.
  */
 import JournalPhoto from "../components/JournalPhoto";
-import { Glyph } from "@/src/ui/components";
+import { Glyph, Button, Badge } from "@/src/ui/components";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import { formatDate } from "@/src/ui/format";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -201,7 +200,7 @@ export default function MatchJournalScreen() {
         <Text style={type.caption}>{t("diary.sharedHint")}</Text>
         <TextInput style={[styles.input, { minHeight: touch + 2 }]} value={tags} onChangeText={setTags} placeholder={t("journal.tagsPlaceholder")} accessibilityLabel={t("journal.tags")}
           placeholderTextColor={colors.placeholder} maxLength={500} />
-        {tags.trim() !== "" && <View style={styles.tags}>{tags.split(",").filter(tag => tag.trim()).map((tag, ti) => <View key={ti} style={styles.tagChip}><Text style={styles.tagChipText}>#{tag.trim()}</Text></View>)}</View>}
+        {tags.trim() !== "" && <View style={styles.tags}>{tags.split(",").filter(tag => tag.trim()).map((tag, ti) => <Badge key={ti} label={`#${tag.trim()}`} tone="primary" />)}</View>}
         <View style={styles.photoHead}>
           <Text style={[type.body, strong]}>{t("photos.title")}</Text>
           <Text style={type.caption}>{t("photos.count", { count: myPhotoCount, max: MAX_PHOTOS })}</Text>
@@ -237,15 +236,15 @@ export default function MatchJournalScreen() {
 
     </ScrollView>
     <View style={styles.footer}>
-      <PrimaryButton title={!alreadySubmitted && personalRating !== undefined ? t("diary.confirmRating") : t("diary.save")} onPress={handleSave} loading={saving} disabled={!dirty} />
+      <Button variant="primary" title={!alreadySubmitted && personalRating !== undefined ? t("diary.confirmRating") : t("diary.save")} onPress={handleSave} loading={saving} disabled={!dirty} />
     </View>
     </KeyboardAvoidingView>
     <Sheet visible={confirming} title={t("diary.confirmTitle")} onClose={() => setConfirming(false)} closeLabel={t("diary.adjust")}>
       <View style={styles.confirm}>
         <Text style={[styles.score, styles.center]}>{personalRating !== undefined ? number(personalRating) : "—"}<Text style={styles.scale}> / 10</Text></Text>
         <Text style={[type.body, styles.center]}>{t("diary.confirmText")}</Text>
-        <PrimaryButton title={t("diary.confirmSave")} onPress={() => save(personalRating ?? null)} loading={saving} />
-        <PrimaryButton title={t("diary.adjust")} variant="secondary" onPress={() => setConfirming(false)} />
+        <Button variant="primary" title={t("diary.confirmSave")} onPress={() => save(personalRating ?? null)} loading={saving} />
+        <Button title={t("diary.adjust")} variant="secondary" onPress={() => setConfirming(false)} />
       </View>
     </Sheet>
     </SafeAreaView>
@@ -265,8 +264,6 @@ const styles = themedStyles(() => ({
   scale: { fontSize: 17, fontWeight: "600", color: colors.muted },
   input: { minHeight: 96, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.background, paddingHorizontal: space.md, paddingVertical: space.sm, ...type.body },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  tagChip: { backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  tagChipText: { ...type.micro, color: colors.primary, fontWeight: "600" },
   photoThumb: { width: 96, height: 96, borderRadius: 12, backgroundColor: colors.line },
   photoThumbWrap: { position: "relative", marginRight: 12 },
   photoRemoveBtn: { position: "absolute", top: 0, right: 0, width: touch, height: touch, borderRadius: touch / 2, alignItems: "center", justifyContent: "center", backgroundColor: media.strong },

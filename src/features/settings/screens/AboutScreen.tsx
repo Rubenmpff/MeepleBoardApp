@@ -7,7 +7,7 @@ import { Text } from "@/src/ui/Text";
 import Constants from "expo-constants";
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
-import { Card, Glyph, Row, Section } from "@/src/ui/components";
+import { Card, Row, Section, List, LeadIcon } from "@/src/ui/components";
 import PoweredByBgg from "@/src/ui/PoweredByBgg";
 import { colors, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 
@@ -22,10 +22,10 @@ export default function AboutScreen() {
   return (
     <ScreenLayout title={t("about.title")}>
       <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-        <Card>
-          <Row first inset={52} lead={<Glyph name="dice-5" size={24} color={colors.icon} />} strongTitle title="MeepleBoard"
+        <List>
+          <Row first inset={68} lead={<LeadIcon name="dice-5" />} strongTitle title="MeepleBoard"
             subtitle={version ? t("about.version", { version }) : undefined} />
-        </Card>
+        </List>
 
         <Section title={t("about.dataTitle")}>
           <Card padded>
@@ -40,17 +40,17 @@ export default function AboutScreen() {
         </Section>
 
         <Section title={t("about.ratingsTitle")}>
-          <Card>
+          <List>
             <Row first inset={40} lead={dot(colors.text)} strongTitle title={t("about.bgg")} subtitle={t("about.bggHint")} />
             <Row inset={40} lead={dot(colors.primary)} strongTitle title={t("about.meepleBoard")} subtitle={t("about.meepleBoardHint")} />
             <Row inset={40} lead={dot(colors.gold)} strongTitle title={t("about.mine")} subtitle={t("about.mineHint")} />
-          </Card>
+          </List>
         </Section>
 
-        <Card>
-          <Row first inset={52} lead={<Glyph name="open-in-new" size={20} color={colors.primary} />} title={t("about.open")} subtitle="boardgamegeek.com"
+        <List>
+          <Row first inset={68} lead={<LeadIcon name="open-in-new" tone="primary" />} title={t("about.open")} subtitle="boardgamegeek.com"
             tone="link" end="none" accessibilityHint={t("about.openHint")} onPress={open} />
-        </Card>
+        </List>
       </ScrollView>
     </ScreenLayout>
   );

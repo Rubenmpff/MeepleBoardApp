@@ -6,8 +6,7 @@ import { router } from "expo-router";
 import Toast from "react-native-toast-message";
 import { useTranslation } from "react-i18next";
 import { APP_THEME as theme } from "@/src/styles/clubTheme";
-import PrimaryButton from "@/src/ui/PrimaryButton";
-import { Card } from "@/src/ui/components";
+import { Card, Button } from "@/src/ui/components";
 
 import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
 
@@ -171,7 +170,7 @@ export default function MyLibraryScreen() {
       {(error || playedError) && (
         <Card padded>
           <Text style={styles.errorText} accessibilityRole="alert">{t("toast.loadErrorDescription")}</Text>
-          <PrimaryButton title={t("screen.retry")} onPress={() => { void onRefresh(); }} variant="secondary" />
+          <Button title={t("screen.retry")} onPress={() => { void onRefresh(); }} variant="secondary" />
         </Card>
       )}
 

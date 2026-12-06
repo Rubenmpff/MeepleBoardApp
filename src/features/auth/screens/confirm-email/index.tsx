@@ -1,13 +1,12 @@
 import { useThemeScheme } from "@/src/ui/theme";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { Glyph } from "@/src/ui/components";
+import { Glyph, Button } from "@/src/ui/components";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { AUTH_COLORS as AUTH } from "../../styles/authTheme";
 import AuthLayout from "../../components/AuthLayout";
 import AuthMessage from "../../components/AuthMessage";
-import AuthButton from "../../components/AuthButton";
 import ScreenState from "@/src/ui/ScreenState";
 import { AUTH_STYLES as styles } from "../../styles/authStyles";
 import { ROUTES } from "@/src/constants/routes";
@@ -164,7 +163,7 @@ export default function ConfirmEmailScreen() {
 
           <AuthMessage variant={success ? "success" : "error"}>{message}</AuthMessage>
 
-          <AuthButton title={buttonLabel} onPress={() =>
+          <Button variant="primary" title={buttonLabel} onPress={() =>
             router.replace(
               success
                 ? ROUTES.SIGN_IN

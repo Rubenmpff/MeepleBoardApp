@@ -1,6 +1,6 @@
 import { themedStyles, colors, currentScheme, useThemeScheme } from "@/src/ui/theme";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
-import { Glyph } from "@/src/ui/components";
+import { Glyph, Button } from "@/src/ui/components";
 import { ROUTES } from "@/src/constants/routes";
 /**
  * CreateSessionScreen.tsx
@@ -15,7 +15,6 @@ import { ROUTES } from "@/src/constants/routes";
  */
 import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { View, TouchableOpacity, Alert, Keyboard, ScrollView, Platform, Switch } from "react-native";
 import { Text, TextInput } from "@/src/ui/Text";
@@ -300,7 +299,7 @@ export default function CreateSessionScreen() {
       {/* Sticky save */}
       <View style={styles.stickyBar}>
         <Text style={[UI_STYLES.caption, { marginBottom: 8 }]}>{t("sessions.invitesPreview", { count: selectedIds.length })}</Text>
-        <PrimaryButton title={t("sessions.createTitle")} onPress={handleSave} disabled={!canSave} loading={saving} />
+        <Button variant="primary" title={t("sessions.createTitle")} onPress={handleSave} disabled={!canSave} loading={saving} />
       </View>
       <PlannedGamePicker visible={pickingGame} current={plannedGame} onClose={() => setPickingGame(false)}
         onPick={game => { if (game?.id !== plannedGame?.id) navigationGuard.markUnsaved(); setPlannedGame(game); }} />

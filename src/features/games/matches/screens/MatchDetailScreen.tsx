@@ -18,7 +18,7 @@ import friendRankingsService from "@/src/features/games/friend-rankings/service"
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import ScreenScroll from "@/src/ui/Screen";
-import { Avatar, Card, Glyph, Hero, Row, Section } from "@/src/ui/components";
+import { Avatar, Card, Glyph, Hero, Row, Section, Button, List, LeadIcon, Badge } from "@/src/ui/components";
 import Sheet from "@/src/ui/Sheet";
 import { colors, personTints, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDateTime, formatDuration } from "@/src/ui/format";
@@ -28,7 +28,6 @@ import GameCover from "@/src/ui/GameCover";
 import { matchResultText } from "../../sessions/utils/matchResultKey";
 import matchService from "../services/matchService";
 import DurationField from "../components/DurationField";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import experienceService from "@/src/features/games/experiences/services/experienceService";
 import { Publication } from "@/src/features/games/experiences/types/Experience";
 import { JournalEntry } from "@/src/features/games/campaigns/types/Campaign";
@@ -187,28 +186,28 @@ export default function MatchDetailScreen() {
           <Text style={[type.head, styles.flex]}>{matchResultText(match, t)}</Text>
         </Hero>
 
-        {participant && friendRankingsAvailable && <Card><Row first title={i18n.t("friendRankings:confirmTitle")} subtitle={i18n.t("friendRankings:noRating")} onPress={()=>router.push({pathname:"/games/friend-rankings/match",params:{id:match.id}} as never)}/></Card>}
-        {participant && shareAvailable && <PrimaryButton title={t('shareCard.open')} onPress={() => router.push({ pathname: '/games/matches/[id]/share', params: { id: match.id } } as never)} />}
+        {participant && friendRankingsAvailable && <List><Row first title={i18n.t("friendRankings:confirmTitle")} subtitle={i18n.t("friendRankings:noRating")} onPress={()=>router.push({pathname:"/games/friend-rankings/match",params:{id:match.id}} as never)}/></List>}
+        {participant && shareAvailable && <Button variant="primary" title={t('shareCard.open')} onPress={() => router.push({ pathname: '/games/matches/[id]/share', params: { id: match.id } } as never)} />}
 
         {participant && entries && <RatingCard rated={rated} value={value} notes={myEntry?.notes ?? null} publishLine={publishLine} hidden={!!publication?.hidden}
           ratedCount={ratedCount} total={players.length} onOpenJournal={openJournal} onOpenNote={openNote} onShowOthers={scrollToOthers} onPublish={() => router.push({ pathname: ROUTES.MATCH_PUBLISH, params: { id: match.id } } as never)} />}
 
         <Section title={t("steps.players")} note={String(players.length)}>
-          <Card>
+          <List>
             {players.map((p, index) => <Row key={p.id ?? p.userId} first={index === 0} inset={68} strongTitle
               lead={<View><Avatar name={p.userName ?? "?"} tint={tint(p.userId)} />{won(p) && <View style={styles.winner}><Glyph name="trophy" size={12} color={colors.onPrimary} /></View>}</View>}
               title={isMine(p.userId) ? t("players.youNamed", { name: p.userName ?? t("players.player") }) : p.userName ?? t("players.player")}
               subtitle={p.outcome ? t(`outcomes.${p.outcome}`) : t("outcomes.noIndividualResult")}
               value={typeof p.score === "number" ? String(p.score) : undefined}
               accessibilityLabel={[isMine(p.userId) ? t("players.you") : p.userName, p.outcome ? t(`outcomes.${p.outcome}`) : t("outcomes.noIndividualResult"), typeof p.score === "number" ? t("ui.points", { score: p.score }) : null].filter(Boolean).join(", ")} />)}
-          </Card>
+          </List>
         </Section>
 
         {/* «Experiências»: what the players share (ratings, tags, photos), apart from «Jogadores» (results and scores). */}
         {participant && entries && <View onLayout={onOthersLayout} testID="others-section">
           <Section title={t("others.title")}>
-            {players.length > 1 && <Text style={[type.caption, styles.caption]}>{t(rated ? "others.countWithYours" : "others.count", { rated: ratedCount, total: players.length })}</Text>}
-            {others.length > 0 && <Card>
+            {players.length > 1 && <Text style={type.caption}>{t(rated ? "others.countWithYours" : "others.count", { rated: ratedCount, total: players.length })}</Text>}
+            {others.length > 0 && <List>
               {others.map((p, index) => {
                 const entry = entryOf(p.userId);
                 const summary = sharedSummary(entry, t);
@@ -222,7 +221,7 @@ export default function MatchDetailScreen() {
                   accessibilityLabel={[name, number ? t("rating.spoken", { value: number }) : null, line].filter(Boolean).join(", ")}
                   accessibilityHint={summary ? t("others.openHint") : undefined} />;
               })}
-            </Card>}
+            </List>}
             <View style={styles.subhead}>
               <Text style={[type.body, strong]} accessibilityRole="header">{t("gallery.title")}</Text>
               {gallery.length > 0 && <Text style={type.caption}>{gallery.length}</Text>}
@@ -234,16 +233,16 @@ export default function MatchDetailScreen() {
               <View style={styles.author}><Text numberOfLines={1} style={[type.micro, strong, { color: colors.text }]}>{photo.mine ? t("gallery.you") : firstName(photo.name)}</Text></View>
             </TouchableOpacity>)}
           </ScrollView> : <Card padded><Text style={type.caption}>{t("gallery.empty")}</Text></Card>}
-          {gallery.length > 0 && <Text style={[type.micro, styles.caption]}>{t("gallery.footer")}</Text>}
+          {gallery.length > 0 && <Text style={type.micro}>{t("gallery.footer")}</Text>}
           </Section>
         </View>}
 
         <Section title={t("summary.duration")}>
-          <Card>
-            <Row first title={durationText} lead={<Glyph name="timer-outline" size={22} color={colors.icon} />}
+          <List>
+            <Row first title={durationText} lead={<LeadIcon name="timer-outline" />}
               subtitle={isCreator ? t("duration.edit") : undefined} onPress={isCreator ? openDuration : undefined}
               accessibilityLabel={isCreator ? `${durationText}. ${t("duration.edit")}` : durationText} />
-          </Card>
+          </List>
         </Section>
 
         {!!match.scoreSummary && <Section title={t("ui.summary")}><Card padded><Text style={type.body}>{match.scoreSummary}</Text></Card></Section>}
@@ -265,7 +264,7 @@ export default function MatchDetailScreen() {
             ? t("others.sheetRating", { value: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(viewedEntry.personalRating) }) : t("others.notRated")}</Text>
           {!!viewedEntry?.tags?.trim() && <View style={{ gap: space.xs }}>
             <Text style={type.caption}>{t("others.tags")}</Text>
-            <View style={styles.tags}>{splitTags(viewedEntry.tags).map(tag => <View key={tag} style={styles.tagChip}><Text style={styles.tagChipText}>#{tag}</Text></View>)}</View>
+            <View style={styles.tags}>{splitTags(viewedEntry.tags).map(tag => <Badge key={tag} label={`#${tag}`} tone="primary" />)}</View>
           </View>}
           {!!viewedEntry?.photoUrls?.length && <View style={{ gap: space.xs }}>
             <Text style={type.caption}>{t("others.photos")}</Text>
@@ -321,9 +320,9 @@ function RatingCard({ rated, value, notes, publishLine, hidden, ratedCount, tota
       <Row inset={52} lead={<Glyph name={publishLine && !hidden ? "earth" : "comment-text-outline"} size={20} color={colors.icon} />}
         title={publishLine ? t("detailCard.inCommunity") : t("detailCard.publish")} subtitle={publishLine ?? t("detailCard.publishHint")}
         onPress={onPublish} />
-    </> : <PrimaryButton title={t("detailCard.rate")} icon={<Glyph name="star" size={18} color={colors.onPrimary} />} onPress={onOpenJournal} />}
+    </> : <Button variant="primary" title={t("detailCard.rate")} icon={<Glyph name="star" size={18} color={colors.onPrimary} />} onPress={onOpenJournal} />}
     {/* The other players' experiences are further down this page; the shortcut moves there (it does not open the diary). */}
-    {total > 1 && <Row inset={52} lead={<Glyph name="account-multiple-outline" size={20} color={colors.icon} />} title={t("detailCard.othersCount", { rated: ratedCount, total })}
+    {total > 1 && <Row inset={68} lead={<LeadIcon name="account-multiple-outline" />} title={t("detailCard.othersCount", { rated: ratedCount, total })}
       subtitle={t("detailCard.othersHere")} end="down" onPress={onShowOthers} accessibilityHint={t("detailCard.othersHint")} />}
   </View>;
 }
@@ -338,16 +337,13 @@ function sharedSummary(entry: JournalEntry | undefined, t: (key: string, options
 }
 
 const styles = themedStyles(() => ({
-  caption: { paddingHorizontal: space.lg },
-  subhead: { flexDirection: "row", alignItems: "baseline", gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm },
+  subhead: { flexDirection: "row", alignItems: "baseline", gap: space.sm, paddingTop: space.sm },
   gallery: { gap: space.md, paddingHorizontal: space.lg },
   galleryPhoto: { width: 136, height: 136, borderRadius: 14, backgroundColor: colors.line },
   author: { position: "absolute", left: space.sm, bottom: space.sm, maxWidth: 136 - 2 * space.sm, backgroundColor: colors.card, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
   photoLarge: { width: "100%", aspectRatio: 1, borderRadius: 12, backgroundColor: colors.line },
   reportPhoto: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 44 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  tagChip: { backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  tagChipText: { ...type.micro, color: colors.primary, fontWeight: "600" },
   screen: { flex: 1, backgroundColor: colors.background },
   ratingCard: { marginHorizontal: space.lg, marginBottom: space.lg, paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.xs, borderRadius: 16, borderCurve: "continuous", borderWidth: 1, borderColor: colors.pendingLine, backgroundColor: colors.pendingSoft },
   ratingHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },

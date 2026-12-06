@@ -1,4 +1,4 @@
-import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
+import { themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -199,11 +199,6 @@ const styles = themedStyles(() => ({
     marginTop: 8,
     borderRadius: 10,
     backgroundColor: COLORS.surface,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.08,
-    shadowOffset: { width: 0, height: 1 },
-    shadowRadius: 3,
-    elevation: 3,
   },
   results: { maxHeight: 200 },
   item: {

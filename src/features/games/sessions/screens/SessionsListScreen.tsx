@@ -10,11 +10,10 @@
  * Separador, pesquisa e filtro ficam guardados por conta enquanto a app está aberta.
  */
 import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
-import { SESSION_STATUS_COLORS } from "@/src/styles/statusColors";
+import { SESSION_STATUS_TONES } from "@/src/styles/statusColors";
 import { useTranslation } from "react-i18next";
 import ScreenLayout, { EmbeddedScreen } from "@/src/ui/ScreenLayout";
-import PrimaryButton from "@/src/ui/PrimaryButton";
-import { FilterChips, SearchField, Glyph } from "@/src/ui/components";
+import { FilterChips, SearchField, Glyph, Button, Badge } from "@/src/ui/components";
 import { ActiveFilters, FilterSheet, ListToolbar, NoResults, OptionGroup } from "@/src/ui/Filters";
 import { recall, useAccountId, useRemember } from "@/src/shared/hooks/useAccountMemory";
 import { formatDateTime } from "@/src/ui/format";
@@ -111,7 +110,6 @@ export default function SessionsListScreen() {
     const deadline = item.effectiveDeadline ? formatDateTime(item.effectiveDeadline, i18n.language) : null;
     const myLink = item.players?.find((p) => p.userId === currentUser?.id);
     const isPending = myLink ? sessionPlayerGuards.isPending(myLink) : false;
-    const tone = SESSION_STATUS_COLORS[item.status];
     // The list endpoint does not include matches (S-LIST02): show the count only when it is known.
     const matchCount = item.matches?.length ?? 0;
     return (
@@ -119,7 +117,7 @@ export default function SessionsListScreen() {
         accessibilityLabel={[item.name, `${t("sessions.plannedGame")}: ${item.plannedGameName || t("sessions.plannedUndecided")}`].join(". ")}>
         <View style={styles.cardHeader}>
           <Text style={styles.cardTitle}>{item.name}</Text>
-          <Text style={[styles.statusPill, { color: tone, backgroundColor: tone + "1F" }]}>{t("sessions.status." + item.status)}</Text>
+          <Badge label={t("sessions.status." + item.status)} tone={SESSION_STATUS_TONES[item.status]} />
         </View>
         <Text style={styles.cardSub}>{[when, item.location].filter(Boolean).join(" · ")}</Text>
         <View style={styles.planned}>
@@ -140,7 +138,7 @@ export default function SessionsListScreen() {
   return (
     <ScreenLayout title={t("sessions.title")}>
       <View style={styles.headerRow}>
-        {!embedded && <PrimaryButton title={t("sessions.create")} icon={<Glyph name="plus" size={20} color={COLORS.onPrimary} />} onPress={goCreate} />}
+        {!embedded && <Button variant="primary" title={t("sessions.create")} icon={<Glyph name="plus" size={20} color={COLORS.onPrimary} />} onPress={goCreate} />}
         <SearchField value={search} onChangeText={setSearch} placeholder={t("sessions.list.search")} />
         <FilterChips items={TABS.map(key => ({ key, label: t("sessions.tabs." + key), count: countFor(key) }))} value={tab} onChange={setTab} />
         <ListToolbar filterCount={planned === undefined ? 0 : 1} onFilters={() => setFiltersVisible(true)} />
@@ -173,7 +171,6 @@ const styles = themedStyles(() => ({
   card: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 14, padding: 16, gap: 4 },
   cardHeader: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   cardTitle: { flex: 1, minWidth: 0, fontSize: 17, lineHeight: 22, fontWeight: "600", color: COLORS.onBackground },
-  statusPill: { fontSize: 12, lineHeight: 18, fontWeight: "600", paddingHorizontal: 9, paddingVertical: 1, borderRadius: 999, overflow: "hidden" },
   cardSub: { fontSize: 13, lineHeight: 18, color: COLORS.textMuted },
   planned: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 },
   plannedText: { flex: 1, minWidth: 0 },

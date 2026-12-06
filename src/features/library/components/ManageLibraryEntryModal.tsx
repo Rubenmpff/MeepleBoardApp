@@ -2,7 +2,7 @@ import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import DialogSurface from "@/src/ui/DialogSurface";
 import React, { useCallback, useMemo, useState } from "react";
-import { Alert, Modal, Pressable, View, ActivityIndicator } from "react-native";
+import { Alert, Pressable, View, ActivityIndicator } from "react-native";
 import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Toast from "react-native-toast-message";
@@ -122,82 +122,80 @@ export default function ManageLibraryEntryModal({ visible, onClose, game, entry:
   }, [game, entry?.gameId, isValidGame, onClose, removeGame, t]);
 
   return (
-    <Modal visible={visible} animationType="fade" transparent onRequestClose={requestClose}>
-      <DialogSurface>
-        <Text style={styles.title}>
-          {isValidGame ? game.name : t("manageModal.invalid")}
-        </Text>
+    <DialogSurface visible={visible} onRequestClose={requestClose}>
+      <Text style={styles.title}>
+        {isValidGame ? game.name : t("manageModal.invalid")}
+      </Text>
 
-        {isValidGame && entry && (
-          <>
-            <Text style={styles.sectionLabel}>{t("ui.status")}
-            </Text>
-            <View style={styles.statusRow}>
-              {STATUS_OPTIONS.map((opt) => {
-                const active = status === opt.value;
-                return (
-                  <Pressable
-                    disabled={saving}
-                    key={opt.value} accessibilityRole="radio" accessibilityState={{ checked: active }} accessibilityLabel={t(`ui.${opt.label}`)}
-                    style={[styles.statusPill, active && styles.statusPillActive]}
-                    onPress={() => setStatus(opt.value)}
-                  >
-                    <Text style={styles.statusIcon}>{opt.icon}</Text>
-                    <Text style={[styles.statusText, active && styles.statusTextActive]}>
-                      {t(`ui.${opt.label}`)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+      {isValidGame && entry && (
+        <>
+          <Text style={styles.sectionLabel}>{t("ui.status")}
+          </Text>
+          <View style={styles.statusRow}>
+            {STATUS_OPTIONS.map((opt) => {
+              const active = status === opt.value;
+              return (
+                <Pressable
+                  disabled={saving}
+                  key={opt.value} accessibilityRole="radio" accessibilityState={{ checked: active }} accessibilityLabel={t(`ui.${opt.label}`)}
+                  style={[styles.statusPill, active && styles.statusPillActive]}
+                  onPress={() => setStatus(opt.value)}
+                >
+                  <Text style={styles.statusIcon}>{opt.icon}</Text>
+                  <Text style={[styles.statusText, active && styles.statusTextActive]}>
+                    {t(`ui.${opt.label}`)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
 
-            {status === GameLibraryStatus.Owned && (
-              <>
-                <Text style={styles.sectionLabel}>{t("ui.price")}
-                </Text>
-                <TextInput
-                  style={styles.priceInput} accessibilityLabel={t("ui.price")}
-                  value={priceText}
-                  onChangeText={setPriceText}
-                  placeholder="0.00"
-                  placeholderTextColor={COLORS.textMuted}
-                  keyboardType="decimal-pad"
-                  editable={!saving}
-                />
-                <Text style={UI_STYLES.muted}>{t("ui.priceHelp")}</Text>
-              </>
-            )}
-
-            <Pressable
-              style={[styles.button, styles.save, saving && { opacity: 0.6 }]}
-              onPress={handleSave} accessibilityRole="button" accessibilityLabel={t("ui.save")} accessibilityState={{ disabled: saving, busy: saving }}
-              disabled={saving}
-            >
-              {saving
-                ? <ActivityIndicator color={colors.onPrimary} size="small" />
-                : <Text style={styles.buttonText}>{t("ui.save")}
-                </Text>}
-            </Pressable>
-          </>
-        )}
-
-        <View style={styles.actions}>
-          {isValidGame && (
-            <Pressable
-              style={[styles.button, styles.remove]}
-              onPress={handleRemove} accessibilityRole="button" accessibilityLabel={t("manageModal.remove")}
-              disabled={loading || saving}
-            >
-              <Text style={styles.buttonText}>{t("manageModal.remove")}</Text>
-            </Pressable>
+          {status === GameLibraryStatus.Owned && (
+            <>
+              <Text style={styles.sectionLabel}>{t("ui.price")}
+              </Text>
+              <TextInput
+                style={styles.priceInput} accessibilityLabel={t("ui.price")}
+                value={priceText}
+                onChangeText={setPriceText}
+                placeholder="0.00"
+                placeholderTextColor={COLORS.textMuted}
+                keyboardType="decimal-pad"
+                editable={!saving}
+              />
+              <Text style={UI_STYLES.muted}>{t("ui.priceHelp")}</Text>
+            </>
           )}
 
-          <Pressable style={[styles.button, styles.close]} onPress={requestClose} accessibilityRole="button" accessibilityLabel={t("manageModal.close")}>
-            <Text style={styles.buttonText}>{t("manageModal.close")}</Text>
+          <Pressable
+            style={[styles.button, styles.save, saving && { opacity: 0.6 }]}
+            onPress={handleSave} accessibilityRole="button" accessibilityLabel={t("ui.save")} accessibilityState={{ disabled: saving, busy: saving }}
+            disabled={saving}
+          >
+            {saving
+              ? <ActivityIndicator color={colors.onPrimary} size="small" />
+              : <Text style={styles.buttonText}>{t("ui.save")}
+              </Text>}
           </Pressable>
-        </View>
-      </DialogSurface>
-    </Modal>
+        </>
+      )}
+
+      <View style={styles.actions}>
+        {isValidGame && (
+          <Pressable
+            style={[styles.button, styles.remove]}
+            onPress={handleRemove} accessibilityRole="button" accessibilityLabel={t("manageModal.remove")}
+            disabled={loading || saving}
+          >
+            <Text style={styles.buttonText}>{t("manageModal.remove")}</Text>
+          </Pressable>
+        )}
+
+        <Pressable style={[styles.button, styles.close]} onPress={requestClose} accessibilityRole="button" accessibilityLabel={t("manageModal.close")}>
+          <Text style={styles.buttonText}>{t("manageModal.close")}</Text>
+        </Pressable>
+      </View>
+    </DialogSurface>
   );
 }
 

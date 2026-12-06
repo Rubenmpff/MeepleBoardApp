@@ -11,7 +11,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import ScreenState from "@/src/ui/ScreenState";
 import Sheet from "@/src/ui/Sheet";
-import { Button, Card, Glyph, Row } from "@/src/ui/components";
+import { Button, Card, Glyph, Row, List } from "@/src/ui/components";
 import { colors, isLarge, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 import ResourceRow, { languageName } from "./ResourceRow";
@@ -66,7 +66,7 @@ export default function ResourceArea({ area, gameId, gameName, data, loading, er
 
   // The API lists the base game first, then each expansion; keep that order.
   const groups = [...new Set(items.map(r => r.expansion ?? ""))];
-  const rows = (list: GameResource[]) => <Card>{list.map((r, i) => <ResourceRow key={r.id} resource={r} first={i === 0} onMenu={setMenu} />)}</Card>;
+  const rows = (list: GameResource[]) => <List>{list.map((r, i) => <ResourceRow key={r.id} resource={r} first={i === 0} onMenu={setMenu} />)}</List>;
   const grid = (list: GameResource[]) => <View style={styles.grid}>
     {Array.from({ length: Math.ceil(list.length / (large ? 1 : 2)) }, (_, row) => list.slice(row * (large ? 1 : 2), (row + 1) * (large ? 1 : 2))).map((pair, i) =>
       <View key={i} style={styles.gridRow}>{pair.map(r => <ResourceCard key={r.id} resource={r} shape="model" onMenu={setMenu} />)}{pair.length === 1 && !large && <View style={styles.gridGap} />}</View>)}
@@ -130,9 +130,9 @@ export default function ResourceArea({ area, gameId, gameName, data, loading, er
             return list.length ? kindBlock(kind, list, !group) : null;
           })}
         </View>)}
-        {elsewhere.length > 0 && <Card>
+        {elsewhere.length > 0 && <List>
           <Row first title={t("resources.alsoIn", { language: languageName(t, elsewhere[0].code), count: elsewhere[0].count })} tone="link" onPress={() => onLanguage(elsewhere[0].code)} />
-        </Card>}
+        </List>}
         {missing.length > 0 && <View style={styles.quiet}>
           <Glyph name={area === "howToPlay" ? "play-circle-outline" : "package-variant"} size={18} color={colors.icon} />
           <Text style={[type.caption, styles.flex]}>{t("resources.missing", { list: missing.join(t("resources.missingJoin")) })}</Text>
@@ -140,15 +140,15 @@ export default function ResourceArea({ area, gameId, gameName, data, loading, er
         {suggestRow}
       </>}
 
-    {canManage && <Card><Row first title={t("resources.manage")} onPress={manage} /></Card>}
+    {canManage && <List><Row first title={t("resources.manage")} onPress={manage} /></List>}
     <Text style={[type.micro, styles.pad]}>{t("resources.externalNote")}</Text>
     <ResourceActionsSheet resource={menu} onClose={() => setMenu(null)} />
     <Sheet visible={choosing} title={t("resources.language.sheetTitle")} onClose={() => setChoosing(false)} closeLabel={t("resources.close")}
       right={{ label: t("resources.close"), onPress: () => setChoosing(false) }}>
-      <Card>
+      <List>
         {options.map((o, i) => <Row key={o.key} first={i === 0} title={o.label} end="check" selected={o.key === current.key}
           onPress={() => { setChoosing(false); if (o.key !== language) onLanguage(o.key); }} />)}
-      </Card>
+      </List>
       <Text style={type.caption}>{t("resources.language.sheetNote")}</Text>
     </Sheet>
   </View>;

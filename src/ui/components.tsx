@@ -18,6 +18,7 @@ export const Expander = ({ open }: { open: boolean }) => { useThemeScheme(); ret
 // Lists sit on the page with hairline separators (direction C); a Card is for a block that needs to stand apart.
 // Rows read this to know where they are.
 const OnPage = createContext(false);
+const InCard = createContext(false);
 
 // Section title on the page margin; optional trailing note on the same baseline.
 export function Section({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
@@ -40,12 +41,12 @@ export function List({ children, style }: { children: ReactNode; style?: StylePr
 /** A surface for content that must stand apart (a summary, a form block, a highlighted item): no border, no shadow. */
 export function Card({ children, style, padded = false }: { children: ReactNode; style?: StyleProp<ViewStyle>; padded?: boolean }) {
  useThemeScheme();
- return <OnPage.Provider value={false}><View style={[s.card, padded && s.padded, style]}>{children}</View></OnPage.Provider>;
+ return <OnPage.Provider value={false}><InCard.Provider value={true}><View style={[s.card, padded && s.padded, style]}>{children}</View></InCard.Provider></OnPage.Provider>;
 }
 
 export function Hero({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
  useThemeScheme();
- return <OnPage.Provider value={false}><View style={[s.hero, style]}>{children}</View></OnPage.Provider>;
+ return <OnPage.Provider value={false}><InCard.Provider value={true}><View style={[s.hero, style]}>{children}</View></InCard.Provider></OnPage.Provider>;
 }
 
 export type Tone = "neutral" | "primary" | "pending" | "danger" | "info";
@@ -109,8 +110,8 @@ export function Disclosure({ title, first, children, accessibilityLabel, flush }
  </View>;
 }
 
-// Caption aligned with row text (x = 32 inside a card).
-export function Note({ children, inset }: { children: ReactNode; inset?: boolean }) { useThemeScheme(); return <Text style={[type.caption, inset && s.inset]}>{children}</Text>; }
+// Caption aligned with row text: inset only matters inside a card; on the page it sits on the margin like the rows.
+export function Note({ children, inset }: { children: ReactNode; inset?: boolean }) { useThemeScheme(); const inCard = useContext(InCard); return <Text style={[type.caption, inset && inCard && s.inset]}>{children}</Text>; }
 
 type FieldProps = ComponentProps<typeof TextInput> & { label?: string; help?: string; error?: string; lead?: Icon; children?: ReactNode };
 

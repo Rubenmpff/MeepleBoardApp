@@ -10,7 +10,7 @@ import { Text } from "@/src/ui/Text";
 import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
-import { Card, Note, Row } from "@/src/ui/components";
+import { Note, Row, List } from "@/src/ui/components";
 import { colors, currentScheme, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDateTime } from "@/src/ui/format";
 import sessionService from "../services/sessionService";
@@ -79,7 +79,7 @@ export default function SessionEndTime({ session, canChange, onChanged }: { sess
   }
 
   return <>
-    <Card>
+    <List>
       <Row first title={t("sessions.end.startTitle")} subtitle={starts} accessibilityLabel={`${t("sessions.end.startTitle")}: ${starts}`} />
       <Row title={t("sessions.end.title")} subtitle={text} accessibilityLabel={`${t("sessions.end.title")}: ${text}`} />
       {unconfirmed && <Row title={t("sessions.end.needsGuest", { date: when(session.effectiveDeadline ?? session.scheduledStartDate) })} />}
@@ -87,19 +87,19 @@ export default function SessionEndTime({ session, canChange, onChanged }: { sess
         ? <Row title={t("sessions.end.atMaximum")} />
         : <Row title={t("sessions.end.extend")} subtitle={t("sessions.end.extendHint", { date: when(latest!) })} tone="link"
           onPress={() => { setChoice(options[0]?.value ?? latest); setOpen(true); }} />)}
-    </Card>
+    </List>
 
     {editable && <Sheet visible={open} title={t("sessions.end.sheetTitle")} onClose={() => setOpen(false)} closeLabel={t("sessions.end.close")}
       left={{ label: t("sessions.end.cancel"), onPress: () => setOpen(false) }}
       right={{ label: t("sessions.end.save"), bold: true, onPress: () => { if (!saving) void save(); } }}>
       <Note inset>{t("sessions.end.current", { date: when(end!) })}</Note>
-      <Card>
+      <List>
         {options.map((o, i) => <Row key={o.key} first={i === 0} title={o.label} subtitle={when(o.value)} end="check"
           selected={!!choice && choice.getTime() === o.value.getTime()} onPress={() => setChoice(o.value)} />)}
         <Row first={options.length === 0} title={t("sessions.end.custom")} subtitle={choice && !options.some(o => o.value.getTime() === choice.getTime()) ? when(choice) : undefined}
           end="check" selected={!!choice && !options.some(o => o.value.getTime() === choice.getTime())}
           onPress={() => { if (Platform.OS === "android") setAndroidPicker("date"); else setChoice(c => c ?? end); }} />
-      </Card>
+      </List>
       {Platform.OS === "ios" && <View style={styles.picker}>
         <DateTimePicker value={choice ?? end!} mode="datetime" display="spinner" themeVariant={currentScheme()} textColor={colors.text}
           minimumDate={earliest()} maximumDate={latest!} onChange={pick} locale={i18n.language.startsWith("pt") ? "pt-PT" : "en-GB"} />

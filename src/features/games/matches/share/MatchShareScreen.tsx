@@ -1,3 +1,4 @@
+import { Button } from "@/src/ui/components";
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, ScrollViewInstance, TouchableOpacity, View, ViewInstance, useWindowDimensions } from 'react-native';
 import { Text } from '@/src/ui/Text';
@@ -8,7 +9,6 @@ import { useTranslation } from 'react-i18next';
 import * as ImagePicker from 'expo-image-picker';
 import ScreenHeader from '@/src/ui/ScreenHeader';
 import ScreenState from '@/src/ui/ScreenState';
-import PrimaryButton from '@/src/ui/PrimaryButton';
 import { colors, isLarge, space, type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 import matchService from '../services/matchService';
 import MatchShareCard from './MatchShareCard';
@@ -129,8 +129,8 @@ export default function MatchShareScreen() {
       {ordinalBusy && <ActivityIndicator color={colors.primary} />}
       {ordinalError && <Text style={s.error} accessibilityRole="alert">{t('shareCard.ordinalError')}</Text>}
       <View style={s.backgrounds}>
-        <PrimaryButton variant="secondary" title={t('shareCard.defaultBackground')} disabled={busy || picking} onPress={() => { setPhoto(null); setPhotoReady(null); setPhotoError(false); setReviewed(false); }} />
-        <PrimaryButton variant="secondary" title={t(photo ? 'shareCard.changePhoto' : 'shareCard.choosePhoto')} disabled={busy || picking} onPress={() => void pickPhoto()} />
+        <Button variant="secondary" title={t('shareCard.defaultBackground')} disabled={busy || picking} onPress={() => { setPhoto(null); setPhotoReady(null); setPhotoError(false); setReviewed(false); }} />
+        <Button variant="secondary" title={t(photo ? 'shareCard.changePhoto' : 'shareCard.choosePhoto')} disabled={busy || picking} onPress={() => void pickPhoto()} />
       </View>
       {picking && <ActivityIndicator color={colors.primary} />}
       {photo && <View style={s.photoControls}>
@@ -151,12 +151,12 @@ export default function MatchShareScreen() {
       <Text style={type.caption}>{t('shareCard.privacy')}</Text>
       {shareError && <Text style={s.error} accessibilityRole="alert">{t('shareCard.shareError')}</Text>}
     </ScrollView>
-    <View style={[s.actions, { paddingBottom: Math.max(insets.bottom, 16) }]}><PrimaryButton title={t('shareCard.share')} loading={busy} disabled={!canShare || busy} onPress={() => void share()} /></View>
+    <View style={[s.actions, { paddingBottom: Math.max(insets.bottom, 16) }]}><Button variant="primary" title={t('shareCard.share')} loading={busy} disabled={!canShare || busy} onPress={() => void share()} /></View>
     <Modal visible={expanded} animationType="slide" onRequestClose={() => setExpanded(false)}>
       <SafeAreaView style={s.screen}><ScrollView contentContainerStyle={s.scroll}>
         <Text style={type.body}>{accessibleSummary}</Text>
         <View style={{ width: width - 32, height: (width - 32) * 16 / 9, overflow: 'hidden' }}><View style={{ width: CARD_WIDTH, height: CARD_HEIGHT, transform: [{ scale: (width - 32) / CARD_WIDTH }], transformOrigin: 'top left' }}>{renderCard()}</View></View>
-        <PrimaryButton title={t('shareCard.closePreview')} onPress={() => setExpanded(false)} />
+        <Button variant="primary" title={t('shareCard.closePreview')} onPress={() => setExpanded(false)} />
       </ScrollView></SafeAreaView>
     </Modal>
   </SafeAreaView>;

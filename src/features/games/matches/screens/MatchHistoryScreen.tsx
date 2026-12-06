@@ -13,7 +13,7 @@ import { RootState } from "@/src/store/store";
 import ScreenState from "@/src/ui/ScreenState";
 import GameCover from "@/src/ui/GameCover";
 import Sheet from "@/src/ui/Sheet";
-import { Button, Card, EmptyState, FilterChips, Glyph, Note, Row } from "@/src/ui/components";
+import { Button, Card, EmptyState, FilterChips, Glyph, Note, Row, List } from "@/src/ui/components";
 import { colors, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDate, formatRating } from "@/src/ui/format";
 import { ROUTES } from "@/src/constants/routes";
@@ -170,24 +170,24 @@ export default function MatchHistoryScreen() {
       left={sheet && sheet !== "main" ? { label: t("history.filters"), back: true, onPress: () => setSheet("main") } : { label: t("common:filters.cancel"), onPress: () => setSheet(null) }}
       right={sheet === "main" ? { label: t("common:filters.apply"), bold: true, onPress: applyDraft } : undefined}>
       {sheet === "main" && <>
-        <Card>
+        <List>
           <Row first title={t("history.period")} value={rangeLabel(draft.range)} onPress={() => setSheet("range")} />
           <Row title={t("history.game")} value={gameName(draft)} onPress={() => setSheet("game")} />
           <Row title={t("history.mode")} value={modeName(draft)} onPress={() => setSheet("mode")} />
-        </Card>
-        {draftActive > 0 && <Card><Row first title={t("history.clear")} tone="link" end="none" onPress={() => setDraft(d => ({ ...DEFAULT, result: d.result }))} /></Card>}
+        </List>
+        {draftActive > 0 && <List><Row first title={t("history.clear")} tone="link" end="none" onPress={() => setDraft(d => ({ ...DEFAULT, result: d.result }))} /></List>}
         <Button variant="primary" title={t("common:filters.apply")} onPress={applyDraft} />
       </>}
-      {sheet === "range" && <Card>
+      {sheet === "range" && <List>
         {["all", "month", ...years].map((range, index) => pick(range, rangeLabel(range), draft.range === range, () => changeDraft({ range }), index === 0))}
-      </Card>}
-      {sheet === "game" && <Card>
+      </List>}
+      {sheet === "game" && <List>
         {pick("all", t("history.allGames"), !draft.gameId, () => changeDraft({ gameId: undefined }), true)}
         {games.map(game => pick(game.gameId, game.name, draft.gameId === game.gameId, () => changeDraft({ gameId: game.gameId }), false, <GameCover uri={game.imageUrl} size={44} />))}
-      </Card>}
-      {sheet === "mode" && <Card>
+      </List>}
+      {sheet === "mode" && <List>
         {([undefined, ...MODES] as (Mode | undefined)[]).map((mode, index) => pick(mode ?? "all", mode ? t(`statistics:modes.${mode}`) : t("history.allModes"), draft.mode === mode, () => changeDraft({ mode }), index === 0))}
-      </Card>}
+      </List>}
     </Sheet>
   </>;
 }

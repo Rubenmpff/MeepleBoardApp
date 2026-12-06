@@ -8,7 +8,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import ScreenLayout from "@/src/ui/ScreenLayout";
-import { Card, Note, Row, Section } from "@/src/ui/components";
+import { List, Note, Row, Section } from "@/src/ui/components";
 import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { authService } from "@/src/features/auth/services/authService";
 import {
@@ -209,32 +209,32 @@ export default function SettingsScreen() {
     <ScreenLayout title={t("title")}>
       <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
         <Section title={t("language.title")}>
-          <Card>
+          <List>
             {LANGUAGE_OPTIONS.map((option, index) => <Row key={option.value} first={index === 0} end="check"
               selected={selectedLanguage === option.value} title={t(option.translationKey)} accessibilityLabel={t(option.translationKey)}
               onPress={() => handleLanguageChange(option.value)} />)}
-          </Card>
+          </List>
           <Note inset>{t("language.description")}</Note>
         </Section>
 
         <Section title={t("privacy.title")}>
-          <Card>
+          <List>
             {PRIVACY_OPTIONS.map((option, index) => <Row key={option.value} first={index === 0} end="check"
               selected={libraryPrivacy === option.value} title={t(option.label)} subtitle={t(option.description)}
               accessibilityLabel={t(option.label)} accessibilityHint={t(option.description)}
               onPress={() => handlePrivacyChange(option.value)} />)}
-          </Card>
+          </List>
           <Note inset>{t("privacy.description")}</Note>
         </Section>
 
         <Section title={t("community.title")}>
-          <Card>
+          <List>
             <Row first title={t("community.blocked")} accessibilityLabel={t("community.blocked")} onPress={() => router.push("/settings/blocked" as never)} />
-          </Card>
+          </List>
         </Section>
 
         <Section title={t("durationSharing.title")}>
-          <Card>
+          <List>
             {/* The whole row toggles, so the touch target is the row, not only the 51 × 31 switch. */}
             <TouchableOpacity style={styles.switchRow} accessibilityRole="switch" accessibilityLabel={t("durationSharing.label")}
               accessibilityState={{ checked: !!sharesDurations, disabled: sharesDurations === null || isChangingSharing }}
@@ -246,19 +246,19 @@ export default function SettingsScreen() {
               <Switch value={!!sharesDurations} onValueChange={handleSharingChange} disabled={sharesDurations === null || isChangingSharing}
                 accessible={false} importantForAccessibility="no" trackColor={{ true: colors.primary, false: colors.track }} />
             </TouchableOpacity>
-          </Card>
-          <Card padded>
+          </List>
+          <View>
             <View style={styles.explain}>
               {(["used", "never", "when", "how", "offEffect"] as const).map(key => <Text key={key} style={type.caption}>{t(`durationSharing.${key}`)}</Text>)}
             </View>
-          </Card>
+          </View>
         </Section>
 
         <Section>
-          <Card>
+          <List>
             <Row first title={t("logout.button")} tone="danger" end="none" accessibilityLabel={t("logout.button")} onPress={handleLogout} />
             <Row title={t("deleteAccount.title")} tone="danger" end="none" accessibilityLabel={t("deleteAccount.title")} onPress={() => router.push("/settings/delete-account" as never)} />
-          </Card>
+          </List>
         </Section>
       </ScrollView>
     </ScreenLayout>
@@ -268,7 +268,7 @@ export default function SettingsScreen() {
 const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background },
   container: { padding: space.lg, paddingTop: space.xs, paddingBottom: 32, gap: space.xl },
-  switchRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.sm },
+  switchRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 64, paddingVertical: space.sm },
   switchText: { flex: 1, minWidth: 0, gap: 2 },
   explain: { gap: space.sm },
 }));

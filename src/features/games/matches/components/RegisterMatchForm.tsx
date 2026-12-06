@@ -10,15 +10,14 @@
  */
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import ScreenHeader from "@/src/ui/ScreenHeader";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import DialogSurface from "@/src/ui/DialogSurface";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, TouchableOpacity, Alert, ActivityIndicator, Image, Platform, ScrollView, ScrollViewInstance, Modal, KeyboardAvoidingView, Keyboard } from "react-native";
+import { View, TouchableOpacity, Alert, ActivityIndicator, Image, Platform, ScrollView, ScrollViewInstance, KeyboardAvoidingView, Keyboard } from "react-native";
 import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import * as ImagePicker from "expo-image-picker";
 
-import { Glyph } from "@/src/ui/components";
+import { Glyph, Button, Badge } from "@/src/ui/components";
 import { colors, radius, space, strong, touch, type, themedStyles, media, useThemeScheme } from "@/src/ui/theme";
 import { useRegisterMatch } from "../hooks/useRegisterMatch";
 import matchService from "../services/matchService";
@@ -477,11 +476,11 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
         {uploadingPhotos && <Text style={type.caption}>{t("photos.uploading")}</Text>}
         {!uploadingPhotos && failedPhotos.length > 0 && <View style={{ gap: 8 }}>
           <Text style={type.caption}>{t("success.photosFailed", { count: failedPhotos.length })}</Text>
-          <PrimaryButton title={t("success.retryPhotos")} variant="secondary" onPress={retryPhotos} />
+          <Button title={t("success.retryPhotos")} variant="secondary" onPress={retryPhotos} />
         </View>}
-        <PrimaryButton title={t(isSessionMatch ? "sessions.backToSession" : "form.newMatch")} disabled={uploadingPhotos}
+        <Button variant="primary" title={t(isSessionMatch ? "sessions.backToSession" : "form.newMatch")} disabled={uploadingPhotos}
           onPress={isSessionMatch ? returnToSession : () => { if (onRegistered) onRegistered(); else clearAll(); }} />
-        <PrimaryButton title={t("success.viewMatch")} variant="secondary" disabled={uploadingPhotos}
+        <Button title={t("success.viewMatch")} variant="secondary" disabled={uploadingPhotos}
           onPress={() => router.push({ pathname: "/games/matches/[id]", params: { id: savedMatch.id, originSessionId: sessionId } })} />
       </View>
     </ScrollView>
@@ -540,11 +539,11 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
     </View>}
     {step === 0 && pickError && <Text style={[type.caption, { color: colors.danger }]}>{t("picker.notFound")}</Text>}
     <View style={styles.navRow}>
-      {step > 0 && <View style={{ flex: 1, minWidth: 100 }}><PrimaryButton title={t("navigation.back")} variant="secondary" onPress={goPrev} /></View>}
+      {step > 0 && <View style={{ flex: 1, minWidth: 100 }}><Button title={t("navigation.back")} variant="secondary" onPress={goPrev} /></View>}
       <View style={{ flex: 2, minWidth: 140 }}>
         {step < LAST
-          ? <PrimaryButton title={t(step === 3 ? "navigation.review" : "navigation.continue")} onPress={goNext} disabled={!canGoNext()} loading={resolvingGame} />
-          : <PrimaryButton title={uploadingPhotos ? t("photos.uploading") : t("navigation.save")} onPress={handleSubmit} loading={loading || uploadingPhotos} />}
+          ? <Button variant="primary" title={t(step === 3 ? "navigation.review" : "navigation.continue")} onPress={goNext} disabled={!canGoNext()} loading={resolvingGame} />
+          : <Button variant="primary" title={uploadingPhotos ? t("photos.uploading") : t("navigation.save")} onPress={handleSubmit} loading={loading || uploadingPhotos} />}
       </View>
     </View>
   </View>;
@@ -552,7 +551,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
   const content = <View style={styles.page}>
     {!disableScroll && <ScreenHeader mode="cancel" title={t("header.registerMatch")} subtitle={session?.name} onLeftPress={navigationGuard.cancel} />}
     {disableScroll && <View style={styles.inlineHeader}>
-      <PrimaryButton title={i18n.t("navigation:cancel")} variant="secondary" onPress={() => navigationGuard.discard(clearAll)} />
+      <Button title={i18n.t("navigation:cancel")} variant="secondary" onPress={() => navigationGuard.discard(clearAll)} />
       <Text style={type.title}>{isSessionMatch ? t("header.addMatch") : t("header.registerMatch")}</Text>
     </View>}
     <ProgressBar current={step} labels={steps} />
@@ -598,25 +597,23 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
         </TouchableOpacity>
         {showExpansions && <ExpansionSelector appearance="refresh" baseGameId={selectedGame.id} selectedExpansions={selectedExpansions} onChange={setSelectedExpansions} />}
       </View>}
-      <Modal visible={showUnofficialModal} transparent animationType="fade">
-        <DialogSurface>
-          <Text style={styles.modalTitle}>{t("modes.modalTitle")}</Text>
-          <Text style={styles.modalDesc}>
-            {t("modes.modalBeforeMode")}
-            <Text style={{ fontWeight: "800" }}>{pendingUnofficialMode ? getModeLabel(pendingUnofficialMode) : ""}</Text>{t("modes.modalAfterMode")}
-            <Text style={{ fontWeight: "800", color: colors.danger }}>{t("modes.modalRankingWarning")}</Text>
-          </Text>
-          <Text style={styles.modalLabel}>{t("modes.reasonLabel")}</Text>
-          <TextInput style={styles.modalInput} value={unofficialJustification} onChangeText={setUnofficialJustification} accessibilityLabel={t("modes.reasonLabel")}
-            placeholder={t("modes.reasonPlaceholder")} placeholderTextColor={colors.placeholder} multiline numberOfLines={3} textAlignVertical="top" maxLength={200} />
-          <Text style={styles.modalHint}>{unofficialJustification.length}/200</Text>
-          <View style={styles.modalActions}>
-            <TouchableOpacity style={styles.modalCancelBtn} onPress={handleCancelUnofficial}><Text style={styles.modalCancelText}>{t("modes.cancel")}</Text></TouchableOpacity>
-            <TouchableOpacity style={[styles.modalConfirmBtn, unofficialJustification.trim().length < 5 && { opacity: 0.4 }]} onPress={handleConfirmUnofficial}
-              disabled={unofficialJustification.trim().length < 5}><Text style={styles.modalConfirmText}>{t("modes.useAnyway")}</Text></TouchableOpacity>
-          </View>
-        </DialogSurface>
-      </Modal>
+      <DialogSurface visible={showUnofficialModal}>
+        <Text style={styles.modalTitle}>{t("modes.modalTitle")}</Text>
+        <Text style={styles.modalDesc}>
+          {t("modes.modalBeforeMode")}
+          <Text style={{ fontWeight: "800" }}>{pendingUnofficialMode ? getModeLabel(pendingUnofficialMode) : ""}</Text>{t("modes.modalAfterMode")}
+          <Text style={{ fontWeight: "800", color: colors.danger }}>{t("modes.modalRankingWarning")}</Text>
+        </Text>
+        <Text style={styles.modalLabel}>{t("modes.reasonLabel")}</Text>
+        <TextInput style={styles.modalInput} value={unofficialJustification} onChangeText={setUnofficialJustification} accessibilityLabel={t("modes.reasonLabel")}
+          placeholder={t("modes.reasonPlaceholder")} placeholderTextColor={colors.placeholder} multiline numberOfLines={3} textAlignVertical="top" maxLength={200} />
+        <Text style={styles.modalHint}>{unofficialJustification.length}/200</Text>
+        <View style={styles.modalActions}>
+          <TouchableOpacity style={styles.modalCancelBtn} onPress={handleCancelUnofficial}><Text style={styles.modalCancelText}>{t("modes.cancel")}</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.modalConfirmBtn, unofficialJustification.trim().length < 5 && { opacity: 0.4 }]} onPress={handleConfirmUnofficial}
+            disabled={unofficialJustification.trim().length < 5}><Text style={styles.modalConfirmText}>{t("modes.useAnyway")}</Text></TouchableOpacity>
+        </View>
+      </DialogSurface>
     </View>)}
 
     {/* ══ 2 · Jogadores ══ */}
@@ -690,7 +687,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, disableScrol
           <DetailField label={t("details.commentsLabel")} placeholder={t("details.commentsPlaceholder")} value={comments} onChangeText={setComments} multiline numberOfLines={3} />
           <DetailField label={t("details.notesLabel")} placeholder={t("details.notesPlaceholder")} value={notes} onChangeText={setNotes} multiline numberOfLines={4} />
           <DetailField label={t("details.tagsLabel")} placeholder={t("details.tagsPlaceholder")} value={tags} onChangeText={setTags} />
-          {tags.trim() !== "" && <View style={styles.tags}>{tags.split(",").filter(tag => tag.trim()).map((tag, i) => <View key={i} style={styles.tagChip}><Text style={styles.tagChipText}>#{tag.trim()}</Text></View>)}</View>}
+          {tags.trim() !== "" && <View style={styles.tags}>{tags.split(",").filter(tag => tag.trim()).map((tag, i) => <Badge key={i} label={`#${tag.trim()}`} tone="primary" />)}</View>}
           <Text style={[type.caption, strong, { color: colors.text }]}>{t("photos.label")} {pendingPhotos.length > 0 ? `— ${pendingPhotos.length}/${MAX_PHOTOS}` : ""}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {pendingPhotos.map((uri, pi) => <View key={pi} style={styles.photoThumbWrap}>
@@ -839,8 +836,6 @@ const styles = themedStyles(() => ({
   summaryValue: { flex: 1.5, textAlign: "right" },
   input: { minHeight: touch + 2, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.background, paddingHorizontal: space.md, ...type.body },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  tagChip: { backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  tagChipText: { ...type.micro, color: colors.primary, fontWeight: "600" },
   photoThumb: { width: 96, height: 96, borderRadius: 12, backgroundColor: colors.line },
   photoThumbWrap: { position: "relative", marginRight: 12 },
   photoRemoveBtn: { position: "absolute", top: 0, right: 0, width: touch, height: touch, borderRadius: touch / 2, alignItems: "center", justifyContent: "center", backgroundColor: media.strong },

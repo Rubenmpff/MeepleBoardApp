@@ -13,8 +13,7 @@ import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import Sheet from "@/src/ui/Sheet";
-import PrimaryButton from "@/src/ui/PrimaryButton";
-import { Card, Note, Row, Section } from "@/src/ui/components";
+import { Note, Row, Section, Button, List } from "@/src/ui/components";
 import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import { LEGAL_URLS } from "@/src/constants/legal";
@@ -88,38 +87,38 @@ export default function DeleteAccountScreen() {
     <ScreenLayout title={t("deleteAccount.title")} keyboard>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Section title={t("deleteAccount.whatTitle")}>
-          <Card>
+          <List>
             <Row first title={t("deleteAccount.deletedTitle")} subtitle={t("deleteAccount.deleted")} end="none" />
             <Row title={t("deleteAccount.keptTitle")} subtitle={t("deleteAccount.kept")} end="none" />
             <Row title={t("deleteAccount.neutralTitle")} subtitle={t("deleteAccount.neutral")} end="none" />
-          </Card>
+          </List>
           <Note inset>{t("deleteAccount.providers")}</Note>
         </Section>
 
         {!summary && !loadError && <ActivityIndicator color={colors.primary} accessibilityLabel={t("deleteAccount.loading")} />}
         {loadError && <Section>
-          <Card><Row first title={t("deleteAccount.loadError")} subtitle={t("deleteAccount.retry")} tone="link" onPress={load} /></Card>
+          <List><Row first title={t("deleteAccount.loadError")} subtitle={t("deleteAccount.retry")} tone="link" onPress={load} /></List>
         </Section>}
 
         {summary && (summary.scheduledSessions > 0 || summary.runningSessions > 0) && <Section title={t("deleteAccount.sessionsTitle")}>
-          <Card>
+          <List>
             {summary.scheduledSessions > 0 && <Row first title={t("deleteAccount.scheduled", { count: summary.scheduledSessions })} subtitle={t("deleteAccount.scheduledHint")} end="none" />}
             {summary.runningSessions > 0 && <Row first={summary.scheduledSessions === 0} title={t("deleteAccount.running", { count: summary.runningSessions })} subtitle={t("deleteAccount.runningHint")} end="none" />}
-          </Card>
+          </List>
         </Section>}
 
         {summary && (summary.campaignsWithMembers.length > 0 || summary.campaignsOnlyYours > 0) && <Section title={t("deleteAccount.campaignsTitle")}>
-          {summary.campaignsWithMembers.length > 0 && <Card>
+          {summary.campaignsWithMembers.length > 0 && <List>
             {summary.campaignsWithMembers.map((campaign, index) => <Row key={campaign.id} first={index === 0} title={campaign.name}
               subtitle={[campaign.gameName, successorLine(campaign)].filter(Boolean).join(" · ")}
               accessibilityLabel={`${campaign.name}. ${successorLine(campaign)}. ${t("deleteAccount.chooseManager")}`}
               onPress={() => setChoosing(campaign)} />)}
-          </Card>}
+          </List>}
           {summary.campaignsWithMembers.length > 0 && <Note inset>{t("deleteAccount.campaignsHint")}</Note>}
-          {summary.campaignsWithMembers.filter(c => c.hasNotes).map(campaign => <Card key={"notes-" + campaign.id}>
+          {summary.campaignsWithMembers.filter(c => c.hasNotes).map(campaign => <List key={"notes-" + campaign.id}>
             <Row first title={t("deleteAccount.notesTitle", { name: campaign.name })} subtitle={t("deleteAccount.notes")} tone="link"
               onPress={() => router.push({ pathname: ROUTES.CAMPAIGN_DETAIL, params: { id: campaign.id } } as never)} />
-          </Card>)}
+          </List>)}
           {summary.campaignsOnlyYours > 0 && <Note inset>{t("deleteAccount.onlyYours", { count: summary.campaignsOnlyYours })}</Note>}
         </Section>}
 
@@ -131,30 +130,30 @@ export default function DeleteAccountScreen() {
               accessibilityLabel={t("deleteAccount.password")} selectionColor={colors.primary} />
             {!!error && <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">{error}</Text>}
           </View>
-          <Card>
+          <List>
             <Row first title={t("deleteAccount.forgot")} subtitle={resetSent ? t("deleteAccount.resetSent", { email: account?.email ?? "" }) : t("deleteAccount.forgotHint")}
               tone="link" onPress={() => { void sendReset(); }} />
             <Row title={t("deleteAccount.privacy")} tone="link" onPress={() => Linking.openURL(LEGAL_URLS.privacy)} />
-          </Card>
-          <PrimaryButton variant="danger" title={t("deleteAccount.button")} disabled={!password || !summary} onPress={() => setConfirming(true)} />
+          </List>
+          <Button variant="danger" title={t("deleteAccount.button")} disabled={!password || !summary} onPress={() => setConfirming(true)} />
         </Section>
       </ScrollView>
 
       {choosing && <Sheet visible title={t("deleteAccount.chooseManager")} onClose={() => setChoosing(null)} closeLabel={t("deleteAccount.close")}
         right={{ label: t("deleteAccount.close"), onPress: () => setChoosing(null) }}>
         <Note inset>{choosing.name}</Note>
-        <Card>
+        <List>
           {choosing.members.map((member, index) => <Row key={member.id} first={index === 0} title={member.userName} end="check" selected={successorOf(choosing) === member.id}
             subtitle={member.id === choosing.defaultManagerId ? t("deleteAccount.longest") : undefined}
             onPress={() => { setManagers(m => ({ ...m, [choosing.id]: member.id })); setChoosing(null); }} />)}
-        </Card>
+        </List>
       </Sheet>}
 
       <Sheet visible={confirming} title={t("deleteAccount.title")} onClose={() => !deleting && setConfirming(false)} closeLabel={t("deleteAccount.cancel")}
         left={{ label: t("deleteAccount.cancel"), onPress: () => !deleting && setConfirming(false) }}>
         <Note inset>{t("deleteAccount.final")}</Note>
         <View style={styles.sheetActions}>
-          <PrimaryButton variant="danger" title={t("deleteAccount.confirm")} loading={deleting} disabled={deleting} onPress={() => { void remove(); }} />
+          <Button variant="danger" title={t("deleteAccount.confirm")} loading={deleting} disabled={deleting} onPress={() => { void remove(); }} />
         </View>
       </Sheet>
     </ScreenLayout>

@@ -9,7 +9,7 @@ import {GameSummary,Mode,Period,Query} from '../types/Statistics';
 import {customQuery,inclusiveEnd,localISO,periodQuery,shiftAnchor} from '../utils/period';
 import {formatPeriodLabel} from '../utils/presentation';
 import Sheet from '@/src/ui/Sheet';
-import {Card,Glyph,Row,Segmented} from '@/src/ui/components';
+import { Card, Glyph, Row, Segmented, List } from '@/src/ui/components';
 import {colors,currentScheme,isLarge,space,strong,touch,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 const MODES:Mode[]=['COMPETITIVE','SOLO','COOPERATIVE','UNKNOWN'];
 const currentYear=(query:Query)=>new Intl.DateTimeFormat('en',{year:'numeric',timeZone:query.timeZone}).format(new Date());
@@ -93,7 +93,7 @@ export function FiltersSheet({visible,query,period,games,onClose,onApply,periodE
      <Text style={[type.head,s.stepperLabel]}>{formatPeriodLabel(draftPeriod,draft,i18n.language)}</Text>
      <TouchableOpacity style={s.circle} accessibilityRole="button" accessibilityLabel={t('nextPeriod')} onPress={()=>shift(1)}><Glyph name="chevron-right" size={24} color={colors.primary}/></TouchableOpacity>
     </View>}
-    {draftPeriod==='custom'&&<Card>
+    {draftPeriod==='custom'&&<List>
      {(['start','end'] as const).map((field,index)=><View key={field}>
       <Row first={index===0} lead={<Glyph name="calendar-month-outline" size={22} color={colors.primary}/>} inset={50}
        title={t(field==='start'?'calendarStart':'calendarEnd')} detail={<Text style={[type.body,strong]}>{dateLabel(field==='start'?customStart:customEnd)}</Text>}
@@ -101,25 +101,25 @@ export function FiltersSheet({visible,query,period,games,onClose,onApply,periodE
       {datePicker===field&&<View style={s.picker}><DateTimePicker value={new Date(`${field==='start'?customStart:customEnd}T12:00:00`)} mode="date" display={Platform.OS==='ios'?(width>=360&&fontScale<=1.5?'inline':'spinner'):'default'} locale={i18n.language.startsWith('pt')?'pt-PT':i18n.language} themeVariant={currentScheme()} accentColor={colors.primary}
        onChange={(event,chosen)=>{if(event.type==='set'&&chosen){(field==='start'?setCustomStart:setCustomEnd)(localISO(chosen));setInvalid(false);}if(Platform.OS!=='ios')setDatePicker(null);}}/></View>}
      </View>)}
-    </Card>}
+    </List>}
     {invalid&&<Text style={[type.body,{color:colors.loss}]} accessibilityRole="alert">{t('invalidDates')}</Text>}
    </View>}
-   <Card>
+   <List>
     <Row first title={t('game')} value={labels.game} accessibilityLabel={`${t('game')}: ${labels.game}`} onPress={()=>setPage('game')}/>
     <Row title={t('modeShort')} value={labels.mode} accessibilityLabel={`${t('mode')}: ${labels.mode}`} onPress={()=>setPage('mode')}/>
-   </Card>
+   </List>
    <View style={s.notes}><Text style={type.caption}>{t('sharedFilters')}</Text><Text style={type.caption}>{t('timeZone',{zone:query.timeZone})}</Text></View>
   </>}
   {page==='game'&&<>
-   <Card>
+   <List>
     <Row first title={t('allGames')} end="check" selected={!draft.gameId} onPress={()=>choose({gameId:undefined})}/>
     {games.map(game=><Row key={game.gameId} inset={72} lead={<GameCover uri={game.imageUrl} style={s.cover} iconSize={22}/>} title={game.name} end="check" selected={draft.gameId===game.gameId}
      accessibilityLabel={t('selectGame',{name:game.name})} onPress={()=>choose({gameId:game.gameId})}/>)}
-   </Card>
+   </List>
    <Text style={[type.caption,s.pad]}>{t('draftNote')}</Text>
   </>}
   {page==='mode'&&<>
-   <Card>{([undefined,...MODES] as (Mode|undefined)[]).map((mode,index)=><Row key={mode??'all'} first={index===0} title={mode?t(`modes.${mode}`):t('allModes')} end="check" selected={draft.mode===mode} onPress={()=>choose({mode})}/>)}</Card>
+   <List>{([undefined,...MODES] as (Mode|undefined)[]).map((mode,index)=><Row key={mode??'all'} first={index===0} title={mode?t(`modes.${mode}`):t('allModes')} end="check" selected={draft.mode===mode} onPress={()=>choose({mode})}/>)}</List>
    <Text style={[type.caption,s.pad]}>{t('draftNote')}</Text>
   </>}
  </Sheet>;

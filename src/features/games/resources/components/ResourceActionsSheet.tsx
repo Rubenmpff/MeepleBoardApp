@@ -3,7 +3,7 @@ import { Alert, Linking } from "react-native";
 import { Text, TextInput } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
-import { Card, Glyph, Note, Row } from "@/src/ui/components";
+import { Note, Row, List, LeadIcon } from "@/src/ui/components";
 import { colors, radius, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import resourceService from "../services/resourceService";
 import { apiMessage } from "../utils/apiMessage";
@@ -36,19 +36,19 @@ export default function ResourceActionsSheet({ resource, onClose }: { resource: 
 
   if (step === "menu") return <Sheet visible={!!resource} title={resource?.title ?? ""} onClose={onClose} closeLabel={t("resources.close")}
     right={{ label: t("resources.close"), onPress: onClose }}>
-    <Card>
-      <Row first lead={<Glyph name="open-in-new" size={20} color={colors.primary} />} title={t("resources.openIn", { platform: resource?.platform ?? "" })} tone="link"
+    <List>
+      <Row first lead={<LeadIcon name="open-in-new" tone="primary" />} title={t("resources.openIn", { platform: resource?.platform ?? "" })} tone="link"
         onPress={() => { if (resource) void Linking.openURL(resource.url); onClose(); }} />
-      <Row lead={<Glyph name="flag-outline" size={20} color={colors.muted} />} title={t("resources.reportTitle")} onPress={() => setStep("report")} />
-    </Card>
+      <Row lead={<LeadIcon name="flag-outline" />} title={t("resources.reportTitle")} onPress={() => setStep("report")} />
+    </List>
   </Sheet>;
 
   return <Sheet visible={!!resource} title={t("resources.reportTitle")} onClose={onClose} closeLabel={t("resources.close")}
     left={{ label: t("resources.back"), back: true, onPress: () => setStep("menu") }} right={{ label: t("resources.send"), bold: true, onPress: () => { void send(); } }}>
     {!!resource && <Note inset>{resource.title}</Note>}
-    <Card>
+    <List>
       {REPORT_REASONS.map((key, index) => <Row key={key} first={index === 0} title={t(`resources.reasons.${key}`)} end="check" selected={reason === key} onPress={() => setReason(key)} />)}
-    </Card>
+    </List>
     <Text style={[type.body, styles.label]}>{t(reason === "Other" ? "resources.commentRequired" : "resources.comment")}</Text>
     <TextInput style={styles.input} value={comment} onChangeText={setComment} multiline maxLength={500}
       accessibilityLabel={t(reason === "Other" ? "resources.commentRequired" : "resources.comment")} placeholderTextColor={colors.placeholder} />

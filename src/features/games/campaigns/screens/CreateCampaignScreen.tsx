@@ -1,7 +1,7 @@
 import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { friendlyErrorMessage } from "@/src/services/api";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
-import { Glyph } from "@/src/ui/components";
+import { Glyph, Button } from "@/src/ui/components";
 /**
  * CreateCampaignScreen.tsx
  *
@@ -9,7 +9,6 @@ import { Glyph } from "@/src/ui/components";
  * /(app)/games/campaigns/create?gameId=...&gameName=...
  */
 import ScreenLayout from "@/src/ui/ScreenLayout";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import { useCallback, useState } from "react";
 import { Alert, ScrollView, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/src/ui/Text";
@@ -277,7 +276,7 @@ export default function CreateCampaignScreen() {
       </ScrollView>
       {selectedGame && (
         <View style={styles.stickyBar}>
-          <PrimaryButton title={t("create.button")} onPress={handleSave} disabled={!canSave} loading={saving} />
+          <Button variant="primary" title={t("create.button")} onPress={handleSave} disabled={!canSave} loading={saving} />
         </View>
       )}
     </ScreenLayout>

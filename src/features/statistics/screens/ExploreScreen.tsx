@@ -17,7 +17,8 @@ import GameCover from '@/src/ui/GameCover';
 import ScreenScroll from '@/src/ui/Screen';
 import {formatBucket} from '../utils/presentation';
 import Sheet from '@/src/ui/Sheet';
-import {Button,Card,Disclosure,Glyph,Hero,Note,ResultsTrio,Row,Section,Segmented} from '@/src/ui/components';
+import { Card, Disclosure, Glyph, Hero, Note, ResultsTrio, Row, Section, Segmented, List } from '@/src/ui/components';
+import ScreenState from '@/src/ui/ScreenState';
 import {colors,space,strong,touch,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 type Tab='games'|'ratings'|'collection';
 export default function ExploreScreen(){
@@ -72,7 +73,7 @@ export default function ExploreScreen(){
   <Segmented items={(['games','ratings','collection'] as Tab[]).map(key=>({key,label:t(key==='games'?'gamesTab':key==='ratings'?'ratingsSection':'collectionSection')}))} value={section}
    onChange={item=>{setSection(item);setSort(item==='ratings'?'rating':'frequency');setExpanded({});}}/>
   {report.busy&&<ActivityIndicator color={colors.primary}/>}
-  {report.error&&<Card padded style={s.state}><Text style={type.body} accessibilityRole="alert">{t('error')}</Text><Button title={t('retry')} onPress={report.refresh}/></Card>}
+  {report.error&&<ScreenState error message={t('error')} onRetry={report.refresh} retryLabel={t('retry')}/>}
   {data&&section!=='collection'&&<View style={s.group}>
    <View style={s.toolbar}>
     <Text style={[type.caption,s.flex]}>{t('gamesCount',{count:ids.length})}</Text>
@@ -128,12 +129,12 @@ export default function ExploreScreen(){
    </Card>}
    {data.collection.length>0&&<Note inset>{t('collectionHint')}</Note>}
   </View>}
-  <Section title={t('moreDetails')}><Card><Disclosure first title={t('howCalculated')}>
+  <Section title={t('moreDetails')}><List><Disclosure first title={t('howCalculated')}>
    <Text style={type.body}>{section==='ratings'?t('ratingRule'):section==='collection'?t('collectionLimits'):t('scoreDirectionNote')}</Text><Note>{t('timeZone',{zone:query.timeZone})}</Note>
-  </Disclosure></Card></Section>
+  </Disclosure></List></Section>
  </ScreenScroll></KeyboardAvoidingView>
  <Sheet visible={sortOpen} title={t('sortTitle')} closeLabel={t('close')} onClose={()=>setSortOpen(false)} right={{label:t('close'),onPress:()=>setSortOpen(false)}}>
-  <Card>{sorts.map((key,i)=><Row key={key} first={i===0} title={t(`sort.${key}`)} end="check" selected={key===sort} onPress={()=>{setSort(key);setSortOpen(false);}}/>)}</Card>
+  <List>{sorts.map((key,i)=><Row key={key} first={i===0} title={t(`sort.${key}`)} end="check" selected={key===sort} onPress={()=>{setSort(key);setSortOpen(false);}}/>)}</List>
  </Sheet>
  </SafeAreaView>;
 }
@@ -143,7 +144,6 @@ const s=themedStyles(() => ({
  flex:{flex:1,minWidth:0},
  numeric:{fontVariant:['tabular-nums']},
  group:{gap:space.md},
- state:{gap:space.md,alignItems:'flex-start'},
  toolbar:{flexDirection:'row',alignItems:'center',paddingLeft:space.lg,marginVertical:-space.sm},
  sort:{flexDirection:'row',alignItems:'center',gap:6,minHeight:touch,paddingHorizontal:space.md},
  notice:{flexDirection:'row',gap:space.md,alignItems:'flex-start'},

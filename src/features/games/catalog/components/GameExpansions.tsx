@@ -5,7 +5,7 @@
 import { Image, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
-import { Card, Glyph, Row, Section } from "@/src/ui/components";
+import { Glyph, Row, Section, List } from "@/src/ui/components";
 import { colors, radius, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
 import { Game } from "../types/Game";
@@ -22,7 +22,7 @@ export default function GameExpansions({ expansions, statusOf, onOpen }: Props) 
   const owned = expansions.filter(e => statusOf(e.id) === GameLibraryStatus.Owned).length;
   const sorted = [...expansions].sort((a, b) => (a.yearPublished ?? 9999) - (b.yearPublished ?? 9999) || a.name.localeCompare(b.name));
   return <Section title={t("details.expansions.title")} note={t("details.expansions.owned", { owned, total: expansions.length })}>
-    <Card>
+    <List>
       {sorted.map((e, i) => {
         const status = label(statusOf(e.id));
         const subtitle = [t("details.expansions.item"), e.yearPublished ? String(e.yearPublished) : null].filter(Boolean).join(" · ");
@@ -34,7 +34,7 @@ export default function GameExpansions({ expansions, statusOf, onOpen }: Props) 
             <Text style={[styles.badgeText, statusOf(e.id) !== GameLibraryStatus.Owned && { color: colors.muted }]}>{status}</Text>
           </View> : undefined} />;
       })}
-    </Card>
+    </List>
   </Section>;
 }
 

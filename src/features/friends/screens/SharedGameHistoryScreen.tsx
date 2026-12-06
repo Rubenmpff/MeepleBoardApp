@@ -22,7 +22,6 @@ import React, {
   useState,
 } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   Image,
   RefreshControl,
@@ -1368,18 +1367,6 @@ function formatScore(
     }`;
 }
 
-const cardShadow = {
-  shadowColor:
-    "#000000",
-  shadowOffset: {
-    width: 0,
-    height: 3,
-  },
-  shadowOpacity:
-    0.055,
-  shadowRadius: 10,
-  elevation: 2,
-};
 
 const styles =
   themedStyles(() => ({
@@ -1548,7 +1535,6 @@ flexWrap: "wrap",
     segmentButtonActive: {
       backgroundColor:
         COLORS.card,
-      ...cardShadow,
     },
 
     segmentText: {
@@ -1576,7 +1562,6 @@ flexWrap: "wrap",
       backgroundColor:
         COLORS.card,
       borderRadius: 20,
-      ...cardShadow,
     },
 
     summaryMetric: {
@@ -1640,7 +1625,6 @@ flexWrap: "wrap",
       borderRadius: 20,
       padding: 13,
       marginTop: 10,
-      ...cardShadow,
     },
 
     dateBadge: {
@@ -1792,7 +1776,6 @@ flexWrap: "wrap",
         COLORS.card,
       borderRadius: 20,
       padding: 16,
-      ...cardShadow,
     },
 
     scoreBoard: {
@@ -1912,7 +1895,6 @@ flexWrap: "wrap",
       backgroundColor:
         COLORS.card,
       borderRadius: 20,
-      ...cardShadow,
     },
 
     emptyIconWrap: {

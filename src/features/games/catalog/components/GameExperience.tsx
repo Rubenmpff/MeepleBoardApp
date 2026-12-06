@@ -7,7 +7,7 @@ import { TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import ScreenState from "@/src/ui/ScreenState";
-import { Card, Glyph, Row, Section } from "@/src/ui/components";
+import { Card, Glyph, Row, Section, List, LeadIcon } from "@/src/ui/components";
 import { colors, isLarge, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDate, formatDuration, formatRating } from "@/src/ui/format";
 import { matchResultText } from "../../sessions/utils/matchResultKey";
@@ -74,7 +74,7 @@ export default function GameExperience(p: Props) {
   const campaignRows = <>
     {p.campaignsLoading || p.campaignsError ? <ScreenState loading={p.campaignsLoading} error={p.campaignsError} message={t(p.campaignsLoading ? "ui.loadingCampaigns" : "ui.loadError")}
       onRetry={p.campaignsError ? p.onRetryCampaigns : undefined} retryLabel={t("ui.retry")} />
-      : campaigns.map(c => <Row key={c.id} inset={52} lead={<Glyph name="flag-checkered" size={20} color={colors.friend} />} strongTitle title={c.name} accessibilityLabel={c.name}
+      : campaigns.map(c => <Row key={c.id} inset={68} lead={<LeadIcon name="flag-checkered" tone="info" />} strongTitle title={c.name} accessibilityLabel={c.name}
         subtitle={[c.status === "Active" ? t("details.campaignStatus.active") : c.status === "Completed" ? t("details.campaignStatus.completed") : t("details.campaignStatus.abandoned"),
           t("details.members", { count: c.memberCount }), t("details.matches", { count: c.matchCount }),
           c.averagePersonalRating ? `★ ${formatRating(c.averagePersonalRating, language)}` : null].filter(Boolean).join(" · ")}
@@ -82,7 +82,7 @@ export default function GameExperience(p: Props) {
         onPress={() => p.onOpenCampaign(c.id)} />)}
     {p.campaigns.length > CAMPAIGNS && <Row title={t(p.allCampaigns ? "details.showFewer" : "details.showAllCampaigns", { count: p.campaigns.length })} tone="link"
       end={p.allCampaigns ? "collapse" : "expand"} onPress={p.onToggleCampaigns} />}
-    <Row inset={52} lead={<Glyph name="plus" size={20} color={colors.primary} />} title={t("details.newCampaign")} tone="link" end="none" onPress={p.onNewCampaign} />
+    <Row inset={68} lead={<LeadIcon name="plus" tone="primary" />} title={t("details.newCampaign")} tone="link" end="none" onPress={p.onNewCampaign} />
   </>;
 
   if (p.historyLoading || p.historyError) return <Section title={t("details.experience.title")}>
@@ -95,7 +95,7 @@ export default function GameExperience(p: Props) {
       <Glyph name="notebook-outline" size={18} color={colors.icon} />
       <Text style={[type.caption, styles.flex]}>{t("details.experience.empty")}</Text>
     </View>
-    {(p.campaignsLoading || p.campaignsError || p.campaigns.length > 0) ? <Card>{campaignRows}</Card>
+    {(p.campaignsLoading || p.campaignsError || p.campaigns.length > 0) ? <List>{campaignRows}</List>
       : <TouchableOpacity style={styles.newCampaign} onPress={p.onNewCampaign} accessibilityRole="button" accessibilityLabel={t("details.newCampaign")}>
         <Glyph name="plus" size={18} color={colors.primary} />
         <Text style={[type.body, strong, { color: colors.primary }]}>{t("details.newCampaign")}</Text>
@@ -162,7 +162,7 @@ export default function GameExperience(p: Props) {
       })}
       {matches.length > PREVIEW && <Row title={t(p.allMatches ? "details.showFewer" : "details.showAllMatches", { count: matches.length })} tone="link"
         end={p.allMatches ? "collapse" : "expand"} onPress={p.onToggleMatches} />}
-      {p.company && <Row inset={52} lead={<Glyph name="account-multiple-outline" size={20} color={colors.friend} />} title={t("details.experience.company")} strongTitle
+      {p.company && <Row inset={68} lead={<LeadIcon name="account-multiple-outline" tone="info" />} title={t("details.experience.company")} strongTitle
         subtitle={t(p.company.limited ? "details.experience.companyLimited" : "details.experience.companyHint", { name: p.gameName })} onPress={p.company.onOpen} />}
       {campaignRows}
     </Card>

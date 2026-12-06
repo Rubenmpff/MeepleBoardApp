@@ -1,6 +1,6 @@
 import { media, useThemeScheme } from "@/src/ui/theme";
 import { useEffect, useState } from "react";
-import { Glyph } from "@/src/ui/components";
+import { Glyph, Button } from "@/src/ui/components";
 import { BackHandler, Switch, TouchableOpacity, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 
@@ -11,7 +11,6 @@ import { UI_STYLES } from "@/src/styles/uiStyles";
 import AuthLayout from "../../components/AuthLayout";
 import AuthField from "../../components/AuthField";
 import AuthMessage from "../../components/AuthMessage";
-import AuthButton from "../../components/AuthButton";
 import { AUTH_STYLES as styles } from "../../styles/authStyles";
 import { useSignIn } from "../../hooks/useSignIn";
 
@@ -87,7 +86,7 @@ export default function SignInScreen() {
     }
 
     return (
-      <AuthButton variant="secondary" title={message} onPress={handleResendConfirmation} loading={resendLoading} disabled={resendLoading || resendCooldown > 0} accessibilityLabel={t("signIn.resend.accessibility")} />
+      <Button variant="secondary" title={message} onPress={handleResendConfirmation} loading={resendLoading} disabled={resendLoading || resendCooldown > 0} accessibilityLabel={t("signIn.resend.accessibility")} />
     );
   }
 
@@ -223,7 +222,7 @@ export default function SignInScreen() {
       {showResend &&
         renderResendBlock()}
 
-      <AuthButton title={t("signIn.button")} onPress={handleLogin} loading={loading} accessibilityLabel={t(
+      <Button variant="primary" title={t("signIn.button")} onPress={handleLogin} loading={loading} accessibilityLabel={t(
         "signIn.button"
       )} />
       <TouchableOpacity style={UI_STYLES.control} onPress={openRegistration} accessibilityRole="button" accessibilityLabel={t("signIn.createAccount")} disabled={loading || resendLoading} accessibilityState={{ disabled: loading || resendLoading }}>

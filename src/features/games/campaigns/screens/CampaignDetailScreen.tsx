@@ -3,10 +3,9 @@
  * Status changes and leaving live at the end of the page, each with a confirmation.
  */
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
-import { CAMPAIGN_STATUS_COLORS } from "@/src/styles/statusColors";
+import { CAMPAIGN_STATUS_TONES } from "@/src/styles/statusColors";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import GameCover from "@/src/ui/GameCover";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -17,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import campaignService from "@/src/features/games/campaigns/services/campaignService";
 import { Campaign, CampaignMatch, JournalEntry, getCampaignStatusKey, getCampaignMemberStatusKey } from "@/src/features/games/campaigns/types/Campaign";
 import { StarRating } from "@/src/features/games/campaigns/components/StarRating";
-import { Avatar, Card, EmptyState, Note, Row, Section, Segmented, Glyph } from "@/src/ui/components";
+import { Avatar, Card, EmptyState, Note, Row, Section, Segmented, Glyph, Button, List, Badge } from "@/src/ui/components";
 import { colors, personTints, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDuration, formatRating } from "@/src/ui/format";
 import { RootState } from "@/src/store/store";
@@ -187,7 +186,6 @@ export default function CampaignDetailScreen() {
     ]);
   if (loading) return <ScreenLayout title={t("ui.detailTitle")}><ScreenState loading message={t("ui.loading")} /></ScreenLayout>;
   if (!campaign || loadError) return <ScreenLayout title={t("ui.detailTitle")}><ScreenState error={loadError} message={t(loadError ? "detail.loadError" : "detail.notFound")} onRetry={() => fetchCampaign()} retryLabel={t("ui.retry")} /></ScreenLayout>;
-  const statusColor = CAMPAIGN_STATUS_COLORS[campaign.status];
   const facts = [t("list.members", { count: campaign.memberCount }), campaign.matchCount > 0 ? t("list.matches", { count: campaign.matchCount }) : null,
     campaign.averagePersonalRating != null ? `★ ${formatRating(campaign.averagePersonalRating, i18n.language)}` : null].filter(Boolean).join(" · ");
   const canManage = (isManager && isActive) || (isMember && !isManager);
@@ -208,7 +206,7 @@ export default function CampaignDetailScreen() {
             <Text style={type.title}>{campaign.name}</Text>
             {!!campaign.gameName && <Text style={type.body}>{campaign.gameName}</Text>}
             <View style={styles.heroMeta}>
-              <Text style={[styles.pill, { color: statusColor, backgroundColor: statusColor + "1F" }]}>{t(getCampaignStatusKey(campaign.status))}</Text>
+              <Badge label={t(getCampaignStatusKey(campaign.status))} tone={CAMPAIGN_STATUS_TONES[campaign.status]} />
               <Text style={type.caption}>{facts}</Text>
             </View>
           </View>
@@ -218,8 +216,8 @@ export default function CampaignDetailScreen() {
           <Text style={[type.body, strong, { color: colors.pendingText }]}>{t("detail.invite.title")}</Text>
           <Text style={type.caption}>{t("detail.invite.message")}</Text>
           <View style={styles.actions}>
-            <View style={styles.flex}><PrimaryButton title={t("detail.invite.accept")} loading={actionLoading} onPress={() => handleRespondInvite(true)} /></View>
-            <View style={styles.flex}><PrimaryButton title={t("detail.invite.decline")} variant="secondary" disabled={actionLoading} onPress={() => handleRespondInvite(false)} /></View>
+            <View style={styles.flex}><Button variant="primary" title={t("detail.invite.accept")} loading={actionLoading} onPress={() => handleRespondInvite(true)} /></View>
+            <View style={styles.flex}><Button title={t("detail.invite.decline")} variant="secondary" disabled={actionLoading} onPress={() => handleRespondInvite(false)} /></View>
           </View>
         </View>}
 
@@ -230,7 +228,7 @@ export default function CampaignDetailScreen() {
         ] as { key: Tab; label: string }[]} value={tab} onChange={setTab} />
 
         {tab === "matches" && <View style={styles.tabContent}>
-          {isMember && <PrimaryButton title={t("detail.sessions.newEncounter")} icon={<Glyph name="plus" size={20} color={colors.onPrimary} />}
+          {isMember && <Button variant="primary" title={t("detail.sessions.newEncounter")} icon={<Glyph name="plus" size={20} color={colors.onPrimary} />}
             onPress={() => router.push({
               pathname: "/(app)/games/campaigns/encounter/create" as any,
               params: {
@@ -258,7 +256,7 @@ export default function CampaignDetailScreen() {
                         <Text style={[type.body, strong]}>{title}</Text>
                         <View style={styles.matchMeta}>
                           <Text style={type.caption}>{[cm.durationInMinutes ? formatDuration(cm.durationInMinutes, i18n.language) : null, journalEntries[cm.matchId] ? t("detail.sessions.ratings", { count: entries.length }) : null].filter(Boolean).join(" · ")}</Text>
-                          {!myEntry && isMember && readable && <Text style={[styles.pill, styles.pending]}>{t("detail.sessions.evaluate")}</Text>}
+                          {!myEntry && isMember && readable && <Badge label={t("detail.sessions.evaluate")} tone="pending" />}
                         </View>
                       </View>
                       {readable ? <Glyph name={isExp ? "chevron-up" : "chevron-down"} size={22} color={colors.chevron} /> : <Text style={type.caption}>{t("detail.sessions.participantsOnly")}</Text>}
@@ -271,7 +269,7 @@ export default function CampaignDetailScreen() {
                           {entry.personalRating != null && <StarRating appearance="refresh" value={entry.personalRating} readonly size={14} showLabel={false} />}
                           {entry.userId === currentUser?.id && !!entry.notes && <Text style={[type.body, { color: colors.muted }]}>{entry.notes}</Text>}
                           {!!entry.tags && <View style={styles.tags}>
-                            {entry.tags.split(",").map((tag, i) => <Text key={i} style={[styles.pill, styles.tag]}>#{tag.trim()}</Text>)}
+                            {entry.tags.split(",").map((tag, i) => <Badge key={i} label={`#${tag.trim()}`} />)}
                           </View>}
                         </View>
                       </View>)}
@@ -285,7 +283,7 @@ export default function CampaignDetailScreen() {
                         <Text style={[type.caption, strong, styles.label]}>{t("detail.sessions.tags")}</Text>
                         <TextInput style={[type.body, styles.input]} value={entryDraft.tags} onChangeText={v => setEntryDraft(d => ({ ...d, tags: v }))}
                           placeholder={t("detail.sessions.tagsPlaceholder")} placeholderTextColor={colors.placeholder} accessibilityLabel={t("detail.sessions.tags")} />
-                        <PrimaryButton title={t("detail.sessions.saveRating")} onPress={() => saveEntry(cm.matchId)} loading={savingEntry} />
+                        <Button variant="primary" title={t("detail.sessions.saveRating")} onPress={() => saveEntry(cm.matchId)} loading={savingEntry} />
                       </View>}
                     </View>}
                   </View>;
@@ -295,7 +293,7 @@ export default function CampaignDetailScreen() {
         </View>}
 
         {tab === "members" && <View style={styles.tabContent}>
-          {isMember && <PrimaryButton title={t("detail.members.invite")} variant="secondary" icon={<Glyph name="account-plus-outline" size={20} color={colors.primary} />}
+          {isMember && <Button title={t("detail.members.invite")} variant="secondary" icon={<Glyph name="account-plus-outline" size={20} color={colors.primary} />}
             onPress={() => Alert.alert(t("common.comingSoon"), t("detail.members.inviteSoon"))} />}
           <Card>
             {campaign.members.map((m, index) => <View key={m.userId} style={[styles.member, index > 0 && styles.divider]}>
@@ -317,26 +315,26 @@ export default function CampaignDetailScreen() {
             <TextInput style={[type.body, styles.input, styles.notesInput]} value={notesDraft} onChangeText={setNotesDraft} placeholder={t("detail.notes.placeholder")}
               placeholderTextColor={colors.placeholder} multiline numberOfLines={14} textAlignVertical="top" autoFocus accessibilityLabel={t("detail.tabs.notes")} />
             <View style={styles.actions}>
-              <View style={styles.flex}><PrimaryButton title={t("common.cancel")} variant="secondary" disabled={actionLoading}
+              <View style={styles.flex}><Button title={t("common.cancel")} variant="secondary" disabled={actionLoading}
                 onPress={() => navigationGuard.discard(() => { setEditingNotes(false); setNotesDraft(campaign.notes ?? ""); })} /></View>
-              <View style={styles.flex}><PrimaryButton title={t("common.save")} loading={actionLoading} onPress={saveNotes} /></View>
+              <View style={styles.flex}><Button variant="primary" title={t("common.save")} loading={actionLoading} onPress={saveNotes} /></View>
             </View>
           </> : <>
             {campaign.notes ? <Card padded><Text style={type.body}>{campaign.notes}</Text></Card>
               : <EmptyState title={t("detail.notes.emptyTitle")} message={t("detail.notes.emptyMessage")} />}
-            {isMember && <PrimaryButton title={campaign.notes ? t("detail.notes.edit") : t("detail.notes.write")} variant="secondary"
+            {isMember && <Button title={campaign.notes ? t("detail.notes.edit") : t("detail.notes.write")} variant="secondary"
               icon={<Glyph name="pencil-outline" size={18} color={colors.primary} />} onPress={() => setEditingNotes(true)} />}
           </>}
         </View>}
 
         {canManage && <Section title={t("detail.actions.manage")}>
-          <Card>
+          <List>
             {isManager && isActive && <Row first title={t("detail.actions.completeTitle")} tone="link" end="none" accessibilityLabel={t("detail.actions.completeTitle")}
               onPress={() => confirmStatus(t("detail.actions.completeTitle"), t("detail.actions.completeConfirm"), t("common.yes"), false, () => campaignService.complete(id!))} />}
             {isManager && isActive && <Row title={t("detail.actions.abandonTitle")} tone="danger" end="none" accessibilityLabel={t("detail.actions.abandonTitle")}
               onPress={() => confirmStatus(t("detail.actions.abandonTitle"), t("detail.actions.abandonConfirm"), t("detail.actions.abandon"), true, () => campaignService.abandon(id!))} />}
             {isMember && !isManager && <Row first title={t("detail.members.leave")} tone="danger" end="none" accessibilityLabel={t("detail.members.leave")} onPress={handleLeave} />}
-          </Card>
+          </List>
           <Note inset>{t("detail.actions.manageHint")}</Note>
         </Section>}
       </ScrollView>
@@ -349,9 +347,6 @@ const styles = themedStyles(() => ({
   hero: { flexDirection: "row", alignItems: "center", gap: space.lg },
   heroStacked: { flexDirection: "column", alignItems: "flex-start" },
   heroMeta: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm, marginTop: space.xs },
-  pill: { fontSize: 12, lineHeight: 18, fontWeight: "600", paddingHorizontal: 9, paddingVertical: 1, borderRadius: 999, overflow: "hidden" },
-  pending: { color: colors.pendingText, backgroundColor: colors.pendingSoft },
-  tag: { color: colors.muted, backgroundColor: colors.track },
   invite: { gap: space.sm, padding: space.lg, borderRadius: radius.card, backgroundColor: colors.pendingSoft },
   actions: { flexDirection: "row", gap: space.md },
   tabContent: { gap: space.lg },

@@ -1,3 +1,4 @@
+import { Button } from "@/src/ui/components";
 import { useThemeScheme } from "@/src/ui/theme";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -8,7 +9,6 @@ import { useTranslation } from "react-i18next";
 import { RootState } from "@/src/store/store";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import ScreenState from "@/src/ui/ScreenState";
-import PrimaryButton from "@/src/ui/PrimaryButton";
 import { ROUTES } from "@/src/constants/routes";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import { useFriends } from "@/src/features/friends/hooks/useFriends";
@@ -82,9 +82,9 @@ export default function InviteSessionFriendsScreen() {
           onFriends={() => guard.discard(() => { guard.allowExit(); router.push(ROUTES.FRIENDS); })} />
       </ScrollView>
       <View style={{ padding: 16, gap: 8, borderTopWidth: 1, borderColor: UI_COLORS.border, backgroundColor: APP_THEME.colors.card }}>
-        <PrimaryButton title={t("sessions.sendInvites", { count: selected.length })} onPress={submit} loading={busy}
+        <Button variant="primary" title={t("sessions.sendInvites", { count: selected.length })} onPress={submit} loading={busy}
           disabled={!selected.length || friends.loading || !!friends.error} />
-        {!selected.length && !!results.length && <PrimaryButton title={t("sessions.backToSession")} variant="secondary" onPress={guard.cancel} />}
+        {!selected.length && !!results.length && <Button title={t("sessions.backToSession")} variant="secondary" onPress={guard.cancel} />}
       </View>
     </>}
   </ScreenLayout>;
