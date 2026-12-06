@@ -889,10 +889,12 @@
       "soloWin": "Solo · win",
       "soloLoss": "Solo · loss",
       "soloDraw": "Solo · draw",
-      "soloUndefined": "Solo · result not set"
+      "soloUndefined": "Solo · result not set",
+      "sharedWin": "Shared victory"
     },
     "withExpansions": "With {{names}}",
-    "expansions": "Expansions"
+    "expansions": "Expansions",
+    "legacyResult": "Older record: the result was not stated explicitly"
   },
   "quick": {
     "title": "New match",

@@ -5,7 +5,16 @@ export type ShareCardData = {
   durationMethod: 'Measured' | 'Estimated' | 'Unknown' | null; ordinal: number | null;
   /** Names of the expansions used, in name order (absent from older APIs). */
   expansions?: string[];
+  /**
+   * From the match detail, never from the card endpoint (D6, same contract): «Legacy» = registered before explicit
+   * results, so the card shows no result instead of «não definido»; sharedVictory = more than one winner.
+   */
+  resultSource?: 'Legacy' | 'Explicit';
+  sharedVictory?: boolean;
 };
+
+/** A result the card may show: only an explicit one (an older match keeps its result to the detail page). */
+export const hasCardResult = (data: ShareCardData) => data.resultSource !== 'Legacy';
 export type CardOptions = { result: boolean; score: boolean; date: boolean; duration: boolean; ordinal: boolean; expansions: boolean };
 export const DEFAULT_CARD_OPTIONS: CardOptions = { result: true, score: false, date: true, duration: true, ordinal: false, expansions: true };
 export const CARD_WIDTH = 432, CARD_HEIGHT = 768;
@@ -23,7 +32,7 @@ export function cardDisplay(data: ShareCardData, options: CardOptions, t: (key: 
   return {
     title: data.gameName,
     expansions: options.expansions && data.expansions?.length ? t('shareCard.withExpansions', { names: data.expansions.join(', ') }) : null,
-    result: options.result ? t(`shareCard.results.${prefix}${outcome}`) : null,
+    result: options.result && hasCardResult(data) ? t(data.sharedVictory && outcome === 'Win' && !prefix ? 'shareCard.results.sharedWin' : `shareCard.results.${prefix}${outcome}`) : null,
     score: options.score && data.ownScore != null ? t('shareCard.points', { value: new Intl.NumberFormat(language).format(data.ownScore) }) : null,
     date: options.date ? new Intl.DateTimeFormat(language === 'pt' ? 'pt-PT' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(data.matchDate)) : null,
     duration: options.duration && knownDuration ? t(`shareCard.${data.durationMethod === 'Estimated' ? 'estimated' : data.durationMethod === 'Measured' ? 'measured' : 'notStated'}`, { minutes }) : null,

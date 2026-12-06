@@ -889,10 +889,12 @@
       "soloWin": "Solo · vitória",
       "soloLoss": "Solo · derrota",
       "soloDraw": "Solo · empate",
-      "soloUndefined": "Solo · resultado não definido"
+      "soloUndefined": "Solo · resultado não definido",
+      "sharedWin": "Vitória partilhada"
     },
     "withExpansions": "Com {{names}}",
-    "expansions": "Expansões"
+    "expansions": "Expansões",
+    "legacyResult": "Registo antigo: o resultado não foi indicado de forma explícita"
   },
   "quick": {
     "title": "Nova partida",

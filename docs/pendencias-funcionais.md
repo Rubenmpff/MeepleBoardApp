@@ -78,7 +78,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | D1–D3 | Erros no campo e todos de uma vez no registo; ecrã «Confirma o teu email» e sucesso da recuperação no próprio ecrã; sair de Entrar sem confirmação | 6 |
 | D4 | Página do jogo com resumos e destinos concretos; «Ver as N partidas» abre o histórico filtrado | 6 |
 | D5 | Sem botões de registo nos cartões da biblioteca («Adicionar à coleção» mantém-se) | 6 |
-| D6 | Cartão de partilha distingue «Não definido» de registo antigo, usando `ResultSource` do detalhe (sem mudar o contrato) | 5 |
+| D6 | Feito a 2026-12-06 (5.6): o cartão lê `ResultSource` e os vencedores do detalhe (contrato igual); registo antigo sem resultado no cartão, «Não definido» só quando escolhido, vitória partilhada nomeada. Falta confirmar no iPhone | 5 |
 | D9 | Sessões abrem em A decorrer › Convites › Agendadas › Terminadas; «Ativas» passa a «A decorrer» | 6 |
 | RK01 | Rankings de jogadores e cartão de partilha na API normal (hoje só no DeviceTests), com medição de carga | 7 |
 | FILT-CLASS01 | Classificação BGG (tipo, estrutura, «melhor com», temas, mecânicas, idade, idioma) e filtros dependentes; espera pela amostra XML (`fetch-bgg-sample.sh`, precisa de `Bgg__Token`) | 7 |

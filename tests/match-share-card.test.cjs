@@ -159,3 +159,35 @@ test('expansions used appear under the game name, can be left out, and the optio
   const none = await context();
   assert.equal(none.display.expansions, null); assert.equal(none.view.controls.some(c => c.accessibilityLabel === 'Expansões'), false);
 });
+
+test('D6: an older record shows no result (not «não definido»); explicit results keep their wording, shared victory included', async () => {
+  const legacy = await context({ outcome: 'Undefined', resultSource: 'Legacy' });
+  assert.equal(legacy.display.result, null, 'nothing invented for an older record');
+  assert.doesNotMatch(legacy.view.html, /não definido/);
+  const option = legacy.view.controls.find(c => c.accessibilityLabel === 'Resultado');
+  assert.equal(option.accessibilityState.checked, false); assert.equal(option.accessibilityState.disabled, true);
+  assert.match(legacy.view.html, /Registo antigo: o resultado não foi indicado/);
+  const undefinedNow = await context({ outcome: 'Undefined', resultSource: 'Explicit' });
+  assert.equal(undefinedNow.display.result, 'Resultado não definido', '«Não definido» chosen explicitly stays');
+  const label = (patch) => model.cardDisplay(data(patch), options(), (k, v) => k, 'pt').result;
+  assert.equal(label({ outcome: 'Win', resultSource: 'Explicit', sharedVictory: true }), 'shareCard.results.sharedWin');
+  assert.equal(label({ outcome: 'Win', resultSource: 'Explicit' }), 'shareCard.results.Win');
+  assert.equal(label({ outcome: 'Draw', resultSource: 'Explicit' }), 'shareCard.results.Draw');
+  assert.equal(label({ outcome: 'Loss', resultSource: 'Explicit', sharedVictory: true }), 'shareCard.results.Loss', 'a loser of a shared victory lost');
+  assert.equal(label({ outcome: 'Win', gameMode: 'COOPERATIVE', resultSource: 'Explicit', sharedVictory: false }), 'shareCard.results.teamWin');
+  assert.equal(label({ outcome: 'Loss', gameMode: 'SOLO', resultSource: 'Explicit' }), 'shareCard.results.soloLoss');
+});
+
+test('D6: the card reads the result source and shared victory from the match detail; without it nothing is shown', async () => {
+  const card = data({ outcome: 'Win' });
+  const detail = { id: 'm', gameMode: 'COMPETITIVE', result: 'Win', resultSource: 'Explicit', winnerIds: ['me', 'other'] };
+  const view = await renderNative(screen, 'default', {}, { params: { id: 'm' }, captureEffects: true, services: { isShareCardAvailable: true, getShareCard: card, getById: detail } });
+  for (const effect of view.effects) effect();
+  await flush();
+  const loaded = view.updates.filter(u => u[0] === 0 && u[1]).at(-1)[1];
+  assert.equal(loaded.resultSource, 'Explicit'); assert.equal(loaded.sharedVictory, true);
+  const missing = await renderNative(screen, 'default', {}, { params: { id: 'm' }, captureEffects: true, services: { isShareCardAvailable: true, getShareCard: card, getById: null } });
+  for (const effect of missing.effects) effect();
+  await flush();
+  assert.ok(missing.updates.some(u => u[0] === 2 && u[1] === true), 'a load error, never a guessed result');
+});

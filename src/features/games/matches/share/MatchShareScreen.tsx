@@ -12,7 +12,7 @@ import ScreenState from '@/src/ui/ScreenState';
 import { colors, isLarge, space, type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 import matchService from '../services/matchService';
 import MatchShareCard from './MatchShareCard';
-import { CARD_HEIGHT, CARD_WIDTH, CardOptions, CardPhoto, DEFAULT_CARD_OPTIONS, INITIAL_CROP, PhotoCrop, ShareCardData, cardDisplay } from './model';
+import { CARD_HEIGHT, CARD_WIDTH, CardOptions, CardPhoto, DEFAULT_CARD_OPTIONS, INITIAL_CROP, PhotoCrop, ShareCardData, cardDisplay, hasCardResult } from './model';
 import { shareSingleCard } from './shareSingleCard';
 
 export default function MatchShareScreen() {
@@ -39,7 +39,11 @@ export default function MatchShareScreen() {
     setLoading(true); setLoadError(false); setData(null); setPhoto(null); setReviewed(false); setShareError(false);
     try {
       if (!await matchService.isShareCardAvailable()) throw new Error('unavailable');
-      const next = await matchService.getShareCard(id);
+      // The detail says whether the result is explicit or from an older registration, and if a victory is shared (D6).
+      const [card, match] = await Promise.all([matchService.getShareCard(id), matchService.getById(id)]);
+      if (!match) throw new Error('match-unavailable'); // without the detail the result could be misread
+      const next: ShareCardData = { ...card, resultSource: match.resultSource ?? (match.result == null ? 'Legacy' : 'Explicit'),
+        sharedVictory: match.gameMode === 'COMPETITIVE' && match.result === 'Win' && (match.winnerIds?.length ?? 0) > 1 };
       if (active.current && request === loadRequest.current) { setData(next); setOptions({ ...DEFAULT_CARD_OPTIONS }); }
     } catch { if (active.current && request === loadRequest.current) setLoadError(true); }
     finally { if (active.current && request === loadRequest.current) setLoading(false); }
@@ -55,7 +59,7 @@ export default function MatchShareScreen() {
         const next = await matchService.getShareCard(id, true);
         if (active.current && request === ordinalRequest.current) {
           if (next.ordinal == null) throw new Error('ordinal-unavailable');
-          setData(next); setOptions(previous => ({ ...previous, ordinal: true }));
+          setData(previous => ({ ...next, resultSource: previous?.resultSource, sharedVictory: previous?.sharedVictory })); setOptions(previous => ({ ...previous, ordinal: true }));
         }
       } catch { if (active.current) setOrdinalError(true); }
       finally { if (active.current && request === ordinalRequest.current) setOrdinalBusy(false); }
@@ -118,11 +122,11 @@ export default function MatchShareScreen() {
       </View>
       <View style={[s.choices, isLarge(width, fontScale) && s.column]}>
         {(['result', 'score', 'date', 'duration', 'ordinal', 'expansions'] as const).filter(option => option !== 'expansions' || !!data.expansions?.length).map(option => {
-          const unavailable = option === 'score' && data.ownScore == null || option === 'duration' && (data.durationInMinutes == null || data.durationInMinutes <= 0 || data.durationMethod === 'Unknown');
+          const unavailable = option === 'result' && !hasCardResult(data) || option === 'score' && data.ownScore == null || option === 'duration' && (data.durationInMinutes == null || data.durationInMinutes <= 0 || data.durationMethod === 'Unknown');
           return <TouchableOpacity key={option} onPress={() => void toggle(option)} accessibilityRole="checkbox"
             accessibilityLabel={t(`shareCard.${option}`)} accessibilityState={{ checked: options[option] && !unavailable, disabled: busy || unavailable || ordinalBusy || picking }}
             disabled={busy || unavailable || ordinalBusy || picking} style={[s.choice, isLarge(width, fontScale) && s.full, unavailable && s.disabled]}>
-            <Text style={[type.body, s.check]}>{options[option] && !unavailable ? '☑' : '☐'}</Text><View style={s.flex}><Text style={type.body}>{t(`shareCard.${option}`)}</Text>{unavailable && <Text style={type.caption}>{t(option === 'score' ? 'shareCard.noScore' : 'shareCard.noDuration')}</Text>}</View>
+            <Text style={[type.body, s.check]}>{options[option] && !unavailable ? '☑' : '☐'}</Text><View style={s.flex}><Text style={type.body}>{t(`shareCard.${option}`)}</Text>{unavailable && <Text style={type.caption}>{t(option === 'result' ? 'shareCard.legacyResult' : option === 'score' ? 'shareCard.noScore' : 'shareCard.noDuration')}</Text>}</View>
           </TouchableOpacity>;
         })}
       </View>
