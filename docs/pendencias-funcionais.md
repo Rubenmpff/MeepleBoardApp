@@ -8,7 +8,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 
 | ID | Pendência | Etapa |
 | --- | --- | --- |
-| MIG-QA01 | Regenerar o script SQL idempotente: o atual não inclui `20261019161601_AddFriendRankings` nem `20261019181810_AddPublicRankingConsent` (ver `MeepleBoardApi/docs/publicacao.md`) | Antes do QA |
+| MIG-QA01 | Regenerar o script SQL idempotente: o atual não inclui `20261019161601_AddFriendRankings`, `20261019181810_AddPublicRankingConsent` nem `20261206091710_AddMatchExpansionsAndDeferredRating` (ver `MeepleBoardApi/docs/publicacao.md`) | Antes do QA |
 | QA01 | Definir as contas de teste do QA e onde ficam as credenciais, fora do Git | Antes do QA |
 | BRAND01 | Validar num build nativo (iOS e Android) o ícone da app (claro, escuro, tingido; adaptativo e temático), o splash claro e escuro e o ícone de notificação. O Expo Go não mostra estes recursos | Antes da publicação |
 | TXT01 | Retirar «DeviceTests» dos textos para quem usa a app (`friendRankings.json`, `shareCard.loadError`) e a mensagem técnica «…não tem um ID válido.» (`library.json`) | 6 |
@@ -67,14 +67,14 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | C1 | Padrão único de listas (pesquisa, âmbito, barra, filtros rápidos, chips ativos, aviso de dados desconhecidos), mantendo todos os filtros | 6 |
 | C2 | Escolher o que jogar pela coleção filtrada | 6 |
 | C3 | Cor por pessoa, determinística pelo ID, 6 cores, regra de colisão; a cor nunca é o único sinal | 4 |
-| C5 | Avaliação e duração adiáveis (estados «por avaliar» e «por indicar»); a duração adiada preenche-se no detalhe, sem tarefa em «Por fazer» | 5 |
+| C5 | Avaliação e duração adiáveis (estados «por avaliar» e «por indicar»); a duração adiada preenche-se no detalhe, sem tarefa em «Por fazer». API feita (5.1); falta a app (5.2) | 5 |
 | C6, C7 | Filtros rápidos da coleção e escalões de duração (30, 60, 90, 120, mais de 120 minutos e intervalo personalizado) | 6 |
 | C8 | «Quem ganha» calculado na API | 6 |
 | C9 | Tipografia Bricolage Grotesque e Figtree, sujeita a validação com texto grande | 4 |
 | C10 | Modo claro e escuro completos | 4 |
 | C11 | «O que podemos jogar» (`WhatCanWePlayModal`, hoje sem ecrã) no perfil do amigo | 6 |
 | C12 e D8 | Aceitação dos Termos e Regras registada no servidor com versão e data; privacidade só informativa; versões geridas pelo administrador; contas existentes recebem o pedido na próxima entrada | 6 |
-| EXP01 | Guardar as expansões usadas em cada partida (hoje a API descarta-as) | 5 |
+| EXP01 | Guardar as expansões usadas em cada partida. API feita (5.1: criar, ler, corrigir); falta a app (5.4) | 5 |
 | D1–D3 | Erros no campo e todos de uma vez no registo; ecrã «Confirma o teu email» e sucesso da recuperação no próprio ecrã; sair de Entrar sem confirmação | 6 |
 | D4 | Página do jogo com resumos e destinos concretos; «Ver as N partidas» abre o histórico filtrado | 6 |
 | D5 | Sem botões de registo nos cartões da biblioteca («Adicionar à coleção» mantém-se) | 6 |
