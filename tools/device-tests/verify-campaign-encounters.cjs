@@ -117,5 +117,11 @@ run({ label: 'campaign-encounters', people: [{ role: 'autor' }, { role: 'partici
   await call(A, 'POST', `/campaigns/${campaignId}/matches`, { matchId: legacy.id, sessionTitle: 'Pelo caminho antigo' }, 204);
   assert.equal((await encounters()).find(e => e.matchId === legacy.id).sessionTitle, 'Pelo caminho antigo');
   assert.equal((await send(A, 'POST', '/matches', { ...old, playerIds: [A.id, X.id], playerScores: undefined })).status, 409, 'older clients still get the members rule');
-  pass('older clients keep working: two requests, members still enforced');
+  const soloOld = { ...encounter([X], { mode: 'solo', soloResult: 'none' }) }; delete soloOld.addToCampaign; delete soloOld.campaignSessionTitle; delete soloOld.clientRequestId;
+  assert.equal((await send(X, 'POST', '/matches', soloOld)).status, 403, 'a non-member cannot register for the campaign, not even alone');
+  const otherGameMatch = await call(A, 'POST', '/matches', { ...old, gameId: g.other.id, gameName: g.other.name }, 201);
+  const wrong = await send(A, 'POST', `/campaigns/${campaignId}/matches`, { matchId: otherGameMatch.id });
+  assert.equal(wrong.status, 400, 'a match of another game is not added to the campaign');
+  assert.equal((await encounters()).some(e => e.matchId === otherGameMatch.id), false);
+  pass('older clients keep working: two requests; members, the registrant (also solo) and the campaign game are enforced');
 }).catch(error => { console.error('FAIL ' + error.message + ' ' + JSON.stringify({ a: error.actual, e: error.expected }) + (error.stack || '').split('\n').find(l => l.includes('verify-campaign'))); process.exitCode = 1; });
