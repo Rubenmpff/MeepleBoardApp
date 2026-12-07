@@ -621,6 +621,8 @@
     "legacy_other": "{{count}} older records without an explicit result are left out",
     "cooperative": "Cooperative: the team won {{wins}} of {{count}}",
     "solo": "Solo: you won {{wins}} of {{count}}",
-    "winsCount_zero": "0 wins"
+    "winsCount_zero": "0 wins",
+    "ofMatches_one": "of {{count}}",
+    "ofMatches_other": "of {{count}}"
   }
 }

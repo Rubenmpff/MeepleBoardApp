@@ -621,6 +621,8 @@
     "legacy_other": "{{count}} registos antigos sem resultado explícito ficam de fora",
     "cooperative": "Cooperativo: a equipa ganhou {{wins}} de {{count}}",
     "solo": "Solo: ganhaste {{wins}} de {{count}}",
-    "winsCount_zero": "0 vitórias"
+    "winsCount_zero": "0 vitórias",
+    "ofMatches_one": "de {{count}}",
+    "ofMatches_other": "de {{count}}"
   }
 }

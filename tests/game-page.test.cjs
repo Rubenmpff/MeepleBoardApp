@@ -10,7 +10,7 @@ const data = (o = {}) => ({ matches: 9, competitive: 7, decided: 6, draws: 1, sh
 test('«Quem ganha»: wins per person in their colours, «Tu» for you, numbers beside names; what is apart is said, never turned into wins', async () => {
   const r = await renderNative(whoWins, 'default', { data: data(), me: 'me' });
   assert.match(r.html, /Quem ganha/); assert.match(r.html, /nas tuas 7 partidas competitivas com resultado/);
-  assert.match(r.html, /Tu<\/span><span>4/); assert.match(r.html, /Carla<\/span><span>3/); assert.match(r.html, /Tiago<\/span><span>0/);
+  assert.match(r.html, /Tu<\/span><span>4<\/span><span>de 7/); assert.match(r.html, /Carla<\/span><span>3<\/span><span>de 6/); assert.match(r.html, /Tiago<\/span><span>0<\/span><span>de 2/);
   assert.match(r.html, /1 vitória partilhada conta para cada vencedor · 1 empate no 1\.º sem vencedor · 1 sem resultado definido · 2 registos antigos sem resultado explícito ficam de fora/);
   assert.match(r.html, /Cooperativo: a equipa ganhou 1 de 2/);
 });

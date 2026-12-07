@@ -1,6 +1,7 @@
 /**
  * «Quem ganha» (C8) on the game page: computed by the API over your own matches of this game. A bar of wins in each
- * person's colour («tu» in the action colour) with the numbers beside the names; explicit results only. Ties for first
+ * person's colour («tu» in the action colour) with each one's wins and the competitive matches with a result they played
+ * («Tu 17 de 29»); explicit results only. Ties for first
  * give nobody a win, every winner of a shared victory gets one, and older records and «não definido» are said apart,
  * never turned into wins. With fewer than three competitive matches with a result it says so instead of comparing.
  * Cooperative and solo results are one line each.
@@ -35,7 +36,7 @@ export default function WhoWins({ data, me }: { data: Data | null; me?: string }
   if (!withResult && !other.length) return <Section title={t("whoWins.title")}><Note>{apart || t("whoWins.none")}</Note></Section>;
   return <Section title={t("whoWins.title")} note={withResult ? t("whoWins.over", { count: withResult }) : undefined}>
     {withResult > 0 && withResult < MIN_TO_COMPARE && <Note>{t("whoWins.few", { count: withResult, min: MIN_TO_COMPARE })}</Note>}
-    {withResult >= MIN_TO_COMPARE && <View style={styles.block} accessible accessibilityLabel={`${t("whoWins.title")}: ${data.players.map(p => `${name(p)} ${t("whoWins.winsCount", { count: p.wins })}`).join(", ")}`}>
+    {withResult >= MIN_TO_COMPARE && <View style={styles.block} accessible accessibilityLabel={`${t("whoWins.title")}: ${data.players.map(p => `${name(p)} ${t("whoWins.winsCount", { count: p.wins })} ${t("whoWins.ofMatches", { count: p.matches })}`).join(", ")}`}>
       {winners.length ? <ProportionBar height={12} parts={winners.map(p => ({ value: p.wins, color: tint(p.userId)?.[0] ?? "" }))} />
         : <Note>{t("whoWins.noWinner")}</Note>}
       <View style={styles.legend}>
@@ -43,6 +44,7 @@ export default function WhoWins({ data, me }: { data: Data | null; me?: string }
           <Avatar name={p.userName} tint={tint(p.userId)} size={26} />
           <Text style={[type.body, p.userId === me && strong]} numberOfLines={1}>{name(p)}</Text>
           <Text style={[type.body, strong, styles.num]}>{p.wins}</Text>
+          <Text style={[type.caption, styles.num]}>{t("whoWins.ofMatches", { count: p.matches })}</Text>
         </View>)}
       </View>
     </View>}
