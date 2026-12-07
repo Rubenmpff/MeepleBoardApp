@@ -4,7 +4,7 @@
  * Filters live in this component, so opening a match and coming back keeps them and the scroll position.
  */
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, RefreshControl, TouchableOpacity, View } from "react-native";
+import { FlatList, RefreshControl, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -13,12 +13,12 @@ import { RootState } from "@/src/store/store";
 import ScreenState from "@/src/ui/ScreenState";
 import GameCover from "@/src/ui/GameCover";
 import Sheet from "@/src/ui/Sheet";
-import { Button, Card, EmptyState, FilterChips, Glyph, Note, Row, List } from "@/src/ui/components";
-import { colors, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { Badge, Button, EmptyState, FilterChips, Row, List, SearchField } from "@/src/ui/components";
+import { ActiveFilters, ListToolbar } from "@/src/ui/Filters";
+import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDate, formatRating } from "@/src/ui/format";
 import { ROUTES } from "@/src/constants/routes";
 import statisticsService from "@/src/features/statistics/services/statisticsService";
-import { FilterButton } from "@/src/features/statistics/components/ExploreFilters";
 import { localISO, periodQuery } from "@/src/features/statistics/utils/period";
 import { GameSummary, MatchPage, Mode, Query, SupportingMatch } from "@/src/features/statistics/types/Statistics";
 
@@ -68,6 +68,7 @@ export default function MatchHistoryScreen() {
   const [sheet, setSheet] = useState<null | "main" | "range" | "game" | "mode">(null);
   // Period, game and mode are chosen in a draft; nothing changes until «Aplicar» (result chips apply at once).
   const [draft, setDraft] = useState<Filters>(filters);
+  const [gameQuery, setGameQuery] = useState("");
   const timeZone = useRef(zone()).current;
   const request = useRef(0);
 
@@ -119,20 +120,23 @@ export default function MatchHistoryScreen() {
   const draftActive = (draft.range !== "all" ? 1 : 0) + (draft.gameId ? 1 : 0) + (draft.mode ? 1 : 0);
   const active = (filters.range !== "all" ? 1 : 0) + (filters.gameId ? 1 : 0) + (filters.mode ? 1 : 0);
   const filtered = active > 0 || filters.result !== "all";
-  const outcome = (m: SupportingMatch) => m.resultSource === "Legacy" ? t("statistics:legacyItem") : m.outcome ? t(`statistics:outcomes.${m.outcome}`) : t("statistics:undefinedItem");
+  // Each result as it was recorded: a shared victory says so; an older record is never read as a result.
+  const outcome = (m: SupportingMatch) => m.resultSource === "Legacy" ? t("statistics:legacyItem")
+    : m.outcome === "Win" && m.sharedWin ? t("history.sharedWin")
+    : m.outcome && m.gameMode === "COOPERATIVE" ? t(`history.team.${m.outcome}`)
+    : m.outcome ? t(`statistics:outcomes.${m.outcome}`) : t("statistics:undefinedItem");
+  const activeItems = [
+    filters.range !== "all" ? { key: "range", label: rangeLabel(filters.range), onRemove: () => change({ range: "all" }) } : null,
+    filters.gameId ? { key: "game", label: gameLabel, onRemove: () => change({ gameId: undefined }) } : null,
+    filters.mode ? { key: "mode", label: modeLabel, onRemove: () => change({ mode: undefined }) } : null,
+  ].filter((f): f is { key: string; label: string; onRemove: () => void } => !!f);
 
+  // The common list pattern (6.1): result chips, count and «Filtros (n)», what is applied as removable chips.
   const header = <View style={styles.header}>
     <FilterChips items={RESULTS.map(key => ({ key, label: t(`history.results.${key}`) }))} value={filters.result} onChange={result => change({ result })} />
-    <Card style={styles.scope}>
-      <TouchableOpacity style={styles.scopeMain} accessibilityRole="button" accessibilityLabel={`${t("history.period")}: ${rangeLabel(filters.range)} · ${gameLabel} · ${modeLabel}`}
-        accessibilityHint={t("history.filters")} onPress={openFilters}>
-        <View style={styles.line}><Text style={[type.body, strong, styles.shrink]}>{rangeLabel(filters.range)}</Text><Glyph name="chevron-down" size={18} color={colors.primary} /></View>
-        <Text style={type.caption}>{gameLabel} · {modeLabel}</Text>
-      </TouchableOpacity>
-      <View style={styles.divider} />
-      <FilterButton count={active} onPress={openFilters} expanded={sheet !== null} />
-    </Card>
-    {page && !error && <Note inset>{t("history.count", { count: page.total })}{filters.range === "all" ? ` · ${t("history.tenYears")}` : ""}</Note>}
+    <ListToolbar filterCount={active} onFilters={openFilters}
+      count={page && !error ? [t("history.count", { count: page.total }), filters.range === "all" ? t("history.tenYears") : null].filter(Boolean).join(" · ") : undefined} />
+    <ActiveFilters items={activeItems} onClearAll={() => setFilters(f => ({ ...DEFAULT, result: f.result }))} />
   </View>;
 
   const footer = page && page.items.length < page.total && !error
@@ -158,15 +162,17 @@ export default function MatchHistoryScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} tintColor={colors.primary}
         onRefresh={() => { setRefreshing(true); void loadOptions(); void load(filters, 0, true); }} />}
       renderItem={({ item, index }) => {
-        const rating = item.personalRating == null ? null : t("history.rating", { value: formatRating(item.personalRating, language) });
-        const count = page?.items.length ?? 0;
-        return <View style={[styles.cell, index === 0 && styles.cellFirst, index === count - 1 && styles.cellLast]}>
-          <Row first={index === 0} inset={72} strongTitle title={item.gameName} lead={<GameCover uri={item.gameImageUrl} size={44} />}
-            subtitle={[formatDate(item.matchDate, language), t(`statistics:modes.${item.gameMode}`)].join(" · ")}
-            detail={<Text style={[type.caption, styles.result]}>{[outcome(item), rating].filter(Boolean).join(" · ")}</Text>}
-            accessibilityLabel={`${item.gameName}, ${formatDate(item.matchDate, language)}, ${outcome(item)}`}
-            onPress={() => router.push({ pathname: ROUTES.MATCH_DETAILS, params: { id: item.id } } as never)} />
-        </View>;
+        const rating = item.personalRating == null ? null : formatRating(item.personalRating, language);
+        const pending = [item.ratingPending ? t("history.toRate") : null, item.durationPending ? t("history.durationPending") : null].filter(Boolean) as string[];
+        return <List><Row first={index === 0} inset={72} strongTitle title={item.gameName} lead={<GameCover uri={item.gameImageUrl} size={44} />}
+          subtitle={[formatDate(item.matchDate, language), t(`statistics:modes.${item.gameMode}`)].join(" · ")}
+          detail={<View style={styles.detail}>
+            <Text style={[type.caption, styles.result, item.outcome === "Win" && item.resultSource !== "Legacy" && styles.win]}>{outcome(item)}</Text>
+            {pending.map(p => <Badge key={p} label={p} tone="pending" />)}
+          </View>}
+          value={rating ?? undefined}
+          accessibilityLabel={[item.gameName, formatDate(item.matchDate, language), outcome(item), rating ? t("history.rating", { value: rating }) : null, ...pending].filter(Boolean).join(", ")}
+          onPress={() => router.push({ pathname: ROUTES.MATCH_DETAILS, params: { id: item.id } } as never)} /></List>;
       }}
     />
 
@@ -186,10 +192,14 @@ export default function MatchHistoryScreen() {
       {sheet === "range" && <List>
         {["all", "month", ...years].map((range, index) => pick(range, rangeLabel(range), draft.range === range, () => changeDraft({ range }), index === 0))}
       </List>}
-      {sheet === "game" && <List>
-        {pick("all", t("history.allGames"), !draft.gameId, () => changeDraft({ gameId: undefined }), true)}
-        {games.map(game => pick(game.gameId, game.name, draft.gameId === game.gameId, () => changeDraft({ gameId: game.gameId }), false, <GameCover uri={game.imageUrl} size={44} />))}
-      </List>}
+      {sheet === "game" && <>
+        {games.length > 8 && <SearchField value={gameQuery} onChangeText={setGameQuery} placeholder={t("history.searchGame")} />}
+        <List>
+          {pick("all", t("history.allGames"), !draft.gameId, () => changeDraft({ gameId: undefined }), true)}
+          {games.filter(game => game.name.toLocaleLowerCase().includes(gameQuery.trim().toLocaleLowerCase()))
+            .map(game => pick(game.gameId, game.name, draft.gameId === game.gameId, () => changeDraft({ gameId: game.gameId }), false, <GameCover uri={game.imageUrl} size={44} />))}
+        </List>
+      </>}
       {sheet === "mode" && <List>
         {([undefined, ...MODES] as (Mode | undefined)[]).map((mode, index) => pick(mode ?? "all", mode ? t(`statistics:modes.${mode}`) : t("history.allModes"), draft.mode === mode, () => changeDraft({ mode }), index === 0))}
       </List>}
@@ -199,16 +209,9 @@ export default function MatchHistoryScreen() {
 
 const styles = themedStyles(() => ({
   list: { padding: space.lg, paddingTop: space.xs, paddingBottom: 32 },
-  header: { gap: space.md, marginBottom: space.md },
-  scope: { flexDirection: "row", alignItems: "stretch", minHeight: 60 },
-  scopeMain: { flex: 1, minWidth: 0, justifyContent: "center", gap: 2, paddingVertical: space.sm, paddingLeft: space.lg, paddingRight: space.md },
-  line: { flexDirection: "row", alignItems: "center", gap: 4 },
-  shrink: { flexShrink: 1 },
-  divider: { width: 1, backgroundColor: colors.line, marginVertical: space.md },
-  // The rows of one card, split across list cells so long histories stay virtualised.
-  cell: { backgroundColor: colors.card, borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.line, overflow: "hidden" },
-  cellFirst: { borderTopWidth: 1, borderTopLeftRadius: 14, borderTopRightRadius: 14 },
-  cellLast: { borderBottomWidth: 1, borderBottomLeftRadius: 14, borderBottomRightRadius: 14 },
+  header: { gap: space.sm, marginBottom: space.sm },
+  detail: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm, marginTop: 2 },
   result: { color: colors.text },
+  win: { color: colors.primary, fontWeight: "600" },
   footer: { marginTop: space.md },
 }));

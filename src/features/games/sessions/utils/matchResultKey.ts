@@ -11,7 +11,8 @@ export function matchResultText(match: Partial<MatchDto>, t: (key: string, optio
     const ids = match.result === "Win" ? match.winnerIds ?? [] : (match.players ?? []).filter(p => p.outcome === "Draw").map(p => p.userId);
     const names = ids.map(id => match.players?.find(p => p.userId === id)?.userName?.trim() || t(match.result === "Win" ? "sessions.winnerNameUnavailable" : "sessions.playerNameUnavailable"));
     if (!names.length) return `${t(`outcomes.${match.result}`)} · ${t("sessions.winnerNameUnavailable")}`;
-    return t(match.result === "Win" ? "outcomes.winnersNamed" : "outcomes.tiedNamed", { name: names.join(", ") });
+    // One winner, a shared victory (several winners) and a tie for first are said apart.
+    return t(match.result === "Draw" ? "outcomes.tiedNamed" : names.length > 1 ? "outcomes.sharedNamed" : "outcomes.winnerNamed", { name: names.join(", ") });
   }
   return t(matchResultKey(match), { name: match.winnerName });
 }

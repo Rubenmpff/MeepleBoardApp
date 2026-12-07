@@ -1,0 +1,149 @@
+{
+ "name": "partidas-6-3",
+ "screens": [
+  {
+   "id": "01-historico-claro",
+   "route": "/play",
+   "steps": [],
+   "params": {
+    "area": "matches"
+   }
+  },
+  {
+   "id": "02-historico-jogo-claro",
+   "route": "/play",
+   "steps": [],
+   "params": {
+    "area": "matches",
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "03-competitiva-claro",
+   "route": "/games/matches/b6443b07-f44b-45b2-996e-88fd522f66ac",
+   "steps": []
+  },
+  {
+   "id": "04-competitiva-detalhes-claro",
+   "route": "/games/matches/b6443b07-f44b-45b2-996e-88fd522f66ac",
+   "steps": [
+    {
+     "scrollTo": "Detalhes",
+     "offset": 200
+    }
+   ]
+  },
+  {
+   "id": "05-partilhada-claro",
+   "route": "/games/matches/6302a6ee-f783-4515-8716-ecbab33babe8",
+   "steps": []
+  },
+  {
+   "id": "06-cooperativa-claro",
+   "route": "/games/matches/654b1523-bb6d-420b-8c8d-541edcff91fc",
+   "steps": []
+  },
+  {
+   "id": "07-solo-claro",
+   "route": "/games/matches/dc592dce-5957-4537-b8c3-5b19759e5972",
+   "steps": []
+  },
+  {
+   "id": "08-antiga-claro",
+   "route": "/games/matches/adbec143-8f19-4540-8fba-ea78382e0b38",
+   "steps": []
+  },
+  {
+   "id": "09-diario-claro",
+   "route": "/games/matches/b6443b07-f44b-45b2-996e-88fd522f66ac/journal",
+   "steps": []
+  },
+  {
+   "id": "10-campanha-claro",
+   "route": "/games/campaigns/{{campaign}}",
+   "steps": [
+    {
+     "click": "Encontro fictício",
+     "wait": 1200
+    }
+   ]
+  },
+  {
+   "id": "01-historico-escuro",
+   "route": "/play",
+   "steps": [],
+   "params": {
+    "area": "matches"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-historico-jogo-escuro",
+   "route": "/play",
+   "steps": [],
+   "params": {
+    "area": "matches",
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-competitiva-escuro",
+   "route": "/games/matches/b6443b07-f44b-45b2-996e-88fd522f66ac",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "04-competitiva-detalhes-escuro",
+   "route": "/games/matches/b6443b07-f44b-45b2-996e-88fd522f66ac",
+   "steps": [
+    {
+     "scrollTo": "Detalhes",
+     "offset": 200
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "05-partilhada-escuro",
+   "route": "/games/matches/6302a6ee-f783-4515-8716-ecbab33babe8",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "06-cooperativa-escuro",
+   "route": "/games/matches/654b1523-bb6d-420b-8c8d-541edcff91fc",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "07-solo-escuro",
+   "route": "/games/matches/dc592dce-5957-4537-b8c3-5b19759e5972",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "08-antiga-escuro",
+   "route": "/games/matches/adbec143-8f19-4540-8fba-ea78382e0b38",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "09-diario-escuro",
+   "route": "/games/matches/b6443b07-f44b-45b2-996e-88fd522f66ac/journal",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "10-campanha-escuro",
+   "route": "/games/campaigns/{{campaign}}",
+   "steps": [
+    {
+     "click": "Encontro fictício",
+     "wait": 1200
+    }
+   ],
+   "colorScheme": "dark"
+  }
+ ]
+}

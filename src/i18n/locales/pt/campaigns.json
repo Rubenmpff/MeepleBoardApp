@@ -111,7 +111,10 @@
       "titleLabel": "Título do encontro",
       "remove": "Retirar da campanha",
       "removeTitle": "Retirar da campanha?",
-      "removeConfirm": "«{{title}}» deixa de fazer parte da campanha. A partida e as avaliações ficam guardadas."
+      "removeConfirm": "«{{title}}» deixa de fazer parte da campanha. A partida e as avaliações ficam guardadas.",
+      "you": "{{name}} (tu)",
+      "openJournal": "Abrir o teu diário desta partida",
+      "rateInJournal": "Avaliar no diário da partida"
     },
     "members": {
       "invite": "Convidar membro",

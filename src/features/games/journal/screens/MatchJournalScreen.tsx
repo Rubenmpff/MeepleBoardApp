@@ -7,7 +7,9 @@
  * match page. Opened from «Adicionar nota pessoal» (focus=note) it goes to the private note with the keyboard open.
  */
 import JournalPhoto from "../components/JournalPhoto";
-import { Glyph, Button, Badge } from "@/src/ui/components";
+import { Glyph, Button, Badge, LeadIcon, List, Note, Row, Section, icons } from "@/src/ui/components";
+import GameCover from "@/src/ui/GameCover";
+import { matchResultText } from "@/src/features/games/sessions/utils/matchResultKey";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import { formatDate } from "@/src/ui/format";
 import { useTranslation } from "react-i18next";
@@ -166,39 +168,35 @@ export default function MatchJournalScreen() {
     {header}
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
     <ScrollView ref={scrollRef} keyboardDismissMode="on-drag" style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <View>
-        <Text style={type.title}>{match.gameName}</Text>
-        {!!match.expansions?.length && <Text style={type.caption}>{t("summary.withExpansions", { names: match.expansions.map(e => e.name).join(", ") })}</Text>}
-        <Text style={type.caption}>{[new Date(match.matchDate).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }),
-          totalPlayers ? t("diary.ratedCount", { rated: ratedCount, total: totalPlayers }) : null].filter(Boolean).join(" · ")}</Text>
+      {/* The match it belongs to: cover, name, when and the result as recorded. */}
+      <View style={styles.hero}>
+        <GameCover uri={match.gameImageUrl} size={64} />
+        <View style={styles.flex}>
+          <Text style={type.title}>{match.gameName}</Text>
+          {!!match.expansions?.length && <Text style={type.caption}>{t("summary.withExpansions", { names: match.expansions.map(e => e.name).join(", ") })}</Text>}
+          <Text style={type.caption}>{[new Date(match.matchDate).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }), matchResultText(match, t)].join(" · ")}</Text>
+          {!!totalPlayers && <Text style={type.caption}>{t("diary.ratedCount", { rated: ratedCount, total: totalPlayers })}</Text>}
+        </View>
       </View>
 
-      {alreadySubmitted ? <View style={styles.card}>
-        <View style={styles.row}>
-          <Text style={[type.head, styles.flex]}>{t("diary.yourRating")}</Text>
-          <View style={styles.badge}><Glyph name="lock-outline" size={14} color={colors.muted} /><Text style={[type.micro, strong]}>{t("diary.locked")}</Text></View>
-        </View>
-        <Text style={styles.score} accessibilityLabel={t("rating.spoken", { value: number(savedRating!) })}>{number(savedRating!)}<Text style={styles.scale}> / 10</Text></Text>
-        <Text style={type.caption}>{savedOn ? t("diary.lockedHint", { date: savedOn }) : t("diary.lockedLegacy")}</Text>
-        <Text style={type.caption}>{t("diary.visibleToPlayers")}</Text>
-      </View> : <View style={{ gap: space.xs }}>
-        <RatingControl value={personalRating} onChange={setPersonalRating} note={t("diary.ruleNote")} />
-        <Text style={[type.caption, { paddingHorizontal: space.xs }]}>{t("diary.visibleToPlayers")}</Text>
-      </View>}
+      <Section title={t("diary.yourRating")}>
+        {alreadySubmitted ? <List>
+          <Row first lead={<LeadIcon name={icons.private} />} strongTitle title={t("diary.savedRating", { value: number(savedRating!) })}
+            subtitle={savedOn ? t("diary.lockedHint", { date: savedOn }) : t("diary.lockedLegacy")} accessibilityLabel={t("rating.spoken", { value: number(savedRating!) })}
+            detail={<View style={styles.lockedRow}><Badge label={t("diary.locked")} /></View>} />
+        </List> : <RatingControl value={personalRating} onChange={setPersonalRating} note={t("diary.ruleNote")} />}
+        <Note>{t("diary.visibleToPlayers")}</Note>
+      </Section>
 
-      <View style={styles.card} onLayout={onNoteLayout} testID="diary-note">
-        <View style={styles.row}>
-          <Glyph name="lock-outline" size={18} color={colors.muted} />
-          <Text style={[type.head, styles.flex]}>{t("diary.note")}</Text>
-          <View style={styles.badge}><Text style={[type.micro, strong]}>{t("diary.onlyYou")}</Text></View>
-        </View>
-        <TextInput ref={noteRef} style={styles.input} value={notes} onChangeText={setNotes} placeholder={t("diary.notePlaceholder")} accessibilityLabel={t("diary.note")}
-          placeholderTextColor={colors.placeholder} multiline numberOfLines={4} textAlignVertical="top" maxLength={2000} />
+      <View onLayout={onNoteLayout} testID="diary-note">
+        <Section title={t("diary.note")} note={t("diary.onlyYou")}>
+          <TextInput ref={noteRef} style={styles.input} value={notes} onChangeText={setNotes} placeholder={t("diary.notePlaceholder")} accessibilityLabel={t("diary.note")}
+            placeholderTextColor={colors.placeholder} multiline numberOfLines={4} textAlignVertical="top" maxLength={2000} />
+        </Section>
       </View>
 
-      <View style={styles.card}>
-        <View style={styles.row}><Glyph name="account-multiple-outline" size={18} color={colors.icon} /><Text style={[type.head, styles.flex]}>{t("diary.shared")}</Text></View>
-        <Text style={type.caption}>{t("diary.sharedHint")}</Text>
+      <Section title={t("diary.shared")}>
+        <Note>{t("diary.sharedHint")}</Note>
         <TextInput style={[styles.input, { minHeight: touch + 2 }]} value={tags} onChangeText={setTags} placeholder={t("journal.tagsPlaceholder")} accessibilityLabel={t("journal.tags")}
           placeholderTextColor={colors.placeholder} maxLength={500} />
         {tags.trim() !== "" && <View style={styles.tags}>{tags.split(",").filter(tag => tag.trim()).map((tag, ti) => <Badge key={ti} label={`#${tag.trim()}`} tone="primary" />)}</View>}
@@ -223,20 +221,17 @@ export default function MatchJournalScreen() {
             </>}
           </TouchableOpacity>}
         </ScrollView>
-      </View>
+      </Section>
 
-      {alreadySubmitted && <TouchableOpacity style={[styles.card, styles.row]} accessibilityRole="button"
-        onPress={() => router.push({ pathname: ROUTES.MATCH_PUBLISH, params: { id: match.id } } as never)}>
-        <Glyph name={!publication?.hidden && (publication?.showRating || publication?.commentPublished) ? "earth" : "comment-text-outline"} size={20} color={colors.primary} />
-        <View style={styles.flex}>
-          <Text style={[type.body, strong]}>{t("diary.publish")}</Text>
-          <Text style={type.caption}>{publicationLine ?? t("diary.optional")}</Text>
-        </View>
-        <Glyph name="chevron-right" size={20} color={colors.chevron} />
-      </TouchableOpacity>}
+      {alreadySubmitted && <List>
+        <Row first lead={<LeadIcon name={!publication?.hidden && (publication?.showRating || publication?.commentPublished) ? icons.public : icons.note} tone="primary" />}
+          strongTitle title={t("diary.publish")} subtitle={publicationLine ?? t("diary.optional")}
+          onPress={() => router.push({ pathname: ROUTES.MATCH_PUBLISH, params: { id: match.id } } as never)} />
+      </List>}
 
     </ScrollView>
     <View style={styles.footer}>
+      {!alreadySubmitted && <Text style={type.caption}>{t("diary.closesOnSave")}</Text>}
       <Button variant="primary" title={!alreadySubmitted && personalRating !== undefined ? t("diary.confirmRating") : t("diary.save")} onPress={handleSave} loading={saving} disabled={!dirty} />
     </View>
     </KeyboardAvoidingView>
@@ -255,15 +250,16 @@ export default function MatchJournalScreen() {
 const styles = themedStyles(() => ({
   header: { paddingHorizontal: space.lg },
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.lg, paddingBottom: 40, gap: space.lg },
-  card: { backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", borderWidth: 1, borderColor: colors.line, padding: space.lg, gap: space.sm },
+  content: { padding: space.lg, paddingBottom: 40, gap: space.xl },
+  hero: { flexDirection: "row", alignItems: "center", gap: space.md },
+  lockedRow: { flexDirection: "row", marginTop: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: space.sm },
   flex: { flex: 1, minWidth: 0 },
   center: { textAlign: "center" },
   badge: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.track, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   score: { fontSize: 40, lineHeight: 46, fontWeight: "800", color: colors.text, fontVariant: ["tabular-nums"] },
   scale: { fontSize: 17, fontWeight: "600", color: colors.muted },
-  input: { minHeight: 96, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.background, paddingHorizontal: space.md, paddingVertical: space.sm, ...type.body },
+  input: { minHeight: 96, borderWidth: 1, borderColor: colors.fieldStrong, borderRadius: radius.control, backgroundColor: colors.background, paddingHorizontal: space.md, paddingVertical: space.sm, ...type.body },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   photoThumb: { width: 96, height: 96, borderRadius: 12, backgroundColor: colors.line },
   photoThumbWrap: { position: "relative", marginRight: 12 },
@@ -272,6 +268,6 @@ const styles = themedStyles(() => ({
   // Grows with large text instead of squeezing the label.
   photoAddBtn: { minWidth: 96, minHeight: 96, paddingHorizontal: space.sm, borderRadius: 12, borderWidth: 1, borderColor: colors.primary, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
   photoAddText: { ...type.caption, color: colors.primary, fontWeight: "700", marginTop: 4, textAlign: "center" },
-  footer: { padding: space.lg, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.background },
+  footer: { padding: space.lg, gap: space.xs, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.background },
   confirm: { gap: space.md, paddingVertical: space.sm },
 }));

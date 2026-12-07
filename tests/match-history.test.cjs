@@ -16,8 +16,10 @@ const render = (states, options = {}) => renderNative(source, 'default', {}, { s
 
 test('lists every match with date, mode, result and rating, and opens its details', async () => {
   const ui = await render({ 1: page([match('a', { personalRating: 7.5 }), match('b', { outcome: null, gameMode: 'SOLO' }), match('c', { outcome: null, resultSource: 'Legacy' })]) });
-  for (const text of ['Game a', '7 out. 2026 · Competitivo', 'Vitória · avaliação 7,5', '7 out. 2026 · Solo', 'Resultado não definido', 'Registo antigo com resultado incompleto', '3 partidas · últimos 10 anos'])
+  for (const text of ['Game a', '7 out. 2026 · Competitivo', '>Vitória<', '>7,5<', '7 out. 2026 · Solo', 'Resultado não definido', 'Registo antigo com resultado incompleto', '3 partidas · últimos 10 anos'])
     assert.ok(ui.html.includes(text), text);
+  const kinds = await render({ 1: page([match('s', { sharedWin: true }), match('t', { gameMode: 'COOPERATIVE', outcome: 'Loss' }), match('p', { ratingPending: true, durationPending: true })]) });
+  for (const text of ['Vitória partilhada', 'Perderam todos', 'Por avaliar', 'Duração por indicar']) assert.ok(kinds.html.includes(text), text);
   await ui.press('Game b, 7 out. 2026, Resultado não definido');
   assert.deepEqual(ui.routes, [{ pathname: '/games/matches/[id]', params: { id: 'b' } }]);
 });
@@ -68,7 +70,7 @@ test('result chips and the period, game and mode filters change the request with
 test('the filter summary names the active choices and clearing keeps the result chip', async () => {
   const filters = { result: 'losses', range: '2025', gameId: 'g9', mode: 'SOLO' };
   const ui = await render({ 0: filters, 1: page([match('a')]), 6: [{ gameId: 'g9', name: 'Fixture game', imageUrl: null, matches: 3 }], 8: 'main', 9: filters });
-  assert.ok(ui.controls.some(c => c.accessibilityLabel === 'Período: 2025 · Fixture game · Solo'));
+  for (const label of ['2025', 'Fixture game', 'Solo']) assert.ok(ui.controls.some(c => c.accessibilityLabel === `Retirar filtro: ${label}`), label);
   assert.ok(!ui.html.includes('últimos 10 anos'), 'the 10-year note only applies to all dates');
   await ui.press('Limpar filtros');
   assert.deepEqual(ui.updates.find(([i]) => i === 9)[1], { result: 'losses', range: 'all' }, 'clears the draft');
@@ -101,7 +103,7 @@ test('coming back from a match keeps the list unless the total changed', async (
 
 test('labels are translated in English', async () => {
   const ui = await render({ 1: page([match('a', { outcome: 'Loss' })]) }, { language: 'en' });
-  for (const text of ['All', 'Wins', 'All dates', 'All games · All modes', 'Loss', '1 match · last 10 years']) assert.ok(ui.html.includes(text), text);
+  for (const text of ['All', 'Wins', 'Filters', 'Loss', '1 match · last 10 years']) assert.ok(ui.html.includes(text), text);
 });
 
 test('Jogar shows Partidas beside Sessões and Campanhas, and ＋ there registers a match', async () => {

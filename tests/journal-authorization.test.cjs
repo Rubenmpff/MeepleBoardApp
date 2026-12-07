@@ -31,13 +31,11 @@ test('Campaign membership alone never enables the journal editor', async () => {
   assert.ok(!ui.html.includes('FOREIGN_PRIVATE'));
   assert.ok(ui.html.includes('Apenas participantes'));
 });
-test('Campaign participant reads shared entries but only own notes; cached drafts follow selected match', async () => {
-  const ui = await renderNative(campaignScreen, 'default', {}, { states: { 0: campaign, 1: false, 5: { 'match-test': entries }, 6: 'match-test', 7: { notes: 'OWN_PRIVATE', tags: '' } } });
-  assert.ok(ui.html.includes('OWN_PRIVATE') && !ui.html.includes('FOREIGN_PRIVATE'));
+test('Campaign participant reads shared ratings and tags, never notes (not even their own: those stay in the match diary)', async () => {
+  const ui = await renderNative(campaignScreen, 'default', {}, { states: { 0: campaign, 1: false, 5: { 'match-test': entries }, 6: 'match-test' } });
+  assert.ok(!ui.html.includes('OWN_PRIVATE') && !ui.html.includes('FOREIGN_PRIVATE'));
   assert.ok(ui.html.includes('shared-tag'));
-  const next = await renderNative(campaignScreen, 'default', {}, { states: { 0: campaign, 1: false, 5: { 'match-test': entries }, 7: { notes: 'Previous draft', tags: '' } } });
-  await next.press('Encounter');
-  assert.deepEqual(next.updates.find(update => update[0] === 7)[1], { personalRating: 0, notes: 'OWN_PRIVATE', tags: 'own-tag' });
+  assert.ok(ui.controls.some(c => c.accessibilityLabel === 'Abrir o teu diário desta partida'), 'the own diary, with its rules, is one tap away');
 });
 test('Preserved legacy photos count toward the upload cap without exposing public URLs', async () => {
   const ui = await renderNative(journal, 'default', {}, { states: { 0: match, 1: [{ ...entries[0], unavailablePhotoCount: 5 }], 2: false } });
@@ -55,18 +53,4 @@ test('Photo source sends authentication only to the API and rejects public/exter
   assert.equal(result.cache, 'reload');
   for (const uri of ['https://res.cloudinary.com/public.jpg', '//evil.invalid/image', '/MeepleBoard/auth/login', path + '?token=secret']) assert.equal(source(uri, 'https://api.isolated.invalid', 'fixture'), undefined);
   assert.equal(source(path, 'https://api.isolated.invalid', ''), undefined);
-});
-test('A delayed encounter response cannot overwrite the active private draft', async () => {
-  let firstResolve, secondResolve;
-  const first = new Promise(resolve => { firstResolve = resolve; });
-  const second = new Promise(resolve => { secondResolve = resolve; });
-  const data = { ...campaign, matches: [...campaign.matches, { ...campaign.matches[0], id: 'second', matchId: 'second-match', sessionTitle: 'Second encounter' }] };
-  const ui = await renderNative(campaignScreen, 'default', {}, { states: { 0: data, 1: false }, services: { getJournalEntries: id => id === 'match-test' ? first : second } });
-  await ui.press('Encounter');
-  await ui.press('Second encounter');
-  secondResolve([{ ...entries[0], notes: 'ACTIVE_PRIVATE' }]);
-  await new Promise(resolve => setImmediate(resolve));
-  firstResolve([{ ...entries[0], notes: 'STALE_PRIVATE' }]);
-  await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(ui.updates.filter(update => update[0] === 7).map(update => update[1].notes), ['ACTIVE_PRIVATE']);
 });

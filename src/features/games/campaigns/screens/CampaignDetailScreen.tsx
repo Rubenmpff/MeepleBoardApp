@@ -16,17 +16,13 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import campaignService from "@/src/features/games/campaigns/services/campaignService";
 import { Campaign, CampaignMatch, JournalEntry, getCampaignStatusKey, getCampaignMemberStatusKey } from "@/src/features/games/campaigns/types/Campaign";
-import { StarRating } from "@/src/features/games/campaigns/components/StarRating";
-import { Avatar, Card, EmptyState, Field, Note, Row, Section, Segmented, Glyph, Button, List, Badge } from "@/src/ui/components";
+import { formatRating as formatValue } from "@/src/ui/format";
+import { Avatar, Card, EmptyState, Field, Note, Row, Section, Segmented, Glyph, Button, List, Badge, LeadIcon, icons } from "@/src/ui/components";
+import { ROUTES } from "@/src/constants/routes";
 import { colors, personTints, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDuration, formatRating } from "@/src/ui/format";
 import { RootState } from "@/src/store/store";
 type Tab = "matches" | "members" | "notes";
-interface EntryDraft {
-  personalRating?: number;
-  notes: string;
-  tags: string;
-}
 interface DaySession {
   dateKey: string;
   sessionNumber: number;
@@ -64,16 +60,12 @@ export default function CampaignDetailScreen() {
   const [journalEntries, setJournalEntries] = useState<Record<string, JournalEntry[]>>({});
   const [expandedMatch, setExpandedMatch] = useState<string | null>(null);
   const selectedJournalMatch = useRef(expandedMatch);
-  const [entryDraft, setEntryDraft] = useState<EntryDraft>({ notes: "", tags: "" });
-  const [savingEntry, setSavingEntry] = useState(false);
   const [editingNotes, setEditingNotes] = useState(false);
   const [notesDraft, setNotesDraft] = useState("");
   const [loadError, setLoadError] = useState(false);
   // Correcting an encounter's title: which one, and the text.
   const [titleEdit, setTitleEdit] = useState<{ matchId: string; title: string } | null>(null);
-  const currentEntry = expandedMatch ? journalEntries[expandedMatch]?.find(entry => entry.userId === currentUser?.id) : undefined;
-  const entryDirty = !!expandedMatch && !!journalEntries[expandedMatch] && JSON.stringify([entryDraft.personalRating, entryDraft.notes, entryDraft.tags]) !== JSON.stringify([currentEntry?.personalRating ?? undefined, currentEntry?.notes ?? "", currentEntry?.tags ?? ""]);
-  const navigationGuard = useUnsavedChanges((editingNotes && notesDraft !== (campaign?.notes ?? "")) || entryDirty, savingEntry || actionLoading, "/(app)/games/campaigns");
+  const navigationGuard = useUnsavedChanges(editingNotes && notesDraft !== (campaign?.notes ?? ""), actionLoading, "/(app)/games/campaigns");
   const fetchCampaign = useCallback(async (silent = false) => {
     if (!id) return;
     try {
@@ -102,10 +94,6 @@ export default function CampaignDetailScreen() {
     try {
       const entries = await campaignService.getJournalEntries(matchId);
       setJournalEntries(prev => ({ ...prev, [matchId]: entries }));
-      const mine = entries.find(e => e.userId === currentUser?.id);
-      if (selectedJournalMatch.current === matchId) setEntryDraft(mine
-        ? { personalRating: mine.personalRating ?? undefined, notes: mine.notes ?? "", tags: mine.tags ?? "" }
-        : { notes: "", tags: "" });
     } catch {
       if (selectedJournalMatch.current === matchId) {
         selectedJournalMatch.current = null;
@@ -121,26 +109,6 @@ export default function CampaignDetailScreen() {
     // Managers who did not play only see the encounter's actions, never its diary.
     if (!campaign?.matches.find(m => m.matchId === matchId)?.canReadJournal) return;
     if (!journalEntries[matchId]) await loadJournal(matchId);
-    else {
-      const mine = journalEntries[matchId].find(e => e.userId === currentUser?.id);
-      setEntryDraft(mine ? { personalRating: mine.personalRating ?? undefined, notes: mine.notes ?? "", tags: mine.tags ?? "" } : { notes: "", tags: "" });
-    }
-  };
-  const saveEntry = async (matchId: string) => {
-    setSavingEntry(true);
-    try {
-      await campaignService.upsertJournalEntry(matchId, {
-        personalRating: entryDraft.personalRating ?? null,
-        notes: entryDraft.notes.trim() || null,
-        tags: entryDraft.tags.trim() || null,
-      });
-      await loadJournal(matchId);
-      Alert.alert(t("detail.sessions.savedTitle"), t("detail.sessions.savedMessage"));
-    } catch (err: any) {
-      Alert.alert(t("common.error"), err?.message ?? t("detail.sessions.saveError"));
-    } finally {
-      setSavingEntry(false);
-    }
   };
   const saveNotes = async () => {
     if (!id || !campaign) return;
@@ -264,7 +232,7 @@ export default function CampaignDetailScreen() {
                   const title = cm.sessionTitle || cm.gameName || t("detail.sessions.encounter");
                   const readable = cm.canReadJournal === true;
                   return <View key={cm.id} style={index > 0 && styles.divider}>
-                    <TouchableOpacity style={styles.matchHeader} disabled={!readable && !cm.canEdit && !cm.canRemove} onPress={() => entryDirty ? navigationGuard.discard(() => { void toggleMatch(cm.matchId); }) : void toggleMatch(cm.matchId)}
+                    <TouchableOpacity style={styles.matchHeader} disabled={!readable && !cm.canEdit && !cm.canRemove} onPress={() => { void toggleMatch(cm.matchId); }}
                       accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded: isExp, disabled: !readable }}>
                       <View style={styles.flex}>
                         <Text style={[type.body, strong]}>{title}</Text>
@@ -279,31 +247,18 @@ export default function CampaignDetailScreen() {
                       {cm.canEdit && <Button size="sm" variant="plain" icon="pencil-outline" title={t("detail.sessions.editTitle")} onPress={() => setTitleEdit({ matchId: cm.matchId, title: cm.sessionTitle ?? "" })} />}
                       {cm.canRemove && <Button size="sm" variant="plain" icon="delete-outline" title={t("detail.sessions.remove")} onPress={() => removeEncounter(cm.matchId, title)} />}
                     </View>}
-                    {isExp && readable && <View style={styles.journal}>
-                      {entries.map((entry: JournalEntry) => <View key={entry.id} style={styles.entry}>
-                        <Avatar name={entry.userName} size={32} tint={tint(entry.userId)} />
-                        <View style={[styles.flex, styles.entryBody]}>
-                          <Text style={[type.body, strong]}>{entry.userName}</Text>
-                          {entry.personalRating != null && <StarRating appearance="refresh" value={entry.personalRating} readonly size={14} showLabel={false} />}
-                          {entry.userId === currentUser?.id && !!entry.notes && <Text style={[type.body, { color: colors.muted }]}>{entry.notes}</Text>}
-                          {!!entry.tags && <View style={styles.tags}>
-                            {entry.tags.split(",").map((tag, i) => <Badge key={i} label={`#${tag.trim()}`} />)}
-                          </View>}
-                        </View>
-                      </View>)}
-                      {isMember && <View style={styles.form}>
-                        <Text style={type.head}>{myEntry ? t("detail.sessions.editRating") : t("detail.sessions.yourRating")}</Text>
-                        <Text style={[type.caption, strong, styles.label]}>{t("detail.sessions.rating")}</Text>
-                        <StarRating appearance="refresh" value={entryDraft.personalRating} onChange={(v) => setEntryDraft(d => ({ ...d, personalRating: v }))} size={28} />
-                        <Text style={[type.caption, strong, styles.label]}>{t("detail.sessions.notes")}</Text>
-                        <TextInput style={[type.body, styles.input, styles.multiline]} value={entryDraft.notes} onChangeText={v => setEntryDraft(d => ({ ...d, notes: v }))}
-                          placeholder={t("detail.sessions.notesPlaceholder")} placeholderTextColor={colors.placeholder} multiline numberOfLines={3} textAlignVertical="top" accessibilityLabel={t("detail.sessions.notes")} />
-                        <Text style={[type.caption, strong, styles.label]}>{t("detail.sessions.tags")}</Text>
-                        <TextInput style={[type.body, styles.input]} value={entryDraft.tags} onChangeText={v => setEntryDraft(d => ({ ...d, tags: v }))}
-                          placeholder={t("detail.sessions.tagsPlaceholder")} placeholderTextColor={colors.placeholder} accessibilityLabel={t("detail.sessions.tags")} />
-                        <Button variant="primary" title={t("detail.sessions.saveRating")} onPress={() => saveEntry(cm.matchId)} loading={savingEntry} />
-                      </View>}
-                    </View>}
+                    {/* Each player's rating and tags; your own rating, private note and photos are kept in the match's diary,
+                        with its rules (a saved rating is closed). */}
+                    {isExp && readable && <List style={styles.journal}>
+                      {entries.map((entry: JournalEntry, i) => <Row key={entry.id} first={i === 0} inset={60} lead={<Avatar name={entry.userName} size={36} tint={tint(entry.userId)} />}
+                        title={entry.userId === currentUser?.id ? t("detail.sessions.you", { name: entry.userName }) : entry.userName}
+                        subtitle={entry.tags ? entry.tags.split(",").filter(tag => tag.trim()).map(tag => `#${tag.trim()}`).join("  ") : undefined}
+                        value={entry.personalRating != null ? formatValue(entry.personalRating, i18n.language) : undefined}
+                        detail={entry.personalRating == null ? <View style={styles.pendingRow}><Badge label={t("detail.sessions.evaluate")} tone="pending" /></View> : undefined} />)}
+                      {isMember && <Row first={!entries.length} inset={60} lead={<LeadIcon name={icons.journal} tone={myEntry?.personalRating != null ? "info" : "pending"} />}
+                        strongTitle title={myEntry?.personalRating != null ? t("detail.sessions.openJournal") : t("detail.sessions.rateInJournal")}
+                        onPress={() => router.push({ pathname: ROUTES.MATCH_JOURNAL, params: { id: cm.matchId } } as never)} />}
+                    </List>}
                   </View>;
                 })}
               </Card>
@@ -364,6 +319,7 @@ export default function CampaignDetailScreen() {
   );
 }
 const styles = themedStyles(() => ({
+  pendingRow: { flexDirection: "row", marginTop: 4 },
   encounterActions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingHorizontal: space.lg },
   scroll: { padding: space.lg, paddingTop: space.xs, paddingBottom: 40, gap: space.xl },
   flex: { flex: 1, minWidth: 0 },

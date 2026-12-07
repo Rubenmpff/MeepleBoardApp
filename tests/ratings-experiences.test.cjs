@@ -20,7 +20,7 @@ const publication = (o = {}) => ({ rated: true, rating: 7.5, showRating: false, 
 test('diary: a saved rating (zero included) is closed; the note and tags still save; the others are a discreet count', async () => {
   const view = await renderNative(journal, 'default', {}, { states: { 0: match, 1: [mine(0), peer], 2: false, 4: 0 } });
   assert.match(view.html, /2 de 3 participantes avaliaram/); assert.doesNotMatch(view.html, /Aberto|Fechado</, 'no open/closed status');
-  assert.match(view.html, /Fechada/); assert.match(view.html, />0</); assert.match(view.html, /Não pode ser alterada/);
+  assert.match(view.html, /Fechada/); assert.match(view.html, />0 de 10</); assert.match(view.html, /Não pode ser alterada/);
   assert.equal(view.controls.some(c => c.accessibilityLabel === 'Mais meio ponto'), false, 'no rating control once saved');
   assert.match(view.html, /Só tu vês/); assert.match(view.html, /Com os participantes/); assert.match(view.html, /Publicar a tua experiência/);
   const texts = await renderNative(journal, 'default', {}, { states: { 0: match, 1: [mine(0), peer], 2: false, 4: 0, 5: 'Nota nova' }, services: { upsertJournalEntry: undefined } });

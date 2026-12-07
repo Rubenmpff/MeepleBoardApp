@@ -279,19 +279,24 @@ test('session and campaign detail failures have translated retry actions using e
   assert.match(sessions.html, /Não foi possível carregar/);
   await sessions.press('Tentar novamente');
   assert.deepEqual(sessions.calls.find(c => c[0] === 'getById'), ['getById', 'game-id']);
-  const campaigns = await render(campaignDetail, { states: { 1: false, 11: true }, services: { getById: campaign } });
+  const campaigns = await render(campaignDetail, { states: { 1: false, 9: true }, services: { getById: campaign } });
   assert.match(campaigns.html, /Não foi possível carregar/);
   await campaigns.press('Tentar novamente');
   assert.deepEqual(campaigns.calls.find(c => c[0] === 'getById'), ['getById', 'game-id']);
 });
 
 test('campaign notes and journal requests preserve trimmed text, optional rating and zero', async () => {
-  const view = await render(campaignDetail, { states: { 0: campaign, 1: false, 3: 'notes', 9: true, 10: ' New notes ' }, services: { update: undefined, getById: campaign } });
+  const view = await render(campaignDetail, { states: { 0: campaign, 1: false, 3: 'notes', 7: true, 8: ' New notes ' }, services: { update: undefined, getById: campaign } });
   await view.press('Guardar');
   assert.deepEqual(view.calls.find(c => c[0] === 'update')[2], { name: campaign.name, notes: 'New notes' });
-  const diary = await render(campaignDetail, { states: { 0: campaign, 1: false, 5: { 'match-test': [] }, 6: 'match-test', 7: { personalRating: 0, notes: ' Notes ', tags: ' tag ' } }, services: { upsertJournalEntry: undefined, getJournalEntries: [] } });
-  await diary.press('Guardar avaliação');
-  assert.deepEqual(diary.calls.find(c => c[0] === 'upsertJournalEntry'), ['upsertJournalEntry', 'match-test', { personalRating: 0, notes: 'Notes', tags: 'tag' }]);
+  // The encounter's ratings are read here; rating, private note and photos are kept in the match's diary, with its rules.
+  const entries = [{ id: 'e1', userId: 'me', userName: 'Test player', personalRating: 0, tags: 'tag' }, { id: 'e2', userId: 'other', userName: 'Other player', personalRating: null, notes: 'OTHER_PRIVATE' }];
+  const diary = await render(campaignDetail, { params: { id: campaign.id }, states: { 0: campaign, 1: false, 5: { 'match-test': entries }, 6: 'match-test' } });
+  assert.match(diary.html, /Test player \(tu\)/); assert.match(diary.html, />0,0</, 'zero is a rating'); assert.match(diary.html, /#tag/);
+  assert.match(diary.html, /Avaliar/, 'who has not rated yet'); assert.doesNotMatch(diary.html, /OTHER_PRIVATE/, 'no one else\'s note');
+  assert.equal(diary.calls.some(c => c[0] === 'upsertJournalEntry'), false, 'no second way to save a rating');
+  await diary.press('Abrir o teu diário desta partida');
+  assert.deepEqual(diary.routes.at(-1), { pathname: '/games/matches/[id]/journal', params: { id: 'match-test' } });
 });
 
 test('the encounter opens the match registration with the campaign: its game, fixed, and its accepted members', async () => {
@@ -335,7 +340,7 @@ test('an encounter is the registration: game cannot change, members only, title,
 
 test('campaign detail: encounter title and removal only for who may, with confirmation', async () => {
   const withRights = { ...campaign, matches: [{ ...campaign.matches[0], canEdit: true, canRemove: true }] };
-  const view = await render(campaignDetail, { params: { id: campaign.id }, states: { 0: withRights, 1: false, 6: 'match-test', 12: { matchId: 'match-test', title: ' Novo título ' } }, services: { updateEncounter: undefined, removeMatch: undefined, getById: withRights } });
+  const view = await render(campaignDetail, { params: { id: campaign.id }, states: { 0: withRights, 1: false, 6: 'match-test', 10: { matchId: 'match-test', title: ' Novo título ' } }, services: { updateEncounter: undefined, removeMatch: undefined, getById: withRights } });
   await view.press('Guardar');
   assert.deepEqual(view.calls.find(c => c[0] === 'updateEncounter'), ['updateEncounter', campaign.id, 'match-test', 'Novo título']);
   await view.press('Retirar da campanha'); await confirm(view, 'destructive');

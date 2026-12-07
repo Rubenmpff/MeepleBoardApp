@@ -91,7 +91,9 @@
     "you": "Tu",
     "finalScoreOptional": "Pontuação final (opcional)",
     "resultLabel": "Resultado:",
-    "youNamed": "{{name}} · tu"
+    "youNamed": "{{name}} · tu",
+    "count_one": "{{count}} jogador",
+    "count_other": "{{count}} jogadores"
   },
   "details": {
     "optionalTitle": "Detalhes opcionais",
@@ -107,7 +109,10 @@
     "notesPlaceholder": "Ex.: Última ronda incrível, a estratégia funcionou!",
     "tagsLabel": "Tags (separadas por vírgula)",
     "tagsPlaceholder": "Ex.: épico, reviravolta, difícil",
-    "optionalSubtitle": "Comentários, notas, etiquetas, fotografias"
+    "optionalSubtitle": "Comentários, notas, etiquetas, fotografias",
+    "title": "Detalhes",
+    "more": "Mais com esta partida",
+    "shareHint": "Imagem com o teu resultado, para partilhar"
   },
   "summary": {
     "title": "Resumo da partida",
@@ -511,7 +516,9 @@
     "loadedSample": "Base: {{count}} partidas carregadas (máximo 200 neste histórico)",
     "soloOne": "Solo exige exatamente um participante.",
     "selectionMembersOnly": "Seleciona apenas participantes desta partida.",
-    "noIndividualResult": "Sem resultado individual"
+    "noIndividualResult": "Sem resultado individual",
+    "winnerNamed": "Vencedor: {{name}}",
+    "sharedNamed": "Vitória partilhada: {{name}}"
   },
   "history": {
     "filters": "Filtros",
@@ -544,7 +551,16 @@
     "emptyBody": "As partidas que registares aparecem aqui, de todos os jogos e sessões.",
     "register": "Registar partida",
     "noResultsTitle": "Sem partidas",
-    "noResults": "Nenhuma partida corresponde a estes filtros."
+    "noResults": "Nenhuma partida corresponde a estes filtros.",
+    "sharedWin": "Vitória partilhada",
+    "team": {
+      "Win": "Ganharam todos",
+      "Loss": "Perderam todos",
+      "Draw": "Empate da equipa"
+    },
+    "toRate": "Por avaliar",
+    "durationPending": "Duração por indicar",
+    "searchGame": "Procurar jogo"
   },
   "picker": {
     "search": "Pesquisar no catálogo ou na biblioteca",
@@ -652,7 +668,8 @@
     "cancel": "Cancelar",
     "saveError": "Não foi possível guardar a duração.",
     "none": "Sem duração",
-    "pending": "Duração por indicar"
+    "pending": "Duração por indicar",
+    "add": "Indicar duração"
   },
   "when": {
     "title": "Quando",
@@ -706,7 +723,9 @@
     "hidden": "Oculta pela moderação",
     "draft": "Comentário guardado, não publicado",
     "visibleToPlayers": "Os participantes desta partida veem a tua avaliação.",
-    "lockedLegacy": "Registada com a partida. Não pode ser alterada."
+    "lockedLegacy": "Registada com a partida. Não pode ser alterada.",
+    "savedRating": "{{value}} de 10",
+    "closesOnSave": "Depois de guardares, esta avaliação fica fechada."
   },
   "detailCard": {
     "label": "A tua avaliação",

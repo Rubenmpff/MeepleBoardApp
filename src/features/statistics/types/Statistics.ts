@@ -8,7 +8,9 @@ export type Summary = Query & { matches: number; distinctGames: number; recorded
  averagePersonalRating: number | null; ratedMatches: number; results: Results; modes: { mode: Mode; matches: number; results: Results }[];
  bucketUnit: "day" | "month"; evolution: { key: string; matches: number }[]; games: GameSummary[]; gameOptions: GameSummary[] };
 export type SupportingMatch = { id: string; gameId: string; gameName: string; gameImageUrl: string | null; matchDate: string; gameMode: Mode;
- outcome: "Win" | "Loss" | "Draw" | null; resultSource: "Legacy" | "Explicit"; durationInMinutes: number | null; score: number | null; personalRating: number | null; friendScore?:number|null; friendOutcome?:string|null };
+ outcome: "Win" | "Loss" | "Draw" | null; resultSource: "Legacy" | "Explicit"; durationInMinutes: number | null; score: number | null; personalRating: number | null; friendScore?:number|null; friendOutcome?:string|null;
+ /** Shared victory; your rating still waits; duration «por indicar» (from the API). */
+ sharedWin?: boolean; ratingPending?: boolean; durationPending?: boolean };
 export type MatchPage = { total: number; offset: number; limit: number; items: SupportingMatch[] };
 export type PairMetric = 'pair-all'|'my-win'|'friend-win'|'shared-win'|'my-only-win'|'friend-only-win'|'pair-draw'|'draw-together'|'draw-with-other'|'other-win'|'other-shared-win'|'other-draw'|'team-win'|'team-loss'|'team-draw'|'pair-known'|'unknown-pair'|'paired-scores';
 export type PairResults = {myWins:number;friendWins:number;sharedWins:number;myOnlyWins:number;friendOnlyWins:number;draws:number;drawsTogether:number;otherWins:number;otherSharedWins:number;otherDraws:number;teamWins:number;teamLosses:number;teamDraws:number;known:number;unknown:number};

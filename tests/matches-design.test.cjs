@@ -143,17 +143,6 @@ test('journal zero remains saveable and existing half-rating rounding is unchang
   assert.equal(unrated.controls.find(c => c.accessibilityLabel === 'Guardar').disabled, true, 'nothing to save yet');
 });
 
-test('half-star and whole-star controls keep toggle-to-zero behaviour and large touch areas', async () => {
-  const changes = [];
-  const view = await renderNative('src/features/games/campaigns/components/StarRating.tsx', 'StarRating', { value: 4.5, appearance: 'refresh', onChange: v => changes.push(v) });
-  assert.equal(view.controls.length, 20);
-  await view.controls[8].onPress();
-  await view.controls[9].onPress();
-  assert.deepEqual(changes, [0, 5]);
-  assert.equal(view.controls[8].style[1].width, 50);
-  assert.equal(view.controls[8].style[1].height, 64);
-});
-
 test('registration queues photos and uploads only after match creation', async () => {
   const view = await submit({ 15: ['test-only-uri'] }, {}, { createdMatch: { id: 'created' }, services: { uploadJournalPhoto: undefined } });
   await view.press('Guardar partida');

@@ -91,7 +91,9 @@
     "you": "You",
     "finalScoreOptional": "Final score (optional)",
     "resultLabel": "Result:",
-    "youNamed": "{{name}} · you"
+    "youNamed": "{{name}} · you",
+    "count_one": "{{count}} player",
+    "count_other": "{{count}} players"
   },
   "details": {
     "optionalTitle": "Optional details",
@@ -107,7 +109,10 @@
     "notesPlaceholder": "E.g. Incredible final round, the strategy worked!",
     "tagsLabel": "Tags (comma-separated)",
     "tagsPlaceholder": "E.g. epic, comeback, difficult",
-    "optionalSubtitle": "Comments, notes, tags, photos"
+    "optionalSubtitle": "Comments, notes, tags, photos",
+    "title": "Details",
+    "more": "More with this match",
+    "shareHint": "An image with your result, to share"
   },
   "summary": {
     "title": "Match summary",
@@ -511,7 +516,9 @@
     "loadedSample": "Based on {{count}} loaded matches (maximum 200 in this history)",
     "soloOne": "Solo requires exactly one participant.",
     "selectionMembersOnly": "Select only participants of this match.",
-    "noIndividualResult": "No individual result"
+    "noIndividualResult": "No individual result",
+    "winnerNamed": "Winner: {{name}}",
+    "sharedNamed": "Shared victory: {{name}}"
   },
   "history": {
     "filters": "Filters",
@@ -544,7 +551,16 @@
     "emptyBody": "Matches you register appear here, from every game and session.",
     "register": "Register match",
     "noResultsTitle": "No matches",
-    "noResults": "No match fits these filters."
+    "noResults": "No match fits these filters.",
+    "sharedWin": "Shared victory",
+    "team": {
+      "Win": "Everyone won",
+      "Loss": "Everyone lost",
+      "Draw": "Team draw"
+    },
+    "toRate": "To rate",
+    "durationPending": "Duration to add",
+    "searchGame": "Search game"
   },
   "picker": {
     "search": "Search the catalogue or your library",
@@ -652,7 +668,8 @@
     "cancel": "Cancel",
     "saveError": "The duration could not be saved.",
     "none": "No duration",
-    "pending": "Duration to be added"
+    "pending": "Duration to be added",
+    "add": "Add duration"
   },
   "when": {
     "title": "When",
@@ -706,7 +723,9 @@
     "hidden": "Hidden by moderation",
     "draft": "Comment saved, not published",
     "visibleToPlayers": "The players of this match see your rating.",
-    "lockedLegacy": "Recorded with the match. It cannot be changed."
+    "lockedLegacy": "Recorded with the match. It cannot be changed.",
+    "savedRating": "{{value}} out of 10",
+    "closesOnSave": "Once saved, this rating is closed."
   },
   "detailCard": {
     "label": "Your rating",

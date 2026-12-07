@@ -111,7 +111,10 @@
       "titleLabel": "Encounter title",
       "remove": "Take out of the campaign",
       "removeTitle": "Take out of the campaign?",
-      "removeConfirm": "«{{title}}» stops being part of the campaign. The match and its ratings stay saved."
+      "removeConfirm": "«{{title}}» stops being part of the campaign. The match and its ratings stay saved.",
+      "you": "{{name}} (you)",
+      "openJournal": "Open your diary of this match",
+      "rateInJournal": "Rate in the match diary"
     },
     "members": {
       "invite": "Invite member",

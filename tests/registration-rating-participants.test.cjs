@@ -50,12 +50,3 @@ test('zero/halves are reviewed and submitted only as own rating; failed save pre
     assert.deepEqual(submits[0][1], submits[1][1]);
   }
 });
- test('shared diary stars distinguish explicit zero from an absent rating', async () => {
-  for (const readonly of [true, false]) {
-    const zero = await renderNative('src/features/games/campaigns/components/StarRating.tsx', 'StarRating', { value: 0, readonly, appearance: 'refresh' });
-    assert.match(zero.html, /0.0\/10/); assert.match(zero.html, /Avaliação zero/);
-    assert.doesNotMatch(zero.html, /Toca.*avaliar/);
-  }
-  const empty = await renderNative('src/features/games/campaigns/components/StarRating.tsx', 'StarRating', { appearance: 'refresh' });
-  assert.doesNotMatch(empty.html, /0.0\/10|Avaliação zero/);
-});

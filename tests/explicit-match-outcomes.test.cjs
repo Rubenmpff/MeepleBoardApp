@@ -58,8 +58,8 @@ test('result selectors toggle people for a draw while preserving raw signed scor
 test('summary distinguishes explicit team/draw/undefined from legacy, with named zero scores', async () => {
   const summary = 'src/features/games/matches/components/MatchSummary.tsx';
   const match = { gameName: 'Game', players: [{ userId: 'me', userName: 'Author', score: 0, outcome: 'Win' }, { userId: 'peer', userName: 'Peer', score: -17, outcome: 'Win' }], gameMode: 'COMPETITIVE', result: 'Win', winnerIds: ['me','peer'] };
-  const win = await renderNative(summary,'default',{match}); assert.match(win.html,/Vencedores: Author, Peer/);
-  const team = await renderNative(summary,'default',{match:{...match,gameMode:'COOPERATIVE'}}); assert.match(team.html,/Equipa venceu/); assert.doesNotMatch(team.html,/Vencedores:/);
+  const win = await renderNative(summary,'default',{match}); assert.match(win.html,/Vitória partilhada: Author, Peer/);
+  const team = await renderNative(summary,'default',{match:{...match,gameMode:'COOPERATIVE'}}); assert.match(team.html,/Equipa venceu/); assert.doesNotMatch(team.html,/Vitória partilhada:/);
   const undefinedResult = await renderNative(summary,'default',{match:{...match,result:'Undefined',winnerIds:[],players:match.players.map(p=>({...p,outcome:'Undefined'}))}}); assert.match(undefinedResult.html,/Resultado não definido/);
   const legacy = await renderNative(summary,'default',{match:{gameName:'Old',winnerId:'me',winnerName:'Author',isSoloGame:false,players:[{userId:'me',userName:'Author',isWinner:true}]}}); assert.match(legacy.html,/Vencedor registado: Author/); assert.match(legacy.html,/Vencedor registado: Author · registo antigo/);
 });

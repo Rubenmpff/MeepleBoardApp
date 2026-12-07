@@ -18,7 +18,7 @@ import friendRankingsService from "@/src/features/games/friend-rankings/service"
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import ScreenScroll from "@/src/ui/Screen";
-import { Avatar, Card, Glyph, Hero, Row, Section, Button, List, LeadIcon, Badge } from "@/src/ui/components";
+import { Avatar, Card, Glyph, Row, Section, Button, List, LeadIcon, Badge, icons } from "@/src/ui/components";
 import Sheet from "@/src/ui/Sheet";
 import { colors, personTints, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDateTime, formatDuration } from "@/src/ui/format";
@@ -200,18 +200,15 @@ export default function MatchDetailScreen() {
           </View>
         </View>
 
-        <Hero style={styles.result}>
-          <Glyph name={players.some(won) ? "crown" : "flag-checkered"} size={22} color={colors.primary} />
-          <Text style={[type.head, styles.flex]}>{matchResultText(match, t)}</Text>
-        </Hero>
-
-        {participant && friendRankingsAvailable && <List><Row first title={i18n.t("friendRankings:confirmTitle")} subtitle={i18n.t("friendRankings:noRating")} onPress={()=>router.push({pathname:"/games/friend-rankings/match",params:{id:match.id}} as never)}/></List>}
-        {participant && shareAvailable && <Button variant="primary" title={t('shareCard.open')} onPress={() => router.push({ pathname: '/games/matches/[id]/share', params: { id: match.id } } as never)} />}
-
         {participant && entries && <RatingCard rated={rated} value={value} notes={myEntry?.notes ?? null} publishLine={publishLine} hidden={!!publication?.hidden}
           ratedCount={ratedCount} total={players.length} onOpenJournal={openJournal} onOpenNote={openNote} onShowOthers={scrollToOthers} onPublish={() => router.push({ pathname: ROUTES.MATCH_PUBLISH, params: { id: match.id } } as never)} />}
 
-        <Section title={t("steps.players")} note={String(players.length)}>
+        {/* «Resultado»: the result as recorded (shared victory, tie, «não definido», older record) and each player with their colour. */}
+        <Section title={t("result.title")} note={t("players.count", { count: players.length })}>
+          <View style={styles.summary}>
+            <Glyph name={players.some(won) ? icons.winner : icons.matchFinished} size={20} color={players.some(won) ? colors.pendingIcon : colors.icon} />
+            <Text style={[type.body, strong, styles.flex]}>{matchResultText(match, t)}</Text>
+          </View>
           <List>
             {players.map((p, index) => <Row key={p.id ?? p.userId} first={index === 0} inset={68} strongTitle
               lead={<View><Avatar name={p.userName ?? "?"} tint={tint(p.userId)} />{won(p) && <View style={styles.winner}><Glyph name="crown" size={12} color={colors.onPrimary} /></View>}</View>}
@@ -256,22 +253,28 @@ export default function MatchDetailScreen() {
           </Section>
         </View>}
 
-        <Section title={t("summary.duration")}>
+        {/* One list for the facts of the match; the creator corrects duration and expansions from here. */}
+        <Section title={t("details.title")}>
           <List>
-            <Row first title={durationText} lead={<LeadIcon name="timer-outline" />}
-              subtitle={isCreator ? t("duration.edit") : undefined} onPress={isCreator ? openDuration : undefined}
-              accessibilityLabel={isCreator ? `${durationText}. ${t("duration.edit")}` : durationText} />
+            <Row first title={durationText} lead={<LeadIcon name={icons.duration} tone={method === "Pending" ? "pending" : "neutral"} />}
+              subtitle={isCreator ? t(method === "Pending" ? "duration.add" : "duration.edit") : undefined} onPress={isCreator ? openDuration : undefined}
+              detail={method === "Pending" ? <View style={styles.badgeRow}><Badge label={t("history.durationPending")} tone="pending" /></View> : undefined}
+              accessibilityLabel={isCreator ? `${durationText}. ${t(method === "Pending" ? "duration.add" : "duration.edit")}` : durationText} />
+            {(usedExpansions.length > 0 || isCreator) && <Row title={usedExpansions.length ? usedExpansions.map(e => e.name).join(", ") : t("picker.noExpansions")} lead={<LeadIcon name={icons.expansion} />}
+              subtitle={isCreator ? t("expansionsEdit.edit") : t("picker.expansionsUsed")} onPress={isCreator ? openExpansions : undefined} />}
+            {!!match.scoreSummary && <Row title={match.scoreSummary} lead={<LeadIcon name={icons.note} />} subtitle={t("ui.summary")} />}
           </List>
         </Section>
 
-        {(usedExpansions.length > 0 || isCreator) && <Section title={t("picker.expansionsUsed")}>
+        {participant && (shareAvailable || friendRankingsAvailable) && <Section title={t("details.more")}>
           <List>
-            <Row first title={usedExpansions.length ? usedExpansions.map(e => e.name).join(", ") : t("picker.noExpansions")} lead={<LeadIcon name="layers-outline" />}
-              subtitle={isCreator ? t("expansionsEdit.edit") : undefined} onPress={isCreator ? openExpansions : undefined} />
+            {shareAvailable && <Row first lead={<LeadIcon name={icons.share} tone="primary" />} title={t("shareCard.open")} subtitle={t("details.shareHint")}
+              onPress={() => router.push({ pathname: '/games/matches/[id]/share', params: { id: match.id } } as never)} />}
+            {friendRankingsAvailable && <Row first={!shareAvailable} lead={<LeadIcon name={icons.rankings} tone="info" />} title={i18n.t("friendRankings:confirmTitle")} subtitle={i18n.t("friendRankings:noRating")}
+              onPress={() => router.push({ pathname: "/games/friend-rankings/match", params: { id: match.id } } as never)} />}
           </List>
         </Section>}
 
-        {!!match.scoreSummary && <Section title={t("ui.summary")}><Card padded><Text style={type.body}>{match.scoreSummary}</Text></Card></Section>}
 
 
       </ScreenScroll>
@@ -374,6 +377,8 @@ function sharedSummary(entry: JournalEntry | undefined, t: (key: string, options
 }
 
 const styles = themedStyles(() => ({
+  summary: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  badgeRow: { flexDirection: "row", marginTop: 4 },
   subhead: { flexDirection: "row", alignItems: "baseline", gap: space.sm, paddingTop: space.sm },
   gallery: { gap: space.md, paddingHorizontal: space.lg },
   galleryPhoto: { width: 136, height: 136, borderRadius: 14, backgroundColor: colors.line },
