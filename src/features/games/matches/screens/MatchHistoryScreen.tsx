@@ -6,7 +6,7 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, RefreshControl, TouchableOpacity, View } from "react-native";
 import { Text } from "@/src/ui/Text";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { RootState } from "@/src/store/store";
@@ -53,6 +53,11 @@ export default function MatchHistoryScreen() {
   const account = useSelector((state: RootState) => state.auth.user?.id) ?? "";
   const [filters, setFilters] = useState<Filters>(() => remembered.get(account) ?? DEFAULT);
   useEffect(() => { remembered.set(account, filters); }, [account, filters]);
+  // D4: «Ver as N partidas» on a game page opens this history filtered by that game.
+  const { gameId: requestedGame } = useLocalSearchParams<{ gameId?: string }>();
+  useEffect(() => {
+    if (typeof requestedGame === "string" && requestedGame) setFilters(f => f.gameId === requestedGame ? f : { ...f, gameId: requestedGame, range: "all" });
+  }, [requestedGame]);
   const [page, setPage] = useState<MatchPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);

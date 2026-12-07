@@ -1,0 +1,100 @@
+{
+ "name": "jogo-6-2",
+ "screens": [
+  {
+   "id": "01-topo-com-partidas-claro",
+   "route": "/games/details/{{game:Meeple Teste Competitivo}}",
+   "steps": []
+  },
+  {
+   "id": "02-quem-ganha-claro",
+   "route": "/games/details/{{game:Meeple Teste Competitivo}}",
+   "steps": [
+    {
+     "scrollTo": "Quem ganha",
+     "offset": 100
+    }
+   ]
+  },
+  {
+   "id": "03-experiencia-claro",
+   "route": "/games/details/{{game:Meeple Teste Competitivo}}",
+   "steps": [
+    {
+     "scrollTo": "Últimas partidas",
+     "offset": 140
+    }
+   ]
+  },
+  {
+   "id": "04-neste-jogo-claro",
+   "route": "/games/details/{{game:Meeple Teste Competitivo}}",
+   "steps": [
+    {
+     "scrollTo": "Neste jogo",
+     "offset": 120
+    }
+   ]
+  },
+  {
+   "id": "05-sem-partidas-claro",
+   "route": "/games/details/{{game:Wingspan}}",
+   "steps": [
+    {
+     "scrollTo": "A tua experiência",
+     "offset": 220
+    }
+   ]
+  },
+  {
+   "id": "01-topo-com-partidas-escuro",
+   "route": "/games/details/{{game:Meeple Teste Competitivo}}",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-quem-ganha-escuro",
+   "route": "/games/details/{{game:Meeple Teste Competitivo}}",
+   "steps": [
+    {
+     "scrollTo": "Quem ganha",
+     "offset": 100
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-experiencia-escuro",
+   "route": "/games/details/{{game:Meeple Teste Competitivo}}",
+   "steps": [
+    {
+     "scrollTo": "Últimas partidas",
+     "offset": 140
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "04-neste-jogo-escuro",
+   "route": "/games/details/{{game:Meeple Teste Competitivo}}",
+   "steps": [
+    {
+     "scrollTo": "Neste jogo",
+     "offset": 120
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "05-sem-partidas-escuro",
+   "route": "/games/details/{{game:Wingspan}}",
+   "steps": [
+    {
+     "scrollTo": "A tua experiência",
+     "offset": 220
+    }
+   ],
+   "colorScheme": "dark"
+  }
+ ]
+}

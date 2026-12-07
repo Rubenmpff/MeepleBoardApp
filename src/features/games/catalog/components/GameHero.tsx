@@ -16,9 +16,10 @@ import { formatRating, locale } from "@/src/ui/format";
 import { Game } from "../types/Game";
 
 type Props = { game: Game; language: string; onOpenBgg: () => void };
-type HeroProps = Props & { topInset: number };
+/** mine: your average of your match ratings (and how many) — shown beside BGG and MeepleBoard only when you have rated. */
+type HeroProps = Props & { topInset: number; mine?: { value: number; count: number } | null };
 
-export default function GameHero({ game, language, onOpenBgg, topInset }: HeroProps) {
+export default function GameHero({ game, language, onOpenBgg, topInset, mine }: HeroProps) {
   useThemeScheme();
   const { t } = useTranslation("games");
   const { width, fontScale } = useWindowDimensions();
@@ -33,21 +34,21 @@ export default function GameHero({ game, language, onOpenBgg, topInset }: HeroPr
     </View>
     <Text style={styles.name} accessibilityRole="header">{game.name}</Text>
     {!!subtitle && <Text style={[type.caption, styles.center]}>{subtitle}</Text>}
-    <Scores game={game} language={language} large={large} onOpenBgg={onOpenBgg} />
+    <Scores game={game} language={language} large={large} onOpenBgg={onOpenBgg} mine={mine} />
   </View>;
 }
 
 /** Below this, the MeepleBoard rating shows a discreet «Poucas avaliações». */
 export const FEW_RATINGS = 5;
 
-function Scores({ game, language, large, onOpenBgg }: { game: Game; language: string; large: boolean; onOpenBgg: () => void }) {
+function Scores({ game, language, large, onOpenBgg, mine }: { game: Game; language: string; large: boolean; onOpenBgg: () => void; mine?: { value: number; count: number } | null }) {
   useThemeScheme();
   const { t } = useTranslation("games");
   const [how, setHow] = useState(false);
   const count = (n: number) => new Intl.NumberFormat(locale(language)).format(n);
   const bgg = game.averageRating ? formatRating(game.averageRating, language) : null;
   const meeple = game.meepleBoardScore != null ? formatRating(game.meepleBoardScore / 10, language) : null;
-  if (!bgg && !meeple) return <View style={styles.none} accessible accessibilityLabel={t("details.ratings.noneYet")}>
+  if (!bgg && !meeple && !mine) return <View style={styles.none} accessible accessibilityLabel={t("details.ratings.noneYet")}>
     <Glyph name="star-outline" size={18} color={colors.icon} />
     <Text style={type.caption}>{t("details.ratings.noneShort")}</Text>
   </View>;
@@ -60,7 +61,7 @@ function Scores({ game, language, large, onOpenBgg }: { game: Game; language: st
     const body = <>
       <View style={styles.who}>
         <View style={[styles.dot, { backgroundColor: dot }]} />
-        <Text style={styles.label} numberOfLines={1}>{short}</Text>
+        <Text style={[styles.label, styles.shrink]} numberOfLines={2}>{short}</Text>
         {onPress && <Glyph name="open-in-new" size={13} color={colors.muted} />}
       </View>
       {value ? <Text style={styles.value}>{value}<Text style={styles.scale}> /10</Text></Text> : <Text style={[type.body, styles.muted]}>{t("details.ratings.noData")}</Text>}
@@ -76,7 +77,7 @@ function Scores({ game, language, large, onOpenBgg }: { game: Game; language: st
     return <TouchableOpacity style={[styles.tile, large && styles.tileLarge]} onPress={() => setHow(true)} accessibilityRole="button"
       accessibilityLabel={value ? [t("ratingsInfo.tileLabel", { value, ratings, raters }), few ? t("ratingsInfo.few") : null].filter(Boolean).join(". ") : `${t("details.ratings.meepleBoard")}: ${t("details.ratings.noData")}`}
       accessibilityHint={t("ratingsInfo.how")}>
-      <View style={styles.who}><View style={[styles.dot, { backgroundColor: colors.primary }]} /><Text style={styles.label} numberOfLines={1}>{t("details.ratings.meepleBoard")}</Text></View>
+      <View style={styles.who}><View style={[styles.dot, { backgroundColor: colors.info }]} /><Text style={[styles.label, styles.shrink]} numberOfLines={2}>{t("details.ratings.meepleBoard")}</Text></View>
       {value ? <>
         <Text style={styles.value}>{value}<Text style={styles.scale}> /10</Text></Text>
         <Text style={type.micro}><Text style={[strong, { color: colors.text }]}>{ratings}</Text> · {raters}</Text>
@@ -89,6 +90,8 @@ function Scores({ game, language, large, onOpenBgg }: { game: Game; language: st
     {/* Links to BGG only with a BGG rating to show; the facts and the description keep their own source links. */}
     {tile(t("details.ratings.bgg"), t("details.ratings.bggShort"), colors.text, bgg, bggDetail, game.bggId && bgg ? onOpenBgg : undefined)}
     {meepleTile(meeple)}
+    {/* «Tu» in the action colour, as everywhere: the average of the ratings you gave your matches of this game. */}
+    {mine && tile(t("details.ratings.personal"), t("details.ratings.mineShort"), colors.primary, formatRating(mine.value, language), t("details.ratings.personalHint", { count: mine.count }))}
     <Sheet visible={how} title={t("ratingsInfo.howTitle")} onClose={() => setHow(false)} closeLabel={t("ratingsInfo.close")}>
       <View style={{ gap: space.md, paddingBottom: space.md }}>
         {(["howMean", "howCounts", "howNames", "howUnofficial", "howMine", "howBgg"] as const).map(k => <Text key={k} style={type.body}>{t(`ratingsInfo.${k}`)}</Text>)}
@@ -146,22 +149,23 @@ const styles = themedStyles(() => ({
   none: { flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: space.md },
   scores: { flexDirection: "row", gap: 10, marginTop: space.lg, alignSelf: "stretch" },
   scoresLarge: { flexDirection: "column" },
-  tile: { flex: 1, minWidth: 0, minHeight: touch, backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", borderWidth: 1, borderColor: colors.line, paddingVertical: 10, paddingHorizontal: space.md, gap: 2 },
+  shrink: { flexShrink: 1 },
+  tile: { flex: 1, minWidth: 0, minHeight: touch, backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", paddingVertical: 10, paddingHorizontal: space.md, gap: 2 },
   tileLarge: { flex: 0 },
   who: { flexDirection: "row", alignItems: "center", gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  label: { ...type.micro, ...strong, letterSpacing: 0.3, textTransform: "uppercase", flexShrink: 1 },
+  label: { ...type.micro, ...strong, flexShrink: 1 },
   value: { fontSize: 26, lineHeight: 31, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },
   scale: { fontSize: 13, fontWeight: "400", color: colors.muted },
   muted: { color: colors.muted },
   few: { alignSelf: "flex-start", backgroundColor: colors.track, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, marginTop: 2 },
   factsWrap: { gap: space.sm },
-  facts: { flexDirection: "row", flexWrap: "wrap", backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.hero, borderCurve: "continuous", overflow: "hidden" },
+  facts: { flexDirection: "row", flexWrap: "wrap", backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous", overflow: "hidden" },
   fact: { alignItems: "center", gap: 2, paddingVertical: 10, paddingHorizontal: 6 },
   factDivider: { borderLeftWidth: 1, borderLeftColor: colors.hair },
   factTop: { borderTopWidth: 1, borderTopColor: colors.hair },
   factValue: { fontSize: 16, lineHeight: 20, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"], textAlign: "center" },
-  source: { alignItems: "flex-start", gap: space.xs, minHeight: touch, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.hero, borderCurve: "continuous",
+  source: { alignItems: "flex-start", gap: space.xs, minHeight: touch, backgroundColor: colors.card, borderRadius: radius.hero, borderCurve: "continuous",
     paddingTop: 10, paddingBottom: 6, paddingHorizontal: space.md },
   sourceText: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "stretch" },
   flex: { flex: 1 },

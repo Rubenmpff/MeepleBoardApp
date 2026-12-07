@@ -2,8 +2,9 @@
  * Game page. The top presents the game: the cover with its own proportions, name and year, the BGG and MeepleBoard
  * ratings apart, the facts sheet, «Registar partida», the library state and «Combinar sessão».
  * Three areas follow; after scrolling, a bar with the name keeps them at hand:
- *   Sobre       — description, «A tua experiência» (matches, your rating, journal, Companhia, campaigns),
- *                 friends who own it and the expansions with your library state.
+ *   Sobre       — «Quem ganha» (C8, from the API), «A tua experiência» and the latest matches with the way to all of
+ *                 them (D4: the match history filtered by this game), «Neste jogo» (Companhia, rankings, campaigns),
+ *                 durations, community experiences, friends who own it, expansions, and the description from BGG.
  *   Como jogar  — official rules and explanation videos, base game first, expansions apart.
  *   Recursos    — 3D models (by category), unboxings and other material.
  * BoardGameGeek data is labelled where it appears, with a link to the original page.
@@ -19,7 +20,7 @@ import Toast from "react-native-toast-message";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import ScreenScroll from "@/src/ui/Screen";
-import { Button, Glyph, Section, Segmented, Row, List } from "@/src/ui/components";
+import { Button, Glyph, Section, Segmented } from "@/src/ui/components";
 import { colors, isLarge, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
 import { RootState } from "@/src/store/store";
@@ -37,11 +38,12 @@ import gameService, { GameFriendOwner } from "../services/gameService";
 import friendRankingsService from "@/src/features/games/friend-rankings/service";
 import GameHero, { GameFacts } from "../components/GameHero";
 import GameExperience from "../components/GameExperience";
+import WhoWins from "../components/WhoWins";
 import GameDurationsSection, { bggDuration } from "@/src/features/games/durations/components/GameDurationsSection";
 import GameExperiencesSection from "@/src/features/games/experiences/components/GameExperiencesSection";
 import FriendOwners from "../components/FriendOwners";
 import GameExpansions from "../components/GameExpansions";
-import matchService from "../../matches/services/matchService";
+import matchService, { WhoWins as WhoWinsData } from "../../matches/services/matchService";
 import campaignService from "../../campaigns/services/campaignService";
 import { Game } from "../types/Game";
 import { MatchDto } from "../../matches/types/MatchForm";
@@ -84,7 +86,6 @@ export default function GameDetailsScreen() {
   const [historyError, setHistoryError] = useState(false);
   const [campaignsLoading, setCampaignsLoading] = useState(true);
   const [campaignsError, setCampaignsError] = useState(false);
-  const [allMatches, setAllMatches] = useState(false);
   const [allCampaigns, setAllCampaigns] = useState(false);
   const [fullDescription, setFullDescription] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -97,6 +98,7 @@ export default function GameDetailsScreen() {
   // Scrolled: 0 at the top, 1 past the cover (a bar with the name), 2 past the areas (the bar also holds them).
   const [pinned, setPinned] = useState(0);
   const [friendRankingsAvailable,setFriendRankingsAvailable]=useState(false);
+  const [whoWins, setWhoWins] = useState<WhoWinsData | null>(null);
   useEffect(()=>{let active=true;friendRankingsService.available().then(v=>{if(active)setFriendRankingsAvailable(v)});return()=>{active=false}},[]);
   const tabsY = useRef(0);
   const offset = useRef(0);
@@ -117,8 +119,10 @@ export default function GameDetailsScreen() {
     if (!id || !currentUser?.id) { setHistoryLoading(false); return; }
     setHistoryLoading(true); setHistoryError(false);
     try {
-      const [historyRes, ratingRes] = await Promise.all([matchService.getHistoryByGame(id), matchService.getUserRatingForGame(id)]);
-      setMatches(historyRes); setUserRating(ratingRes);
+      // «Quem ganha» is a summary: if it cannot be read the page still shows the matches, without the comparison.
+      const [historyRes, ratingRes, winsRes] = await Promise.all([matchService.getHistoryByGame(id), matchService.getUserRatingForGame(id),
+        Promise.resolve().then(() => matchService.getWhoWins(id)).catch(() => null)]);
+      setMatches(historyRes); setUserRating(ratingRes); setWhoWins(winsRes);
     } catch (err) { console.error("Erro ao carregar histórico", err); setHistoryError(true); }
     finally { setHistoryLoading(false); }
   }, [id, currentUser?.id]);
@@ -178,7 +182,32 @@ export default function GameDetailsScreen() {
     Toast.show({ type: "success", text1: libraryT(status === GameLibraryStatus.Wishlist ? "ui.addedWanted" : "ui.added", { name: game!.name }) });
   }
 
+  const openHistory = () => router.push({ pathname: ROUTES.PLAY, params: { area: "matches", gameId: game.id } } as never);
   const about = <>
+    <WhoWins data={whoWins} me={currentUser?.id} />
+
+    <GameExperience gameName={game.name} language={language} userId={currentUser?.id} matches={matches} historyLoading={historyLoading} historyError={historyError}
+      onRetryHistory={() => { void fetchHistory(); }} userRating={userRating}
+      campaigns={campaigns} campaignsLoading={campaignsLoading} campaignsError={campaignsError} onRetryCampaigns={() => { void fetchCampaigns(); }}
+      allCampaigns={allCampaigns} onToggleCampaigns={() => setAllCampaigns(v => !v)}
+      onOpenMatch={matchId => router.push({ pathname: ROUTES.MATCH_DETAILS, params: { id: matchId } } as never)}
+      onOpenJournal={matchId => router.push({ pathname: ROUTES.MATCH_JOURNAL, params: { id: matchId } } as never)}
+      onOpenCampaign={campaignId => router.push(`/(app)/games/campaigns/${campaignId}`)}
+      onNewCampaign={() => router.push(`/(app)/games/campaigns/create?gameId=${game.id}&gameName=${encodeURIComponent(game.name)}`)}
+      onOpenHistory={openHistory}
+      onOpenRankings={friendRankingsAvailable ? () => router.push({ pathname: "/games/friend-rankings", params: { id: game.id, name: game.name } } as never) : undefined}
+      company={period ? { limited: period.limited, onOpen: openCompany } : undefined} />
+
+    <GameDurationsSection game={game} onOpenDetails={() => router.push({ pathname: ROUTES.GAME_DURATIONS, params: { id: game.id, name: game.name, bgg: bggDuration(game) ?? "" } } as never)} />
+
+    <GameExpansions expansions={game.expansions ?? []} statusOf={gameId => library.find(e => e.gameId === gameId)?.status}
+      onOpen={gameId => router.push({ pathname: ROUTES.GAME_DETAILS, params: { id: gameId } } as never)} />
+
+    <GameExperiencesSection gameId={game.id} />
+
+    <FriendOwners owners={friendOwners} loading={friendsLoading} error={friendsError} onRetry={() => { void fetchFriends(); }}
+      onOpen={userId => router.push({ pathname: ROUTES.USER_PROFILE, params: { id: userId } } as never)} />
+
     {!!game.description && <Section title={t("details.descriptionTitle")}>
       <View style={styles.description}>
         <Text style={type.body} numberOfLines={fullDescription ? undefined : 4}>{game.description}</Text>
@@ -193,34 +222,13 @@ export default function GameDetailsScreen() {
         </>}
       </View>
     </Section>}
-
-    <GameExperience gameName={game.name} language={language} userId={currentUser?.id} matches={matches} historyLoading={historyLoading} historyError={historyError}
-      onRetryHistory={() => { void fetchHistory(); }} userRating={userRating} allMatches={allMatches} onToggleMatches={() => setAllMatches(v => !v)}
-      campaigns={campaigns} campaignsLoading={campaignsLoading} campaignsError={campaignsError} onRetryCampaigns={() => { void fetchCampaigns(); }}
-      allCampaigns={allCampaigns} onToggleCampaigns={() => setAllCampaigns(v => !v)}
-      onOpenMatch={matchId => router.push({ pathname: ROUTES.MATCH_DETAILS, params: { id: matchId } } as never)}
-      onOpenJournal={matchId => router.push({ pathname: ROUTES.MATCH_JOURNAL, params: { id: matchId } } as never)}
-      onOpenCampaign={campaignId => router.push(`/(app)/games/campaigns/${campaignId}`)}
-      onNewCampaign={() => router.push(`/(app)/games/campaigns/create?gameId=${game.id}&gameName=${encodeURIComponent(game.name)}`)}
-      company={period ? { limited: period.limited, onOpen: openCompany } : undefined} />
-
-    {friendRankingsAvailable && <List><Row first title={i18n.t("friendRankings:entry")} onPress={()=>router.push({pathname:"/games/friend-rankings",params:{id:game.id,name:game.name}} as never)}/></List>}
-
-    <GameDurationsSection game={game} onOpenDetails={() => router.push({ pathname: ROUTES.GAME_DURATIONS, params: { id: game.id, name: game.name, bgg: bggDuration(game) ?? "" } } as never)} />
-
-    <GameExperiencesSection gameId={game.id} />
-
-    <FriendOwners owners={friendOwners} loading={friendsLoading} error={friendsError} onRetry={() => { void fetchFriends(); }}
-      onOpen={userId => router.push({ pathname: ROUTES.USER_PROFILE, params: { id: userId } } as never)} />
-
-    <GameExpansions expansions={game.expansions ?? []} statusOf={gameId => library.find(e => e.gameId === gameId)?.status}
-      onOpen={gameId => router.push({ pathname: ROUTES.GAME_DETAILS, params: { id: gameId } } as never)} />
   </>;
 
   return <SafeAreaView style={styles.screen} edges={["left", "right"]}>
     <ScreenScroll ref={scroll} contentContainerStyle={styles.content} onScroll={onScroll} scrollEventThrottle={32}>
       <View style={styles.top}>
-        <GameHero game={game} language={language} onOpenBgg={openBgg} topInset={insets.top} />
+        <GameHero game={game} language={language} onOpenBgg={openBgg} topInset={insets.top}
+          mine={userRating != null ? { value: userRating, count: matches.filter(m => m.personalRating != null).length } : null} />
         <GameFacts game={game} language={language} onOpenBgg={openBgg} />
         <View style={[styles.actions, large && styles.actionsLarge]}>
           <Button variant="primary" icon="plus" title={t("details.registerMatch")} style={styles.action} onPress={() => router.push({ pathname: ROUTES.REGISTER_MATCH, params: { gameId: game.id } } as never)} />

@@ -9,6 +9,13 @@ import getEnvVars from "@/src/constants/env";
 import type { ShareCardData } from "../share/model";
 import type { DurationMethod } from "../utils/matchDuration";
 
+/** «Quem ganha» over your matches of one game (explicit results only; see the API's WhoWinsDto). */
+export type WhoWins = {
+  matches: number; competitive: number; decided: number; draws: number; shared: number;
+  cooperative: number; cooperativeWins: number; solo: number; soloWins: number; undefined: number; legacy: number;
+  players: { userId: string; userName: string; wins: number; matches: number }[];
+};
+
 /**
  * Match lists: the API answers 204 No Content when there are none (axios then gives data ""),
  * and an array otherwise. Anything else is invalid and is reported, never turned into an empty list.
@@ -66,6 +73,12 @@ const matchService = {
   },
 
   /** Historial de partidas do utilizador para um jogo específico. */
+  /** «Quem ganha» (C8): computed by the API over your matches of this game. */
+  async getWhoWins(gameId: string): Promise<WhoWins> {
+    const { data } = await api.get<WhoWins>(`/matches/who-wins/game/${gameId}`);
+    return data;
+  },
+
   async getHistoryByGame(gameId: string): Promise<MatchDto[]> {
     let res;
     try {

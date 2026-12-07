@@ -69,14 +69,14 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | C3 | Cor por pessoa, determinística pelo ID, 6 cores, regra de colisão; a cor nunca é o único sinal | 4 |
 | C5 | Avaliação e duração adiáveis (estados «por avaliar» e «por indicar»); a duração adiada preenche-se no detalhe, sem tarefa em «Por fazer». API (5.1) e registo rápido na app (5.2) feitos: «Avaliar depois» e duração «por indicar»; o registo completo no novo design é a 5.3 | 5 |
 | C6, C7 | Feito a 2026-12-07 (6.1): filtros rápidos e escalões de duração com intervalo personalizado, pelo tempo de jogo do catálogo (novo na API da biblioteca); sem tempo conhecido fica de fora e é contado. Falta confirmar no iPhone | 6 |
-| C8 | «Quem ganha» calculado na API | 6 |
+| C8 | Feito a 2026-12-07 (6.2): `GET /matches/who-wins/game/{id}` só com as tuas partidas e resultados explícitos (partilhadas contam para cada vencedor, empates para ninguém, antigos e não definidos à parte); menos de 3 partidas com resultado não compara (`verify-who-wins.cjs`). Falta confirmar no iPhone | 6 |
 | C9 | Tipografia Bricolage Grotesque e Figtree, sujeita a validação com texto grande | 4 |
 | C10 | Modo claro e escuro completos | 4 |
 | C11 | «O que podemos jogar» (`WhatCanWePlayModal`, hoje sem ecrã) no perfil do amigo | 6 |
 | C12 e D8 | Aceitação dos Termos e Regras registada no servidor com versão e data; privacidade só informativa; versões geridas pelo administrador; contas existentes recebem o pedido na próxima entrada | 6 |
 | EXP01 | Feito a 2026-12-06 (5.1 API, 5.4 app): só expansões compatíveis (`GET /game/{id}/expansions`), escolhidas por chips (no registo rápido só as tuas), guardadas por id, no detalhe (correção só por quem criou), no diário e no cartão de partilha (`verify-match-expansions.cjs`). Falta confirmar no iPhone | 5 |
 | D1–D3 | Erros no campo e todos de uma vez no registo; ecrã «Confirma o teu email» e sucesso da recuperação no próprio ecrã; sair de Entrar sem confirmação | 6 |
-| D4 | Página do jogo com resumos e destinos concretos; «Ver as N partidas» abre o histórico filtrado | 6 |
+| D4 | Feito a 2026-12-07 (6.2): «A tua experiência», «Últimas partidas» e «Neste jogo» em linhas com destinos; «Ver as N» e a linha das partidas abrem o histórico filtrado pelo jogo. Falta confirmar no iPhone | 6 |
 | D5 | Feito a 2026-12-07 (6.1): cartões sem registo; «Adicionar à coleção» em Quero, menu ⋯ nos restantes. Falta confirmar no iPhone | 6 |
 | D6 | Feito a 2026-12-06 (5.6): o cartão lê `ResultSource` e os vencedores do detalhe (contrato igual); registo antigo sem resultado no cartão, «Não definido» só quando escolhido, vitória partilhada nomeada. Falta confirmar no iPhone | 5 |
 | D9 | Sessões abrem em A decorrer › Convites › Agendadas › Terminadas; «Ativas» passa a «A decorrer» | 6 |

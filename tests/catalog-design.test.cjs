@@ -6,7 +6,7 @@ const detailsScreen = 'src/features/games/catalog/screens/GameDetailsScreen.tsx'
 const searchScreen = 'src/features/games/catalog/screens/GameSearchScreen.tsx';
 const library = [{ id: 'entry-id', gameId: 'game-id', gameName: 'Test-only game', status: 3, pricePaid: 0, game: { id: 'game-id', name: 'Test-only game' } }];
 const game = { id: 'game-id', bggId: 42, name: 'Test-only game', description: 'Test-only description', averageRating: 7.6, meepleBoardScore: 0 };
-const detailsStates = tab => ({ 0: game, 4: false, 6: false, 8: false, 10: tab });
+const detailsStates = () => ({ 0: game, 4: false, 6: false, 8: false });
 
 test('Library retains real entry navigation, wishlist action and view preference in PT and EN', async () => {
   for (const language of ['pt', 'en']) {
@@ -84,8 +84,8 @@ test('Game history preserves returned data and distinguishes failed requests fro
   const loaded = await renderNative(detailsScreen, 'default', {}, { states: {
     ...detailsStates('history'), 1: [{ id: 'match-id', matchDate: '2026-10-05', personalNotes: 'Test-only notes', notes: 'Legacy private notes', winnerName: 'Test-only winner', personalRating: 3, tags: 'test' }],
   } });
-  for (const text of ['Test-only notes', 'Test-only winner', '#test']) assert.ok(loaded.html.includes(text));
-  assert.ok(!loaded.html.includes('Legacy private notes'));
+  assert.ok(loaded.html.includes('Vencedor registado: Test-only winner · registo antigo'), 'an older record keeps its stated winner, said as such');
+  assert.ok(!loaded.html.includes('Legacy private notes') && !loaded.html.includes('Test-only notes'), 'notes stay in the match and its journal');
   const error = await renderNative(detailsScreen, 'default', {}, { states: { ...detailsStates('history'), 7: true } });
   assert.ok(!error.html.includes(error.i18n.t('details.historyEmpty', { ns: 'games' })));
   await error.press('Tentar novamente');

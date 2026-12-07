@@ -1,21 +1,22 @@
 /**
- * «A tua experiência» on the game page: your matches, your rating and your campaigns together.
- * Your rating stays the average of the ratings you gave your matches in their journals (never a rating
- * of the game itself), with a way into the journal. Nothing here changes how anything is calculated.
+ * «A tua experiência» on the game page (direction C, D4): your matches and wins with the way to all of them (the match
+ * history filtered by this game), your journal (your average and what is still to rate), the latest matches, and
+ * «Neste jogo» (Companhia, rankings of players, campaigns). Wins count explicit results only, as «Quem ganha» does;
+ * your rating stays the average of the ratings you gave your matches. Nothing here changes how anything is calculated.
  */
-import { TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import ScreenState from "@/src/ui/ScreenState";
-import { Card, Glyph, Row, Section, List, LeadIcon } from "@/src/ui/components";
-import { colors, isLarge, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { Badge, Button, Glyph, LeadIcon, List, Note, Row, Section, icons } from "@/src/ui/components";
+import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDate, formatDuration, formatRating } from "@/src/ui/format";
 import { matchResultText } from "../../sessions/utils/matchResultKey";
 import { MatchDto } from "../../matches/types/MatchForm";
 import { Campaign } from "../../campaigns/types/Campaign";
 
 export type JournalTarget = { id: string; date: string; pending: boolean };
-const PREVIEW = 2;
+const PREVIEW = 3;
 const CAMPAIGNS = 3;
 
 type Props = {
@@ -27,8 +28,6 @@ type Props = {
   historyError: boolean;
   onRetryHistory: () => void;
   userRating: number | null;
-  allMatches: boolean;
-  onToggleMatches: () => void;
   campaigns: Campaign[];
   campaignsLoading: boolean;
   campaignsError: boolean;
@@ -39,8 +38,12 @@ type Props = {
   onOpenJournal: (id: string) => void;
   onOpenCampaign: (id: string) => void;
   onNewCampaign: () => void;
+  /** All your matches of this game: the match history filtered by it (D4). */
+  onOpenHistory?: () => void;
   /** Companhia for this game since your first match; absent without matches. */
   company?: { limited: boolean; onOpen: () => void };
+  /** Rankings of players for this game, when available. */
+  onOpenRankings?: () => void;
 };
 
 /** The match to rate next (most recent with an open journal and no rating), or the latest to review. */
@@ -50,145 +53,104 @@ export function journalTarget(matches: MatchDto[]): JournalTarget | null {
   return toRate ? { id: toRate.id!, date: toRate.matchDate, pending: true } : latest ? { id: latest.id!, date: latest.matchDate, pending: false } : null;
 }
 
-/** Your outcome in a match: a win, your place when known, or nothing. */
+/** Your outcome in a match: a win only when the result was stated explicitly (older records are not counted), and your place when known. */
 export function myResult(match: MatchDto, userId?: string): { win: boolean; place?: number } {
   const me = match.players?.find(p => p.userId === userId);
-  const win = !!me && (me.outcome ? me.outcome === "Win" : me.isWinner) || (!me && !!userId && match.winnerId === userId);
+  const win = match.result != null && !!me && me.outcome === "Win";
   return { win, place: me?.rankPosition && me.rankPosition > 0 ? me.rankPosition : undefined };
 }
 
 export default function GameExperience(p: Props) {
   useThemeScheme();
   const { t } = useTranslation("games");
-  const { width, fontScale } = useWindowDimensions();
-  const large = isLarge(width, fontScale);
   const tm = (key: string, options?: Record<string, unknown>) => t(`matches:${key}`, options);
   const { matches, language } = p;
   const journal = journalTarget(matches);
   const rated = matches.filter(m => m.personalRating != null).length;
   const pending = matches.filter(m => m.id && m.personalRating == null && m.journalStatus !== "Closed").length;
   const wins = matches.filter(m => myResult(m, p.userId).win).length;
-  const shown = p.allMatches ? matches : matches.slice(0, PREVIEW);
   const campaigns = p.allCampaigns ? p.campaigns : p.campaigns.slice(0, CAMPAIGNS);
 
-  const campaignRows = <>
+  const campaignRows = (first: boolean) => <>
     {p.campaignsLoading || p.campaignsError ? <ScreenState loading={p.campaignsLoading} error={p.campaignsError} message={t(p.campaignsLoading ? "ui.loadingCampaigns" : "ui.loadError")}
       onRetry={p.campaignsError ? p.onRetryCampaigns : undefined} retryLabel={t("ui.retry")} />
-      : campaigns.map(c => <Row key={c.id} inset={68} lead={<LeadIcon name="hexagon-outline" tone="info" />} strongTitle title={c.name} accessibilityLabel={c.name}
+      : campaigns.map((c, i) => <Row key={c.id} first={first && i === 0} inset={68} lead={<LeadIcon name="hexagon-outline" tone="info" />} strongTitle title={c.name} accessibilityLabel={c.name}
         subtitle={[c.status === "Active" ? t("details.campaignStatus.active") : c.status === "Completed" ? t("details.campaignStatus.completed") : t("details.campaignStatus.abandoned"),
           t("details.members", { count: c.memberCount }), t("details.matches", { count: c.matchCount }),
           c.averagePersonalRating ? `★ ${formatRating(c.averagePersonalRating, language)}` : null].filter(Boolean).join(" · ")}
-        detail={c.notes ? <Text style={type.caption} numberOfLines={2}>{c.notes}</Text> : undefined}
         onPress={() => p.onOpenCampaign(c.id)} />)}
     {p.campaigns.length > CAMPAIGNS && <Row title={t(p.allCampaigns ? "details.showFewer" : "details.showAllCampaigns", { count: p.campaigns.length })} tone="link"
       end={p.allCampaigns ? "collapse" : "expand"} onPress={p.onToggleCampaigns} />}
-    <Row inset={68} lead={<LeadIcon name="plus" tone="primary" />} title={t("details.newCampaign")} tone="link" end="none" onPress={p.onNewCampaign} />
+    <Row first={first && !campaigns.length && !p.campaignsLoading && !p.campaignsError} inset={68} lead={<LeadIcon name={icons.add} tone="primary" />} title={t("details.newCampaign")} tone="link" end="none" onPress={p.onNewCampaign} />
   </>;
 
   if (p.historyLoading || p.historyError) return <Section title={t("details.experience.title")}>
-    <Card><ScreenState loading={p.historyLoading} error={p.historyError} message={t(p.historyLoading ? "ui.loadingHistory" : "ui.loadError")}
-      onRetry={p.historyError ? p.onRetryHistory : undefined} retryLabel={t("ui.retry")} /></Card>
+    <ScreenState loading={p.historyLoading} error={p.historyError} message={t(p.historyLoading ? "ui.loadingHistory" : "ui.loadError")}
+      onRetry={p.historyError ? p.onRetryHistory : undefined} retryLabel={t("ui.retry")} />
   </Section>;
 
-  if (!matches.length) return <Section title={t("details.experience.title")}>
-    <View style={styles.quiet}>
-      <Glyph name="notebook-outline" size={18} color={colors.icon} />
-      <Text style={[type.caption, styles.flex]}>{t("details.experience.empty")}</Text>
-    </View>
-    {(p.campaignsLoading || p.campaignsError || p.campaigns.length > 0) ? <List>{campaignRows}</List>
-      : <TouchableOpacity style={styles.newCampaign} onPress={p.onNewCampaign} accessibilityRole="button" accessibilityLabel={t("details.newCampaign")}>
-        <Glyph name="plus" size={18} color={colors.primary} />
-        <Text style={[type.body, strong, { color: colors.primary }]}>{t("details.newCampaign")}</Text>
-      </TouchableOpacity>}
+  const inThisGame = <Section title={t("details.inThisGame")}>
+    <List>
+      {p.company && <Row first inset={68} lead={<LeadIcon name={icons.players} tone="info" />} title={t("details.experience.company")} strongTitle
+        subtitle={t(p.company.limited ? "details.experience.companyLimited" : "details.experience.companyHint", { name: p.gameName })} onPress={p.company.onOpen} />}
+      {p.onOpenRankings && <Row first={!p.company} inset={68} lead={<LeadIcon name={icons.rankings} tone="info" />} title={t("friendRankings:entry")} strongTitle onPress={p.onOpenRankings} />}
+      {campaignRows(!p.company && !p.onOpenRankings)}
+    </List>
   </Section>;
+
+  if (!matches.length) return <>
+    <Section title={t("details.experience.title")}><Note>{t("details.experience.empty")}</Note></Section>
+    {inThisGame}
+  </>;
 
   const last = matches[0]?.matchDate;
-  const stats = [
-    { value: String(matches.length), label: t("details.experience.matches", { count: matches.length }) },
-    { value: String(wins), label: t("details.experience.wins", { count: wins }) },
-    // The year only when it is not this year's.
-    { value: last ? (new Date(last).getFullYear() === new Date().getFullYear() ? formatDate(last, language).replace(/\s\d{4}$/, "") : formatDate(last, language)) : "", label: t("details.experience.last") },
-  ];
-  return <Section title={t("details.experience.title")}>
-    <Card>
-      <View style={[styles.stats, large && styles.statsLarge]}>
-        {stats.map((s, i) => <View key={s.label} style={[styles.stat, !large && i > 0 && styles.statDivider]} accessible accessibilityLabel={`${s.label}: ${s.value}`}>
-          <Text style={styles.statValue}>{s.value}</Text>
-          <Text style={[type.micro, styles.center]}>{s.label}</Text>
-        </View>)}
+  return <>
+    <Section title={t("details.experience.title")}>
+      <List>
+        <Row first inset={68} lead={<LeadIcon name={icons.wins} tone="primary" />} strongTitle
+          title={[t("details.experience.matchesCount", { count: matches.length }), t("details.experience.winsCount", { count: wins })].join(" · ")}
+          subtitle={last ? t("details.experience.lastOn", { date: formatDate(last, language) }) : undefined}
+          onPress={p.onOpenHistory} accessibilityHint={t("details.experience.openHistory")} />
+        {journal && <Row inset={68} lead={<LeadIcon name={icons.journal} tone={pending ? "pending" : "info"} />} strongTitle title={t("details.experience.journal")}
+          subtitle={p.userRating != null ? t("details.experience.average", { value: formatRating(p.userRating, language), count: rated }) : t("details.ratings.personalNone")}
+          detail={pending > 0 ? <View style={styles.badge}><Badge label={t("details.experience.toRate", { count: pending })} tone="pending" /></View> : undefined}
+          accessibilityLabel={t(journal.pending ? "details.ratings.rateMatch" : "details.ratings.reviewJournal", { date: formatDate(journal.date, language) })}
+          onPress={() => p.onOpenJournal(journal.id)} />}
+      </List>
+    </Section>
+
+    <View style={styles.latest}>
+      <View style={styles.head}>
+        <Text style={[type.head, styles.flex]} accessibilityRole="header">{t("details.experience.latest")}</Text>
+        {matches.length > PREVIEW && p.onOpenHistory && <Button size="sm" variant="plain" title={t("details.experience.seeAll", { count: matches.length })} onPress={p.onOpenHistory} />}
       </View>
+      <List>
+        {matches.slice(0, PREVIEW).map((m, i) => {
+          const mine = myResult(m, p.userId);
+          const result = matchResultText(m, tm);
+          const sub = [formatDate(m.matchDate, language), m.players?.length ? t("details.experience.players", { count: m.players.length }) : null,
+            m.durationInMinutes ? formatDuration(m.durationInMinutes, language) : null,
+            m.personalRating != null ? `★ ${formatRating(m.personalRating, language)}` : t("details.experience.notRated")].filter(Boolean).join(" · ");
+          return <Row key={m.id ?? i} first={i === 0} inset={60} title={result} subtitle={sub} accessibilityLabel={`${formatDate(m.matchDate, language)}. ${result}`}
+            lead={<View style={[styles.token, mine.win && styles.tokenWin]}>
+              {mine.place && !mine.win ? <Text style={styles.place}>{t("details.experience.place", { place: mine.place })}</Text>
+                : <Glyph name={mine.win ? icons.winner : icons.match} size={18} color={mine.win ? colors.pendingIcon : colors.icon} />}
+            </View>}
+            onPress={m.id ? () => p.onOpenMatch(m.id) : undefined} />;
+        })}
+      </List>
+    </View>
 
-      <View style={[styles.mine, large && styles.mineLarge]}>
-        <View style={styles.flex} accessible accessibilityLabel={p.userRating != null
-          ? `${t("details.ratings.personal")}: ${t("details.ratings.outOf", { value: formatRating(p.userRating, language) })}. ${t("details.ratings.personalHint", { count: rated })}`
-          : t("details.ratings.personalNone")}>
-          <Text style={styles.overline}>{t("details.experience.rating")}</Text>
-          {p.userRating != null ? <>
-            <Text style={styles.big}>{formatRating(p.userRating, language)}<Text style={styles.scale}> /10</Text></Text>
-            <Text style={type.caption}>{t("details.ratings.personalHint", { count: rated })}</Text>
-          </> : <Text style={[type.caption, styles.top]}>{t("details.ratings.personalNone")}</Text>}
-        </View>
-        {journal && <TouchableOpacity style={styles.pill} onPress={() => p.onOpenJournal(journal.id)} accessibilityRole="button"
-          accessibilityLabel={t(journal.pending ? "details.ratings.rateMatch" : "details.ratings.reviewJournal", { date: formatDate(journal.date, language) })}>
-          <Glyph name="notebook-outline" size={16} color={colors.primary} />
-          <Text style={[type.caption, strong, { color: colors.primary }]}>{t("details.experience.journal")}</Text>
-        </TouchableOpacity>}
-      </View>
-
-      {pending > 0 && journal?.pending && <TouchableOpacity style={styles.pending} onPress={() => p.onOpenJournal(journal.id)} accessibilityRole="button"
-        accessibilityLabel={`${t("details.experience.toRate", { count: pending })}. ${t("details.ratings.rateMatch", { date: formatDate(journal.date, language) })}`}>
-        <Glyph name="star-outline" size={18} color={colors.starOutline} />
-        <Text style={[type.body, strong, styles.flex, { color: colors.pendingText }]}>{t("details.experience.toRate", { count: pending })}</Text>
-        <Text style={[type.body, strong, { color: colors.pendingText }]}>{t("details.experience.rate")} ›</Text>
-      </TouchableOpacity>}
-
-      {shown.map(m => {
-        const mine = myResult(m, p.userId);
-        const result = matchResultText(m, tm);
-        const extra = [m.players?.length ? t("details.experience.players", { count: m.players.length }) : null, m.durationInMinutes ? formatDuration(m.durationInMinutes, language) : null,
-          m.location || null, m.personalRating != null ? `★ ${formatRating(m.personalRating, language)}` : t("details.experience.notRated")].filter(Boolean).join(" · ");
-        return <Row key={m.id} inset={52} title={formatDate(m.matchDate, language)} accessibilityLabel={`${formatDate(m.matchDate, language)}. ${result}`}
-          lead={<View style={[styles.badge, mine.win ? styles.badgeWin : styles.badgeOther]}>
-            {mine.place ? <Text style={[styles.badgeText, { color: mine.win ? colors.primary : colors.muted }]}>{t("details.experience.place", { place: mine.place })}</Text>
-              : <Glyph name={mine.win ? "trophy-outline" : "dice-multiple-outline"} size={16} color={mine.win ? colors.primary : colors.icon} />}
-          </View>}
-          detail={<>
-            <Text style={type.caption}>{result}</Text>
-            {!!extra && <Text style={type.caption}>{extra}</Text>}
-            {p.allMatches && !!m.personalNotes && <Text style={type.body} numberOfLines={3}>{m.personalNotes}</Text>}
-            {p.allMatches && !!m.tags && <Text style={type.caption}>{m.tags.split(",").map(tag => `#${tag.trim()}`).join("  ")}</Text>}
-          </>}
-          onPress={m.id ? () => p.onOpenMatch(m.id) : undefined} />;
-      })}
-      {matches.length > PREVIEW && <Row title={t(p.allMatches ? "details.showFewer" : "details.showAllMatches", { count: matches.length })} tone="link"
-        end={p.allMatches ? "collapse" : "expand"} onPress={p.onToggleMatches} />}
-      {p.company && <Row inset={68} lead={<LeadIcon name="account-multiple-outline" tone="info" />} title={t("details.experience.company")} strongTitle
-        subtitle={t(p.company.limited ? "details.experience.companyLimited" : "details.experience.companyHint", { name: p.gameName })} onPress={p.company.onOpen} />}
-      {campaignRows}
-    </Card>
-  </Section>;
+    {inThisGame}
+  </>;
 }
 
 const styles = themedStyles(() => ({
   flex: { flex: 1, minWidth: 0 },
-  center: { textAlign: "center" },
-  top: { marginTop: 2 },
-  quiet: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: space.lg },
-  newCampaign: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: touch, paddingHorizontal: space.lg, alignSelf: "flex-start" },
-  stats: { flexDirection: "row" },
-  statsLarge: { flexDirection: "column" },
-  stat: { flex: 1, minWidth: 0, alignItems: "center", paddingVertical: space.md, paddingHorizontal: space.sm },
-  statDivider: { borderLeftWidth: 1, borderLeftColor: colors.hair },
-  statValue: { fontSize: 20, lineHeight: 24, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"], textAlign: "center" },
-  mine: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, borderTopWidth: 1, borderTopColor: colors.hair },
-  mineLarge: { flexDirection: "column", alignItems: "flex-start" },
-  overline: { ...type.micro, ...strong, letterSpacing: 0.3, textTransform: "uppercase" },
-  big: { fontSize: 24, lineHeight: 29, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },
-  scale: { fontSize: 13, fontWeight: "400", color: colors.muted },
-  pill: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: touch, paddingHorizontal: space.md, borderRadius: touch / 2, backgroundColor: colors.primarySoft },
-  pending: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: touch, paddingVertical: 10, paddingHorizontal: space.lg, backgroundColor: colors.pendingSoft, borderTopWidth: 1, borderTopColor: colors.pendingLine },
-  badge: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  badgeWin: { backgroundColor: colors.primarySoft },
-  badgeOther: { backgroundColor: colors.track },
-  badgeText: { fontSize: 12, fontWeight: "700" },
+  latest: { gap: space.sm },
+  head: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  badge: { flexDirection: "row", marginTop: 4 },
+  token: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.track },
+  tokenWin: { backgroundColor: colors.pendingSoft },
+  place: { fontSize: 12, fontWeight: "700", color: colors.muted },
 }));

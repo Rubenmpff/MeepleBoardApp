@@ -12,17 +12,17 @@ const report = 'src/features/games/resources/components/ResourceActionsSheet.tsx
 const game = { id: 'game-id', bggId: 266192, name: 'Fixture game', description: 'Fixture description', averageRating: 7.9, usersRatedCount: 1234, bggRanking: 30, meepleBoardScore: 82, minPlayers: 1, maxPlayers: 5, yearPublished: 2019,
   minPlayTime: 40, maxPlayTime: 70, minAge: 10, averageWeight: 2.48 };
 // GameDetailsScreen state order: game, matches, campaigns, userRating, loading, gameError, historyLoading, historyError,
-// campaignsLoading, campaignsError, allMatches, allCampaigns, fullDescription, adding, managing, area, canManage,
+// campaignsLoading, campaignsError, allCampaigns, fullDescription, adding, managing, area, canManage,
 // friendOwners, friendsLoading, friendsError, pinned (0 top, 1 name bar, 2 name bar with the areas).
-const page = (extra = {}, options = {}) => renderNative(details, 'default', {}, { ...options, states: { 0: game, 3: 6.5, 4: false, 6: false, 8: false, 18: false, ...extra } });
+const page = (extra = {}, options = {}) => renderNative(details, 'default', {}, { ...options, states: { 0: game, 3: 6.5, 4: false, 6: false, 8: false, 17: false, ...extra } });
 const resource = (id, kind, language, extra = {}) => ({ id, gameId: 'game-id', kind, printCategory: null, language, title: `Title ${id}`, author: 'Author', platform: 'YouTube',
   url: `https://example.org/${id}`, compatibility: null, isOfficial: false, isFree: null, status: 'Approved', ...extra });
 const list = { language: 'pt', total: 6,
   items: [resource('rules', 'Rules', null, { isOfficial: true, platform: 'Publisher' }), resource('model', 'PrintModel', null, { printCategory: 'Organizer', platform: 'Printables', isFree: true, compatibility: 'Base game' })],
   languages: [{ code: 'en', count: 4, kinds: { Rules: 1, HowToPlay: 3 } }, { code: null, count: 2, kinds: { PrintModel: 2 } }] };
 const areaProps = (extra = {}) => ({ area: 'howToPlay', gameId: 'game-id', gameName: 'Fixture game', data: list, loading: false, error: false, onRetry() {}, language: 'pt', appLanguage: 'pt', onLanguage() {}, canManage: false, ...extra });
-const played = [{ id: 'm2', matchDate: '2026-10-10', personalRating: null, journalStatus: 'Open', players: [{ userId: 'me', outcome: 'Win', isWinner: true, rankPosition: 1 }, { userId: 'x', outcome: 'Loss', isWinner: false }] },
-  { id: 'm1', matchDate: '2026-10-01', personalRating: 6.5, journalStatus: 'Closed', players: [{ userId: 'me', outcome: 'Loss', isWinner: false }, { userId: 'x', outcome: 'Win', isWinner: true }] }];
+const played = [{ id: 'm2', matchDate: '2026-10-10', gameMode: 'COMPETITIVE', result: 'Win', personalRating: null, journalStatus: 'Open', players: [{ userId: 'me', outcome: 'Win', isWinner: true, rankPosition: 1 }, { userId: 'x', outcome: 'Loss', isWinner: false }] },
+  { id: 'm1', matchDate: '2026-10-01', gameMode: 'COMPETITIVE', result: 'Win', personalRating: 6.5, journalStatus: 'Closed', players: [{ userId: 'me', outcome: 'Loss', isWinner: false }, { userId: 'x', outcome: 'Win', isWinner: true }] }];
 
 test('game page top: cover, name, BGG and MeepleBoard ratings apart, facts with their BGG source, actions and «Combinar sessão»', async () => {
   for (const language of ['pt', 'en']) {
@@ -50,9 +50,9 @@ test('game page top: cover, name, BGG and MeepleBoard ratings apart, facts with 
   // Scrolling: past the cover a bar with the name replaces the floating back button; past the areas the bar also holds them.
   const top = await page();
   assert.equal(top.controls.filter(c => c.accessibilityLabel === 'Sobre').length, 1);
-  const named = await page({ 20: 1 });
+  const named = await page({ 19: 1 });
   assert.ok(named.html.includes('Fixture game') && named.controls.filter(c => c.accessibilityLabel === 'Sobre').length === 1 && named.controls.some(c => c.accessibilityLabel === 'Voltar'));
-  const withAreas = await page({ 20: 2 });
+  const withAreas = await page({ 19: 2 });
   assert.equal(withAreas.controls.filter(c => c.accessibilityLabel === 'Sobre').length, 2, 'the areas stay at hand in the bar');
   const large = await page({}, { fontScale: 1.3 });
   assert.ok(large.controls.some(c => c.accessibilityLabel === 'Adicionar à biblioteca') && large.html.includes('Adicionar à biblioteca'), 'large text keeps the full action label');
@@ -99,8 +99,12 @@ test('without BGG data the page says so briefly; missing facts are left out and 
 test('«A tua experiência»: your rating is the average of your match ratings, with the journal; matches, wins and what waits for you', async () => {
   const view = await page({ 1: played });
   assert.ok(view.html.includes('A tua experiência') && view.html.includes('Média das tuas avaliações em 1 partida'));
-  assert.match(view.html, /<span>2<\/span><span>partidas<\/span>/, 'two matches');
-  assert.match(view.html, /<span>1<\/span><span>vitória<\/span>/, 'one win (yours, by your outcome)');
+  assert.match(view.html, /2 partidas · 1 vitória/, 'two matches, one win (yours, by your explicit outcome)');
+  assert.match(view.html, /A tua média 6,5 · 1 avaliada/);
+  const older = await page({ 1: played.map(m => ({ ...m, result: undefined })) });
+  assert.match(older.html, /2 partidas · 0 vitórias/, 'older records without an explicit result are not counted as wins');
+  await view.press('2 partidas · 1 vitória');
+  assert.deepEqual(view.routes.at(-1), { pathname: '/(app)/(tabs)/(play)/play', params: { area: 'matches', gameId: 'game-id' } }, 'D4: the match history filtered by this game');
   assert.ok(view.html.includes('1 partida por avaliar'));
   await view.press('Avaliar a partida de 10 out. 2026');
   assert.deepEqual(view.routes.at(-1), { pathname: '/games/matches/[id]/journal', params: { id: 'm2' } });
@@ -203,7 +207,7 @@ test('friends who own the game: avatar and name with profile access, «Ver todos
   const failed = await renderNative(friends, 'default', { owners: null, loading: false, error: true, onRetry: () => retried++, onOpen() {} });
   await failed.press('Não foi possível carregar os amigos.');
   assert.equal(retried, 1);
-  const pageView = await page({ 17: owners.slice(0, 2) });
+  const pageView = await page({ 16: owners.slice(0, 2) });
   assert.ok(pageView.html.includes('Amigos que têm este jogo') && pageView.html.includes('Ana'));
   await pageView.press('Ana');
   assert.deepEqual(pageView.routes.at(-1), { pathname: '/friends/[id]', params: { id: 'u0' } });
@@ -223,7 +227,7 @@ test('expansions: each with your library state and a way to its page; «Tens n d
 });
 
 test('opening How to play loads resources in the preferred language and keeps the actions at hand', async () => {
-  const view = await page({ 15: 'howToPlay' }, { resources: list });
+  const view = await page({ 14: 'howToPlay' }, { resources: list });
   assert.ok(view.calls.some(c => c[0] === 'gameResources' && c[1] === 'game-id' && c[2] === 'pt'));
   assert.ok(view.html.includes('Regras oficiais') && view.html.includes('Title rules'));
   assert.ok(view.controls.some(c => c.accessibilityLabel === 'Registar partida'));

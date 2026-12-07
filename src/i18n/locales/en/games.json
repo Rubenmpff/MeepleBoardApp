@@ -108,7 +108,8 @@
       "bggVotesShort_one": "{{value}} rating",
       "bggVotesShort_other": "{{value}} ratings",
       "bggRankShort": "#{{rank}}",
-      "bggShort": "BGG"
+      "bggShort": "BGG",
+      "mineShort": "Your average"
     },
     "bgg": {
       "source": "BoardGameGeek entry",
@@ -164,7 +165,19 @@
       "companyLimited": "Last 10 years of {{name}} (the statistics limit)",
       "win": "Win",
       "place": "#{{place}}",
-      "notRated": "Not rated by you yet"
+      "notRated": "Not rated by you yet",
+      "matchesCount_one": "{{count}} match",
+      "matchesCount_other": "{{count}} matches",
+      "winsCount_one": "{{count}} win",
+      "winsCount_other": "{{count}} wins",
+      "lastOn": "Last on {{date}}",
+      "openHistory": "Opens the match history of this game",
+      "average_one": "Your average {{value}} · {{count}} rated",
+      "average_other": "Your average {{value}} · {{count}} rated",
+      "latest": "Latest matches",
+      "seeAll": "See all {{count}}",
+      "winsCount_zero": "0 wins",
+      "matchesCount_zero": "0 matches"
     },
     "expansions": {
       "title": "Expansions",
@@ -230,7 +243,8 @@
       "contributesOn": "On · Change in Settings → Privacy",
       "contributesOff": "Off · Change in Settings → Privacy",
       "bggNote": "The BGG duration ({{value}}) comes from the BoardGameGeek entry and is not used in these calculations."
-    }
+    },
+    "inThisGame": "In this game"
   },
   "ui": {
     "searchTitle": "Search games",
@@ -585,5 +599,28 @@
     "confirm": "Confirm",
     "reason": "Reason",
     "photoReasonHint": "Choose the reason. The person who published it sees it."
+  },
+  "whoWins": {
+    "title": "Who wins",
+    "you": "You",
+    "over_one": "in your competitive match with a result",
+    "over_other": "in your {{count}} competitive matches with a result",
+    "few_one": "Only {{count}} competitive match with a result. With {{min}} or more, you see here who wins.",
+    "few_other": "Only {{count}} competitive matches with a result. With {{min}} or more, you see here who wins.",
+    "none": "No matches with a stated result yet.",
+    "noWinner": "Nobody won: they all ended in a tie.",
+    "winsCount_one": "{{count}} win",
+    "winsCount_other": "{{count}} wins",
+    "shared_one": "{{count}} shared victory counts for each winner",
+    "shared_other": "{{count}} shared victories count for each winner",
+    "draws_one": "{{count}} tie for first with no winner",
+    "draws_other": "{{count}} ties for first with no winner",
+    "undefined_one": "{{count}} without a result",
+    "undefined_other": "{{count}} without a result",
+    "legacy_one": "{{count}} older record without an explicit result is left out",
+    "legacy_other": "{{count}} older records without an explicit result are left out",
+    "cooperative": "Cooperative: the team won {{wins}} of {{count}}",
+    "solo": "Solo: you won {{wins}} of {{count}}",
+    "winsCount_zero": "0 wins"
   }
 }

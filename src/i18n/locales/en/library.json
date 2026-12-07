@@ -195,7 +195,9 @@
     "freeCount_one": "{{count}} at €0",
     "freeCount_other": "{{count}} at €0",
     "unknownPrice_one": "{{count}} without a price",
-    "unknownPrice_other": "{{count}} without a price"
+    "unknownPrice_other": "{{count}} without a price",
+    "gamesCount_zero": "0 games",
+    "pricedCount_zero": "0 games with a price"
   },
   "hub": {
     "title": "Games",

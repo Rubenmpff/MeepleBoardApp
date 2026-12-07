@@ -108,7 +108,8 @@
       "bggVotesShort_one": "{{value}} avaliação",
       "bggVotesShort_other": "{{value}} avaliações",
       "bggRankShort": "nº {{rank}}",
-      "bggShort": "BGG"
+      "bggShort": "BGG",
+      "mineShort": "A tua média"
     },
     "bgg": {
       "source": "Ficha do BoardGameGeek",
@@ -164,7 +165,19 @@
       "companyLimited": "Últimos 10 anos de {{name}} (o limite das estatísticas)",
       "win": "Vitória",
       "place": "{{place}}.º",
-      "notRated": "Ainda não avaliaste"
+      "notRated": "Ainda não avaliaste",
+      "matchesCount_one": "{{count}} partida",
+      "matchesCount_other": "{{count}} partidas",
+      "winsCount_one": "{{count}} vitória",
+      "winsCount_other": "{{count}} vitórias",
+      "lastOn": "Última a {{date}}",
+      "openHistory": "Abre o histórico de partidas deste jogo",
+      "average_one": "A tua média {{value}} · {{count}} avaliada",
+      "average_other": "A tua média {{value}} · {{count}} avaliadas",
+      "latest": "Últimas partidas",
+      "seeAll": "Ver as {{count}}",
+      "winsCount_zero": "0 vitórias",
+      "matchesCount_zero": "0 partidas"
     },
     "expansions": {
       "title": "Expansões",
@@ -230,7 +243,8 @@
       "contributesOn": "Ligado · Alterar em Definições → Privacidade",
       "contributesOff": "Desligado · Alterar em Definições → Privacidade",
       "bggNote": "A duração do BGG ({{value}}) é da ficha do BoardGameGeek e não entra nestes cálculos."
-    }
+    },
+    "inThisGame": "Neste jogo"
   },
   "ui": {
     "searchTitle": "Pesquisar jogos",
@@ -585,5 +599,28 @@
     "confirm": "Confirmar",
     "reason": "Motivo",
     "photoReasonHint": "Escolhe o motivo. Quem a publicou vê-o."
+  },
+  "whoWins": {
+    "title": "Quem ganha",
+    "you": "Tu",
+    "over_one": "na tua partida competitiva com resultado",
+    "over_other": "nas tuas {{count}} partidas competitivas com resultado",
+    "few_one": "Só {{count}} partida competitiva com resultado. Com {{min}} ou mais, vês aqui quem ganha.",
+    "few_other": "Só {{count}} partidas competitivas com resultado. Com {{min}} ou mais, vês aqui quem ganha.",
+    "none": "Ainda sem partidas com resultado indicado.",
+    "noWinner": "Ninguém ganhou: todas terminaram em empate.",
+    "winsCount_one": "{{count}} vitória",
+    "winsCount_other": "{{count}} vitórias",
+    "shared_one": "{{count}} vitória partilhada conta para cada vencedor",
+    "shared_other": "{{count}} vitórias partilhadas contam para cada vencedor",
+    "draws_one": "{{count}} empate no 1.º sem vencedor",
+    "draws_other": "{{count}} empates no 1.º sem vencedor",
+    "undefined_one": "{{count}} sem resultado definido",
+    "undefined_other": "{{count}} sem resultado definido",
+    "legacy_one": "{{count}} registo antigo sem resultado explícito fica de fora",
+    "legacy_other": "{{count}} registos antigos sem resultado explícito ficam de fora",
+    "cooperative": "Cooperativo: a equipa ganhou {{wins}} de {{count}}",
+    "solo": "Solo: ganhaste {{wins}} de {{count}}",
+    "winsCount_zero": "0 vitórias"
   }
 }
