@@ -196,8 +196,8 @@ export default function MyLibraryScreen() {
       />
       {filterCount > 0 && unknown > 0 && visibleEntries.length > 0 && <Note>{t("common:filters.unknownLeftOut", { count: unknown })}</Note>}
       {activeTab === GameLibraryStatus.Owned && !narrowedBy && value.owned > 0 && (
-        <Text style={styles.spent}>{t("ui.spent")}: <Text style={styles.spentValue}>{new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(value.total)}</Text>
-          {` · ${t("ui.pricedOf", { priced: value.priced, owned: value.owned })}`}</Text>
+        <Text style={styles.spent}>{t("ui.collectionValue")}: <Text style={styles.spentValue}>{new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(value.total)}</Text>
+          {[` · ${t("ui.pricedCount", { count: value.priced })}`, value.free ? ` (${t("ui.freeCount", { count: value.free })})` : "", value.unknown ? ` · ${t("ui.unknownPrice", { count: value.unknown })}` : ""].join("")}</Text>
       )}
       {choosable.length > 0 && <View style={styles.choose}>
         <Button size="sm" variant="secondary" icon="dice-multiple-outline" title={t("ui.chooseButton")} onPress={() => setChosen(pickToPlay(choosable))} />

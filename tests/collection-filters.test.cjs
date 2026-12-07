@@ -62,7 +62,7 @@ test('C1 on the collection: count always shown, applied filters removable, what 
   assert.doesNotMatch(all.html, /Registar|Jogar novamente/, 'no registration on the cards');
   const priced = library.map((e, i) => i === 0 ? { ...e, pricePaid: 30 } : i === 1 ? { ...e, pricePaid: 0 } : e);
   const owned = await renderNative(screen, 'default', {}, { library: priced, states: { 0: 1 } });
-  assert.match(owned.html, /Valor registado: .*30,00.*€.* · 2 de 4 com preço/, 'only «Tenho»; zero is a price; the wish is not counted');
+  assert.match(owned.html, /Valor registado da coleção: .*30,00.*€.* · 2 jogos com preço \(1 a 0 €\) · 2 sem preço indicado/, 'only «Tenho»; 0 € is a known price, apart from unknown ones; the wish is not counted');
   const filtered = await renderNative(screen, 'default', {}, { library, states: { 5: { duration: { max: 60 }, minBggRating: 7, history: 'stale' } } });
   assert.ok(filtered.controls.some(c => c.accessibilityLabel === 'Retirar filtro: BGG 7+'), 'filters not in the quick row are removable chips');
   assert.ok(filtered.controls.some(c => c.accessibilityLabel === 'Até 60 min'), 'duration shows in its quick chip');

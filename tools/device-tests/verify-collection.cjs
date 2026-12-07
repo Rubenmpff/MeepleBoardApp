@@ -52,6 +52,6 @@ run({ label: 'collection', people: [{ role: 'autor' }] }, async world => {
   const offered = new Set(Array.from({ length: 30 }, (_, i) => h.pickToPlay(entries, null, () => i / 30)?.gameId));
   assert.ok(!offered.has(g.other.id)); assert.ok(offered.has(timed[0].id));
   const value = h.priceSummary(entries);
-  assert.equal(value.total, 30); assert.equal(value.priced, 2, 'zero is a price'); assert.equal(value.owned, 3);
+  assert.equal(value.total, 30); assert.equal(value.priced, 2, 'zero is a price'); assert.equal(value.free, 1); assert.equal(value.unknown, 1); assert.equal(value.owned, 3);
   pass('«Escolher o que jogar» offers only games you have; the registered value counts only «Tenho», zero included');
 }).catch(error => { console.error('FAIL ' + error.message); process.exitCode = 1; });

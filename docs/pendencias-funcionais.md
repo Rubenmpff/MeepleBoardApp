@@ -115,7 +115,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | S04 | Prazo de resposta inicial: 24 horas antes de uma sessão proposta para daqui a uma hora (fica no passado) |
 | C07 | Agrupamento dos encontros por dia: dia local, dia UTC ou encontro |
 | L-PLAYED01 | Significado do estado `Played` da biblioteca |
-| BL01 | Aplicado a 2026-12-07 (6.1): o valor registado conta só «Tenho», mostra quantos têm preço (zero é preço) e aparece em «Tenho» sem filtros. Confirmar a decisão |
+| BL01 | Decidido e feito a 2026-12-07: «Valor registado da coleção» conta só «Tenho»; distingue preços de 0 € de preços desconhecidos; em «Tenho» sem filtros |
 | BGG01 | Licença BGG: cobre monetização? cobre a importação do catálogo pelo ficheiro de rankings? onde fica a cópia do email (fora do repositório)? `Bgg__Token` definido em produção? |
 | F16 | Idade mínima |
 | V18 | iPad: validar ou `supportsTablet: false` |

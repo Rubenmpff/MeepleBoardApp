@@ -199,7 +199,9 @@ export function unknownForFilters(entries: CollectionEntry[], filters: Collectio
 export function priceSummary(entries: CollectionEntry[]) {
   const owned = entries.filter(e => e.status === GameLibraryStatus.Owned);
   const priced = owned.filter(e => e.pricePaid != null);
-  return { total: priced.reduce((sum, e) => sum + (e.pricePaid ?? 0), 0), priced: priced.length, owned: owned.length };
+  // A price of 0 € is a known price (a gift, a free copy); no price stated is unknown — never counted as 0 €.
+  return { total: priced.reduce((sum, e) => sum + (e.pricePaid ?? 0), 0), priced: priced.length, free: priced.filter(e => e.pricePaid === 0).length,
+    unknown: owned.length - priced.length, owned: owned.length };
 }
 
 /** C2: a game to play from the filtered list — only games you have, never the one just suggested when there is another. */

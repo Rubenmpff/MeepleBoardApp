@@ -171,7 +171,6 @@
     "lastPlayed": "last {{when}}",
     "gamesCount_one": "{{count}} game",
     "gamesCount_other": "{{count}} games",
-    "pricedOf": "{{priced}} of {{owned}} with a price",
     "chooseButton": "Choose what to play",
     "chooseTitle": "How about this one?",
     "chooseAnother": "Another suggestion",
@@ -189,7 +188,14 @@
     "anyPlayers": "Any number of players",
     "anyDuration": "Any duration",
     "close": "Close",
-    "done": "Done"
+    "done": "Done",
+    "collectionValue": "Registered value of the collection",
+    "pricedCount_one": "{{count}} game with a price",
+    "pricedCount_other": "{{count}} games with a price",
+    "freeCount_one": "{{count}} at €0",
+    "freeCount_other": "{{count}} at €0",
+    "unknownPrice_one": "{{count}} without a price",
+    "unknownPrice_other": "{{count}} without a price"
   },
   "hub": {
     "title": "Games",
