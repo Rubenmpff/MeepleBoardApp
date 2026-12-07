@@ -6,7 +6,7 @@ import React, {
   useState,
 } from "react";
 import { View, FlatList, ActivityIndicator, Modal, Alert, TouchableOpacity, ScrollView } from "react-native";
-import { TextInput, Text } from "@/src/ui/Text";
+import { Text } from "@/src/ui/Text";
 import { Image } from "expo-image";
 import {
   router,
@@ -18,7 +18,7 @@ import Toast from "react-native-toast-message";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmbeddedScreen } from "@/src/ui/ScreenLayout";
-import { Card, Row, Glyph } from "@/src/ui/components";
+import { Button, Card, Chip, FilterChips, Row, Glyph, SearchField, Section } from "@/src/ui/components";
 import { colors as ui, themedStyles, media, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES as APP_ROUTES } from "@/src/constants/routes";
 import ScreenHeader from "@/src/ui/ScreenHeader";
@@ -1178,25 +1178,7 @@ export default function GameSearchScreen() {
   const listHeader = (<View>
     {!embedded && <ScreenHeader mode="back" leftAccessibilityLabel={t("ui.back")} title={t("ui.searchTitle")} />}
 
-    <View style={styles.searchBox}>
-      <Glyph name="magnify" size={20} color={ui.muted} />
-      <TextInput
-      placeholder={t(
-        "search.placeholder"
-      )}
-      value={query}
-      onChangeText={
-        handleTextChange
-      }
-      autoCapitalize="sentences"
-      style={styles.input}
-      returnKeyType="search"
-      accessibilityLabel={t("search.placeholder")}
-      placeholderTextColor={
-        COLORS.textMuted
-      }
-    />
-    </View>
+    <SearchField value={query} onChangeText={handleTextChange} placeholder={t("search.placeholder")} />
 
     {!isOnline && (
       <View
@@ -1226,69 +1208,10 @@ export default function GameSearchScreen() {
 
     {!showInitialContent && (
       <>
-        <View
-          style={
-            styles.typeFilterRow
-          }
-        >
-          {(
-            [
-              {
-                key: "all",
-                label: t("ui.all"),
-              },
-              {
-                key: "base",
-                label:
-                  t("ui.baseGames"),
-              },
-              {
-                key:
-                  "expansion",
-                label:
-                  t("ui.expansions"),
-              },
-            ] as {
-              key: TypeFilter;
-              label: string;
-            }[]
-          ).map((option) => (
-            <TouchableOpacity accessibilityRole="button"
-              key={
-                option.key
-              }
-              style={[
-                styles.typeFilterChip,
-                typeFilter ===
-                option.key &&
-                styles.typeFilterChipActive,
-              ]}
-              onPress={() =>
-                setTypeFilter(
-                  option.key
-                )
-              }
-              activeOpacity={
-                0.8
-              }
-            >
-              <Text
-                style={[
-                  styles.typeFilterText,
-                  typeFilter ===
-                  option.key &&
-                  styles.typeFilterTextActive,
-                ]}
-              >
-                {
-                  option.label
-                }
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <FilterChips items={([{ key: "all", label: t("ui.all") }, { key: "base", label: t("ui.baseGames") }, { key: "expansion", label: t("ui.expansions") }] as { key: TypeFilter; label: string }[])}
+          value={typeFilter} onChange={setTypeFilter} />
 
-        <ListToolbar filterCount={activeFilterCount} onFilters={() => setFiltersVisible(true)}
+        <ListToolbar count={normalizedQuery ? t("ui.resultsFor", { query: normalizedQuery }) : undefined} filterCount={activeFilterCount} onFilters={() => setFiltersVisible(true)}
 
           sortLabel={t(`ui.sort.${sort}`)} onSort={() => setSortVisible(true)} />
 
@@ -1307,115 +1230,15 @@ export default function GameSearchScreen() {
     {showInitialContent &&
       recentSearches.length >
       0 && (
-        <View
-          style={
-            styles.recentBox
-          }
-        >
-          <View
-            style={
-              styles.recentHeaderRow
-            }
-          >
-            <Text
-              style={
-                styles.recentHeader
-              }
-            >
-              {t("ui.recentSearches")}
-            </Text>
-
-            <TouchableOpacity accessibilityRole="button"
-              onPress={
-                clearSearches
-              }
-            >
-              <Text
-                style={
-                  styles.recentClear
-                }
-              >
-                {t("ui.clear")}
-              </Text>
-            </TouchableOpacity>
+        <Section title={t("ui.recentSearches")}>
+          <View style={styles.recentRow}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.recentChips}>
+              {recentSearches.map((entry, index) => <Chip key={`recent-${index}-${entry.term}`} icon="clock-outline" label={entry.term}
+                onPress={() => handleTapRecent(entry.term)} onLongPress={() => removeSearch(entry.term)} accessibilityHint={t("ui.recentRemoveHint")} />)}
+            </ScrollView>
           </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={
-              false
-            }
-            style={
-              styles.recentChipsRow
-            }
-          >
-            {recentSearches.map(
-              (
-                entry,
-                index
-              ) => (
-                <TouchableOpacity accessibilityRole="button"
-                  key={`recent-${index}-${entry.term}`}
-                  style={
-                    styles.recentCard
-                  }
-                  onPress={() =>
-                    handleTapRecent(
-                      entry.term
-                    )
-                  }
-                  onLongPress={() =>
-                    removeSearch(
-                      entry.term
-                    )
-                  }
-                  activeOpacity={
-                    0.75
-                  }
-                >
-                  {entry.imageUrl ? (
-                    <Image
-                      source={{
-                        uri:
-                          entry.imageUrl,
-                      }}
-                      style={
-                        styles.recentCardImg
-                      }
-                      transition={
-                        200
-                      }
-                    />
-                  ) : (
-                    <View
-                      style={[
-                        styles.recentCardImg,
-                        styles.recentCardImgPlaceholder,
-                      ]}
-                    >
-                      <Glyph
-                        name="package-variant-closed" size={26} color={ui.icon}
-                      />
-                    </View>
-                  )}
-
-                  <Text
-                    style={
-                      styles.recentCardText
-                    }
-                    numberOfLines={
-                      1
-                    }
-                  >
-                    {
-                      entry.term
-                    }
-                  </Text>
-                </TouchableOpacity>
-              )
-            )}
-          </ScrollView>
-        </View>
+          <View style={styles.recentClearRow}><Button size="sm" variant="plain" title={t("ui.clear")} onPress={clearSearches} /></View>
+        </Section>
       )}
 
     {showInitialContent &&
@@ -1839,7 +1662,9 @@ const styles =
 
     },
 
-    searchBox: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, paddingLeft: 12, borderWidth: 1, borderColor: ui.field, borderRadius: 12, backgroundColor: ui.card, marginBottom: 12 },
+    recentRow: { marginHorizontal: -4 },
+    recentChips: { columnGap: 8, paddingRight: 16 },
+    recentClearRow: { flexDirection: "row", marginTop: -8 },
  input: { flex: 1, minHeight: 44, paddingVertical: 10, fontSize: 15, color: ui.text },
  rankings: { marginBottom: 20 },
  rankIcon: { width: 44, height: 44, borderRadius: 10, backgroundColor: ui.primarySoft, alignItems: "center", justifyContent: "center" },
@@ -1859,65 +1684,6 @@ const styles =
 
     offlineBannerText: { ...UI_STYLES.caption, color: ui.pendingText, fontWeight: "600", flex: 1 },
 
-    typeFilterRow: {
-      flexWrap: "wrap",
-      flexDirection: "row",
-      gap: 8,
-      marginBottom: 10,
-    },
-
-    typeFilterChip: {
-      ...UI_STYLES.control,
-      minWidth: 44,
-      alignItems: "center",
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      backgroundColor: COLORS.surface,
-      borderWidth: 1,
-      borderColor: COLORS.border,
-    },
-
-    typeFilterChipActive: {
-      backgroundColor:
-        COLORS.primary,
-      borderColor:
-        COLORS.primary,
-    },
-
-    typeFilterText: { fontSize: 15, lineHeight: 20, color: ui.text },
-
-    typeFilterTextActive: {
-      color: ui.onPrimary,
-    },
-
-    toolbarRow: {
-      flexWrap: "wrap",
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      marginBottom: 12,
-    },
-
-    toolbarBtn: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, paddingRight: 8 },
-    toolbarBtnFlex: { minHeight: 44, minWidth: 140, flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 4 },
-    toolbarBtnText: { fontSize: 15, lineHeight: 20, fontWeight: "600", color: ui.primary },
-    badge: {
-      backgroundColor: COLORS.primary,
-      borderRadius: 999,
-      minWidth: 16,
-      height: 16,
-      alignItems: "center",
-      justifyContent: "center",
-      paddingHorizontal: 3,
-    },
-
-    badgeText: {
-      fontSize: 10,
-      fontWeight: "800",
-      color: ui.onPrimary,
-    },
-
-
     emptyBox: {
       alignItems: "center",
       marginTop: 40,
@@ -1930,19 +1696,7 @@ const styles =
       marginBottom: 16,
     },
 
-    recentHeaderRow: {
-      flexDirection: "row",
-      justifyContent:
-        "space-between",
-      alignItems: "center",
-      marginBottom: 10,
-    },
-
     recentHeader: { fontSize: 17, lineHeight: 22, fontWeight: "600", color: ui.text, marginBottom: 8 },
-
-    recentClear: {
-      minHeight: 44, paddingVertical: 12, ...UI_STYLES.caption, fontWeight: "700", color: COLORS.primary
-    },
 
     recentChipsRow: {
       flexGrow: 0,

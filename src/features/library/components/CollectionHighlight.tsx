@@ -1,22 +1,20 @@
-import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
-import { translatedRelativeDate } from "../utils/translatedRelativeDate";
-import { Glyph } from "@/src/ui/components";
-import { useTranslation } from "react-i18next";
-// src/features/library/components/CollectionHighlight.tsx
+/**
+ * «Não jogas X há…» (direction C): a game you have and have played, the longest ago; dismissible; shown only on «Tenho»
+ * without search or filters. D5: no registration button — tapping opens the game.
+ */
 import React from "react";
 import { TouchableOpacity, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { Text } from "@/src/ui/Text";
-import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
-import { UI_STYLES } from "@/src/styles/clubTheme";
+import GameCover from "@/src/ui/GameCover";
+import { Card, IconButton, icons } from "@/src/ui/components";
+import { colors, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { CollectionEntry } from "../utils/collectionHelpers";
+import { translatedRelativeDate } from "../utils/translatedRelativeDate";
 
 const STALE_DAYS_THRESHOLD = 21;
 
-type Props = {
-  entries: CollectionEntry[];
-  onViewGame: (entry: CollectionEntry) => void;
-  onRegisterMatch: (entry: CollectionEntry) => void;
-};
+type Props = { entries: CollectionEntry[]; onViewGame: (entry: CollectionEntry) => void };
 
 /** Jogo que tens, já jogaste antes, mas há mais tempo do que os outros. */
 function pickHighlight(entries: CollectionEntry[]): CollectionEntry | null {
@@ -40,62 +38,29 @@ function pickHighlight(entries: CollectionEntry[]): CollectionEntry | null {
   return stalest;
 }
 
-export function CollectionHighlight({ entries, onViewGame, onRegisterMatch }: Props) {
+export function CollectionHighlight({ entries, onViewGame }: Props) {
   useThemeScheme();
-  const { t: uiT } = useTranslation("library");
-  const [dismissedGameId, setDismissedGameId] = React.useState<string | null>(null);
-
+  const { t } = useTranslation("library");
+  const [dismissed, setDismissed] = React.useState<string | null>(null);
   const highlight = React.useMemo(() => pickHighlight(entries), [entries]);
-
-  if (!highlight || highlight.gameId === dismissedGameId) return null;
-
-  const days = translatedRelativeDate(highlight.lastPlayedAt, uiT);
-  const playersLabel = highlight.minPlayers && highlight.maxPlayers
-    ? highlight.minPlayers === highlight.maxPlayers
-      ? `${highlight.minPlayers}`
-      : `${highlight.minPlayers}–${highlight.maxPlayers}`
-    : null;
-
-  return (
-    <View style={styles.card}>
-      <TouchableOpacity style={styles.dismissBtn} accessibilityRole="button" accessibilityLabel={uiT("ui.dismiss")} onPress={() => setDismissedGameId(highlight.gameId)} hitSlop={8}>
-        <Glyph name="close" size={16} color={COLORS.textMuted} />
-      </TouchableOpacity>
-
-      <Text style={styles.title}>{uiT("ui.highlight", { name: highlight.gameName, days })}
-      </Text>
-      {playersLabel && <Text style={styles.subtitle}>{uiT("ui.highlightPlayers", { range: playersLabel })}
-      </Text>}
-
-      <View style={styles.actions}>
-        <TouchableOpacity accessibilityRole="button" style={styles.secondaryBtn} onPress={() => onViewGame(highlight)}>
-          <Text style={styles.secondaryText}>{uiT("ui.viewGame")}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" style={styles.primaryBtn} onPress={() => onRegisterMatch(highlight)}>
-          <Text style={styles.primaryText}>{uiT("ui.register")}
-          </Text>
-        </TouchableOpacity>
+  if (!highlight || highlight.gameId === dismissed) return null;
+  const days = translatedRelativeDate(highlight.lastPlayedAt, t);
+  const range = highlight.minPlayers && highlight.maxPlayers
+    ? highlight.minPlayers === highlight.maxPlayers ? `${highlight.minPlayers}` : `${highlight.minPlayers}–${highlight.maxPlayers}` : null;
+  return <Card style={styles.card}>
+    <TouchableOpacity style={styles.open} onPress={() => onViewGame(highlight)} accessibilityRole="button" accessibilityLabel={t("ui.highlight", { name: highlight.gameName, days })}>
+      <GameCover uri={highlight.gameImageUrl} size={44} />
+      <View style={styles.text}>
+        <Text style={[type.body, strong]}>{t("ui.highlight", { name: highlight.gameName, days })}</Text>
+        {range && <Text style={type.caption}>{t("ui.highlightPlayers", { range })}</Text>}
       </View>
-    </View>
-  );
+    </TouchableOpacity>
+    <IconButton plain icon={icons.close} color={colors.chevron} accessibilityLabel={t("ui.dismiss")} onPress={() => setDismissed(highlight.gameId)} />
+  </Card>;
 }
 
 const styles = themedStyles(() => ({
-  card: {
-    backgroundColor: COLORS.primary + "0D",
-    borderRadius: 20,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: COLORS.primary + "25",
-  },
-  dismissBtn: { position: "absolute", top: 4, right: 4, ...UI_STYLES.iconButton },
-  title: { ...UI_STYLES.section, paddingRight: 40 },
-  subtitle: { ...UI_STYLES.muted, marginTop: 3 },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
-  secondaryBtn: { ...UI_STYLES.button, backgroundColor: COLORS.surface },
-  secondaryText: { ...UI_STYLES.caption, fontWeight: "700", color: COLORS.onBackground },
-  primaryBtn: { ...UI_STYLES.button, backgroundColor: COLORS.primary },
-  primaryText: { ...UI_STYLES.caption, fontWeight: "700", color: colors.onPrimary },
+  card: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingLeft: space.md, paddingVertical: space.sm },
+  open: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: space.md },
+  text: { flex: 1, minWidth: 0, gap: 2 },
 }));

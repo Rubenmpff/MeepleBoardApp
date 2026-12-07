@@ -6,16 +6,17 @@ import { router } from "expo-router";
 import Toast from "react-native-toast-message";
 import { useTranslation } from "react-i18next";
 import { APP_THEME as theme } from "@/src/styles/clubTheme";
-import { Card, Button } from "@/src/ui/components";
+import { Card, Button, Note, SearchField } from "@/src/ui/components";
 
 import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
 
-import { CollectionSearchBar } from "../components/CollectionSearchBar";
 import { CollectionTabs, CollectionTab } from "../components/CollectionTabs";
 import { CollectionToolbar } from "../components/CollectionToolbar";
 import { CollectionFiltersSheet } from "../components/CollectionFiltersSheet";
 import { CollectionSortSheet } from "../components/CollectionSortSheet";
 import { ActiveFilterChips, activeFilterItems } from "../components/ActiveFilterChips";
+import { CollectionQuickFilters, QUICK_KEYS } from "../components/CollectionQuickFilters";
+import { ChooseToPlaySheet } from "../components/ChooseToPlaySheet";
 import { NoResults } from "@/src/ui/Filters";
 import { recall, useAccountId, useAccountPreference, useRemember, useRememberedRef } from "@/src/shared/hooks/useAccountMemory";
 import { CollectionGridCard } from "../components/CollectionGridCard";
@@ -24,7 +25,6 @@ import { CollectionEmptyState } from "../components/CollectionEmptyState";
 import { CollectionSkeleton } from "../components/CollectionSkeleton";
 import { CollectionGameActionsSheet } from "../components/CollectionGameActionsSheet";
 import { CollectionHighlight } from "../components/CollectionHighlight";
-import { CollectionFadeIn } from "../components/CollectionFadeIn";
 import ManageLibraryEntryModal from "../components/ManageLibraryEntryModal";
 
 import { useLibraryActions } from "../hooks/useLibraryActions";
@@ -35,10 +35,16 @@ import { GameLibraryStatus } from "../types/GameLibraryStatus";
 import { UserGameLibrary } from "../types/UserGameLibrary";
 import {
   buildCollectionEntries, CollectionEntry, CollectionFilters, EMPTY_FILTERS,
-  countActiveFilters, applyFilters, sortEntries, sortOptionsForTab, SortOption, unknownForFilters,
+  countActiveFilters, applyFilters, sortEntries, sortOptionsForTab, SortOption, unknownForFilters, priceSummary, pickToPlay, typicalMinutes,
 } from "../utils/collectionHelpers";
 import { ROUTES } from "@/src/constants/routes";
 
+/**
+ * «A minha coleção» (direction C, C1): search, states with counts, quick filters (C6, with duration C7), the common
+ * toolbar (count, Filtros, Ordenar, grelha/lista), what is applied as removable chips, what was left out for lack of
+ * data, the registered value of «Tenho» (BL01) and «Escolher o que jogar» from the filtered list (C2). D5: the cards
+ * have no registration button.
+ */
 export default function MyLibraryScreen() {
   useThemeScheme();
   const { t, i18n } = useTranslation("library");
@@ -62,6 +68,7 @@ export default function MyLibraryScreen() {
   useRemember("library:filters", filters);
   const [filtersVisible, setFiltersVisible] = useState(false);
   const [sortVisible, setSortVisible] = useState(false);
+  const [chosen, setChosen] = useState<CollectionEntry | null>(null);
 
   const availableSorts = useMemo(() => sortOptionsForTab(activeTab), [activeTab]);
   // Sort per tab, saved on the device for this account; an option the tab does not offer falls back to its first.
@@ -78,16 +85,14 @@ export default function MyLibraryScreen() {
     const query = search.trim().toLowerCase();
     return applyFilters(query ? allEntries.filter(e => e.gameName.toLowerCase().includes(query)) : allEntries, filters);
   }, [allEntries, search, filters]);
-  const counts = useMemo(() => {
-    const owned = library.filter((e) => e.status === GameLibraryStatus.Owned);
-    return {
-      total: narrowed.length,
-      owned: narrowed.filter(e => e.status === GameLibraryStatus.Owned).length,
-      wishlist: narrowed.filter(e => e.status === GameLibraryStatus.Wishlist).length,
-      played: narrowed.filter(e => e.timesPlayed > 0).length,
-      totalSpent: owned.reduce((sum, e) => sum + (e.pricePaid ?? 0), 0),
-    };
-  }, [narrowed, library]);
+  const counts = useMemo(() => ({
+    total: narrowed.length,
+    owned: narrowed.filter(e => e.status === GameLibraryStatus.Owned).length,
+    wishlist: narrowed.filter(e => e.status === GameLibraryStatus.Wishlist).length,
+    played: narrowed.filter(e => e.timesPlayed > 0).length,
+  }), [narrowed]);
+  const value = useMemo(() => priceSummary(allEntries), [allEntries]);
+  const showDuration = useMemo(() => allEntries.some(e => typicalMinutes(e) != null), [allEntries]);
 
   const tabFiltered = useMemo(() => {
     if (activeTab === "ALL") return allEntries;
@@ -108,20 +113,17 @@ export default function MyLibraryScreen() {
     return sortEntries(filtered, sort);
   }, [searchFiltered, filters, sort]);
 
+  // «Adicionar à coleção» on a wish (D5: the cards have no registration button).
   const handlePrimaryAction = useCallback(
     async (entry: CollectionEntry) => {
-      if (entry.status === GameLibraryStatus.Wishlist) {
-        try {
-          await updateGame(entry.gameId, GameLibraryStatus.Owned, entry.pricePaid);
-          Toast.show({ type: "success", text1: t("ui.added", { name: entry.gameName }) });
-        } catch (err) {
-          console.error("Erro ao mover para a coleção:", err);
-          Toast.show({ type: "error", text1: t("ui.addError") });
-        }
-        return;
+      if (entry.status !== GameLibraryStatus.Wishlist) return;
+      try {
+        await updateGame(entry.gameId, GameLibraryStatus.Owned, entry.pricePaid);
+        Toast.show({ type: "success", text1: t("ui.added", { name: entry.gameName }) });
+      } catch (err) {
+        console.error("Erro ao mover para a coleção:", err);
+        Toast.show({ type: "error", text1: t("ui.addError") });
       }
-
-      router.push({ pathname: ROUTES.REGISTER_MATCH, params: { gameId: entry.gameId } } as never);
     },
     [updateGame, t]
   );
@@ -164,9 +166,14 @@ export default function MyLibraryScreen() {
           activeTab === "PLAYED" ? "played" : "collection";
 
   const columns = viewMode === "grid" && width >= 360 && fontScale <= 1.25 ? 2 : 1;
+  const narrowedBy = search.trim() || filterCount > 0;
+  const locale = i18n.resolvedLanguage === "pt" ? "pt-PT" : "en-GB";
+  // C2: from what is shown now — only games you have; the reason repeats what narrows the choice.
+  const choosable = visibleEntries.filter(e => e.status === GameLibraryStatus.Owned && !e.isExpansion);
+  const chooseReason = activeFilterItems(filters, setFilters, t).map(f => f.label).join(" · ") || null;
   const listHeader = (
-    <View>
-      <CollectionSearchBar value={search} onChangeText={setSearch} />
+    <View style={styles.header}>
+      <SearchField value={search} onChangeText={setSearch} placeholder={t("ui.searchPlaceholder")} />
       {(error || playedError) && (
         <Card padded>
           <Text style={styles.errorText} accessibilityRole="alert">{t("toast.loadErrorDescription")}</Text>
@@ -175,12 +182,11 @@ export default function MyLibraryScreen() {
       )}
 
       <CollectionTabs active={activeTab} onChange={setActiveTab} counts={{ total: counts.total, owned: counts.owned, wishlist: counts.wishlist, played: counts.played }} />
-      {activeTab === GameLibraryStatus.Owned && (
-        <Text style={styles.spent}>{t("ui.spent")} <Text style={styles.spentValue}>{new Intl.NumberFormat(i18n.resolvedLanguage === "pt" ? "pt-PT" : "en-GB", { style: "currency", currency: "EUR" }).format(counts.totalSpent)}</Text></Text>
-      )}
+      <CollectionQuickFilters filters={filters} onChange={setFilters} showDuration={showDuration} />
+      <ActiveFilterChips filters={filters} onChange={setFilters} onClearAll={() => setFilters(EMPTY_FILTERS)} except={QUICK_KEYS} />
 
       <CollectionToolbar
-        count={search.trim() || filterCount ? t("ui.resultsOf", { shown: visibleEntries.length, total: tabFiltered.length }) : undefined}
+        count={narrowedBy ? t("ui.resultsOf", { shown: visibleEntries.length, total: tabFiltered.length }) : t("ui.gamesCount", { count: visibleEntries.length })}
         viewMode={viewMode}
         onChangeViewMode={setViewMode}
         activeFilterCount={filterCount}
@@ -188,21 +194,16 @@ export default function MyLibraryScreen() {
         sort={sort}
         onSortPress={() => setSortVisible(true)}
       />
-
-      <ActiveFilterChips
-        filters={filters}
-        onChange={setFilters}
-        onClearAll={() => setFilters(EMPTY_FILTERS)}
-      />
-
-      {activeTab === "ALL" && !search.trim() && filterCount === 0 && (
-        <CollectionHighlight
-          entries={allEntries}
-          onViewGame={handleCardPress}
-          onRegisterMatch={handlePrimaryAction}
-        />
+      {filterCount > 0 && unknown > 0 && visibleEntries.length > 0 && <Note>{t("common:filters.unknownLeftOut", { count: unknown })}</Note>}
+      {activeTab === GameLibraryStatus.Owned && !narrowedBy && value.owned > 0 && (
+        <Text style={styles.spent}>{t("ui.spent")}: <Text style={styles.spentValue}>{new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(value.total)}</Text>
+          {` · ${t("ui.pricedOf", { priced: value.priced, owned: value.owned })}`}</Text>
       )}
+      {choosable.length > 0 && <View style={styles.choose}>
+        <Button size="sm" variant="secondary" icon="dice-multiple-outline" title={t("ui.chooseButton")} onPress={() => setChosen(pickToPlay(choosable))} />
+      </View>}
 
+      {activeTab === GameLibraryStatus.Owned && !narrowedBy && <CollectionHighlight entries={allEntries} onViewGame={handleCardPress} />}
     </View>
   );
 
@@ -234,31 +235,24 @@ export default function MyLibraryScreen() {
           keyExtractor={(item) => item.gameId}
           numColumns={columns}
           columnWrapperStyle={columns === 2 ? styles.gridColumnWrap : undefined}
-          renderItem={({ item, index }) =>
+          renderItem={({ item }) =>
             viewMode === "grid" ? (
               <View style={styles.gridItemWrap}>
-                <CollectionFadeIn index={index}>
-                  <CollectionGridCard
-                    entry={item}
-                    onPress={() => handleCardPress(item)}
-                    onLongPress={() => handleLongPress(item)}
-                    onPrimaryAction={() => handlePrimaryAction(item)}
-                    onMenuPress={() => setActionsEntry(item)}
-                  />
-                </CollectionFadeIn>
+                <CollectionGridCard entry={item} showStatus={activeTab === "ALL"}
+                  onPress={() => handleCardPress(item)} onLongPress={() => handleLongPress(item)}
+                  onPrimaryAction={() => handlePrimaryAction(item)} onMenuPress={() => setActionsEntry(item)} />
               </View>
             ) : (
-              <CollectionFadeIn index={index}>
-                <CollectionListItem
-                  entry={item}
-                  onPress={() => handleCardPress(item)}
-                  onLongPress={() => handleLongPress(item)}
-                  onPrimaryAction={() => handlePrimaryAction(item)}
-                  onMenuPress={() => setActionsEntry(item)}
-                />
-              </CollectionFadeIn>
+              <CollectionListItem entry={item} showStatus={activeTab === "ALL"}
+                onPress={() => handleCardPress(item)} onLongPress={() => handleLongPress(item)}
+                onPrimaryAction={() => handlePrimaryAction(item)} onMenuPress={() => setActionsEntry(item)} />
             )
           }
+          // Large collections: render in small batches and keep only what is near the screen.
+          initialNumToRender={12}
+          maxToRenderPerBatch={12}
+          windowSize={7}
+          removeClippedSubviews={Platform.OS === "android"}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.primary]} />
           }
@@ -295,6 +289,10 @@ export default function MyLibraryScreen() {
         onClose={() => setFiltersVisible(false)}
       />
 
+      <ChooseToPlaySheet entry={chosen} pool={choosable.length} reason={chooseReason}
+        onAnother={() => setChosen(pickToPlay(choosable, chosen?.gameId))} onClose={() => setChosen(null)}
+        onOpen={entry => { setChosen(null); handleCardPress(entry); }} />
+
       <CollectionSortSheet
         visible={sortVisible}
         options={availableSorts}
@@ -308,6 +306,8 @@ export default function MyLibraryScreen() {
 
 const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: theme.colors.background },
+  header: { gap: theme.space.sm, paddingBottom: theme.space.sm },
+  choose: { flexDirection: "row" },
   content: { flex: 1, width: "100%", maxWidth: 680, alignSelf: "center" },
   gridColumnWrap: { gap: theme.space.md },
   gridItemWrap: { flex: 1, marginBottom: theme.space.md },

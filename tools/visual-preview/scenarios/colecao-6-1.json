@@ -1,0 +1,162 @@
+{
+ "name": "colecao-6-1",
+ "screens": [
+  {
+   "id": "01-colecao-claro",
+   "route": "/library",
+   "steps": []
+  },
+  {
+   "id": "02-tenho-claro",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Tenho",
+     "wait": 500
+    }
+   ]
+  },
+  {
+   "id": "03-vamos-ser-claro",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Vamos ser…",
+     "wait": 600
+    }
+   ]
+  },
+  {
+   "id": "04-filtrada-claro",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Cooperativo",
+     "wait": 300
+    },
+    {
+     "click": "Vista em lista",
+     "wait": 400
+    }
+   ]
+  },
+  {
+   "id": "05-filtros-claro",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Abrir filtros",
+     "wait": 800
+    }
+   ]
+  },
+  {
+   "id": "06-escolher-claro",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Escolher o que jogar",
+     "wait": 800
+    }
+   ]
+  },
+  {
+   "id": "07-descobrir-claro",
+   "route": "/library",
+   "steps": [
+    {
+     "type": [
+      "Pesquisar um jogo de tabuleiro",
+      "Meeple"
+     ],
+     "wait": 1800
+    }
+   ],
+   "params": {
+    "area": "discover"
+   }
+  },
+  {
+   "id": "01-colecao-escuro",
+   "route": "/library",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-tenho-escuro",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Tenho",
+     "wait": 500
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-vamos-ser-escuro",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Vamos ser…",
+     "wait": 600
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "04-filtrada-escuro",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Cooperativo",
+     "wait": 300
+    },
+    {
+     "click": "Vista em lista",
+     "wait": 400
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "05-filtros-escuro",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Abrir filtros",
+     "wait": 800
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "06-escolher-escuro",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Escolher o que jogar",
+     "wait": 800
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "07-descobrir-escuro",
+   "route": "/library",
+   "steps": [
+    {
+     "type": [
+      "Pesquisar um jogo de tabuleiro",
+      "Meeple"
+     ],
+     "wait": 1800
+    }
+   ],
+   "params": {
+    "area": "discover"
+   },
+   "colorScheme": "dark"
+  }
+ ]
+}

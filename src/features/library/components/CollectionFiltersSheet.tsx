@@ -3,6 +3,7 @@
 import { useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 import { FilterSheet, OptionGroup } from "@/src/ui/Filters";
+import { DurationOptions } from "./DurationOptions";
 import { applyFilters, CollectionEntry, CollectionFilters, countActiveFilters, EMPTY_FILTERS, HistoryFilter, ModeFilter } from "../utils/collectionHelpers";
 
 type Props = {
@@ -22,6 +23,7 @@ export function CollectionFiltersSheet({ visible, filters, entries, onApply, onC
     {(draft, setDraft) => <>
       <OptionGroup title={t("ui.weArePlayers")} options={[1, 2, 3, 4, 5].map(n => ({ key: n, label: n === 5 ? "5+" : String(n) }))}
         selected={draft.playerCount != null ? [draft.playerCount] : []} onChange={next => setDraft({ ...draft, playerCount: next[0] })} />
+      <DurationOptions value={draft.duration} onChange={duration => setDraft({ ...draft, duration })} />
       <OptionGroup title={t("ui.minRating")} options={[7, 8, 9].map(n => ({ key: n, label: `${n}+` }))}
         selected={draft.minBggRating != null ? [draft.minBggRating] : []} onChange={next => setDraft({ ...draft, minBggRating: next[0] })} />
       <OptionGroup<ModeFilter> multi title={t("ui.modes")} options={[{ key: "cooperative", label: t("ui.cooperative") }, { key: "solo", label: t("ui.solo") }]}

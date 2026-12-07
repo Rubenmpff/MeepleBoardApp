@@ -55,7 +55,7 @@ test('Catalogue screen passes zero and comma decimals through the real addition 
 });
 
 test('Reducer reflects persisted prices, reload, totals and removal without losing played history', async () => {
-  const ui = await renderNative('src/features/library/components/CollectionSearchBar.tsx', 'CollectionSearchBar', { value: '', onChangeText() {} });
+  const ui = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
   const { default: reducer, fetchUserLibrary, updateGameInLibrary, removeGameFromLibrary } = ui.load('src/features/library/store/librarySlice.ts');
   const entry = { id: 'entry-id', gameId: game.id, status: 1, pricePaid: 50, game };
   let state = { ...reducer(undefined, { type: '@@init' }), items: [entry], playedGames: [{ gameId: game.id, timesPlayed: 3, inLibrary: true, pricePaid: 50 }] };
@@ -73,7 +73,7 @@ test('Reducer reflects persisted prices, reload, totals and removal without losi
 });
 
 test('HTTP client serializes null for removal, zero unchanged and only deletes the library association', async () => {
-  const ui = await renderNative('src/features/library/components/CollectionSearchBar.tsx', 'CollectionSearchBar', { value: '', onChangeText() {} }, { services: { patch: undefined, post: undefined, delete: undefined } });
+  const ui = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} }, { services: { patch: undefined, post: undefined, delete: undefined } });
   const service = ui.load('src/features/library/services/libraryService.ts').default;
   await service.updateGameInLibrary('me', game.id, 1, null);
   await service.addGameToLibrary('me', game.id, game.name, 1, 0);

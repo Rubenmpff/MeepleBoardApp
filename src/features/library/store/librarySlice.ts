@@ -14,6 +14,8 @@ type RawLibraryEntry = {
   averageRating?: number;
   minPlayers?: number;
   maxPlayers?: number;
+  minPlayTime?: number | null;
+  maxPlayTime?: number | null;
   isExpansion?: boolean;
   isCooperative?: boolean;
   supportsSoloMode?: boolean;
@@ -26,7 +28,7 @@ type RawLibraryEntry = {
 };
 
 // --- Adaptador de dados ---
-function adapt(raw: RawLibraryEntry): UserGameLibrary {
+export function adapt(raw: RawLibraryEntry): UserGameLibrary {
   return {
     id: raw.id,
     gameId: String(raw.gameId),
@@ -47,6 +49,8 @@ function adapt(raw: RawLibraryEntry): UserGameLibrary {
       averageRating: raw.averageRating,
       minPlayers: raw.minPlayers,
       maxPlayers: raw.maxPlayers,
+      minPlayTime: raw.minPlayTime ?? null,
+      maxPlayTime: raw.maxPlayTime ?? null,
       isExpansion: raw.isExpansion,
       isCooperative: raw.isCooperative,
       supportsSoloMode: raw.supportsSoloMode,
@@ -126,6 +130,8 @@ export const fetchPlayedGames = createAsyncThunk<PlayedGame[], string>(
       averageRating: r.averageRating,
       minPlayers: r.minPlayers,
       maxPlayers: r.maxPlayers,
+      minPlayTime: r.minPlayTime ?? null,
+      maxPlayTime: r.maxPlayTime ?? null,
       isExpansion: r.isExpansion,
       isCooperative: r.isCooperative,
       supportsSoloMode: r.supportsSoloMode,

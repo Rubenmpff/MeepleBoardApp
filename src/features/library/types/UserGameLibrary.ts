@@ -60,6 +60,9 @@ export interface PlayedGame {
   averageRating?: number;
   minPlayers?: number;
   maxPlayers?: number;
+  /** Catalogue playing time (minutes); null when unknown. */
+  minPlayTime?: number | null;
+  maxPlayTime?: number | null;
   isExpansion?: boolean;
   isCooperative?: boolean;
   supportsSoloMode?: boolean;

@@ -11,6 +11,9 @@ export interface CollectionEntry {
   averageWeight?: number;
   minPlayers?: number;
   maxPlayers?: number;
+  /** Catalogue playing time in minutes (BGG); null/undefined when unknown, never estimated. */
+  minPlayTime?: number | null;
+  maxPlayTime?: number | null;
   isExpansion?: boolean;
   isCooperative?: boolean;
   supportsSoloMode?: boolean;
@@ -43,6 +46,8 @@ export function buildCollectionEntries(
       averageRating: p.averageRating,
       minPlayers: p.minPlayers,
       maxPlayers: p.maxPlayers,
+      minPlayTime: p.minPlayTime,
+      maxPlayTime: p.maxPlayTime,
       isExpansion: p.isExpansion,
       isCooperative: p.isCooperative,
       supportsSoloMode: p.supportsSoloMode,
@@ -69,6 +74,8 @@ export function buildCollectionEntries(
       averageWeight: entry.game?.averageWeight ?? undefined,
       minPlayers: entry.game?.minPlayers,
       maxPlayers: entry.game?.maxPlayers,
+      minPlayTime: entry.game?.minPlayTime ?? played?.minPlayTime,
+      maxPlayTime: entry.game?.maxPlayTime ?? played?.maxPlayTime,
       isExpansion: entry.game?.isExpansion,
       isCooperative: entry.game?.isCooperative,
       supportsSoloMode: entry.game?.supportsSoloMode,
@@ -113,12 +120,25 @@ export type HistoryFilter = "never" | "recent" | "stale";
 /** Modes known from the catalogue. «Competitivo» is not a BGG classification, so it is not deduced. */
 export type ModeFilter = "cooperative" | "solo";
 
+/** C7: up to 30, 60, 90, 120 minutes, or more than 120; or a custom range (minimum and maximum, either optional). */
+export interface DurationFilter { min?: number; max?: number }
+export const DURATION_TIERS: DurationFilter[] = [{ max: 30 }, { max: 60 }, { max: 90 }, { max: 120 }, { min: 121 }];
+
 export interface CollectionFilters {
   playerCount?: number; // "vamos ser N": 1-4, ou 5 para "5+"
   minBggRating?: number; // 7, 8, 9
   modes?: ModeFilter[];
   history?: HistoryFilter;
+  duration?: DurationFilter;
 }
+
+/** The game's usual length: the catalogue maximum, or its minimum when only that is known. */
+export const typicalMinutes = (e: Pick<CollectionEntry, "minPlayTime" | "maxPlayTime">): number | null => {
+  const v = e.maxPlayTime || e.minPlayTime;
+  return v && v > 0 ? v : null;
+};
+export const sameDuration = (a?: DurationFilter, b?: DurationFilter) => (a?.min ?? null) === (b?.min ?? null) && (a?.max ?? null) === (b?.max ?? null);
+export const isTier = (d?: DurationFilter) => !!d && DURATION_TIERS.some(t => sameDuration(t, d));
 
 export const EMPTY_FILTERS: CollectionFilters = {};
 
@@ -128,6 +148,7 @@ export function countActiveFilters(filters: CollectionFilters): number {
   if (filters.minBggRating != null) count++;
   count += filters.modes?.length ?? 0;
   if (filters.history != null) count++;
+  if (filters.duration && (filters.duration.min != null || filters.duration.max != null)) count++;
   return count;
 }
 
@@ -154,6 +175,12 @@ function matches(e: CollectionEntry, filters: CollectionFilters): boolean {
     if (filters.history === "recent" && (days == null || days > 30)) return false;
     if (filters.history === "stale" && (days == null || days <= 180)) return false;
   }
+  if (filters.duration && (filters.duration.min != null || filters.duration.max != null)) {
+    const minutes = typicalMinutes(e);
+    if (minutes == null) return false;
+    if (filters.duration.min != null && minutes < filters.duration.min) return false;
+    if (filters.duration.max != null && minutes > filters.duration.max) return false;
+  }
   return true;
 }
 
@@ -161,9 +188,25 @@ export function applyFilters(entries: CollectionEntry[], filters: CollectionFilt
   return entries.filter(e => matches(e, filters));
 }
 
-/** Games left out only because they lack the data a filter needs (player count or BGG rating). */
+/** Games left out only because they lack the data a filter needs (player count, BGG rating or playing time). */
 export function unknownForFilters(entries: CollectionEntry[], filters: CollectionFilters): number {
-  return entries.filter(e => (filters.playerCount != null && !knownPlayers(e)) || (filters.minBggRating != null && !e.averageRating)).length;
+  const duration = !!filters.duration && (filters.duration.min != null || filters.duration.max != null);
+  return entries.filter(e => (filters.playerCount != null && !knownPlayers(e)) || (filters.minBggRating != null && !e.averageRating)
+    || (duration && typicalMinutes(e) == null)).length;
+}
+
+/** BL01: the value registered counts only the games you have («Tenho»); how many of them have a price. */
+export function priceSummary(entries: CollectionEntry[]) {
+  const owned = entries.filter(e => e.status === GameLibraryStatus.Owned);
+  const priced = owned.filter(e => e.pricePaid != null);
+  return { total: priced.reduce((sum, e) => sum + (e.pricePaid ?? 0), 0), priced: priced.length, owned: owned.length };
+}
+
+/** C2: a game to play from the filtered list — only games you have, never the one just suggested when there is another. */
+export function pickToPlay(entries: CollectionEntry[], previous?: string | null, random: () => number = Math.random): CollectionEntry | null {
+  const owned = entries.filter(e => e.status === GameLibraryStatus.Owned && !e.isExpansion);
+  const pool = owned.length > 1 ? owned.filter(e => e.gameId !== previous) : owned;
+  return pool.length ? pool[Math.floor(random() * pool.length)] : null;
 }
 
 // ── Ordenação ────────────────────────────────────────────────────────────

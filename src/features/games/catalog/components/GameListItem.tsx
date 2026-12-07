@@ -3,8 +3,8 @@ import { TouchableOpacity, View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { Glyph } from "@/src/ui/components";
-import { colors, radius, space, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { Badge, Glyph, IconButton, icons } from "@/src/ui/components";
+import { colors, radius, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { Game } from "../types/Game";
 import { GameSuggestion } from "../types/GameSuggestion";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
@@ -22,7 +22,7 @@ type Props = {
 const EMPTY_GUID = "00000000-0000-0000-0000-000000000000";
 const isLocal = (game: Game | GameSuggestion) => "id" in game && typeof game.id === "string" && game.id.length > 0 && game.id !== EMPTY_GUID;
 
-// Catalogue result: what the game is, its ratings with their source, whether it is yours, one clear action.
+// Catalogue result (the same row as the collection): what the game is, its ratings with their source, whether it is yours, one action.
 export function GameListItem({ game, inLibrary, libraryStatus, timesPlayed = 0, onPress, onAdd, onManageLibrary }: Props) {
   useThemeScheme();
   const { t, i18n } = useTranslation("games");
@@ -51,34 +51,25 @@ export function GameListItem({ game, inLibrary, libraryStatus, timesPlayed = 0, 
         <Text style={type.caption}>{facts}</Text>
         <Text style={type.caption}>{ratings}{isLocal(game) ? "" : ` · ${t("listItem.fromBgg")}`}</Text>
         {(status || timesPlayed > 0) && <View style={styles.meta}>
-          {status && <View style={[styles.pill, libraryStatus === GameLibraryStatus.Wishlist ? styles.pillLav : styles.pillGreen]}>
-            <Text style={[styles.pillText, { color: libraryStatus === GameLibraryStatus.Wishlist ? colors.info : colors.primary }]}>{status}</Text></View>}
+          {status && <Badge label={status} tone={libraryStatus === GameLibraryStatus.Wishlist ? "info" : "primary"} />}
           {timesPlayed > 0 && <Text style={type.caption}>{t("ui.matchesCount", { count: timesPlayed })}</Text>}
         </View>}
       </View>
       {inLibrary
-        ? <TouchableOpacity style={styles.action} onPress={(e) => { e.stopPropagation(); onManageLibrary?.(); }} accessibilityRole="button" accessibilityLabel={t("listItem.manageAccessibility", { name })}>
-          <Glyph name="dots-horizontal" size={22} color={colors.muted} />
-        </TouchableOpacity>
-        : <TouchableOpacity style={[styles.action, styles.add, !game.bggId && styles.off]} disabled={!game.bggId}
-          onPress={(e) => { e.stopPropagation(); onAdd?.(); }} accessibilityRole="button" accessibilityLabel={t("listItem.addAccessibility", { name })}>
-          <Glyph name="plus" size={22} color={colors.primary} />
-        </TouchableOpacity>}
+        ? <IconButton plain icon={icons.more} color={colors.chevron} accessibilityLabel={t("listItem.manageAccessibility", { name })} onPress={() => onManageLibrary?.()} />
+        : <View style={!game.bggId && styles.off} pointerEvents={game.bggId ? "auto" : "none"}>
+          <IconButton icon={icons.add} color={colors.primary} accessibilityLabel={t("listItem.addAccessibility", { name })} onPress={() => onAdd?.()} />
+        </View>}
     </TouchableOpacity>
   );
 }
 
 const styles = themedStyles(() => ({
-  row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 72, paddingVertical: space.sm + 2, paddingHorizontal: space.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, marginBottom: space.sm },
-  cover: { width: 56, height: 56, borderRadius: 10, backgroundColor: colors.hero, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 72, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: colors.hair },
+  cover: { width: 52, height: 52, borderRadius: radius.control, backgroundColor: colors.track, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   image: { width: "100%", height: "100%" },
   main: { flex: 1, minWidth: 0, gap: 2 },
   name: { fontWeight: "600" },
   meta: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm, marginTop: 2 },
-  pill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 1 },
-  pillGreen: { backgroundColor: colors.primarySoft }, pillLav: { backgroundColor: colors.infoSoft },
-  pillText: { fontSize: 12, lineHeight: 18, fontWeight: "600" },
-  action: { width: touch, height: touch, borderRadius: touch / 2, alignItems: "center", justifyContent: "center" },
-  add: { backgroundColor: colors.primarySoft },
   off: { opacity: 0.4 },
 }));

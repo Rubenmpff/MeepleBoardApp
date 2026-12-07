@@ -46,18 +46,18 @@ test('Library error is not displayed as an empty collection and retry uses exist
   assert.ok(!loading.html.includes('A tua coleção está vazia'));
 });
 
-test('Collection secondary actions stop propagation and keep long-press support', async () => {
+test('Collection cards: no registration button (D5); ⋯ menu for games you have, «Add to collection» for a wish; long press kept', async () => {
   for (const name of ['CollectionGridCard', 'CollectionListItem']) {
-    let opened = 0, menus = 0, registered = 0;
-    const r = await renderNative(`src/features/library/components/${name}.tsx`, name, {
-      entry: { gameId: 'game-id', gameName: 'Test-only game', timesPlayed: 2, status: 1 },
-      onPress: () => opened++, onLongPress: () => menus++, onMenuPress: () => menus++, onPrimaryAction: () => registered++,
-    }, { language: 'en' });
-    await r.press('Register another match');
-    await r.press('Actions for Test-only game');
-    assert.equal(opened, 0); assert.equal(registered, 1); assert.equal(menus, 1);
-    assert.equal(r.calls.filter(c => c[0] === 'stopPropagation').length, 2);
-    assert.ok(r.controls.some(c => typeof c.onLongPress === 'function'));
+    let opened = 0, menus = 0, added = 0;
+    const props = { onPress: () => opened++, onLongPress: () => menus++, onMenuPress: () => menus++, onPrimaryAction: () => added++ };
+    const owned = await renderNative(`src/features/library/components/${name}.tsx`, name, { ...props, entry: { gameId: 'game-id', gameName: 'Test-only game', timesPlayed: 2, status: 1 } }, { language: 'en' });
+    assert.ok(!/Register|Play again|Registar/.test(owned.html), 'no registration action on the card');
+    await owned.press('Actions for Test-only game');
+    assert.equal(opened, 0); assert.equal(menus, 1);
+    assert.ok(owned.controls.some(c => typeof c.onLongPress === 'function'));
+    const wish = await renderNative(`src/features/library/components/${name}.tsx`, name, { ...props, entry: { gameId: 'w', gameName: 'Wish', timesPlayed: 0, status: 3 } }, { language: 'en' });
+    await wish.press('Add to collection');
+    assert.equal(added, 1); assert.equal(wish.controls.some(c => c.accessibilityLabel === 'Actions for Wish'), false);
   }
 });
 
@@ -207,7 +207,7 @@ test('Library list: tab counts follow search and filters; no results says what i
   const r = await renderNative(libraryScreen, 'default', {}, { library, states: { 5: { playerCount: 3 } } });
   assert.ok(r.html.includes('Todos 1') && r.html.includes('Tenho 1') && r.html.includes('Quero 0'), 'counts with the filter applied');
   assert.ok(r.html.includes('1 de 2 jogos'));
-  assert.ok(r.controls.some(c => c.accessibilityLabel === 'Retirar filtro: 3 jogadores'));
+  assert.ok(r.controls.some(c => c.accessibilityLabel === 'Vamos ser 3' && c.accessibilityState?.selected), 'the player count shows as the selected quick filter');
   const none = await renderNative(libraryScreen, 'default', {}, { library, states: { 0: 3, 5: { playerCount: 3 } } });
   assert.match(none.html, /Nenhum resultado com estes filtros/);
   assert.match(none.html, /Em «Quero»: 3 jogadores\. 1 sem esta informação ficou de fora\./);

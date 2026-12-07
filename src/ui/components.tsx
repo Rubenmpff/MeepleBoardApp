@@ -157,14 +157,14 @@ export function Segmented<T extends string>({ items, value, onChange, role = "ta
  </View>;
 }
 
-type ChipProps = { label: string; selected?: boolean; icon?: Icon; onPress: () => void; removable?: boolean } &
+type ChipProps = { label: string; selected?: boolean; icon?: Icon; onPress: () => void; onLongPress?: () => void; removable?: boolean; accessibilityHint?: string } &
  Pick<ComponentProps<typeof TouchableOpacity>, "accessibilityRole" | "accessibilityState" | "accessibilityLabel">;
 
 /** 40 pt pill inside a 44 pt touch area; selected inverts the colours and shows a tick. onRemove shows ×. */
-export function Chip({ label, selected, icon, onPress, removable, accessibilityRole = "button", accessibilityState, accessibilityLabel }: ChipProps) {
+export function Chip({ label, selected, icon, onPress, onLongPress, removable, accessibilityRole = "button", accessibilityState, accessibilityLabel, accessibilityHint }: ChipProps) {
  useThemeScheme();
  const fg = selected ? colors.background : colors.text;
- return <TouchableOpacity style={s.chipTouch} onPress={onPress} accessibilityRole={accessibilityRole} accessibilityLabel={accessibilityLabel ?? label}
+ return <TouchableOpacity style={s.chipTouch} onPress={onPress} onLongPress={onLongPress} accessibilityRole={accessibilityRole} accessibilityLabel={accessibilityLabel ?? label} accessibilityHint={accessibilityHint}
   accessibilityState={accessibilityState ?? (removable ? undefined : { selected: !!selected })}>
   <View style={[s.chip, selected && s.chipOn]}>
    {(icon || (selected && !removable)) && <Glyph name={icon ?? icons.done} size={16} color={fg} />}

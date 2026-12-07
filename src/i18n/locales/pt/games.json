@@ -280,7 +280,9 @@
     },
     "rankingsTitle": "Rankings",
     "rankingsHint": "Os mais bem avaliados na MeepleBoard e por ti",
-    "sortPrefix": "Ordenar:"
+    "sortPrefix": "Ordenar:",
+    "resultsFor": "Para «{{query}}»",
+    "recentRemoveHint": "Toque longo para retirar"
   },
   "rankings": {
     "title": "Rankings de jogos",
