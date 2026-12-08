@@ -105,5 +105,37 @@
   "community": {
     "title": "Community",
     "blocked": "Blocked people"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "phone": "Notifications on this phone",
+    "permission": {
+      "granted": "On",
+      "denied": "Off in Settings",
+      "undetermined": "Turn on",
+      "unavailable": "Not available in Expo Go"
+    },
+    "kinds": {
+      "invitations": "Invitations",
+      "invitationsHint": "Sessions and campaigns",
+      "friendRequests": "Friend requests",
+      "friendRequestsHint": "Received and accepted",
+      "matchActivity": "Matches and journal",
+      "matchActivityHint": "Matches recorded with you and ratings"
+    },
+    "always": "Notices about your participation (a session cancelled, leaving a campaign) always arrive.",
+    "changeError": "Your notification choice could not be saved.",
+    "ask": {
+      "notNow": "Not now",
+      "allow": "Turn on",
+      "friends": {
+        "title": "Know when they answer?",
+        "message": "Turn on notifications to know when someone accepts your request or sends you one. You can change this in Settings."
+      },
+      "sessions": {
+        "title": "Know when they answer?",
+        "message": "Turn on notifications to receive invitations and news about your sessions. You can change this in Settings."
+      }
+    }
   }
 }

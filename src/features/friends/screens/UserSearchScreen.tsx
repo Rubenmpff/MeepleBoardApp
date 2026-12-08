@@ -1,22 +1,25 @@
-import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
-import { useTranslation } from "react-i18next";
-import { Avatar, Glyph } from "@/src/ui/components";
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, TouchableOpacity, View } from "react-native";
-import { Text, TextInput } from "@/src/ui/Text";
-
+/**
+ * Find people by name or username: kit rows that open the profile, with the relationship action on the right
+ * (add, accept a request, or the state) and ⋯ to report or block. F01: only the latest search may show its results.
+ */
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Alert, FlatList, View } from "react-native";
 import { useRouter } from "expo-router";
-import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
-import { UI_STYLES } from "@/src/styles/uiStyles";
+import { useTranslation } from "react-i18next";
+import { Avatar, EmptyState, List, Note, Row, SearchField } from "@/src/ui/components";
+import { colors, space, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import ScreenLayout from "@/src/ui/ScreenLayout";
+import ScreenState from "@/src/ui/ScreenState";
 import { ROUTES } from "@/src/constants/routes";
 import { invalidateFriendsCache } from "../hooks/useFriends";
-import { sendFriendRequest, searchUsers, UserSearchResult } from "../services/friendshipService";
+import { acceptFriendRequest, sendFriendRequest, searchUsers, UserSearchResult } from "../services/friendshipService";
 import OnlineDot from "../components/OnlineDot";
 import { FriendActionsMenu } from "../components/FriendActionsMenu";
 import ReasonReportSheet from "../components/ReasonReportSheet";
+import RelationshipAction from "../components/RelationshipAction";
 import communityService from "../services/communityService";
 import { PERSON_REPORT_REASONS } from "../types/Community";
+import { askForNotificationsInContext } from "@/src/services/notificationPermission";
 
 export default function UserSearchScreen() {
   useThemeScheme();
@@ -25,29 +28,34 @@ export default function UserSearchScreen() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<UserSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [reporting, setReporting] = useState<UserSearchResult | null>(null);
+  const [searchError, setSearchError] = useState(false);
+  const latest = useRef(0);
 
+  const search = (normalized: string) => {
+    const ticket = ++latest.current;
+    setLoading(true); setSearchError(false);
+    searchUsers(normalized)
+      .then(found => { if (ticket === latest.current) setResults(found); })
+      .catch(() => { if (ticket === latest.current) setSearchError(true); })
+      .finally(() => { if (ticket === latest.current) setLoading(false); });
+  };
   useEffect(() => {
     const normalized = query.trim();
-    if (normalized.length < 2) { setResults([]); setLoading(false); return; }
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      try { setResults(await searchUsers(normalized)); }
-      catch { Alert.alert(t("text.unableToSearch"), t("text.checkYourConnectionAndTryAgain")); }
-      finally { setLoading(false); }
-    }, 350);
+    if (normalized.length < 2) { latest.current++; setResults([]); setLoading(false); setSearchError(false); return; }
+    const timer = setTimeout(() => search(normalized), 350);
     return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
-  async function add(user: UserSearchResult) {
-    setBusyId(user.id);
-    try {
-      await sendFriendRequest(user.id);
-      setResults(current => current.map(item => item.id === user.id ? { ...item, relationshipStatus: "outgoingPending" } : item));
-      invalidateFriendsCache();
-    } catch { Alert.alert(t("text.requestNotSent"), t("text.theRequestMayAlreadyExistRefreshTheSearchAndTryAgain")); }
-    finally { setBusyId(null); }
+  const update = (id: string, change: Partial<UserSearchResult>) => setResults(current => current.map(item => item.id === id ? { ...item, ...change } : item));
+  async function run(user: UserSearchResult, action: () => Promise<void>, change: Partial<UserSearchResult>, failure: string) {
+    if (busy[user.id]) return;
+    setBusy(b => ({ ...b, [user.id]: true }));
+    try { await action(); update(user.id, change); invalidateFriendsCache(); void askForNotificationsInContext("friends"); }
+    catch { Alert.alert(t(failure), t("text.theRequestMayAlreadyExistRefreshTheSearchAndTryAgain")); }
+    finally { setBusy(b => { const next = { ...b }; delete next[user.id]; return next; }); }
   }
 
   // Same confirmation as on the profile; the person leaves the results (neither finds the other any more).
@@ -61,42 +69,27 @@ export default function UserSearchScreen() {
     ]);
   }
 
+  const short = query.trim().length < 2;
   return (
     <ScreenLayout keyboard title={t("text.findPeople")}>
-      <Text style={styles.searchDescription}>{t("text.findPeopleByNameOrUsername")}</Text>
-
-      <View style={styles.search}>
-        <Glyph name="magnify" size={19} color={COLORS.textMuted} />
-        <TextInput accessibilityLabel={t("text.nameOrUsername")} autoFocus value={query} onChangeText={setQuery} placeholder={t("text.nameOrUsername")} placeholderTextColor={COLORS.textMuted} style={styles.input} autoCapitalize="none" />
-        {loading && <ActivityIndicator size="small" color={COLORS.primary} />}
+      <View style={styles.top}>
+        <SearchField value={query} onChangeText={setQuery} placeholder={t("text.nameOrUsername")} />
+        <Note>{t("text.findPeopleByNameOrUsername")}</Note>
       </View>
-
-      <FlatList keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        data={results}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.list}
-        renderItem={({ item }) => {
-          return (
-            <View style={styles.card}>
-              <TouchableOpacity style={styles.identity} onPress={() => router.push({ pathname: ROUTES.USER_PROFILE, params: { id: item.id } } as never)}>
-                <View style={styles.avatarWrap}>
-                  <Avatar name={item.userName} uri={item.profilePictureUrl} size={46} userId={item.id} />
-                  {item.isOnline && <OnlineDot />}
-                </View>
-                <View style={styles.nameBlock}><Text style={styles.name}>{item.userName}</Text><Text style={styles.username}>@{item.userName}</Text></View>
-              </TouchableOpacity>
-              <RelationshipAction item={item} busy={busyId === item.id} onAdd={() => add(item)} onRequests={() => router.push(ROUTES.FRIEND_REQUESTS as never)} />
-              <FriendActionsMenu onReport={() => setReporting(item)} onBlock={() => confirmBlock(item)} />
-            </View>
-          );
-        }}
-        ListEmptyComponent={
-          <View style={styles.empty}>
-            <View style={styles.emptyIconWrap}><Glyph name={query.length < 2 ? "account-multiple-outline" : "magnify"} size={40} color={COLORS.primary} /></View>
-            <Text style={styles.emptyText}>{query.length < 2 ? t("text.enterAtLeast2Characters") : loading ? "" : t("text.noUsersFoundWithThatName")}</Text>
-          </View>
-        }
-      />
+      <FlatList keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" data={results} keyExtractor={item => item.id} contentContainerStyle={styles.list}
+        renderItem={({ item, index }) => <List><Row first={index === 0} inset={60} strongTitle title={item.userName} subtitle={`@${item.userName}`}
+          lead={<View><Avatar name={item.userName} uri={item.profilePictureUrl} size={44} userId={item.id} />{item.isOnline && <OnlineDot />}</View>}
+          accessibilityLabel={item.isOnline ? `${item.userName}, ${t("people.online")}` : item.userName}
+          onPress={() => router.push({ pathname: ROUTES.USER_PROFILE, params: { id: item.id } } as never)}
+          accessory={<View style={styles.accessory}>
+            <RelationshipAction compact status={item.relationshipStatus} name={item.userName} busy={!!busy[item.id]}
+              onAdd={() => run(item, () => sendFriendRequest(item.id), { relationshipStatus: "outgoingPending" }, "text.requestNotSent")}
+              onAccept={() => item.requestId && run(item, () => acceptFriendRequest(item.requestId!), { relationshipStatus: "friends" }, "text.unableToCompleteAction")} />
+            <FriendActionsMenu onReport={() => setReporting(item)} onBlock={() => confirmBlock(item)} />
+          </View>} /></List>}
+        ListEmptyComponent={loading ? <ActivityIndicator color={colors.primary} />
+          : searchError ? <ScreenState error message={t("text.unableToSearch")} onRetry={() => search(query.trim())} retryLabel={t("text.tryAgain")} />
+          : <EmptyState icon={short ? "account-multiple-outline" : "magnify"} title={short ? t("text.enterAtLeast2Characters") : t("text.noUsersFoundWithThatName")} />} />
       <ReasonReportSheet visible={!!reporting} title={t("community.reportTitle")} reasons={PERSON_REPORT_REASONS} label={r => t(`community.personReasons.${r}`)}
         detailLabel={t("community.detail")} note={t("community.reportNote")} cancelLabel={t("text.cancel")} sendLabel={t("community.send")}
         onClose={() => setReporting(null)}
@@ -105,57 +98,8 @@ export default function UserSearchScreen() {
   );
 }
 
-function RelationshipAction({ item, busy, onAdd, onRequests }: { item: UserSearchResult; busy: boolean; onAdd: () => void; onRequests: () => void }) {
-  useThemeScheme();
-  const { t } = useTranslation("friends");
-  if (busy) return <ActivityIndicator color={COLORS.primary} />;
-  if (item.relationshipStatus === "friends") return <Text style={styles.status}>{t("text.friends")}</Text>;
-  if (item.relationshipStatus === "outgoingPending") return <Text style={styles.status}>{t("text.requestSent")}</Text>;
-  if (item.relationshipStatus === "incomingPending") return <TouchableOpacity style={styles.outlineButton} onPress={onRequests}><Text style={styles.outlineText}>{t("text.respond")}</Text></TouchableOpacity>;
-  if (item.relationshipStatus === "blocked") return <Text style={styles.status}>{t("text.unavailable")}</Text>;
-  return <TouchableOpacity style={styles.addButton} onPress={onAdd}><Text style={styles.addText}>{t("text.add")}</Text></TouchableOpacity>;
-}
-
-
 const styles = themedStyles(() => ({
-  screen: { flex: 1, backgroundColor: COLORS.background },
-  searchDescription: {
-    ...UI_STYLES.body, color: COLORS.textMuted, paddingHorizontal: 16
-  },
-
-  search: { marginHorizontal: 16, marginTop: 14, flexDirection: "row", alignItems: "center", backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, paddingHorizontal: 12 },
-  input: {
-    ...UI_STYLES.body, flex: 1, minHeight: 52, marginLeft: 10, color: COLORS.onBackground
-  },
-  list: { padding: 16, flexGrow: 1 },
-
-  card: {
-    flexWrap: "wrap", gap: 8, ...UI_STYLES.card, flexDirection: "row", alignItems: "center", padding: 13, marginBottom: 10, backgroundColor: COLORS.card, borderRadius: 20,  },
-  identity: { minWidth: "45%", minHeight: 44, flex: 1, flexDirection: "row", alignItems: "center" },
-  avatarWrap: {},
-  nameBlock: { marginLeft: 12, flex: 1 },
-  name: { color: COLORS.onBackground, fontWeight: "800" },
-  username: {
-    ...UI_STYLES.caption, color: COLORS.textMuted, fontSize: 13, marginTop: 2
-  },
-
-  addButton: {
-    ...UI_STYLES.control, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, backgroundColor: COLORS.primary
-  },
-  addText: {
-    ...UI_STYLES.caption, color: colors.onPrimary, fontWeight: "800", fontSize: 13
-  },
-  outlineButton: {
-    ...UI_STYLES.control, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: `${COLORS.primary}14`
-  },
-  outlineText: {
-    ...UI_STYLES.caption, color: COLORS.primary, fontWeight: "800", fontSize: 13
-  },
-  status: {
-    ...UI_STYLES.caption, color: COLORS.textMuted, fontSize: 13, fontWeight: "700"
-  },
-
-  empty: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32 },
-  emptyIconWrap: { width: 80, height: 80, borderRadius: 40, alignItems: "center", justifyContent: "center", backgroundColor: `${COLORS.primary}12` },
-  emptyText: { marginTop: 14, color: COLORS.textMuted, textAlign: "center" },
+  top: { paddingHorizontal: space.lg, gap: space.xs },
+  list: { padding: space.lg, paddingTop: space.sm, flexGrow: 1 },
+  accessory: { flexDirection: "row", alignItems: "center", gap: 2 },
 }));

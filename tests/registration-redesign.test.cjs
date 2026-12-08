@@ -187,13 +187,12 @@ test('settings: contribution off by default, explained, changed only through thi
   const view = await renderNative(settings, 'default', {}, { states: { 4: false }, services: { updateDurationSharing: undefined } });
   for (const text of ['Privacidade das estatísticas', 'Contribuir para a duração da comunidade', 'Desligado', 'O que é utilizado', 'O que nunca é utilizado', 'Inclui partidas anteriores', 'A tua média pessoal não muda'])
     assert.ok(view.html.includes(text), text);
-  assert.equal(view.switches[0].value, false);
-  const row = view.controls.find(c => c.accessibilityRole === 'switch');
+  const row = view.controls.find(c => c.accessibilityRole === 'switch' && c.accessibilityLabel === 'Contribuir para a duração da comunidade');
   assert.equal(row.accessibilityLabel, 'Contribuir para a duração da comunidade'); assert.equal(row.accessibilityState.checked, false);
   await row.onPress();
   assert.deepEqual(view.calls.find(c => c[0] === 'updateDurationSharing'), ['updateDurationSharing', true]);
   const failing = await renderNative(settings, 'default', {}, { states: { 4: false }, services: { updateDurationSharing: new Error('offline') } });
-  await failing.controls.find(c => c.accessibilityRole === 'switch').onPress();
+  await failing.controls.find(c => c.accessibilityLabel === 'Contribuir para a duração da comunidade').onPress();
   assert.deepEqual(failing.updates.filter(([i]) => i === 4).map(([, v]) => v), [true, false]);
 });
 

@@ -1,0 +1,281 @@
+{
+ "name": "comunidade-6-6",
+ "account": "autor",
+ "screens": [
+  {
+   "id": "01-amigos-claro",
+   "route": "/friends",
+   "steps": []
+  },
+  {
+   "id": "02-pedidos-claro",
+   "route": "/friends/requests",
+   "steps": []
+  },
+  {
+   "id": "03-pesquisa-claro",
+   "route": "/friends/search",
+   "steps": [
+    {
+     "type": [
+      "Nome ou username...",
+      "Teste-"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "04-perfil-amigo-claro",
+   "route": "/friends/{{user:carla}}",
+   "steps": []
+  },
+  {
+   "id": "05-perfil-amigo-resumo-claro",
+   "route": "/friends/{{user:carla}}",
+   "steps": [
+    {
+     "scrollTo": "Últimas partidas",
+     "offset": 120
+    }
+   ]
+  },
+  {
+   "id": "06-perfil-partidas-claro",
+   "route": "/friends/{{user:carla}}",
+   "steps": [
+    {
+     "click": "Partidas"
+    }
+   ]
+  },
+  {
+   "id": "07-perfil-colecao-claro",
+   "route": "/friends/{{user:carla}}",
+   "steps": [
+    {
+     "click": "Coleção"
+    }
+   ]
+  },
+  {
+   "id": "08-colecao-privada-claro",
+   "route": "/friends/{{user:bruno}}",
+   "steps": [
+    {
+     "click": "Coleção"
+    }
+   ]
+  },
+  {
+   "id": "09-podemos-jogar-claro",
+   "route": "/friends/{{user:carla}}/play",
+   "steps": [],
+   "params": {
+    "name": "{{name:carla}}"
+   }
+  },
+  {
+   "id": "10-podemos-jogar-dela-claro",
+   "route": "/friends/{{user:carla}}/play",
+   "steps": [
+    {
+     "click": "Tem {{name:carla}}"
+    }
+   ],
+   "params": {
+    "name": "{{name:carla}}"
+   }
+  },
+  {
+   "id": "11-podemos-jogar-acoes-claro",
+   "route": "/friends/{{user:carla}}/play",
+   "steps": [
+    {
+     "click": "Wingspan"
+    }
+   ],
+   "params": {
+    "name": "{{name:carla}}"
+   }
+  },
+  {
+   "id": "12-perfil-desconhecido-claro",
+   "route": "/friends/{{user:estranho}}",
+   "steps": []
+  },
+  {
+   "id": "13-perfil-pedido-recebido-claro",
+   "route": "/friends/{{user:membro}}",
+   "steps": []
+  },
+  {
+   "id": "14-historico-jogo-claro",
+   "route": "/friends/{{user:carla}}/games/e3afee89-87b2-4a35-95b1-ce0fc0f54abc",
+   "steps": [],
+   "params": {
+    "name": "{{name:carla}}"
+   }
+  },
+  {
+   "id": "15-definicoes-notificacoes-claro",
+   "route": "/settings",
+   "steps": [
+    {
+     "scrollTo": "Notificações",
+     "offset": 40
+    }
+   ]
+  },
+  {
+   "id": "01-amigos-escuro",
+   "route": "/friends",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-pedidos-escuro",
+   "route": "/friends/requests",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-pesquisa-escuro",
+   "route": "/friends/search",
+   "steps": [
+    {
+     "type": [
+      "Nome ou username...",
+      "Teste-"
+     ]
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "04-perfil-amigo-escuro",
+   "route": "/friends/{{user:carla}}",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "05-perfil-amigo-resumo-escuro",
+   "route": "/friends/{{user:carla}}",
+   "steps": [
+    {
+     "scrollTo": "Últimas partidas",
+     "offset": 120
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "06-perfil-partidas-escuro",
+   "route": "/friends/{{user:carla}}",
+   "steps": [
+    {
+     "click": "Partidas"
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "07-perfil-colecao-escuro",
+   "route": "/friends/{{user:carla}}",
+   "steps": [
+    {
+     "click": "Coleção"
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "08-colecao-privada-escuro",
+   "route": "/friends/{{user:bruno}}",
+   "steps": [
+    {
+     "click": "Coleção"
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "09-podemos-jogar-escuro",
+   "route": "/friends/{{user:carla}}/play",
+   "steps": [],
+   "params": {
+    "name": "{{name:carla}}"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "10-podemos-jogar-dela-escuro",
+   "route": "/friends/{{user:carla}}/play",
+   "steps": [
+    {
+     "click": "Tem {{name:carla}}"
+    }
+   ],
+   "params": {
+    "name": "{{name:carla}}"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "11-podemos-jogar-acoes-escuro",
+   "route": "/friends/{{user:carla}}/play",
+   "steps": [
+    {
+     "click": "Wingspan"
+    }
+   ],
+   "params": {
+    "name": "{{name:carla}}"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "12-perfil-desconhecido-escuro",
+   "route": "/friends/{{user:estranho}}",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "13-perfil-pedido-recebido-escuro",
+   "route": "/friends/{{user:membro}}",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "14-historico-jogo-escuro",
+   "route": "/friends/{{user:carla}}/games/e3afee89-87b2-4a35-95b1-ce0fc0f54abc",
+   "steps": [],
+   "params": {
+    "name": "{{name:carla}}"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "15-definicoes-notificacoes-escuro",
+   "route": "/settings",
+   "steps": [
+    {
+     "scrollTo": "Notificações",
+     "offset": 40
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "16-ampliado-perfil-claro",
+   "route": "/friends/{{user:carla}}",
+   "steps": [],
+   "fontScale": 1.3
+  },
+  {
+   "id": "17-amigos-vazio-claro",
+   "route": "/friends",
+   "steps": [],
+   "account": "vazio"
+  }
+ ]
+}

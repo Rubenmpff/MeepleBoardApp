@@ -107,3 +107,8 @@ export function draftToForm(d: MatchDraft, extra: Partial<MatchFormData> = {}): 
 /** Quick registration: no scores, rating later, duration «por indicar». */
 export const quickForm = (d: MatchDraft): MatchFormData =>
   draftToForm(d, { scoresEnabled: false, ratingDeferred: true, durationMethod: "Pending" });
+
+/** You first, then anyone already chosen (a friend from their profile); never twice. */
+export function startingPlayers(me: { id: string; userName: string } | undefined, chosen: { id: string; userName: string }[] = []) {
+  return [...(me ? [me] : []), ...chosen.filter(p => p.id !== me?.id)].map(p => ({ id: p.id, username: p.userName, isWinner: false }));
+}

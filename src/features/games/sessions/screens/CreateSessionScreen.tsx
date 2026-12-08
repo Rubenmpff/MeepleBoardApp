@@ -26,6 +26,7 @@ import { useGameSessions } from "../hooks/useGameSessions";
 import FriendSelector from "../components/FriendSelector";
 import { useFriends } from "@/src/features/friends/hooks/useFriends";
 import { suggestedDeadline } from "../utils/deadline";
+import { askForNotificationsInContext } from "@/src/services/notificationPermission";
 import { PlannedGame, PlannedGameField, PlannedGamePicker } from "../components/PlannedGame";
 /* ── Helpers ── */
 function formatDate(date: Date, locale: string): string {
@@ -53,7 +54,9 @@ export default function CreateSessionScreen() {
   // Form state
   const [name, setName] = useState("");
   const [location, setLocation] = useState("");
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // From a game page (planned game) or a friend's profile (?inviteId=, already invited).
+  const params = useLocalSearchParams<{ gameId?: string; gameName?: string; gameImageUrl?: string; inviteId?: string }>();
+  const [selectedIds, setSelectedIds] = useState<string[]>(() => params.inviteId ? [params.inviteId] : []);
   const [saving, setSaving] = useState(false);
   // Default session date: daqui a 1 hora
   const defaultSessionDate = useMemo(() => {
@@ -66,12 +69,11 @@ export default function CreateSessionScreen() {
   const [sessionDate, setSessionDate] = useState<Date>(defaultSessionDate);
   const [deadlineDate, setDeadlineDate] = useState<Date>(defaultDeadline);
   const [useDeadline, setUseDeadline] = useState(false);
-  const navigationGuard = useUnsavedChanges(!!name || !!location || selectedIds.length > 0 || sessionDate.getTime() !== defaultSessionDate.getTime() || deadlineDate.getTime() !== defaultDeadline.getTime() || useDeadline, saving, "/games/sessions");
+  const navigationGuard = useUnsavedChanges(!!name || !!location || selectedIds.join() !== (params.inviteId ?? "") || sessionDate.getTime() !== defaultSessionDate.getTime() || deadlineDate.getTime() !== defaultDeadline.getTime() || useDeadline, saving, "/games/sessions");
   // DatePicker state
   const [pickerTarget, setPickerTarget] = useState<PickerTarget | null>(null);
   const [inviteValidation, setInviteValidation] = useState(false);
   // Planned game: from the game page when opened there; optional and changeable.
-  const params = useLocalSearchParams<{ gameId?: string; gameName?: string; gameImageUrl?: string }>();
   const fromPage: PlannedGame | null = params.gameId && params.gameName ? { id: params.gameId, name: params.gameName, imageUrl: params.gameImageUrl } : null;
   const [plannedGame, setPlannedGame] = useState<PlannedGame | null>(fromPage);
   const [pickingGame, setPickingGame] = useState(false);
@@ -137,7 +139,7 @@ export default function CreateSessionScreen() {
         Alert.alert(
           t("sessions.created"),
           t("sessions.inviteCount", { count: selectedIds.length }),
-          [{ text: "OK", onPress: () => router.replace(`/(app)/games/sessions/${created.id}`) }]
+          [{ text: "OK", onPress: () => { router.replace(`/(app)/games/sessions/${created.id}`); void askForNotificationsInContext("sessions"); } }]
         );
       }
     } finally {

@@ -11,11 +11,13 @@ import gameService from "@/src/features/games/catalog/services/gameService";
 import { Game } from "@/src/features/games/catalog/types/Game";
 import { RootState } from "@/src/store/store";
 
-// Optional ?gameId= preselects the game (from a game page or the library); without it the form starts empty.
+// Optional ?gameId= preselects the game (from a game page or the library) and ?friendId=&friendName= a friend (from their
+// profile or «O que podemos jogar»); without them the form starts empty.
 export default function RegisterMatchScreen() {
   useThemeScheme();
   const user = useSelector((state: RootState) => state.auth.user);
-  const { gameId } = useLocalSearchParams<{ gameId?: string }>();
+  const { gameId, friendId, friendName } = useLocalSearchParams<{ gameId?: string; friendId?: string; friendName?: string }>();
+  const [initialPlayers] = useState(() => friendId && friendName ? [{ id: friendId, userName: friendName }] : []);
   const [initialGame, setInitialGame] = useState<Game | null>(null);
   useEffect(() => {
     if (!gameId) return;
@@ -26,7 +28,7 @@ export default function RegisterMatchScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <MatchRegistration initialGame={initialGame} currentUser={user ? { id: user.id, userName: user.userName } : undefined} />
+      <MatchRegistration initialGame={initialGame} initialPlayers={initialPlayers} currentUser={user ? { id: user.id, userName: user.userName } : undefined} />
     </SafeAreaView>
   );
 }

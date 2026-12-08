@@ -6,10 +6,9 @@
  * (LastActiveMiddleware + IsOnline nos DTOs), aqui só desenhamos o resultado.
  */
 
-import { themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { colors, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import React from "react";
 import { View } from "react-native";
-import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 
 export default function OnlineDot({ size = 13 }: { size?: number }) {
   useThemeScheme();
@@ -21,8 +20,8 @@ const styles = themedStyles(() => ({
     position: "absolute",
     right: -1,
     bottom: -1,
-    backgroundColor: COLORS.success,
+    backgroundColor: colors.online,
     borderWidth: 2,
-    borderColor: COLORS.card,
+    borderColor: colors.background,
   },
 }));

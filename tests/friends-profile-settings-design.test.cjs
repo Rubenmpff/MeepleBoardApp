@@ -50,9 +50,9 @@ for (const [language, expected] of [['pt', 'Recebidos'], ['en', 'Received']]) {
     assert.equal(search.lists[0].keyboardShouldPersistTaps, 'handled');
   });
 }
-for (const [action, button, method] of [['accept', 'Confirmar', 'acceptFriendRequest'], ['reject', 'Recusar', 'rejectFriendRequest'], ['cancel', 'Cancelar pedido', 'cancelFriendRequest']]) {
+for (const [action, button, method] of [['accept', 'Aceitar o pedido de Ana', 'acceptFriendRequest'], ['reject', 'Recusar o pedido de Ana', 'rejectFriendRequest'], ['cancel', 'Cancelar o pedido a Bruno', 'cancelFriendRequest']]) {
   test(`Request ${action} preserves the endpoint, request ID and cache invalidation`, async () => {
-    const incoming = [{ requestId: 'req-a', fromUserName: 'Ana' }], outgoing = [{ requestId: 'req-b', toUserName: 'Bruno' }];
+    const incoming = [{ requestId: 'req-a', fromUserName: 'Ana', fromUserId: 'friend-a', createdAt: '2026-12-01T10:00:00Z' }], outgoing = [{ requestId: 'req-b', toUserName: 'Bruno', toUserId: 'friend-b', createdAt: '2026-12-02T10:00:00Z' }];
     const r = await renderNative(requestsScreen, 'default', {}, { states: { 0: incoming, 1: outgoing, 2: false }, services: { [method]: undefined } });
     await r.press(button);
     assert.deepEqual(r.calls.find(x => x[0] === method), [method, action === 'cancel' ? 'req-b' : 'req-a']);
@@ -62,17 +62,18 @@ for (const [action, button, method] of [['accept', 'Confirmar', 'acceptFriendReq
 test('User search sends a request and preserves the pending relationship', async () => {
   const user = { ...friend, relationshipStatus: 'none' };
   const r = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Ana', 1: [user] }, services: { sendFriendRequest: undefined } });
-  await r.press('Adicionar');
+  await r.press('Adicionar Ana');
   assert.deepEqual(r.calls.find(x => x[0] === 'sendFriendRequest'), ['sendFriendRequest', friend.id]);
   assert.equal(r.updates.find(x => x[0] === 1)[1][0].relationshipStatus, 'outgoingPending');
 });
-test('User search incoming requests use the existing requests destination', async () => {
-  const r = await renderNative(searchScreen, 'default', {}, { language: 'en', states: { 1: [{ ...friend, relationshipStatus: 'incomingPending' }] } });
-  await r.press('Respond'); assert.equal(r.routes[0], '/friends/requests');
+test('User search accepts an incoming request in place, with its request ID', async () => {
+  const r = await renderNative(searchScreen, 'default', {}, { language: 'en', states: { 1: [{ ...friend, relationshipStatus: 'incomingPending', requestId: 'req-a' }] }, services: { acceptFriendRequest: undefined } });
+  await r.press("Accept Ana's request"); assert.deepEqual(r.calls.find(x => x[0] === 'acceptFriendRequest'), ['acceptFriendRequest', 'req-a']);
+  assert.equal(r.updates.find(x => x[0] === 1)[1][0].relationshipStatus, 'friends');
 });
 test('Friend profile shows real zero totals without a future statistics action', async () => {
   const r = await renderNative(profileScreen, 'default', {}, { states: { 0: profile, 1: false }, language: 'en' });
-  assert.match(r.html, /No shared matches yet/);
+  assert.match(r.html, /Your shared history will appear here after you play/);
   assert.doesNotMatch(r.html, /still being prepared|Statistics|friends:text/);
   const collection = await renderNative(profileScreen, 'default', {}, { states: { 0: profile, 1: false, 3: 'collection' }, language: 'en' });
   assert.match(collection.html, /Ana.*collection is private/);
@@ -80,7 +81,8 @@ test('Friend profile shows real zero totals without a future statistics action',
 test('Shared game counts translate English plurals without altering navigation', async () => {
   const populated = { ...profile, sharedMatches: 2, topSharedGames: [{ gameId: 'game-a', name: 'Game A', matchesCount: 2 }] };
   const r = await renderNative(profileScreen, 'default', {}, { states: { 0: populated, 1: false }, language: 'en' });
-  assert.match(r.html, /2 matches/); assert.doesNotMatch(r.html, /matchs|friends:text/);
+  assert.ok(r.controls.some(c => c.accessibilityLabel === 'Game A: 2 matches')); assert.doesNotMatch(r.html, /matchs|friends:text/);
+  await r.press('Game A: 2 matches'); assert.deepEqual(r.routes.at(-1), { pathname: '/friends/[id]/games/[gameId]', params: { id: 'friend-a', gameId: 'game-a', name: 'Ana' } });
 });
 test('Removing a friend still requires destructive confirmation', async () => {
   const r = await renderNative(profileScreen, 'default', {}, { states: { 0: profile, 1: false }, stubFriendActions: true, services: { removeFriend: undefined } });
@@ -94,18 +96,18 @@ test('Removing a friend still requires destructive confirmation', async () => {
   assert.doesNotMatch(r.html, /Bloquear|em breve/);
 });
 test('Shared history displays zero and missing scores distinctly and retains match navigation', async () => {
-  const r = await renderNative(historyScreen, 'default', {}, { states: { 1: [match], 2: false }, params: { id: friend.id, gameId: match.gameId }, language: 'en' });
-  assert.match(r.html, /0 — –/); assert.doesNotMatch(r.html, /No score recorded/);
-  // The screen's list callback owns the match destination.
-  const element = r.lists[0].renderItem({ item: match });
-  element.props.onPress(); assert.equal(r.routes[0].params.id, match.matchId);
+  const r = await renderNative(historyScreen, 'default', {}, { states: { 0: [match], 1: false }, params: { id: friend.id, gameId: match.gameId, name: 'Ana' }, language: 'en' });
+  assert.match(r.html, /You 0 · Ana –/); assert.doesNotMatch(r.html, /No score recorded/);
+  await r.controls.find(c => c.accessibilityLabel?.startsWith('Draw')).onPress(); assert.equal(r.routes[0].params.id, match.matchId);
 });
-test('Shared statistics include a best score of zero', async () => {
-  const r = await renderNative(historyScreen, 'default', {}, { states: { 0: 'stats', 1: [match], 2: false }, language: 'en' });
-  assert.match(r.html, /Your highest recorded score/); assert.match(r.html, /Your highest recorded score<\/span><span>0/);
+test('Shared history leads to the statistics of this game with this friend (computed by the API)', async () => {
+  const r = await renderNative(historyScreen, 'default', {}, { states: { 0: [match], 1: false }, params: { id: friend.id, gameId: match.gameId, name: 'Ana' }, language: 'en' });
+  await r.press('Statistics with Ana');
+  const route = r.routes.at(-1); assert.equal(route.pathname, '/statistics/company');
+  assert.equal(route.params.friendId, friend.id); assert.equal(route.params.gameId, match.gameId); assert.equal(route.params.period, 'custom');
 });
 test('Shared history retry retains friend and game identifiers', async () => {
-  const r = await renderNative(historyScreen, 'default', {}, { states: { 2: false, 4: 'Falha de rede' }, params: { id: 'friend-a', gameId: 'game-a' }, services: { getSharedMatchesForGame: [match] } });
+  const r = await renderNative(historyScreen, 'default', {}, { states: { 1: true }, params: { id: 'friend-a', gameId: 'game-a' }, services: { getSharedMatchesForGame: [match] } });
   await r.press('Tentar novamente'); assert.deepEqual(r.calls.find(x => x[0] === 'getSharedMatchesForGame'), ['getSharedMatchesForGame', 'friend-a', 'game-a']);
 });
 test('Personal profile opens settings, statistics and friends, in both languages', async () => {

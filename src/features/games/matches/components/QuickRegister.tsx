@@ -28,7 +28,7 @@ import { GameSession, gameSessionGuards } from "../../sessions/types/GameSession
 import { sessionPlayerGuards } from "../../sessions/types/GameSessionPlayer";
 import { useRegisterMatch } from "../hooks/useRegisterMatch";
 import { initialSessionMatchDate } from "../utils/registrationDate";
-import { DraftProblem, draftProblem, emptyDraft, MatchDraft, quickForm } from "../utils/matchDraft";
+import { DraftProblem, draftProblem, emptyDraft, MatchDraft, quickForm, startingPlayers } from "../utils/matchDraft";
 import GamePicker, { fromLibrary, PickedGame, resolvePicked } from "./GamePicker";
 import MatchDateFields from "./MatchDateFields";
 import PlayerTokens, { peoplePool, usePersonTints } from "./PlayerTokens";
@@ -39,6 +39,8 @@ type Props = {
   sessionId?: string;
   currentUser?: { id: string; userName: string };
   initialGame?: Game | null;
+  /** People already chosen (from a friend's profile); you are always added first. */
+  initialPlayers?: { id: string; userName: string }[];
   onRegistered?: () => void;
   /** Continue in the full registration with this draft. */
   onExpand: (draft: MatchDraft) => void;
@@ -49,7 +51,7 @@ const SHOWN_GAMES = 8;
 const problemText: Record<DraftProblem, string> = { game: "validation.selectGame", twoPlayers: "form.twoPlayers", sessionNoSolo: "form.sessionNoSolo",
   selectWinner: "validation.selectWinner", twoDrawPlayers: "outcomes.twoDrawPlayers", sharedRequired: "result.sharedRequired", date: "form.dateInvalid" };
 
-export default function QuickRegister({ sessionId, currentUser, initialGame, onRegistered, onExpand }: Props) {
+export default function QuickRegister({ sessionId, currentUser, initialGame, initialPlayers = [], onRegistered, onExpand }: Props) {
   useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const router = useRouter();
@@ -58,7 +60,7 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
   const { searchGame } = useGameSearch();
   const { submitMatch, loading, error, savedMatchId } = useRegisterMatch();
   const me = currentUser;
-  const [draft, setDraft] = useState<MatchDraft>(() => ({ ...emptyDraft(sessionId, null), players: me ? [{ id: me.id, username: me.userName, isWinner: false }] : [] }));
+  const [draft, setDraft] = useState<MatchDraft>(() => ({ ...emptyDraft(sessionId, null), players: startingPlayers(me, initialPlayers) }));
   const [session, setSession] = useState<GameSession | null>(null);
   const [sheet, setSheet] = useState(false);
   const [picked, setPicked] = useState<PickedGame | null>(null);
@@ -66,7 +68,7 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
   const [problem, setProblem] = useState<DraftProblem | null>(null);
   const [datePicker, setDatePicker] = useState<"date" | "time" | null>(null);
   const submitting = useRef(false);
-  const dirty = draft.players.length > 1 || (!!draft.game && draft.game.id !== initialGame?.id);
+  const dirty = draft.players.length !== startingPlayers(me, initialPlayers).length || (!!draft.game && draft.game.id !== initialGame?.id);
   const guard = useUnsavedChanges(dirty, loading, sessionId ? `/games/sessions/${sessionId}` : undefined);
   const locale = i18n.resolvedLanguage === "pt" ? "pt-PT" : "en-GB";
 

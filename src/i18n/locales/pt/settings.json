@@ -105,5 +105,37 @@
   "community": {
     "title": "Comunidade",
     "blocked": "Pessoas bloqueadas"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "phone": "Notificações neste telemóvel",
+    "permission": {
+      "granted": "Ligadas",
+      "denied": "Desligadas nos Ajustes",
+      "undetermined": "Ativar",
+      "unavailable": "Indisponíveis no Expo Go"
+    },
+    "kinds": {
+      "invitations": "Convites",
+      "invitationsHint": "Sessões e campanhas",
+      "friendRequests": "Pedidos de amizade",
+      "friendRequestsHint": "Recebidos e aceites",
+      "matchActivity": "Partidas e diário",
+      "matchActivityHint": "Partidas registadas contigo e avaliações"
+    },
+    "always": "Avisos sobre a tua participação (uma sessão cancelada, saíres de uma campanha) chegam sempre.",
+    "changeError": "Não foi possível guardar a escolha das notificações.",
+    "ask": {
+      "notNow": "Agora não",
+      "allow": "Ativar",
+      "friends": {
+        "title": "Saber quando respondem?",
+        "message": "Ativa as notificações para saberes quando alguém aceita o teu pedido ou te envia um. Podes mudar nas Definições."
+      },
+      "sessions": {
+        "title": "Saber quando respondem?",
+        "message": "Ativa as notificações para receberes convites e saberes das tuas sessões. Podes mudar nas Definições."
+      }
+    }
   }
 }

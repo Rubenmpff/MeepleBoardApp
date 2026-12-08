@@ -4,7 +4,7 @@ import { MatchDraft } from "../utils/matchDraft";
 import QuickRegister from "./QuickRegister";
 import RegisterMatchForm from "./RegisterMatchForm";
 
-type Props = { sessionId?: string; currentUser?: { id: string; userName: string }; initialGame?: Game | null; onRegistered?: () => void };
+type Props = { sessionId?: string; currentUser?: { id: string; userName: string }; initialGame?: Game | null; initialPlayers?: { id: string; userName: string }[]; onRegistered?: () => void };
 
 // Registering a match starts quick; «Pontos, duração e avaliação» (or another mode) continues in the full registration
 // with the same draft, on the same screen.

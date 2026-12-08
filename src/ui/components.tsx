@@ -1,5 +1,5 @@
 import { ReactNode, createContext, useContext, useState, type ComponentProps } from "react";
-import { ActivityIndicator, StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle, useWindowDimensions } from "react-native";
+import { ActivityIndicator, StyleProp, StyleSheet, Switch, TouchableOpacity, View, ViewStyle, useWindowDimensions } from "react-native";
 import { Text, TextInput } from "./Text";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { colors, fonts, isLarge, personTints, radius, space, strong, touch, type, themedStyles, useThemeScheme, type PersonTint } from "./theme";
@@ -73,15 +73,17 @@ export function Badge({ label, tone = "neutral" }: { label: string; tone?: Tone 
 type RowProps = {
  title: string; subtitle?: string; detail?: ReactNode; lead?: ReactNode; value?: string; end?: "chevron" | "down" | "expand" | "collapse" | "check" | "none";
  onPress?: () => void; accessibilityLabel?: string; accessibilityHint?: string; selected?: boolean; first?: boolean; inset?: number; strongTitle?: boolean; tone?: "default" | "link" | "danger";
+ /** The row's own actions on the right (a button, a menu): outside the row's tap, so each stays its own target. */
+ accessory?: ReactNode;
 };
 // List row: ≥ 56 pt, hairline separator inset to the text column (inset is measured as inside a Card).
-export function Row({ title, subtitle, detail, lead, value, end: endProp, onPress, accessibilityLabel, accessibilityHint, selected, first, inset = space.lg, strongTitle, tone = "default" }: RowProps) {
+export function Row({ title, subtitle, detail, lead, value, end: endProp, onPress, accessibilityLabel, accessibilityHint, selected, first, inset = space.lg, strongTitle, tone = "default", accessory }: RowProps) {
  useThemeScheme();
  const onPage = useContext(OnPage);
  // Only rows that do something show a chevron by default.
- const end = endProp ?? (onPress ? "chevron" : "none");
- const content = <>
-  {!first && <View style={[s.separator, { left: onPage ? Math.max(0, inset - space.lg) : inset }]} />}
+ const end = endProp ?? (onPress && !accessory ? "chevron" : "none");
+ const separator = !first && <View style={[s.separator, { left: onPage ? Math.max(0, inset - space.lg) : inset }]} />;
+ const body = <>
   {lead}
   <View style={s.rowMain}>
    <Text style={[type.body, s.rowTitle, strongTitle && strong, tone === "link" && { color: colors.primary }, tone === "danger" && { color: colors.danger }]}>{title}</Text>
@@ -94,10 +96,29 @@ export function Row({ title, subtitle, detail, lead, value, end: endProp, onPres
   {(end === "expand" || end === "collapse") && <Expander open={end === "collapse"} />}
   {end === "check" && (selected ? <Glyph name={icons.done} size={22} color={colors.primary} /> : <View style={{ width: 22 }} />)}
  </>;
+ const content = <>{separator}{body}</>;
  const style = [s.row, onPage && s.rowOnPage];
+ if (accessory) return <View style={style}>
+  {separator}
+  {onPress ? <TouchableOpacity style={s.rowTap} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} accessibilityHint={accessibilityHint}>{body}</TouchableOpacity>
+   : <View style={s.rowTap} accessible accessibilityLabel={accessibilityLabel}>{body}</View>}
+  {accessory}
+ </View>;
  if (!onPress) return <View style={style} accessible accessibilityLabel={accessibilityLabel}>{content}</View>;
  return <TouchableOpacity style={style} onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? (value != null ? `${title}: ${value}` : title)}
   accessibilityHint={accessibilityHint} accessibilityState={end === "check" ? { selected: !!selected } : end === "expand" || end === "collapse" ? { expanded: end === "collapse" } : undefined}>{content}</TouchableOpacity>;
+}
+
+// A setting turned on or off: the whole row (≥ 56 pt) is the one target; the native switch only shows the state.
+export function SwitchRow({ title, subtitle, value, onChange, disabled, first }: { title: string; subtitle?: string; value: boolean; onChange: (next: boolean) => void; disabled?: boolean; first?: boolean }) {
+ useThemeScheme();
+ const onPage = useContext(OnPage);
+ return <TouchableOpacity style={[s.row, onPage && s.rowOnPage, disabled && { opacity: 0.6 }]} disabled={disabled} onPress={() => onChange(!value)}
+  accessibilityRole="switch" accessibilityLabel={title} accessibilityHint={subtitle} accessibilityState={{ checked: value, disabled: !!disabled }}>
+  {!first && <View style={[s.separator, { left: onPage ? 0 : space.lg }]} />}
+  <View style={s.rowMain}><Text style={type.body}>{title}</Text>{!!subtitle && <Text style={type.caption}>{subtitle}</Text>}</View>
+  <View pointerEvents="none"><Switch value={value} disabled={disabled} accessible={false} importantForAccessibility="no" trackColor={{ true: colors.primary, false: colors.track }} /></View>
+ </TouchableOpacity>;
 }
 
 // Expands in place; the body lines up with the row text.
@@ -319,6 +340,7 @@ export const s = themedStyles(() => ({
  row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 56, paddingVertical: space.sm, paddingHorizontal: space.lg },
  rowOnPage: { paddingHorizontal: 0 },
  rowMain: { flex: 1, minWidth: 0, gap: 2 },
+ rowTap: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: space.md, alignSelf: "stretch" },
  rowTitle: { fontWeight: "600" },
  rowText: { ...type.body, color: colors.muted, textAlign: "right", flexShrink: 1, maxWidth: "55%" },
  rowValue: { fontFamily: fonts.display, fontSize: 18, lineHeight: 22, fontWeight: "800", color: colors.text, fontVariant: ["tabular-nums"], textAlign: "right", flexShrink: 0 },

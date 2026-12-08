@@ -2,13 +2,14 @@ import {
   useEffect,
   useState,
 } from "react";
-import { Alert, ScrollView, Switch, TouchableOpacity, View } from "react-native";
+import { Alert, Linking, ScrollView, View } from "react-native";
+import Constants from "expo-constants";
 import { Text } from "@/src/ui/Text";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import ScreenLayout from "@/src/ui/ScreenLayout";
-import { List, Note, Row, Section } from "@/src/ui/components";
+import { List, Note, Row, Section, SwitchRow } from "@/src/ui/components";
 import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { authService } from "@/src/features/auth/services/authService";
 import {
@@ -16,7 +17,7 @@ import {
   changeAppLanguage,
   getStoredLanguage,
 } from "@/src/i18n";
-import { getCurrentUser, updateDurationSharing, updateLibraryPrivacy } from "@/src/features/users/services/userService";
+import { getCurrentUser, NotificationPreferences, updateDurationSharing, updateLibraryPrivacy, updateNotificationPreferences } from "@/src/features/users/services/userService";
 import { LibraryPrivacy } from "@/src/features/users/types/User";
 import { forgetAccountMemory } from "@/src/shared/hooks/useAccountMemory";
 
@@ -71,6 +72,9 @@ export default function SettingsScreen() {
   // Contribution to community duration statistics: off by default, changed only by this account.
   const [sharesDurations, setSharesDurations] = useState<boolean | null>(null);
   const [isChangingSharing, setIsChangingSharing] = useState(false);
+  // NOT01: which kinds of notification (server) and whether this phone may show them (system).
+  const [notify, setNotify] = useState<NotificationPreferences | null>(null);
+  const [permission, setPermission] = useState<"granted" | "denied" | "undetermined" | "unavailable" | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -89,6 +93,7 @@ export default function SettingsScreen() {
         if (isMounted) {
           setLibraryPrivacy(me.libraryPrivacy ?? LibraryPrivacy.Public);
           setSharesDurations(me.contributesDurationStats ?? false);
+          setNotify({ invitations: me.notifyInvitations ?? true, friendRequests: me.notifyFriendRequests ?? true, matchActivity: me.notifyMatchActivity ?? true });
         }
       } catch (error) {
         console.error("Erro ao carregar a privacidade da coleção:", error);
@@ -97,6 +102,8 @@ export default function SettingsScreen() {
 
     void loadPreference();
     void loadPrivacy();
+    if (Constants.appOwnership === "expo") setPermission("unavailable");
+    else import("@/src/services/notificationService").then(service => service.pushPermissionStatus()).then(status => { if (isMounted) setPermission(status); }).catch(() => { if (isMounted) setPermission("unavailable"); });
 
     return () => {
       isMounted = false;
@@ -134,6 +141,21 @@ export default function SettingsScreen() {
     } finally {
       setIsChangingSharing(false);
     }
+  }
+
+  async function handleNotifyChange(key: keyof NotificationPreferences, enabled: boolean) {
+    if (!notify) return;
+    const previous = notify;
+    setNotify({ ...notify, [key]: enabled });
+    try { await updateNotificationPreferences({ [key]: enabled }); }
+    catch { setNotify(previous); Alert.alert(tCommon("error"), t("notifications.changeError")); }
+  }
+
+  async function handlePermission() {
+    if (permission === "denied") { void Linking.openSettings(); return; }
+    if (permission !== "undetermined") return;
+    const service = await import("@/src/services/notificationService");
+    setPermission(await service.enablePushNotifications());
   }
 
   async function handleLanguageChange(
@@ -233,19 +255,21 @@ export default function SettingsScreen() {
           </List>
         </Section>
 
+        <Section title={t("notifications.title")}>
+          <List>
+            <Row first title={t("notifications.phone")} value={permission ? t(`notifications.permission.${permission}`) : undefined}
+              end={permission === "undetermined" || permission === "denied" ? "chevron" : "none"}
+              onPress={permission === "undetermined" || permission === "denied" ? handlePermission : undefined} />
+            {(["invitations", "friendRequests", "matchActivity"] as const).map(key => <SwitchRow key={key} title={t(`notifications.kinds.${key}`)} subtitle={t(`notifications.kinds.${key}Hint`)}
+              value={notify?.[key] ?? true} disabled={!notify} onChange={enabled => handleNotifyChange(key, enabled)} />)}
+          </List>
+          <Note>{t("notifications.always")}</Note>
+        </Section>
+
         <Section title={t("durationSharing.title")}>
           <List>
-            {/* The whole row toggles, so the touch target is the row, not only the 51 × 31 switch. */}
-            <TouchableOpacity style={styles.switchRow} accessibilityRole="switch" accessibilityLabel={t("durationSharing.label")}
-              accessibilityState={{ checked: !!sharesDurations, disabled: sharesDurations === null || isChangingSharing }}
-              disabled={sharesDurations === null || isChangingSharing} onPress={() => handleSharingChange(!sharesDurations)}>
-              <View style={styles.switchText}>
-                <Text style={type.body}>{t("durationSharing.label")}</Text>
-                <Text style={type.caption}>{t(sharesDurations ? "durationSharing.on" : "durationSharing.off")}</Text>
-              </View>
-              <Switch value={!!sharesDurations} onValueChange={handleSharingChange} disabled={sharesDurations === null || isChangingSharing}
-                accessible={false} importantForAccessibility="no" trackColor={{ true: colors.primary, false: colors.track }} />
-            </TouchableOpacity>
+            <SwitchRow first title={t("durationSharing.label")} subtitle={t(sharesDurations ? "durationSharing.on" : "durationSharing.off")}
+              value={!!sharesDurations} disabled={sharesDurations === null || isChangingSharing} onChange={handleSharingChange} />
           </List>
           <View>
             <View style={styles.explain}>
@@ -273,7 +297,5 @@ export default function SettingsScreen() {
 const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.background },
   container: { padding: space.lg, paddingTop: space.xs, paddingBottom: 32, gap: space.xl },
-  switchRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 64, paddingVertical: space.sm },
-  switchText: { flex: 1, minWidth: 0, gap: 2 },
   explain: { gap: space.sm },
 }));

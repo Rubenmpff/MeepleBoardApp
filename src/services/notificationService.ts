@@ -28,7 +28,11 @@ Notifications.setNotificationHandler({
 
 // ── Regista o dispositivo e obtém o token ───────────────────────────────────
 
-export async function registerForPushNotificationsAsync(): Promise<string | null> {
+/**
+ * NOT01: at launch (`ask` false) only a permission already given is used; the system question is asked in context
+ * (see notificationPermission.ts) or from Definições.
+ */
+export async function registerForPushNotificationsAsync(ask = false): Promise<string | null> {
   // Notificações push só funcionam em dispositivos físicos
   if (!Device.isDevice) {
     console.log("ℹ️ Push notifications não disponíveis no emulador.");
@@ -40,6 +44,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
   let finalStatus = existingStatus;
 
   if (existingStatus !== "granted") {
+    if (!ask) return null;
     const { status } = await Notifications.requestPermissionsAsync();
     finalStatus = status;
   }
@@ -98,18 +103,31 @@ export async function syncPushTokenWithBackend(token: string): Promise<void> {
 // ── Inicializa notificações (chama no _layout.tsx) ───────────────────────────
 
 export async function initPushNotifications(): Promise<void> {
-  const token = await registerForPushNotificationsAsync();
+  const token = await registerForPushNotificationsAsync(false);
   if (token) {
     await syncPushTokenWithBackend(token);
   }
 }
 
+/** Asks the system (when it may still ask) and registers the token; the resulting permission. */
+export async function enablePushNotifications(): Promise<"granted" | "denied" | "undetermined"> {
+  const token = await registerForPushNotificationsAsync(true);
+  if (token) await syncPushTokenWithBackend(token);
+  return (await Notifications.getPermissionsAsync()).status as "granted" | "denied" | "undetermined";
+}
+
+export async function pushPermissionStatus(): Promise<"granted" | "denied" | "undetermined"> {
+  return (await Notifications.getPermissionsAsync()).status as "granted" | "denied" | "undetermined";
+}
+
 // ── Handlers de notificação recebida ─────────────────────────────────────────
 
 export type NotificationData = {
-  type: "match_created" | "journal_entry_added" | "journal_closed" | "campaign_invite";
+  type: "match_created" | "journal_entry_added" | "journal_closed" | "campaign_invite" | "friend_request" | "friend_accepted" | "session_invite";
   matchId?: string;
   campaignId?: string;
+  userId?: string;
+  sessionId?: string;
 };
 
 /**
@@ -126,6 +144,15 @@ export function getRouteFromNotification(data: NotificationData): string | null 
 
     case "campaign_invite":
       return "/(app)/games/campaigns";
+
+    case "friend_request":
+      return "/(app)/friends/requests";
+
+    case "friend_accepted":
+      return data.userId ? `/(app)/friends/${data.userId}` : "/(app)/friends";
+
+    case "session_invite":
+      return data.sessionId ? `/(app)/games/sessions/${data.sessionId}` : "/(app)/games/sessions";
 
     default:
       return null;

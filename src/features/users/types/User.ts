@@ -13,4 +13,7 @@ export interface User {
   libraryPrivacy?: LibraryPrivacy;
   /** Whether this account's matches may count towards community duration statistics (off by default). */
   contributesDurationStats?: boolean;
+  notifyInvitations?: boolean;
+  notifyFriendRequests?: boolean;
+  notifyMatchActivity?: boolean;
 }

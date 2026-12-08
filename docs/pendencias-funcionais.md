@@ -8,7 +8,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 
 | ID | Pendência | Etapa |
 | --- | --- | --- |
-| MIG-QA01 | Regenerar o script SQL idempotente: o atual não inclui `20261019161601_AddFriendRankings`, `20261019181810_AddPublicRankingConsent` nem `20261206091710_AddMatchExpansionsAndDeferredRating` nem `20261206194708_AddMatchClientRequest` (ver `MeepleBoardApi/docs/publicacao.md`) | Antes do QA |
+| MIG-QA01 | Regenerar o script SQL idempotente: o atual não inclui `20261019161601_AddFriendRankings`, `20261019181810_AddPublicRankingConsent` nem `20261206091710_AddMatchExpansionsAndDeferredRating` nem `20261206194708_AddMatchClientRequest` nem `20261208104341_AddNotificationPreferences` (ver `MeepleBoardApi/docs/publicacao.md`) | Antes do QA |
 | QA01 | Definir as contas de teste do QA e onde ficam as credenciais, fora do Git | Antes do QA |
 | BRAND01 | Validar num build nativo (iOS e Android) o ícone da app (claro, escuro, tingido; adaptativo e temático), o splash claro e escuro e o ícone de notificação. O Expo Go não mostra estes recursos | Antes da publicação |
 | TXT01 | Retirar «DeviceTests» dos textos para quem usa a app (`friendRankings.json`, `shareCard.loadError`) e a mensagem técnica «…não tem um ID válido.» (`library.json`) | 6 |
@@ -72,7 +72,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | C8 | Feito a 2026-12-07 (6.2): `GET /matches/who-wins/game/{id}` só com as tuas partidas e resultados explícitos (partilhadas contam para cada vencedor, empates para ninguém, antigos e não definidos à parte); menos de 3 partidas com resultado não compara (`verify-who-wins.cjs`). Falta confirmar no iPhone | 6 |
 | C9 | Tipografia Bricolage Grotesque e Figtree, sujeita a validação com texto grande | 4 |
 | C10 | Modo claro e escuro completos | 4 |
-| C11 | «O que podemos jogar» (`WhatCanWePlayModal`, hoje sem ecrã) no perfil do amigo | 6 |
+| C11 | Feito a 2026-12-08 (6.6): «O que podemos jogar» no perfil do amigo — «Ambos têm», «Tens tu», «Tem <amigo>», filtros da coleção («Vamos ser» a começar em 2, duração, modo), «Já jogaram juntos», e cada jogo leva a registar uma partida ou combinar uma sessão com o amigo já escolhido; endpoints existentes (`verify-community-friends.cjs`). Falta confirmar no iPhone | 6 |
 | C12 e D8 | Aceitação dos Termos e Regras registada no servidor com versão e data; privacidade só informativa; versões geridas pelo administrador; contas existentes recebem o pedido na próxima entrada | 6 |
 | EXP01 | Feito a 2026-12-06 (5.1 API, 5.4 app): só expansões compatíveis (`GET /game/{id}/expansions`), escolhidas por chips (no registo rápido só as tuas), guardadas por id, no detalhe (correção só por quem criou), no diário e no cartão de partilha (`verify-match-expansions.cjs`). Falta confirmar no iPhone | 5 |
 | D1–D3 | Erros no campo e todos de uma vez no registo; ecrã «Confirma o teu email» e sucesso da recuperação no próprio ecrã; sair de Entrar sem confirmação | 6 |
@@ -85,12 +85,12 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | FILT-TOTAL01 | Total de resultados em Descobrir (precisa de contagem no catálogo) | 7 |
 | FILT-MATCH01 | Partidas por sessão ou campanha nas estatísticas | 7 |
 | PERF01 | Editar o perfil e alterar a palavra-passe | 6 |
-| NOT01 | Notificações por tipo (convites, pedidos de amizade), com pedido de permissão em contexto | 6 |
+| NOT01 | Feito a 2026-12-08 (6.6): preferências por tipo no servidor (convites, pedidos de amizade, partidas e diário), notificações novas de pedido de amizade e de convite de sessão, permissão pedida em contexto (pedido de amizade, sessão criada) ou nas Definições, nunca ao abrir a app; migração `20261208104341_AddNotificationPreferences`. Falta confirmar num build nativo (o Expo Go não recebe notificações remotas) | 6 |
 | C01 | Feito a 2026-12-08 (6.4): «Convidar membro» abre os amigos que ainda não estão na campanha; a API mantém as regras (só amigos, sem duplicados, só membros convidam); só em campanhas ativas (`verify-sessions-campaigns.cjs`). Falta confirmar no iPhone | 6 |
 | DEV01 | Script para a primeira preparação do SQL de testes no Mac | 1 ou 2 |
 | QUAL01 | Testes que fixam estados por índice de `useState` (5.8) e ESLint (5.9) | 7 |
 | KIT05 | Feito a 2026-12-06 (5.3): selos com `Badge`, diálogo de data/hora do iOS em `Sheet`, «Não sei» e chips de amigos com `Chip`, estado da biblioteca com `Segmented`; `PlayerSelector` substituído por `PlayerTokens` (partilhado com o registo rápido) e removido. Falta confirmar no iPhone | 5 |
-| KIT06 | Migrar para o kit a janela «O que podemos jogar» (`WhatCanWePlayModal`) e os estilos antigos por área (`UI_STYLES`, `APP_THEME`, `COLORS`) ao rever cada ecrã | 6 |
+| KIT06 | Amigos e comunidade migrados para o kit a 2026-12-08 (6.6), `WhatCanWePlayModal` retirado; os estilos antigos (`UI_STYLES`, `APP_THEME`, `COLORS`) continuam em jogos, autenticação, coleção e definições, a migrar ao rever cada área | 6 |
 
 ## 4. Propostas e ideias por aprovar
 
@@ -140,12 +140,12 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | C08 | Concluir e abandonar campanha | Resolvido a 2026-12-08 (6.4): um pedido de cada vez, erro da API mostrado, lista atualizada; em campanhas concluídas ou abandonadas não há novo encontro nem convites, na app e na API (409). Falta confirmar no iPhone |
 | C09 | Criar campanha a partir do jogo | Resolvido a 2026-12-08 (6.4): o jogo mantém-se ao sair e voltar; o aviso só aparece quando se sabe que o jogo não tem campanhas. Falta confirmar no iPhone |
 | C10 | Permissões de membros | Resolvido (regras de gestão de 2026-10-17) |
-| F01 | Pesquisa de pessoas: respostas fora de ordem | Aberto |
-| F02 | Pedidos de amizade: um só indicador de ação em curso | Aberto |
+| F01 | Pesquisa de pessoas: respostas fora de ordem | Resolvido a 2026-12-08 (6.6): só a pesquisa mais recente mostra resultados |
+| F02 | Pedidos de amizade: um só indicador de ação em curso | Resolvido a 2026-12-08 (6.6): cada pedido tem o seu |
 | F03 | Cache de amigos sem identidade da conta | Resolvido (cache por login) |
-| F04 | Perfil do amigo e histórico conjunto sem parâmetros ficam a carregar | Aberto |
-| F05 | Falha da coleção própria impede ver a do amigo | Aberto |
-| F06 | Falha ao carregar pedidos parece lista vazia | Aberto |
+| F04 | Perfil do amigo e histórico conjunto sem parâmetros ficam a carregar | Resolvido a 2026-12-08 (6.6): dizem que não foi possível abrir |
+| F05 | Falha da coleção própria impede ver a do amigo | Resolvido a 2026-12-08 (6.6): a do amigo aparece sempre; só se perde «Também tens» |
+| F06 | Falha ao carregar pedidos parece lista vazia | Resolvido a 2026-12-08 (6.6): erro com «Tenta novamente» |
 | N01 | Rankings de jogos: respostas fora de ordem ao trocar separador ou paginar | Aberto |
 | D01 | Privacidade: falha inicial só na consola; resposta tardia pode sobrepor a escolha | Aberto |
 | D02 | Idioma selecionado pode divergir do idioma efetivo | Aberto |

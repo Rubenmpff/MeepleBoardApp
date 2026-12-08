@@ -13,6 +13,12 @@ export const updateLibraryPrivacy = async (privacy: LibraryPrivacy): Promise<voi
 };
 
 /** Turns this account's contribution to community duration statistics on or off. */
+export type NotificationPreferences = { invitations: boolean; friendRequests: boolean; matchActivity: boolean };
+/** NOT01: changes only the kinds given. */
+export const updateNotificationPreferences = async (change: Partial<NotificationPreferences>): Promise<void> => {
+  await api.patch("/users/me/notifications", change);
+};
+
 export const updateDurationSharing = async (enabled: boolean): Promise<void> => {
   await api.patch("/users/me/duration-sharing", { enabled });
 };

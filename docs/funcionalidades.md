@@ -61,7 +61,8 @@ Quatro áreas com o cabeçalho da app e filtros comuns: o período entre setas (
 
 ## Comunidade e amigos
 
-- Amigos (lista, pesquisa de pessoas, pedidos), perfil do amigo com histórico conjunto e coleção conforme a privacidade.
+- Amigos (lista, pesquisa de pessoas, pedidos aceites ou recusados no lugar), perfil do amigo com Resumo, Partidas e Coleção conforme a privacidade, e as ações registar partida, combinar sessão e «O que podemos jogar» (jogos de ambos, teus e do amigo, com os filtros da coleção). As estatísticas com o amigo estão em Estatísticas → Companhia.
+- Notificações por tipo (convites, pedidos de amizade, partidas e diário) nas Definições; a permissão é pedida em contexto.
 - Bloquear (perfil, pesquisa, publicação), lista «Pessoas bloqueadas» com desbloquear, denunciar pessoas, publicações e fotografias.
 - Moderação para administradores: comentários, pessoas (arquivar, suspender, levantar suspensão) e fotografias.
 
