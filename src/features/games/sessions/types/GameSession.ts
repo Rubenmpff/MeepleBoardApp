@@ -23,6 +23,8 @@ export interface GameSession {
 
   startDate?: string | null;
   endDate?: string | null;
+  /** SESS-ESQ01: until when a forgotten match can still be registered in this ended session. */
+  lateRegistrationUntil?: string | null;
 
   /** Hora a que termina sozinha: 24 h após a hora marcada, ou a escolhida pelo organizador. */
   autoCloseAt?: string | null;
@@ -61,4 +63,6 @@ export const gameSessionGuards = {
   isUpcoming:  (s: GameSession) => s.status === "Upcoming",
   isClosed:    (s: GameSession) => s.status === "Closed",
   isCancelled: (s: GameSession) => s.status === "Cancelled",
+  /** Matches can be registered: while it runs, or a forgotten one within 48 h of its end. */
+  acceptsMatches: (s: GameSession, now = Date.now()) => s.status === "Active" || (s.status === "Closed" && !!s.lateRegistrationUntil && new Date(s.lateRegistrationUntil).getTime() > now),
 };

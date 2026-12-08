@@ -52,7 +52,7 @@ import { draftResult, draftToForm, newRequestId, participantsProblem, resultProb
 import { MatchDto, MatchFormData } from "../types/MatchForm";
 import { PlayerState } from "../../../users/types/PlayerState";
 import { useFriends } from "../../../friends/hooks/useFriends";
-import { GameSession } from "../../sessions/types/GameSession";
+import { GameSession, gameSessionGuards } from "../../sessions/types/GameSession";
 import { sessionPlayerGuards } from "../../sessions/types/GameSessionPlayer";
 import {
   getAvailableModes, getDefaultMode,
@@ -187,7 +187,8 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
     return () => { mounted = false; };
   }, [sessionId]);
 
-  const sessionIsActive = session?.status === "Active";
+  // Open while it runs, or for a forgotten match within 48 h of its end (SESS-ESQ01).
+  const sessionIsActive = !!session && gameSessionGuards.acceptsMatches(session);
   const acceptedSessionPlayers = useMemo(() => (session?.players ?? []).filter(sessionPlayerGuards.isAccepted), [session]);
   const currentUserForSelector = useMemo(() => {
     if (!currentUser?.id) return undefined;

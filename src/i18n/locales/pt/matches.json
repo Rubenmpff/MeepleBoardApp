@@ -297,12 +297,12 @@
     "awaiting": "A aguardar resposta",
     "status": {
       "Upcoming": "Agendada",
-      "Active": "Ativa",
+      "Active": "A decorrer",
       "Closed": "Terminada",
       "Cancelled": "Cancelada"
     },
     "tabs": {
-      "Active": "Ativas",
+      "Active": "A decorrer",
       "Upcoming": "Agendadas",
       "Closed": "Terminadas",
       "Invites": "Convites"
@@ -434,10 +434,18 @@
       "search": "Pesquisar sessões",
       "plannedFilter": "Jogo previsto",
       "plannedAny": "Qualquer jogo",
-      "noneFound": "Nenhuma sessão com esta pesquisa ou filtro."
+      "noneFound": "Nenhuma sessão com esta pesquisa ou filtro.",
+      "count_one": "{{count}} sessão",
+      "count_other": "{{count}} sessões",
+      "count_zero": "0 sessões"
     },
     "createError": "Não foi possível criar a sessão.",
-    "inviteNoLongerAvailable": "Este convite já não está disponível."
+    "inviteNoLongerAvailable": "Este convite já não está disponível.",
+    "cancelledHint": "Cancelada a {{date}}. Fica no histórico com os convites; já não aceita respostas nem partidas.",
+    "registerForgotten": "Registar partida esquecida",
+    "forgottenUntil": "Possível até {{date}}, com a data e a hora da sessão.",
+    "registeredAfter": "registada depois do fim",
+    "deadlineSoon": "A sessão começa daqui a menos de 30 minutos: as respostas aceitam-se até à hora de início."
   },
   "form": {
     "withScores": "Com pontuação",

@@ -79,14 +79,14 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | D4 | Feito a 2026-12-07 (6.2): «A tua experiência», «Últimas partidas» e «Neste jogo» em linhas com destinos; «Ver as N» e a linha das partidas abrem o histórico filtrado pelo jogo. Falta confirmar no iPhone | 6 |
 | D5 | Feito a 2026-12-07 (6.1): cartões sem registo; «Adicionar à coleção» em Quero, menu ⋯ nos restantes. Falta confirmar no iPhone | 6 |
 | D6 | Feito a 2026-12-06 (5.6): o cartão lê `ResultSource` e os vencedores do detalhe (contrato igual); registo antigo sem resultado no cartão, «Não definido» só quando escolhido, vitória partilhada nomeada. Falta confirmar no iPhone | 5 |
-| D9 | Sessões abrem em A decorrer › Convites › Agendadas › Terminadas; «Ativas» passa a «A decorrer» | 6 |
+| D9 | Feito a 2026-12-08 (6.4): A decorrer › Convites › Agendadas › Terminadas (com as canceladas); linhas do kit com jogo previsto, estado, presenças e contagem; um convite por responder aparece só em Convites. Falta confirmar no iPhone | 6 |
 | RK01 | Rankings de jogadores e cartão de partilha na API normal (hoje só no DeviceTests), com medição de carga | 7 |
 | FILT-CLASS01 | Classificação BGG (tipo, estrutura, «melhor com», temas, mecânicas, idade, idioma) e filtros dependentes; espera pela amostra XML (`fetch-bgg-sample.sh`, precisa de `Bgg__Token`) | 7 |
 | FILT-TOTAL01 | Total de resultados em Descobrir (precisa de contagem no catálogo) | 7 |
 | FILT-MATCH01 | Partidas por sessão ou campanha nas estatísticas | 7 |
 | PERF01 | Editar o perfil e alterar a palavra-passe | 6 |
 | NOT01 | Notificações por tipo (convites, pedidos de amizade), com pedido de permissão em contexto | 6 |
-| C01 | Convidar membros a partir do detalhe da campanha (o botão mostra «Em breve») | 6 |
+| C01 | Feito a 2026-12-08 (6.4): «Convidar membro» abre os amigos que ainda não estão na campanha; a API mantém as regras (só amigos, sem duplicados, só membros convidam); só em campanhas ativas (`verify-sessions-campaigns.cjs`). Falta confirmar no iPhone | 6 |
 | DEV01 | Script para a primeira preparação do SQL de testes no Mac | 1 ou 2 |
 | QUAL01 | Testes que fixam estados por índice de `useState` (5.8) e ESLint (5.9) | 7 |
 | KIT05 | Feito a 2026-12-06 (5.3): selos com `Badge`, diálogo de data/hora do iOS em `Sheet`, «Não sei» e chips de amigos com `Chip`, estado da biblioteca com `Segmented`; `PlayerSelector` substituído por `PlayerTokens` (partilhado com o registo rápido) e removido. Falta confirmar no iPhone | 5 |
@@ -110,10 +110,10 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | --- | --- |
 | P2 | Unificar os encontros de campanha com o registo (um só pedido atómico, componentes do registo, campo «Título do encontro»); resolve C03–C06 e C05. Feito a 2026-12-06 (5.5); falta confirmar no iPhone |
 | P3 | Retenção dos registos de aceitação depois da eliminação (análise jurídica) |
-| SESS-CANCEL | Cancelar versus eliminar: hoje cancelar apaga a sessão e os convites; decidir se fica um histórico «Cancelada» |
-| SESS-ESQ01 | Associar uma partida esquecida a uma sessão terminada (quem, até quando, como aparece) |
-| S04 | Prazo de resposta inicial: 24 horas antes de uma sessão proposta para daqui a uma hora (fica no passado) |
-| C07 | Agrupamento dos encontros por dia: dia local, dia UTC ou encontro |
+| SESS-CANCEL | Decidido e feito a 2026-12-08 (6.4): cancelar (manual ou automático) guarda a sessão com os convites como «Cancelada», em Terminadas, sem respostas nem partidas. Falta confirmar no iPhone |
+| SESS-ESQ01 | Decidido e feito a 2026-12-08 (6.4): quem aceitou regista uma partida esquecida até 48 horas depois do fim, com data dentro da sessão; aparece «registada depois do fim». Falta confirmar no iPhone |
+| S04 | Decidido e feito a 2026-12-08 (6.4): o prazo sugerido é 24 horas antes ou a meio do tempo até à sessão; acompanha a data até ser escolhido; a menos de 30 minutos não há prazo separado. Falta confirmar no iPhone |
+| C07 | Decidido e feito a 2026-12-08 (6.4): os encontros agrupam-se pelo dia local de quem vê. Falta confirmar no iPhone |
 | L-PLAYED01 | Significado do estado `Played` da biblioteca |
 | BL01 | Decidido e feito a 2026-12-07: «Valor registado da coleção» conta só «Tenho»; distingue preços de 0 € de preços desconhecidos; em «Tenho» sem filtros |
 | BGG01 | Licença BGG: cobre monetização? cobre a importação do catálogo pelo ficheiro de rankings? onde fica a cópia do email (fora do repositório)? `Bgg__Token` definido em produção? |
@@ -132,13 +132,13 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | C-LIST01 | Igual na lista de campanhas | Aberto (reverificado) |
 | S-LIST03 | A lista de sessões pode mostrar «Jogador Desconhecido» (participantes sem utilizador); o detalhe está correto | Aberto |
 | H-LIST01 | Histórico limitado a 10 anos (3660 dias) | Aberto (reverificado) |
-| C02 | Rascunhos dos encontros: protegidos contra cache e respostas fora de ordem; restantes cenários por testar | Parcial |
+| C02 | Rascunhos dos encontros | Resolvido com P2 (5.5): o encontro é o registo, com o rascunho e a chave do registo; reverificado a 2026-12-08 |
 | C03 | Modo e resultado nos encontros | Resolvido (o ecrã envia modo e resultado explícitos; reverificado) |
 | C04 | Encontro: remover o vencedor ou mudar para solo com vários jogadores | Resolvido com P2 (5.5): o encontro usa o registo e as suas regras |
 | C05 | Encontro gravado em dois pedidos, sem atomicidade | Resolvido (5.5): um só pedido, partida e encontro no mesmo `SaveChanges`, com proteção contra duplicados (`verify-campaign-encounters.cjs`) |
 | C06 | Membros passados em listas separadas por vírgulas; `decodeURIComponent` do nome do jogo | Resolvido (5.5): a rota leva só `campaignId`; campanha, jogo e membros vêm da API. Também corrigido o envio de `campaignId` (ia como `campaignSessionId`, sem validar membros) |
-| C08 | Concluir e abandonar campanha sem tratamento de erro nem bloqueio de toque duplo | Aberto (registado a 2026-10-05) |
-| C09 | Criar campanha a partir do jogo: aviso de suporte incorreto e jogo apagado ao perder foco | Aberto (registado a 2026-10-05) |
+| C08 | Concluir e abandonar campanha | Resolvido a 2026-12-08 (6.4): um pedido de cada vez, erro da API mostrado, lista atualizada; em campanhas concluídas ou abandonadas não há novo encontro nem convites. Falta confirmar no iPhone |
+| C09 | Criar campanha a partir do jogo | Resolvido a 2026-12-08 (6.4): o jogo mantém-se ao sair e voltar; o aviso só aparece quando se sabe que o jogo não tem campanhas. Falta confirmar no iPhone |
 | C10 | Permissões de membros | Resolvido (regras de gestão de 2026-10-17) |
 | F01 | Pesquisa de pessoas: respostas fora de ordem | Aberto |
 | F02 | Pedidos de amizade: um só indicador de ação em curso | Aberto |

@@ -60,7 +60,10 @@
     "search": "Search campaigns",
     "gameFilter": "Game",
     "noneFound": "No campaigns match this search or filter.",
-    "emptyStatus": "No campaigns in this state."
+    "emptyStatus": "No campaigns in this state.",
+    "count_one": "{{count}} campaign",
+    "count_other": "{{count}} campaigns",
+    "count_zero": "0 campaigns"
   },
   "detail": {
     "notFound": "Campaign not found.",
@@ -78,7 +81,8 @@
       "abandonTitle": "Abandon campaign",
       "abandonConfirm": "This action cannot be undone.",
       "manage": "Manage campaign",
-      "manageHint": "We always ask for confirmation before completing, abandoning or leaving."
+      "manageHint": "We always ask for confirmation before completing, abandoning or leaving.",
+      "error": "The request could not be completed."
     },
     "tabs": {
       "sessions": "Sessions ({{count}})",
@@ -114,7 +118,8 @@
       "removeConfirm": "«{{title}}» stops being part of the campaign. The match and its ratings stay saved.",
       "you": "{{name}} (you)",
       "openJournal": "Open your diary of this match",
-      "rateInJournal": "Rate in the match diary"
+      "rateInJournal": "Rate in the match diary",
+      "noneClosed": "No encounters recorded."
     },
     "members": {
       "invite": "Invite member",
@@ -125,7 +130,11 @@
       "leaveTitle": "Leave campaign",
       "leaveConfirm": "Are you sure you want to leave this campaign?",
       "creator": "Creator",
-      "manager": "Manager"
+      "manager": "Manager",
+      "inviteAction": "Invite",
+      "inviteNamed": "Invite {{name}}",
+      "noOneToInvite": "All your friends are already in this campaign or were invited.",
+      "inviteError": "The invitation could not be sent."
     },
     "notes": {
       "placeholder": "World state, characters, objectives, secrets...",
@@ -133,6 +142,10 @@
       "emptyMessage": "Any member can write here!",
       "edit": "Edit notes",
       "write": "Write notes"
+    },
+    "closed": {
+      "completed": "Completed campaign: its encounters are kept, but no new encounters or members are added.",
+      "abandoned": "Abandoned campaign: its encounters are kept, but no new encounters or members are added."
     }
   },
   "encounter": {

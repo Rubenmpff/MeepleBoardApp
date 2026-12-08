@@ -32,15 +32,13 @@ export default function CreateCampaignScreen() {
     typeof params.gameName === "string"
       ? decodeURIComponent(params.gameName)
       : "";
-  const [selectedGame, setSelectedGame] =
-    useState<Game | null>(
-      paramGameId
-        ? ({
-            id: paramGameId,
-            name: paramGameName,
-          } as Game)
-        : null
-    );
+  // C09: the game page passes whether the game supports campaigns; unknown is never said to be unsupported.
+  const paramSupports =
+    params.supportsCampaign === "1" ? true : params.supportsCampaign === "0" ? false : undefined;
+  const paramGame: Game | null = paramGameId
+    ? ({ id: paramGameId, name: paramGameName, supportsCampaign: paramSupports } as Game)
+    : null;
+  const [selectedGame, setSelectedGame] = useState<Game | null>(paramGame);
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
@@ -49,13 +47,15 @@ export default function CreateCampaignScreen() {
   const gameName = selectedGame?.name ?? "";
   useFocusEffect(
     useCallback(() => {
+      // C09: leaving the screen resets the form but keeps the game it was opened for.
       return () => {
-        setSelectedGame(null);
+        setSelectedGame(paramGame);
         setName("");
         setNotes("");
         setSaving(false);
       };
-    }, [])
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [paramGameId, paramGameName, paramSupports])
   );
   const trimmedName = name.trim();
   const trimmedNotes = notes.trim();
@@ -182,7 +182,7 @@ export default function CreateCampaignScreen() {
             />
           </View>
         )}
-        {selectedGame && !selectedGame.supportsCampaign && (
+        {selectedGame?.supportsCampaign === false && (
           <View style={styles.warningBanner}>
             <Glyph name="information-outline" size={16} color={COLORS.secondary} />
             <Text style={styles.warningBannerText}>

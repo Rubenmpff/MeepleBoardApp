@@ -11,7 +11,7 @@ import { ScrollView, RefreshControl } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { EmptyState, FilterChips, Row, SearchField, Glyph, Button, List } from "@/src/ui/components";
+import { EmptyState, FilterChips, Row, SearchField, Glyph, Button, List, Note } from "@/src/ui/components";
 import { ActiveFilters, FilterSheet, ListToolbar, NoResults, OptionGroup } from "@/src/ui/Filters";
 import { recall, useAccountId, useRemember } from "@/src/shared/hooks/useAccountMemory";
 import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
@@ -82,10 +82,10 @@ export default function CampaignListScreen() {
           : <>
             <SearchField value={search} onChangeText={setSearch} placeholder={t("list.search")} />
             <FilterChips items={SECTIONS.map(({ status: key, title }) => ({ key, label: t(title), count: narrowed.filter(c => c.status === key).length }))} value={status} onChange={setStatus} />
-            <ListToolbar filterCount={gameId ? 1 : 0} onFilters={() => setFiltersVisible(true)} />
+            <ListToolbar filterCount={gameId ? 1 : 0} onFilters={() => setFiltersVisible(true)} count={t("list.count", { count: items.length })} />
             <ActiveFilters items={gameLabel ? [{ key: "game", label: `${t("list.gameFilter")}: ${gameLabel}`, onRemove: () => setGameId(undefined) }] : []} onClearAll={() => setGameId(undefined)} />
             {filteredOut ? <NoResults detail={t("list.noneFound")} onAdjust={() => setFiltersVisible(true)} onClear={() => { setSearch(""); setGameId(undefined); }} />
-              : items.length === 0 ? <Text style={[type.body, { color: colors.muted }]}>{t("list.emptyStatus")}</Text>
+              : items.length === 0 ? <Note>{t("list.emptyStatus")}</Note>
               : <List>
                 {items.map((c, index) => <Row key={c.id} first={index === 0} inset={72} strongTitle title={c.name}
                   lead={<GameCover uri={c.gameImageUrl} size={44} />}

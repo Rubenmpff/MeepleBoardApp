@@ -68,6 +68,8 @@ export interface MatchFormData {
 export interface MatchDto {
   /** Expansions used in the match (EXP01), in name order. */
   expansions?: { id: string; name: string; imageUrl?: string | null }[];
+  /** When it was registered (a forgotten match can be registered after its session ended). */
+  createdAt?: string;
   id: string;
   creatorId?: string | null;
   matchDate: string;

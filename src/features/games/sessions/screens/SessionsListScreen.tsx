@@ -1,11 +1,8 @@
 /**
  * SessionsListScreen.tsx
  *
- * Lista de sessões com 4 tabs:
- *   - Ativas    → sessões em curso
- *   - Agendadas → sessões futuras
- *   - Encerradas → sessões fechadas
- *   - Convites  → sessões onde fui convidado e ainda não respondi
+ * Lista de sessões (D9), pela ordem: A decorrer › Convites › Agendadas › Terminadas (as canceladas ficam aqui,
+ * com o seu estado; SESS-CANCEL). Linhas sobre a página, com o estado, o jogo previsto e o prazo de resposta.
  * Pesquisa por nome ou local e filtro «Jogo previsto» (inclui «Por definir»); as contagens seguem-nos.
  * Separador, pesquisa e filtro ficam guardados por conta enquanto a app está aberta.
  */
@@ -13,13 +10,13 @@ import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
 import { SESSION_STATUS_TONES } from "@/src/styles/statusColors";
 import { useTranslation } from "react-i18next";
 import ScreenLayout, { EmbeddedScreen } from "@/src/ui/ScreenLayout";
-import { FilterChips, SearchField, Glyph, Button, Badge } from "@/src/ui/components";
+import { FilterChips, SearchField, Glyph, Button, Badge, List, Row } from "@/src/ui/components";
 import { ActiveFilters, FilterSheet, ListToolbar, NoResults, OptionGroup } from "@/src/ui/Filters";
 import { recall, useAccountId, useRemember } from "@/src/shared/hooks/useAccountMemory";
 import { formatDateTime } from "@/src/ui/format";
 import ScreenState from "@/src/ui/ScreenState";
 import { useCallback, useContext, useMemo, useState } from "react";
-import { View, FlatList, TouchableOpacity, RefreshControl } from "react-native";
+import { View, FlatList, RefreshControl } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
@@ -31,8 +28,10 @@ import SessionAttendance from "../components/SessionAttendance";
 import { GameThumb } from "../components/PlannedGame";
 import { RootState } from "@/src/store/store";
 type TabKey = "Active" | "Upcoming" | "Closed" | "Invites";
-// Invitations first: they are the ones waiting for an answer.
-const TABS: TabKey[] = ["Invites", "Active", "Upcoming", "Closed"];
+// D9: what is happening now first, then the invitations waiting for an answer, then what is planned and what ended.
+const TABS: TabKey[] = ["Active", "Invites", "Upcoming", "Closed"];
+// «Terminadas» holds the sessions that ended and the ones cancelled.
+const inTab = (s: GameSession, tab: TabKey) => tab === "Closed" ? s.status === "Closed" || s.status === "Cancelled" : s.status === tab;
 export default function SessionsListScreen() {
   useThemeScheme();
   const { t, i18n } = useTranslation("matches");
@@ -77,63 +76,48 @@ export default function SessionsListScreen() {
     return [...[...games].sort((a, b) => a[1].localeCompare(b[1])).map(([key, label]) => ({ key, label })), { key: "none", label: t("sessions.plannedUndecided") }];
   }, [sessions, t]);
   const plannedLabel = planned === undefined ? undefined : plannedOptions.find(o => o.key === planned)?.label ?? t("sessions.list.plannedFilter");
+  const awaitingMe = (s: GameSession) => {
+    if (s.status === "Cancelled" || s.organizerId === currentUser?.id) return false;
+    const myLink = s.players?.find((p) => p.userId === currentUser?.id);
+    return !!myLink && sessionPlayerGuards.isPending(myLink);
+  };
   const filtered = useMemo(() => {
     const sessions = narrowed;
     if (!sessions) return [];
-    if (tab === "Invites") {
-      // Sessões onde fui convidado (não sou organizer) e ainda não respondi (Pending)
-      return sessions.filter((s) => {
-        if (s.status === "Cancelled") return false;
-        if (s.organizerId === currentUser?.id) return false;
-        const myLink = s.players?.find((p) => p.userId === currentUser?.id);
-        return myLink && sessionPlayerGuards.isPending(myLink);
-      });
-    }
-    return sessions.filter((s) => s.status === tab);
+    // Sessões onde fui convidado (não sou organizer) e ainda não respondi; saem de Agendadas para não aparecerem duas vezes.
+    if (tab === "Invites") return sessions.filter(awaitingMe);
+    return sessions.filter((s) => inTab(s, tab) && !(tab === "Upcoming" && awaitingMe(s)));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [narrowed, tab, currentUser?.id]);
-  /* ── Badge count for Invites ── */
-  const inviteCount = useMemo(() => {
-    return narrowed.filter((s) => {
-      if (s.status === "Cancelled") return false;
-      if (s.organizerId === currentUser?.id) return false;
-      const myLink = s.players?.find((p) => p.userId === currentUser?.id);
-      return myLink && sessionPlayerGuards.isPending(myLink);
-    }).length;
-  }, [narrowed, currentUser?.id]);
+  const inviteCount = narrowed.filter(awaitingMe).length;
   const goCreate = () => router.push("/(app)/games/sessions/create");
   const goDetail = (id: string) => router.push(`/(app)/games/sessions/${id}`);
   if (loading && !sessions.length) return <ScreenLayout title={t("sessions.title")}><ScreenState loading message={t("ui.loading")} /></ScreenLayout>;
-  const countFor = (key: TabKey) => key === "Invites" ? inviteCount : narrowed.filter(s => s.status === key).length;
+  const countFor = (key: TabKey) => key === "Invites" ? inviteCount : narrowed.filter(s => inTab(s, key) && !(key === "Upcoming" && awaitingMe(s))).length;
   /* ── Card ── */
-  const renderCard = ({ item }: { item: GameSession }) => {
+  const renderCard = ({ item, index }: { item: GameSession; index: number }) => {
     const when = item.scheduledStartDate ? formatDateTime(item.scheduledStartDate, i18n.language) : "—";
     const deadline = item.effectiveDeadline ? formatDateTime(item.effectiveDeadline, i18n.language) : null;
     const myLink = item.players?.find((p) => p.userId === currentUser?.id);
     const isPending = myLink ? sessionPlayerGuards.isPending(myLink) : false;
     // The list endpoint does not include matches (S-LIST02): show the count only when it is known.
     const matchCount = item.matches?.length ?? 0;
-    return (
-      <TouchableOpacity style={styles.card} onPress={() => goDetail(item.id)} accessibilityRole="button"
-        accessibilityLabel={[item.name, `${t("sessions.plannedGame")}: ${item.plannedGameName || t("sessions.plannedUndecided")}`].join(". ")}>
-        <View style={styles.cardHeader}>
-          <Text style={styles.cardTitle}>{item.name}</Text>
+    const planned = item.plannedGameName || t("sessions.plannedUndecided");
+    return <List><Row first={index === 0} inset={72} strongTitle title={item.name}
+      lead={<GameThumb game={item.plannedGameId ? { id: item.plannedGameId, name: item.plannedGameName ?? "", imageUrl: item.plannedGameImageUrl } : null} size={44} />}
+      subtitle={[when, item.location].filter(Boolean).join(" · ")}
+      detail={<View style={styles.detail}>
+        <Text style={styles.meta} numberOfLines={1}>{`${t("sessions.plannedGame")}: ${planned}`}</Text>
+        {item.status === "Upcoming" && !!deadline && <Text style={styles.deadline}>{t(item.responseDeadline ? "sessions.replyBy" : "sessions.replyByStart", { date: deadline })}</Text>}
+        <View style={styles.footer}>
           <Badge label={t("sessions.status." + item.status)} tone={SESSION_STATUS_TONES[item.status]} />
+          {tab === "Invites" && isPending && <Badge label={t("sessions.awaiting")} tone="pending" />}
+          {matchCount > 0 && <Text style={styles.meta}>{t("sessions.matches", { count: matchCount })}</Text>}
         </View>
-        <Text style={styles.cardSub}>{[when, item.location].filter(Boolean).join(" · ")}</Text>
-        <View style={styles.planned}>
-          <GameThumb game={item.plannedGameId ? { id: item.plannedGameId, name: item.plannedGameName ?? "", imageUrl: item.plannedGameImageUrl } : null} size={32} />
-          <Text style={[styles.cardSub, styles.plannedText]} numberOfLines={2}>{t("sessions.plannedGame")}: <Text style={item.plannedGameName ? styles.plannedName : undefined}>{item.plannedGameName || t("sessions.plannedUndecided")}</Text></Text>
-        </View>
-        {item.status === "Upcoming" && deadline && (
-          <Text style={styles.deadlineText}>{t(item.responseDeadline ? "sessions.replyBy" : "sessions.replyByStart", { date: deadline })}</Text>
-        )}
-        <View style={styles.cardFooter}>
-          <SessionAttendance players={item.players ?? []} compact />
-          {matchCount > 0 && <Text style={styles.cardMetaText}>{t("sessions.matches", { count: matchCount })}</Text>}
-          {tab === "Invites" && isPending && <Text style={styles.pendingBadge}>{t("sessions.awaiting")}</Text>}
-        </View>
-      </TouchableOpacity>
-    );
+        <SessionAttendance players={item.players ?? []} compact />
+      </View>}
+      accessibilityLabel={[item.name, t("sessions.status." + item.status), `${t("sessions.plannedGame")}: ${planned}`].join(". ")}
+      onPress={() => goDetail(item.id)} /></List>;
   };
   return (
     <ScreenLayout title={t("sessions.title")}>
@@ -141,7 +125,7 @@ export default function SessionsListScreen() {
         {!embedded && <Button variant="primary" title={t("sessions.create")} icon={<Glyph name="plus" size={20} color={COLORS.onPrimary} />} onPress={goCreate} />}
         <SearchField value={search} onChangeText={setSearch} placeholder={t("sessions.list.search")} />
         <FilterChips items={TABS.map(key => ({ key, label: t("sessions.tabs." + key), count: countFor(key) }))} value={tab} onChange={setTab} />
-        <ListToolbar filterCount={planned === undefined ? 0 : 1} onFilters={() => setFiltersVisible(true)} />
+        <ListToolbar filterCount={planned === undefined ? 0 : 1} onFilters={() => setFiltersVisible(true)} count={loadError ? undefined : t("sessions.list.count", { count: filtered.length })} />
         <ActiveFilters items={plannedLabel ? [{ key: "planned", label: `${t("sessions.list.plannedFilter")}: ${plannedLabel}`, onRemove: () => setPlanned(undefined) }] : []} onClearAll={() => setPlanned(undefined)} />
       </View>
       {loadError && <ScreenState error message={t("sessions.listError")} onRetry={load} retryLabel={t("ui.retry")} />}
@@ -167,16 +151,9 @@ export default function SessionsListScreen() {
 /* ── Styles ── */
 const styles = themedStyles(() => ({
   headerRow: { paddingHorizontal: 16, paddingTop: 4, gap: 12 },
-  list: { padding: 16, paddingTop: 8, paddingBottom: 32, gap: 8 },
-  card: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border, borderRadius: 14, padding: 16, gap: 4 },
-  cardHeader: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
-  cardTitle: { flex: 1, minWidth: 0, fontSize: 17, lineHeight: 22, fontWeight: "600", color: COLORS.onBackground },
-  cardSub: { fontSize: 13, lineHeight: 18, color: COLORS.textMuted },
-  planned: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 },
-  plannedText: { flex: 1, minWidth: 0 },
-  plannedName: { fontWeight: "600", color: COLORS.onBackground },
-  deadlineText: { fontSize: 13, lineHeight: 18, color: COLORS.secondary, fontWeight: "600" },
-  cardFooter: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12, marginTop: 6 },
-  cardMetaText: { fontSize: 13, lineHeight: 18, color: COLORS.textMuted },
-  pendingBadge: { fontSize: 12, lineHeight: 18, fontWeight: "600", color: COLORS.secondary, backgroundColor: colors.pendingSoft, paddingHorizontal: 9, paddingVertical: 1, borderRadius: 999, overflow: "hidden" },
+  list: { padding: 16, paddingTop: 4, paddingBottom: 32 },
+  detail: { gap: 4, marginTop: 2 },
+  meta: { fontSize: 13, lineHeight: 18, color: COLORS.textMuted },
+  deadline: { fontSize: 13, lineHeight: 18, color: colors.pendingText, fontWeight: "600" },
+  footer: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 2 },
 }));

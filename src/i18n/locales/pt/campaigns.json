@@ -60,7 +60,10 @@
     "search": "Pesquisar campanhas",
     "gameFilter": "Jogo",
     "noneFound": "Nenhuma campanha com esta pesquisa ou filtro.",
-    "emptyStatus": "Sem campanhas neste estado."
+    "emptyStatus": "Sem campanhas neste estado.",
+    "count_one": "{{count}} campanha",
+    "count_other": "{{count}} campanhas",
+    "count_zero": "0 campanhas"
   },
   "detail": {
     "notFound": "Campanha não encontrada.",
@@ -78,7 +81,8 @@
       "abandonTitle": "Abandonar campanha",
       "abandonConfirm": "Esta ação não pode ser desfeita.",
       "manage": "Gerir campanha",
-      "manageHint": "Pedimos sempre confirmação antes de concluir, abandonar ou sair."
+      "manageHint": "Pedimos sempre confirmação antes de concluir, abandonar ou sair.",
+      "error": "Não foi possível concluir o pedido."
     },
     "tabs": {
       "sessions": "Sessões ({{count}})",
@@ -114,7 +118,8 @@
       "removeConfirm": "«{{title}}» deixa de fazer parte da campanha. A partida e as avaliações ficam guardadas.",
       "you": "{{name}} (tu)",
       "openJournal": "Abrir o teu diário desta partida",
-      "rateInJournal": "Avaliar no diário da partida"
+      "rateInJournal": "Avaliar no diário da partida",
+      "noneClosed": "Nenhum encontro registado."
     },
     "members": {
       "invite": "Convidar membro",
@@ -125,7 +130,11 @@
       "leaveTitle": "Sair da campanha",
       "leaveConfirm": "Tens a certeza de que queres sair desta campanha?",
       "creator": "Criador",
-      "manager": "Gestor"
+      "manager": "Gestor",
+      "inviteAction": "Convidar",
+      "inviteNamed": "Convidar {{name}}",
+      "noOneToInvite": "Todos os teus amigos já estão nesta campanha ou foram convidados.",
+      "inviteError": "Não foi possível convidar."
     },
     "notes": {
       "placeholder": "Estado do mundo, personagens, objetivos, segredos...",
@@ -133,6 +142,10 @@
       "emptyMessage": "Qualquer membro pode escrever aqui!",
       "edit": "Editar notas",
       "write": "Escrever notas"
+    },
+    "closed": {
+      "completed": "Campanha concluída: os encontros ficam guardados, mas já não se juntam novos encontros nem membros.",
+      "abandoned": "Campanha abandonada: os encontros ficam guardados, mas já não se juntam novos encontros nem membros."
     }
   },
   "encounter": {

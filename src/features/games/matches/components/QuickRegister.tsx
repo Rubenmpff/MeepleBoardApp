@@ -24,7 +24,7 @@ import { useGameSearch } from "../../catalog/hooks/useGameSearch";
 import { Game } from "../../catalog/types/Game";
 import { GameMode as UiMode, getAvailableModes, getDefaultMode } from "../../catalog/types/GameSuggestion";
 import sessionService from "../../sessions/services/sessionService";
-import { GameSession } from "../../sessions/types/GameSession";
+import { GameSession, gameSessionGuards } from "../../sessions/types/GameSession";
 import { sessionPlayerGuards } from "../../sessions/types/GameSessionPlayer";
 import { useRegisterMatch } from "../hooks/useRegisterMatch";
 import { initialSessionMatchDate } from "../utils/registrationDate";
@@ -113,7 +113,7 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, onR
       if (!on) return;
       setSession(data);
       const accepted = (data?.players ?? []).filter(sessionPlayerGuards.isAccepted);
-      if (!data || data.status !== "Active" || !accepted.some(p => p.userId === me?.id)) { onExpand(draft); return; }
+      if (!data || !gameSessionGuards.acceptsMatches(data) || !accepted.some(p => p.userId === me?.id)) { onExpand(draft); return; }
       setDraft(d => ({ ...d, matchDate: initialSessionMatchDate(data, d.matchDate) }));
     }).catch(() => { if (on) onExpand(draft); });
     return () => { on = false; };

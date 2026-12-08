@@ -9,12 +9,15 @@ export function withLocalTime(current: Date, time: Date): Date {
     time.getHours(), time.getMinutes(), time.getSeconds(), time.getMilliseconds());
 }
 
-export function initialSessionMatchDate(session: { scheduledStartDate?: string | null; startDate?: string | null }, current: Date): Date {
+export function initialSessionMatchDate(session: { scheduledStartDate?: string | null; startDate?: string | null; endDate?: string | null }, current: Date): Date {
   // startDate is historically creation time; prefer the scheduled session day.
+  let result = current;
   for (const raw of [session.scheduledStartDate, session.startDate]) {
     if (!raw) continue;
     const day = new Date(raw);
-    if (Number.isFinite(day.getTime())) return withLocalDay(current, day);
+    if (Number.isFinite(day.getTime())) { result = withLocalDay(current, day); break; }
   }
-  return current;
+  // A forgotten match in an ended session (SESS-ESQ01) is dated within it: never after its end.
+  const end = session.endDate ? new Date(session.endDate) : null;
+  return end && Number.isFinite(end.getTime()) && result > end ? new Date(end.getTime() - 60000) : result;
 }

@@ -28,12 +28,12 @@ test('session tabs preserve filters, numeric pending statuses and destinations i
   for (const language of ['pt', 'en']) {
     const view = await render(list, { states: { 0: data, 1: false, 2: 'Invites' }, language });
     assert.deepEqual(view.lists[0].data.map(s => s.id), ['invited']);
-    // Each card also says its planned game, or that it is still to be decided.
-    await view.press(language === 'pt' ? 'Test-only session. Jogo previsto: Por definir' : 'Test-only session. Planned game: To be decided');
+    // Each row says its status and its planned game, or that it is still to be decided.
+    await view.press(language === 'pt' ? 'Test-only session. Agendada. Jogo previsto: Por definir' : 'Test-only session. Scheduled. Planned game: To be decided');
     assert.equal(view.routes[0], '/(app)/games/sessions/invited');
     await view.press(language === 'pt' ? 'Criar' : 'Create');
     assert.equal(view.routes[1], '/(app)/games/sessions/create');
-    await view.press(language === 'pt' ? 'Ativas, 1' : 'Active, 1');
+    await view.press(language === 'pt' ? 'A decorrer, 1' : 'Happening now, 1');
     assert.deepEqual(view.updates.find(c => c[0] === 2), [2, 'Active']);
   }
 });
@@ -363,7 +363,7 @@ test('sessions and campaigns: search and game filter narrow the list and its cou
     { ...session, id: 's2', name: 'Domingo', status: 'Active' }, { ...session, id: 's3', name: 'Outra', status: 'Upcoming', plannedGameId: 'w', plannedGameName: 'Wingspan' }];
   const byGame = await render(list, { states: { 0: sessions, 1: false, 2: 'Active', 5: 'w' } });
   assert.deepEqual(byGame.lists[0].data.map(s => s.id), ['s1']);
-  assert.ok(byGame.controls.some(c => c.accessibilityLabel === 'Agendadas, 1') && byGame.controls.some(c => c.accessibilityLabel === 'Ativas, 1'), 'counts follow the filter');
+  assert.ok(byGame.controls.some(c => c.accessibilityLabel === 'Agendadas, 1') && byGame.controls.some(c => c.accessibilityLabel === 'A decorrer, 1'), 'counts follow the filter');
   assert.ok(byGame.controls.some(c => c.accessibilityLabel === 'Retirar filtro: Jogo previsto: Wingspan'));
   const undecided = await render(list, { states: { 0: sessions, 1: false, 2: 'Active', 5: 'none' } });
   assert.deepEqual(undecided.lists[0].data.map(s => s.id), ['s2']);

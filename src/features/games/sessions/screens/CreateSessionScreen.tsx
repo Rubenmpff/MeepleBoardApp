@@ -25,6 +25,7 @@ import { UI_STYLES } from "@/src/styles/uiStyles";
 import { useGameSessions } from "../hooks/useGameSessions";
 import FriendSelector from "../components/FriendSelector";
 import { useFriends } from "@/src/features/friends/hooks/useFriends";
+import { suggestedDeadline } from "../utils/deadline";
 import { PlannedGame, PlannedGameField, PlannedGamePicker } from "../components/PlannedGame";
 /* ── Helpers ── */
 function formatDate(date: Date, locale: string): string {
@@ -60,11 +61,8 @@ export default function CreateSessionScreen() {
     d.setMinutes(d.getMinutes() >= 30 ? 30 : 0, 0, 0);
     return d;
   }, []);
-  // Default deadline: 24h antes da sessão
-  const defaultDeadline = useMemo(() => {
-    const d = new Date(defaultSessionDate.getTime() - 24 * 60 * 60 * 1000);
-    return d;
-  }, [defaultSessionDate]);
+  // S04: the suggested deadline follows the session (24 h before it, or halfway when it starts sooner).
+  const defaultDeadline = useMemo(() => suggestedDeadline(defaultSessionDate), [defaultSessionDate]);
   const [sessionDate, setSessionDate] = useState<Date>(defaultSessionDate);
   const [deadlineDate, setDeadlineDate] = useState<Date>(defaultDeadline);
   const [useDeadline, setUseDeadline] = useState(false);
@@ -77,6 +75,8 @@ export default function CreateSessionScreen() {
   const fromPage: PlannedGame | null = params.gameId && params.gameName ? { id: params.gameId, name: params.gameName, imageUrl: params.gameImageUrl } : null;
   const [plannedGame, setPlannedGame] = useState<PlannedGame | null>(fromPage);
   const [pickingGame, setPickingGame] = useState(false);
+  // Until the person picks a deadline themselves, it follows the session date.
+  const [deadlineChosen, setDeadlineChosen] = useState(false);
   const showPicker = (target: PickerTarget) => { Keyboard.dismiss(); setPickerTarget(target); };
   const hidePicker = () => setPickerTarget(null);
   const onDateChange = (_event: DateTimePickerEvent, selected?: Date) => {
@@ -91,7 +91,9 @@ export default function CreateSessionScreen() {
         merged.setHours(selected.getHours(), selected.getMinutes(), 0, 0);
       }
       setSessionDate(merged);
+      if (!deadlineChosen) setDeadlineDate(suggestedDeadline(merged));
     } else {
+      setDeadlineChosen(true);
       const merged = new Date(deadlineDate);
       if (pickerTarget === "deadline_date") {
         merged.setFullYear(selected.getFullYear(), selected.getMonth(), selected.getDate());
@@ -142,7 +144,13 @@ export default function CreateSessionScreen() {
       setSaving(false);
     }
   };
-  const toggleDeadline = () => { navigationGuard.markUnsaved(); setUseDeadline((v) => !v); };
+  const toggleDeadline = () => {
+    navigationGuard.markUnsaved();
+    if (!useDeadline && !deadlineChosen) setDeadlineDate(suggestedDeadline(sessionDate));
+    setUseDeadline((v) => !v);
+  };
+  // A session starting within 30 minutes has no separate deadline: answers are taken until it starts.
+  const deadlinePossible = sessionDate.getTime() - Date.now() >= 30 * 60 * 1000;
   const friendList = useMemo(() => friends ?? [], [friends]);
   const currentPickerMode = pickerTarget?.includes("time") ? "time" : "date";
   const currentPickerValue = pickerTarget?.startsWith("session") ? sessionDate : deadlineDate;
@@ -219,17 +227,17 @@ export default function CreateSessionScreen() {
         {/* Prazo integrado na secção Quando */}
         <View style={{ marginTop: 16, gap: 12 }}>
           {/* The whole row toggles, not only the switch. */}
-          <TouchableOpacity style={styles.deadlineHeader} activeOpacity={0.7}
-            onPress={toggleDeadline} accessibilityRole="switch" accessibilityLabel={t("sessions.deadline")} accessibilityState={{ checked: useDeadline }}>
+          <TouchableOpacity style={[styles.deadlineHeader, !deadlinePossible && !useDeadline && { opacity: 0.5 }]} activeOpacity={0.7} disabled={!deadlinePossible && !useDeadline}
+            onPress={toggleDeadline} accessibilityRole="switch" accessibilityLabel={t("sessions.deadline")} accessibilityState={{ checked: useDeadline, disabled: !deadlinePossible && !useDeadline }}>
             <Glyph name="timer-outline" size={18} color={COLORS.primary} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.cardTitleText}>{t("sessions.deadline")}</Text>
               <Text style={styles.deadlineHint}>{useDeadline ? t("sessions.enabled") : t("sessions.disabled")}</Text>
             </View>
-            <Switch value={useDeadline} onValueChange={toggleDeadline} accessible={false} trackColor={{ true: COLORS.primary, false: colors.track }} />
+            <Switch value={useDeadline} onValueChange={toggleDeadline} disabled={!deadlinePossible && !useDeadline} accessible={false} trackColor={{ true: COLORS.primary, false: colors.track }} />
           </TouchableOpacity>
           <Text style={styles.deadlineHint}>
-            {t("sessions.deadlineHint")}
+            {t(deadlinePossible ? "sessions.deadlineHint" : "sessions.deadlineSoon")}
           </Text>
           {useDeadline && (
             <>

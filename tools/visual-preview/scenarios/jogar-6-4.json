@@ -1,0 +1,288 @@
+{
+ "name": "jogar-6-4",
+ "account": "autor",
+ "screens": [
+  {
+   "id": "01-sessoes-a-decorrer-claro",
+   "route": "/play",
+   "steps": [],
+   "params": {
+    "area": "sessions"
+   }
+  },
+  {
+   "id": "02-sessoes-convites-claro",
+   "route": "/play",
+   "steps": [
+    {
+     "click": "Convites"
+    }
+   ],
+   "params": {
+    "area": "sessions"
+   }
+  },
+  {
+   "id": "03-sessoes-agendadas-claro",
+   "route": "/play",
+   "steps": [
+    {
+     "click": "Agendadas"
+    }
+   ],
+   "params": {
+    "area": "sessions"
+   }
+  },
+  {
+   "id": "04-sessoes-terminadas-claro",
+   "route": "/play",
+   "steps": [
+    {
+     "click": "Terminadas"
+    }
+   ],
+   "params": {
+    "area": "sessions"
+   }
+  },
+  {
+   "id": "05-sessao-ativa-claro",
+   "route": "/games/sessions/fbb63258-74b2-4942-9907-f12e4893469f",
+   "steps": []
+  },
+  {
+   "id": "06-sessao-terminada-claro",
+   "route": "/games/sessions/f9575b6c-6c2d-400c-b160-89d7188c6419",
+   "steps": [
+    {
+     "scrollTo": "Partidas",
+     "offset": 120
+    }
+   ]
+  },
+  {
+   "id": "07-sessao-cancelada-claro",
+   "route": "/games/sessions/c709c19b-e6aa-4caf-b19e-5b948129e0cd",
+   "steps": []
+  },
+  {
+   "id": "08-sessao-agendada-claro",
+   "route": "/games/sessions/4c8faa0c-c950-42d1-a379-f482b68d9f01",
+   "steps": []
+  },
+  {
+   "id": "09-criar-sessao-claro",
+   "route": "/games/sessions/create",
+   "steps": [
+    {
+     "scroll": 500
+    }
+   ]
+  },
+  {
+   "id": "10-campanhas-ativas-claro",
+   "route": "/play",
+   "steps": [],
+   "params": {
+    "area": "campaigns"
+   }
+  },
+  {
+   "id": "11-campanhas-concluidas-claro",
+   "route": "/play",
+   "steps": [
+    {
+     "click": "Concluídas"
+    }
+   ],
+   "params": {
+    "area": "campaigns"
+   }
+  },
+  {
+   "id": "12-campanha-claro",
+   "route": "/games/campaigns/2081f7b5-be40-4c26-aff6-27b9765eed1c",
+   "steps": []
+  },
+  {
+   "id": "13-campanha-membros-claro",
+   "route": "/games/campaigns/2081f7b5-be40-4c26-aff6-27b9765eed1c",
+   "steps": [
+    {
+     "click": "Membros (2)"
+    }
+   ]
+  },
+  {
+   "id": "14-campanha-concluida-claro",
+   "route": "/games/campaigns/c29ef1bc-a559-4397-a807-3f7c77764d0a",
+   "steps": []
+  },
+  {
+   "id": "15-sessoes-vazio-claro",
+   "route": "/play",
+   "steps": [],
+   "params": {
+    "area": "sessions"
+   }
+  },
+  {
+   "id": "16-campanhas-vazio-claro",
+   "route": "/play",
+   "steps": [],
+   "params": {
+    "area": "campaigns"
+   }
+  },
+  {
+   "id": "01-sessoes-a-decorrer-escuro",
+   "route": "/play",
+   "steps": [],
+   "params": {
+    "area": "sessions"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-sessoes-convites-escuro",
+   "route": "/play",
+   "steps": [
+    {
+     "click": "Convites"
+    }
+   ],
+   "params": {
+    "area": "sessions"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-sessoes-agendadas-escuro",
+   "route": "/play",
+   "steps": [
+    {
+     "click": "Agendadas"
+    }
+   ],
+   "params": {
+    "area": "sessions"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "04-sessoes-terminadas-escuro",
+   "route": "/play",
+   "steps": [
+    {
+     "click": "Terminadas"
+    }
+   ],
+   "params": {
+    "area": "sessions"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "05-sessao-ativa-escuro",
+   "route": "/games/sessions/fbb63258-74b2-4942-9907-f12e4893469f",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "06-sessao-terminada-escuro",
+   "route": "/games/sessions/f9575b6c-6c2d-400c-b160-89d7188c6419",
+   "steps": [
+    {
+     "scrollTo": "Partidas",
+     "offset": 120
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "07-sessao-cancelada-escuro",
+   "route": "/games/sessions/c709c19b-e6aa-4caf-b19e-5b948129e0cd",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "08-sessao-agendada-escuro",
+   "route": "/games/sessions/4c8faa0c-c950-42d1-a379-f482b68d9f01",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "09-criar-sessao-escuro",
+   "route": "/games/sessions/create",
+   "steps": [
+    {
+     "scroll": 500
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "10-campanhas-ativas-escuro",
+   "route": "/play",
+   "steps": [],
+   "params": {
+    "area": "campaigns"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "11-campanhas-concluidas-escuro",
+   "route": "/play",
+   "steps": [
+    {
+     "click": "Concluídas"
+    }
+   ],
+   "params": {
+    "area": "campaigns"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "12-campanha-escuro",
+   "route": "/games/campaigns/2081f7b5-be40-4c26-aff6-27b9765eed1c",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "13-campanha-membros-escuro",
+   "route": "/games/campaigns/2081f7b5-be40-4c26-aff6-27b9765eed1c",
+   "steps": [
+    {
+     "click": "Membros (2)"
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "14-campanha-concluida-escuro",
+   "route": "/games/campaigns/c29ef1bc-a559-4397-a807-3f7c77764d0a",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "15-sessoes-vazio-escuro",
+   "route": "/play",
+   "steps": [],
+   "params": {
+    "area": "sessions"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "16-campanhas-vazio-escuro",
+   "route": "/play",
+   "steps": [],
+   "params": {
+    "area": "campaigns"
+   },
+   "colorScheme": "dark"
+  }
+ ]
+}

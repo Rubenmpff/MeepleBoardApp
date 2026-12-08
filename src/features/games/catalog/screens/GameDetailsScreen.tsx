@@ -193,7 +193,7 @@ export default function GameDetailsScreen() {
       onOpenMatch={matchId => router.push({ pathname: ROUTES.MATCH_DETAILS, params: { id: matchId } } as never)}
       onOpenJournal={matchId => router.push({ pathname: ROUTES.MATCH_JOURNAL, params: { id: matchId } } as never)}
       onOpenCampaign={campaignId => router.push(`/(app)/games/campaigns/${campaignId}`)}
-      onNewCampaign={() => router.push(`/(app)/games/campaigns/create?gameId=${game.id}&gameName=${encodeURIComponent(game.name)}`)}
+      onNewCampaign={() => router.push(`/(app)/games/campaigns/create?gameId=${game.id}&gameName=${encodeURIComponent(game.name)}${game.supportsCampaign == null ? "" : `&supportsCampaign=${game.supportsCampaign ? 1 : 0}`}`)}
       onOpenHistory={openHistory}
       onOpenRankings={friendRankingsAvailable ? () => router.push({ pathname: "/games/friend-rankings", params: { id: game.id, name: game.name } } as never) : undefined}
       company={period ? { limited: period.limited, onOpen: openCompany } : undefined} />

@@ -21,6 +21,7 @@ import { Avatar, Card, EmptyState, Field, Note, Row, Section, Segmented, Glyph, 
 import { ROUTES } from "@/src/constants/routes";
 import { colors, personTints, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { formatDuration, formatRating } from "@/src/ui/format";
+import { useFriends } from "@/src/features/friends/hooks/useFriends";
 import { RootState } from "@/src/store/store";
 type Tab = "matches" | "members" | "notes";
 interface DaySession {
@@ -28,10 +29,12 @@ interface DaySession {
   sessionNumber: number;
   matches: CampaignMatch[];
 }
-function groupMatchesByDay(matches: CampaignMatch[]): DaySession[] {
+/** C07: encounters grouped by the viewer's local day (a late-night encounter belongs to the evening it was played). */
+export function groupMatchesByDay(matches: CampaignMatch[]): DaySession[] {
   const groups: Record<string, CampaignMatch[]> = {};
+  const localKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   matches.forEach((m) => {
-    const key = new Date(m.matchDate).toISOString().slice(0, 10);
+    const key = localKey(new Date(m.matchDate));
     if (!groups[key]) groups[key] = [];
     groups[key].push(m);
   });
@@ -65,6 +68,8 @@ export default function CampaignDetailScreen() {
   const [loadError, setLoadError] = useState(false);
   // Correcting an encounter's title: which one, and the text.
   const [titleEdit, setTitleEdit] = useState<{ matchId: string; title: string } | null>(null);
+  const [inviting, setInviting] = useState(false);
+  const { friends } = useFriends();
   const navigationGuard = useUnsavedChanges(editingNotes && notesDraft !== (campaign?.notes ?? ""), actionLoading, "/(app)/games/campaigns");
   const fetchCampaign = useCallback(async (silent = false) => {
     if (!id) return;
@@ -163,14 +168,27 @@ export default function CampaignDetailScreen() {
       catch (err: any) { Alert.alert(t("common.error"), err?.message ?? t("detail.loadError")); }
     }},
   ]);
+  // C08: one request at a time (a second tap does nothing while the first runs); a failure is said and nothing changes.
+  const busy = useRef(false);
   const confirmStatus = (title: string, message: string, confirmLabel: string, destructive: boolean, action: () => Promise<void>) =>
     Alert.alert(title, message, [
       { text: t("common.no"), style: "cancel" },
       { text: confirmLabel, style: destructive ? "destructive" : "default", onPress: async () => {
+        if (busy.current) return;
+        busy.current = true; setActionLoading(true);
         try { await action(); await fetchCampaign(true); }
-        catch (err: any) { Alert.alert(t("common.error"), err?.message ?? t("detail.loadError")); }
+        catch (err: any) { Alert.alert(t("common.error"), err?.response?.data?.message ?? err?.message ?? t("detail.actions.error")); }
+        finally { busy.current = false; setActionLoading(false); }
       }},
     ]);
+  // C01: invite friends who are not members yet (the API keeps the rules: accepted friends, no blocks).
+  const invite = async (userId: string) => {
+    if (busy.current) return;
+    busy.current = true; setActionLoading(true);
+    try { await campaignService.invite(id!, userId); await fetchCampaign(true); }
+    catch (err: any) { Alert.alert(t("common.error"), err?.response?.data?.message ?? err?.message ?? t("detail.members.inviteError")); }
+    finally { busy.current = false; setActionLoading(false); }
+  };
   if (loading) return <ScreenLayout title={t("ui.detailTitle")}><ScreenState loading message={t("ui.loading")} /></ScreenLayout>;
   if (!campaign || loadError) return <ScreenLayout title={t("ui.detailTitle")}><ScreenState error={loadError} message={t(loadError ? "detail.loadError" : "detail.notFound")} onRetry={() => fetchCampaign()} retryLabel={t("ui.retry")} /></ScreenLayout>;
   const facts = [t("list.members", { count: campaign.memberCount }), campaign.matchCount > 0 ? t("list.matches", { count: campaign.matchCount }) : null,
@@ -215,13 +233,15 @@ export default function CampaignDetailScreen() {
         ] as { key: Tab; label: string }[]} value={tab} onChange={setTab} />
 
         {tab === "matches" && <View style={styles.tabContent}>
-          {isMember && <Button variant="primary" title={t("detail.sessions.newEncounter")} icon={<Glyph name="plus" size={20} color={colors.onPrimary} />}
+          {/* A completed or abandoned campaign keeps its encounters but takes no new ones nor new members. */}
+          {!isActive && <Note>{t(campaign.status === "Completed" ? "detail.closed.completed" : "detail.closed.abandoned")}</Note>}
+          {isMember && isActive && <Button variant="primary" title={t("detail.sessions.newEncounter")} icon={<Glyph name="plus" size={20} color={colors.onPrimary} />}
             onPress={() => router.push({
               pathname: "/(app)/games/campaigns/encounter/create" as any,
               // Only the campaign: its game and members are read from the API (C06).
               params: { campaignId: campaign.id }
             })} />}
-          {daySessions.length === 0 ? <EmptyState title={t("detail.sessions.emptyTitle")} message={t("detail.sessions.emptyMessage")} />
+          {daySessions.length === 0 ? (isActive ? <EmptyState title={t("detail.sessions.emptyTitle")} message={t("detail.sessions.emptyMessage")} /> : <Note>{t("detail.sessions.noneClosed")}</Note>)
             : daySessions.map(session => <Section key={session.dateKey} title={t("detail.sessions.session", { number: session.sessionNumber })}
               note={new Date(session.dateKey + "T00:00:00").toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}>
               <Card>
@@ -266,8 +286,8 @@ export default function CampaignDetailScreen() {
         </View>}
 
         {tab === "members" && <View style={styles.tabContent}>
-          {isMember && <Button title={t("detail.members.invite")} variant="secondary" icon={<Glyph name="account-plus-outline" size={20} color={colors.primary} />}
-            onPress={() => Alert.alert(t("common.comingSoon"), t("detail.members.inviteSoon"))} />}
+          {isMember && isActive && <Button title={t("detail.members.invite")} variant="secondary" icon={<Glyph name="account-plus-outline" size={20} color={colors.primary} />}
+            onPress={() => setInviting(true)} disabled={actionLoading} />}
           <Card>
             {campaign.members.map((m, index) => <View key={m.userId} style={[styles.member, index > 0 && styles.divider]}>
               <Avatar name={m.userName} tint={tint(m.userId)} />
@@ -311,7 +331,17 @@ export default function CampaignDetailScreen() {
           <Note inset>{t("detail.actions.manageHint")}</Note>
         </Section>}
       </ScrollView>
-    <Sheet visible={!!titleEdit} title={t("detail.sessions.editTitle")} onClose={() => setTitleEdit(null)} closeLabel={t("common.cancel")}
+    <Sheet visible={inviting} title={t("detail.members.invite")} onClose={() => setInviting(false)} closeLabel={t("common.cancel")}
+        right={{ label: t("common.ok"), bold: true, onPress: () => setInviting(false) }}>
+        {(() => {
+          const present = new Set([campaign.creatorId, ...campaign.members.filter(m => m.status === "Accepted" || m.status === "Pending").map(m => m.userId)]);
+          const candidates = (friends ?? []).filter(f => !present.has(f.id));
+          return candidates.length ? <List>{candidates.map((f, i) => <Row key={f.id} first={i === 0} inset={60} lead={<Avatar name={f.userName} tint={tint(f.id)} />} title={f.userName}
+            value={t("detail.members.inviteAction")} onPress={() => { void invite(f.id); }} accessibilityLabel={t("detail.members.inviteNamed", { name: f.userName })} />)}</List>
+            : <Note>{t("detail.members.noOneToInvite")}</Note>;
+        })()}
+      </Sheet>
+      <Sheet visible={!!titleEdit} title={t("detail.sessions.editTitle")} onClose={() => setTitleEdit(null)} closeLabel={t("common.cancel")}
         left={{ label: t("common.cancel"), onPress: () => setTitleEdit(null) }} right={{ label: t("common.save"), bold: true, disabled: actionLoading, onPress: saveTitle }}>
         <Field label={t("detail.sessions.titleLabel")} value={titleEdit?.title ?? ""} maxLength={200} onChangeText={title => setTitleEdit(e => e && { ...e, title })} />
       </Sheet>

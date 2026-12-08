@@ -297,12 +297,12 @@
     "awaiting": "Awaiting your response",
     "status": {
       "Upcoming": "Scheduled",
-      "Active": "Active",
+      "Active": "Happening now",
       "Closed": "Ended",
       "Cancelled": "Cancelled"
     },
     "tabs": {
-      "Active": "Active",
+      "Active": "Happening now",
       "Upcoming": "Scheduled",
       "Closed": "Ended",
       "Invites": "Invitations"
@@ -434,10 +434,18 @@
       "search": "Search sessions",
       "plannedFilter": "Planned game",
       "plannedAny": "Any game",
-      "noneFound": "No sessions match this search or filter."
+      "noneFound": "No sessions match this search or filter.",
+      "count_one": "{{count}} session",
+      "count_other": "{{count}} sessions",
+      "count_zero": "0 sessions"
     },
     "createError": "Couldn't create the session.",
-    "inviteNoLongerAvailable": "This invitation is no longer available."
+    "inviteNoLongerAvailable": "This invitation is no longer available.",
+    "cancelledHint": "Cancelled on {{date}}. It stays in the history with its invitations; it no longer takes answers or matches.",
+    "registerForgotten": "Register a forgotten match",
+    "forgottenUntil": "Possible until {{date}}, dated within the session.",
+    "registeredAfter": "registered after the end",
+    "deadlineSoon": "The session starts in less than 30 minutes: answers are taken until it starts."
   },
   "form": {
     "withScores": "With scores",

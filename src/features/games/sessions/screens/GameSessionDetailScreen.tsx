@@ -26,7 +26,7 @@ import { formatDateTime } from "@/src/ui/format";
 import { matchResultText } from "../utils/matchResultKey";
 import { useSelector } from "react-redux";
 import sessionService from "@/src/features/games/sessions/services/sessionService";
-import { GameSession } from "@/src/features/games/sessions/types/GameSession";
+import { GameSession, gameSessionGuards } from "@/src/features/games/sessions/types/GameSession";
 import { normalizeInviteStatus } from "@/src/features/games/sessions/types/GameSessionPlayer";
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 import { RootState } from "@/src/store/store";
@@ -71,7 +71,11 @@ export default function GameSessionDetailScreen() {
     [session, currentUser?.id]
   );
   const myStatus  = myLink ? normalizeInviteStatus(myLink.status) : null;
-  const isPending = myStatus === "Pending" && !isOrganizer;
+  const isCancelled = session?.status === "Cancelled";
+  // A cancelled session keeps its invitations in the history, but nobody answers them any more.
+  const isPending = myStatus === "Pending" && !isOrganizer && !isCancelled;
+  // SESS-ESQ01: an ended session accepts a forgotten match for 48 h, from its accepted players.
+  const lateUntil = session?.status === "Closed" && gameSessionGuards.acceptsMatches(session) ? session.lateRegistrationUntil : null;
   const scheduledLabel = session?.scheduledStartDate ? formatDateTime(session.scheduledStartDate, i18n.language) : null;
   const deadlineLabel = session?.effectiveDeadline ? formatDateTime(session.effectiveDeadline, i18n.language) : null;
   const matches = useMemo(() => session?.matches ?? [], [session]);
@@ -112,9 +116,9 @@ export default function GameSessionDetailScreen() {
             setActionLoading(true);
             try {
               await sessionService.cancel(id);
-              Alert.alert(t("sessions.cancelledTitle"), t("sessions.cancelled"), [
-                { text: "OK", onPress: () => router.back() },
-              ]);
+              // It stays in the history as «Cancelada» (SESS-CANCEL): the page shows that state.
+              await fetchSession({ silent: true });
+              Alert.alert(t("sessions.cancelledTitle"), t("sessions.cancelled"));
             } catch (err: any) {
               Alert.alert(t("sessions.error"), err?.message ?? t("sessions.cancelError"));
             } finally {
@@ -201,6 +205,12 @@ export default function GameSessionDetailScreen() {
             <View style={styles.flex}><Button title={t("sessions.decline")} variant="secondary" disabled={actionLoading} onPress={() => handleRespondInvite(false)} /></View>
           </View>
         </View>}
+        {isCancelled && <Note inset>{t("sessions.cancelledHint", { date: session.endDate ? formatDateTime(session.endDate, i18n.language) : "" })}</Note>}
+        {!!lateUntil && myStatus === "Accepted" && <View style={styles.late}>
+          <Button title={t("sessions.registerForgotten")} icon="plus" disabled={actionLoading}
+            onPress={() => router.push({ pathname: "/games/sessions/register", params: { sessionId: session.id, ...(session.plannedGameId ? { gameId: session.plannedGameId } : {}) } })} />
+          <Note inset>{t("sessions.forgottenUntil", { date: formatDateTime(lateUntil, i18n.language) })}</Note>
+        </View>}
         {isActive && myStatus === "Accepted" && <Button variant="primary" title={t("sessions.registerMatchHere")} icon="plus"
           disabled={actionLoading} onPress={() => router.push({ pathname: "/games/sessions/register", params: { sessionId: session.id, ...(session.plannedGameId ? { gameId: session.plannedGameId } : {}) } })} />}
         {isUpcoming && <Note inset>{t("sessions.upcomingHint")}</Note>}
@@ -220,15 +230,16 @@ export default function GameSessionDetailScreen() {
         </Section>
 
         <Section title={t("sessions.matchesHeading")} note={String(matches.length)}>
-          {matches.length === 0 ? <Card padded><Text style={[type.body, { color: colors.muted }]}>{t("sessions.noMatches")}</Text></Card> : <Card>
+          {matches.length === 0 ? <Note>{t("sessions.noMatches")}</Note> : <List>
             {matches.map((m, index) => <Row key={m.id} first={index === 0} inset={72} strongTitle title={m.gameName}
               lead={<GameCover uri={m.gameImageUrl} size={44} />}
-              subtitle={[matchTime(m.matchDate, i18n.language), matchResultText(m, t)].filter(Boolean).join(" · ")}
+              subtitle={[matchTime(m.matchDate, i18n.language), matchResultText(m, t),
+                session.endDate && m.createdAt && new Date(m.createdAt) > new Date(session.endDate) ? t("sessions.registeredAfter") : null].filter(Boolean).join(" · ")}
               detail={m.players?.length ? <Text style={[type.caption, styles.scores]}>{m.players.map(p =>
                 (p.userName?.trim() || t("sessions.playerNameUnavailable")) + ": " + (p.score == null ? t("sessions.scoreUndefined") : String(p.score))).join(" · ")}</Text> : undefined}
               accessibilityLabel={t("success.viewMatch") + ": " + m.gameName}
               onPress={() => router.push({ pathname: "/games/matches/[id]", params: { id: m.id, originSessionId: session.id } })} />)}
-          </Card>}
+          </List>}
         </Section>
 
         {isOrganizer && (isActive || isUpcoming) && <Section title={t("sessions.manage")}>
@@ -252,6 +263,7 @@ function InfoRow({ icon, text }: { icon: Icon; text: string }) {
   return <View style={styles.infoRow}><Glyph name={icon} size={18} color={COLORS.textMuted} /><Text style={[type.body, styles.flex]}>{text}</Text></View>;
 }
 const styles = themedStyles(() => ({
+  late: { gap: space.xs },
   screen: { flex: 1, backgroundColor: COLORS.background },
   scroll: { padding: space.lg, paddingBottom: 32, gap: space.xl },
   flex: { flex: 1, minWidth: 0 },
