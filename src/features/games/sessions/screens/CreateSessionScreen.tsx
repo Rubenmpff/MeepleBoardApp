@@ -234,7 +234,10 @@ export default function CreateSessionScreen() {
               <Text style={styles.cardTitleText}>{t("sessions.deadline")}</Text>
               <Text style={styles.deadlineHint}>{useDeadline ? t("sessions.enabled") : t("sessions.disabled")}</Text>
             </View>
-            <Switch value={useDeadline} onValueChange={toggleDeadline} disabled={!deadlinePossible && !useDeadline} accessible={false} trackColor={{ true: COLORS.primary, false: colors.track }} />
+            {/* The native switch only shows the state: the whole row (≥ 44 pt) takes the tap, so there is one target. */}
+            <View pointerEvents="none">
+              <Switch value={useDeadline} disabled={!deadlinePossible && !useDeadline} accessible={false} trackColor={{ true: COLORS.primary, false: colors.track }} />
+            </View>
           </TouchableOpacity>
           <Text style={styles.deadlineHint}>
             {t(deadlinePossible ? "sessions.deadlineHint" : "sessions.deadlineSoon")}
