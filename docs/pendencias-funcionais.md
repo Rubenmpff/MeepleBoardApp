@@ -11,6 +11,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | MIG-QA01 | Regenerar o script SQL idempotente: o atual não inclui `20261019161601_AddFriendRankings`, `20261019181810_AddPublicRankingConsent` nem `20261206091710_AddMatchExpansionsAndDeferredRating` nem `20261206194708_AddMatchClientRequest` nem `20261208104341_AddNotificationPreferences` (ver `MeepleBoardApi/docs/publicacao.md`) | Antes do QA |
 | QA01 | Definir as contas de teste do QA e onde ficam as credenciais, fora do Git | Antes do QA |
 | BRAND01 | Validar num build nativo (iOS e Android) o ícone da app (claro, escuro, tingido; adaptativo e temático), o splash claro e escuro e o ícone de notificação. O Expo Go não mostra estes recursos | Antes da publicação |
+| NOT-NAT01 | Validar num build nativo (iOS e Android) as notificações remotas: permissão em contexto, receção por tipo (convites, pedidos de amizade, partidas e diário), respeito das preferências e abertura do ecrã certo. O Expo Go não recebe notificações remotas; depende de APNs e FCM (V9, F13 em `lancamento-lojas.md`) | Antes da publicação (obrigatório) |
 | TXT01 | Retirar «DeviceTests» dos textos para quem usa a app (`friendRankings.json`, `shareCard.loadError`) e a mensagem técnica «…não tem um ID válido.» (`library.json`) | 6 |
 
 **Segurança (etapa 3):**
@@ -90,7 +91,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | DEV01 | Script para a primeira preparação do SQL de testes no Mac | 1 ou 2 |
 | QUAL01 | Testes que fixam estados por índice de `useState` (5.8) e ESLint (5.9) | 7 |
 | KIT05 | Feito a 2026-12-06 (5.3): selos com `Badge`, diálogo de data/hora do iOS em `Sheet`, «Não sei» e chips de amigos com `Chip`, estado da biblioteca com `Segmented`; `PlayerSelector` substituído por `PlayerTokens` (partilhado com o registo rápido) e removido. Falta confirmar no iPhone | 5 |
-| KIT06 | Amigos e comunidade migrados para o kit a 2026-12-08 (6.6), `WhatCanWePlayModal` retirado; os estilos antigos (`UI_STYLES`, `APP_THEME`, `COLORS`) continuam em jogos, autenticação, coleção e definições, a migrar ao rever cada área | 6 |
+| KIT06 | Estilos antigos (`UI_STYLES`, `APP_THEME`, `COLORS`, `clubTheme`) por área, a migrar para o kit. Amigos e comunidade concluídos (6.6). **Definições (6.7):** `DeleteAccountScreen`. **Autenticação e arranque (6.9):** `AuthMessage`, `authStyles`, ecrãs `welcome`, `signin`, `signup`, `forgot-password`, `src/ui/StartupState`. **Já revistas, migração técnica sem mudança visual (etapa 7):** Jogos — `GameSearchScreen`, `GameSelector`; Partidas — `RegisterMatchScreen`, `MatchSummary`; Jogar/sessões — `SessionsListScreen`, `GameSessionDetailScreen`, `CreateSessionScreen`, `InviteSessionFriendsScreen`, `FriendSelector`, `SessionAttendance`, `SessionInvitations`; Campanhas — `CreateCampaignScreen`; Coleção — `MyLibraryScreen`, `ManageLibraryEntryModal`, `CollectionEmptyState`, `CollectionSkeleton`. No fim, retirar `src/styles/uiStyles.ts`, `appTheme.ts` e `clubTheme.ts` | 6–7 |
 
 ## 4. Propostas e ideias por aprovar
 

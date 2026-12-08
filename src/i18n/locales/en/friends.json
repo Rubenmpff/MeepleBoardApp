@@ -256,6 +256,7 @@
       "owned": "Owned",
       "wishlist": "Wishlist",
       "common": "Both own"
-    }
+    },
+    "collectionPrivate": "private collection"
   }
 }

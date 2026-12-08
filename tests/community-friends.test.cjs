@@ -114,3 +114,14 @@ test('The friend chosen on a profile starts the quick registration and the sessi
   const session = await renderNative('src/features/games/sessions/screens/CreateSessionScreen.tsx', 'default', {}, { params: { inviteId: 'friend-a' }, friends: [{ id: 'friend-a', userName: 'Carla' }] });
   assert.ok(session.controls.some(c => /Carla/.test(c.accessibilityLabel || '') && (c.accessibilityState?.checked || c.accessibilityState?.selected)), 'already invited');
 });
+
+test('A private collection says so: no size, no «Ambos têm» or «Tem <amigo>»; «Tens tu» lists all your games', async () => {
+  const hidden = { ...profile, relationshipStatus: 'none', canViewLibrary: false, totalGamesOwned: 0 };
+  const r = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { 0: hidden, 1: false } });
+  assert.match(r.html, /coleção privada/); assert.doesNotMatch(r.html, /0 na coleção/);
+  const play = await renderNative(F + 'WhatCanWePlayScreen.tsx', 'default', {}, { params: { id: 'friend-a', name: 'Carla' }, stateModules: [hook],
+    states: { 0: collections({ theirs: null, privateCollection: true }), 3: 'mine' } });
+  assert.ok(play.controls.some(c => c.accessibilityLabel === 'Ambos') && play.controls.some(c => c.accessibilityLabel === 'Só meu'), 'nothing of yours is hidden because of theirs');
+  assert.ok(play.controls.some(c => c.accessibilityLabel?.startsWith('Ambos têm') || /Ambos têm/.test(c.accessibilityLabel || '')));
+  assert.doesNotMatch(play.html, /Ambos têm<\/span><span[^>]*>[0-9]/, 'no count for «Ambos têm»');
+});

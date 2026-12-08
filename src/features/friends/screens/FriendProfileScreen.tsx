@@ -111,7 +111,9 @@ export default function FriendProfileScreen() {
           onAccept={() => profile.requestId && change(() => acceptFriendRequest(profile.requestId!), "friends", "text.unableToCompleteAction")}
           onDecline={() => profile.requestId && change(() => rejectFriendRequest(profile.requestId!), "none", "text.unableToCompleteAction")}
           onCancel={() => profile.requestId && change(() => cancelFriendRequest(profile.requestId!), "none", "text.unableToCompleteAction")} />
-        <Note>{[t("people.totalMatches", { count: profile.totalMatches }), t("people.totalGames", { count: profile.totalGamesPlayed }), t("people.totalOwned", { count: profile.totalGamesOwned })].join(" · ")}</Note>
+        <Note>{[t("people.totalMatches", { count: profile.totalMatches }), t("people.totalGames", { count: profile.totalGamesPlayed }),
+          // A private collection is not «0 na coleção»: its size is simply not shown.
+          profile.canViewLibrary ? t("people.totalOwned", { count: profile.totalGamesOwned }) : t("people.collectionPrivate")].join(" · ")}</Note>
       </View>}
 
       {isFriend && <>
