@@ -46,6 +46,8 @@ export default function CompanyScreen(){
  const matching=(term:string)=>(data?.companions??[]).filter(c=>c.name.toLocaleLowerCase(i18n.language).includes(term.trim().toLocaleLowerCase(i18n.language)));
  const top=Math.max(1,...(data?.companions??[]).map(c=>c.matches));
  const tint=personTints((data?.companions??[]).map(c=>c.friendId));
+ // The friend keeps their avatar colour wherever they appear (bar, legend); numbers stay in the text colour for contrast.
+ const friendColor=tint(friendId)?.[0]??colors.friend;
  const friendRow=(c:Companion,index:number,inSheet:boolean)=><Row key={c.friendId} first={index===0} inset={68} lead={<Avatar name={c.name} tint={tint(c.friendId)}/>} title={c.name||t('unavailable')} strongTitle
   subtitle={inSheet&&c.friendId===friendId?`${t('matchCount',{count:c.matches})} · ${t('currentFriend')}`:t('matchCount',{count:c.matches})}
   detail={inSheet?undefined:<RankBar value={c.matches} max={top}/>} end={inSheet?'check':'chevron'} selected={c.friendId===friendId}
@@ -121,13 +123,13 @@ export default function CompanyScreen(){
      <View style={s.duel}>
       <View style={[s.sides,large&&s.sidesLarge]}>
        <TouchableOpacity style={[s.side,large&&s.sideLarge]} accessibilityRole="button" accessibilityLabel={`${t('myWins')}: ${r.myWins}`} accessibilityHint={t('viewSupporting')} onPress={()=>show('my-win',{mode:'COMPETITIVE'})}>
-        <Text style={type.caption}>{t('you')}</Text><Text style={[type.display,{color:colors.primary}]}>{num(r.myWins)}</Text><Text style={type.caption}>{t('winsWord',{count:r.myWins})}</Text>
+        <View style={s.who}><View style={[s.dot,{backgroundColor:colors.primary}]}/><Text style={type.caption}>{t('you')}</Text></View><Text style={[type.display,{color:colors.primary}]}>{num(r.myWins)}</Text><Text style={type.caption}>{t('winsWord',{count:r.myWins})}</Text>
        </TouchableOpacity>
        <TouchableOpacity style={[s.side,large?s.sideLarge:s.sideRight]} accessibilityRole="button" accessibilityLabel={`${t('theirWins',{name:friendName})}: ${r.friendWins}`} accessibilityHint={t('viewSupporting')} onPress={()=>show('friend-win',{mode:'COMPETITIVE'})}>
-        <Text style={[type.caption,!large&&s.right]}>{friendName}</Text><Text style={[type.display,{color:colors.friend}]}>{num(r.friendWins)}</Text><Text style={type.caption}>{t('winsWord',{count:r.friendWins})}</Text>
+        <View style={[s.who,!large&&s.whoRight]}><View style={[s.dot,{backgroundColor:friendColor}]}/><Text style={[type.caption,s.shrink]} numberOfLines={1}>{friendName}</Text></View><Text style={type.display}>{num(r.friendWins)}</Text><Text style={type.caption}>{t('winsWord',{count:r.friendWins})}</Text>
        </TouchableOpacity>
       </View>
-      <ProportionBar height={10} parts={[{value:r.myOnlyWins,color:colors.primary},{value:r.sharedWins,color:colors.shared},{value:r.friendOnlyWins,color:colors.friend}]}/>
+      <ProportionBar height={10} parts={[{value:r.myOnlyWins,color:colors.primary},{value:r.sharedWins,color:colors.shared},{value:r.friendOnlyWins,color:friendColor}]}/>
       <Text style={type.caption}>{t('winSplit',{mine:r.myOnlyWins,shared:r.sharedWins,friend:r.friendOnlyWins,name:friendName})}</Text>
      </View>
      {metricRow(t('sharedWinsShort'),t('sharedWins'),r.sharedWins,'shared-win')}
@@ -191,6 +193,8 @@ export default function CompanyScreen(){
 
 const s=themedStyles(() => ({
  limited:{flexDirection:"row",alignItems:"flex-start",gap:10,padding:space.md,borderRadius:14,borderWidth:1,borderColor:colors.pendingLine,backgroundColor:colors.pendingSoft},
+ who:{flexDirection:'row',alignItems:'center',gap:6,maxWidth:'100%'},whoRight:{alignSelf:'flex-end'},shrink:{flexShrink:1},
+ dot:{width:10,height:10,borderRadius:5},
  screen:{flex:1,backgroundColor:colors.background},
  flex:{flex:1,minWidth:0},
  group:{gap:space.md},

@@ -39,9 +39,9 @@ export default function ExploreScreen(){
  const sorts=section==='ratings'?['rating','frequency']:['frequency','wins','rate'];
  const toggle=(gameId:string)=>setExpanded(v=>({...v,[gameId]:!v[gameId]}));
  const cover=(uri:string|null)=><GameCover uri={uri} style={s.cover} iconSize={22}/>;
- const tile=(label:string,amount:number|null,action:()=>void,suffix='')=><TouchableOpacity key={label} style={s.tile} accessibilityRole="button" accessibilityLabel={`${label}: ${num(amount)}`} accessibilityHint={t('viewSupporting')} onPress={action}>
-  <Text style={type.caption}>{label}</Text><Text style={[type.head,s.numeric]}>{amount==null?'—':`${num(amount)}${suffix}`}</Text>
- </TouchableOpacity>;
+ // One list of figures under the results (no boxes inside the card); «—» when there is nothing to show, never 0.
+ const figure=(label:string,amount:number|null,action:()=>void,first=false,suffix='')=><Row key={label} first={first} title={label} value={amount==null?'—':`${num(amount)}${suffix}`}
+  accessibilityLabel={`${label}: ${amount==null?t('unavailable'):`${num(amount)}${suffix}`}`} accessibilityHint={t('viewSupporting')} onPress={action}/>;
  const modeBlock=(g:ExploreGame,multi:boolean)=><View key={g.mode} style={s.modeBlock}>
   {multi&&<Text style={[type.body,strong]} accessibilityRole="header">{t(`modes.${g.mode}`)} · {t('matchCount',{count:g.matches})}</Text>}
   {section==='ratings'?<Row first title={t('averageRating')} subtitle={t('ratingCoverage',{known:g.rated,total:g.matches})} value={num(g.averageRating)} accessibilityLabel={`${t('averageRating')}: ${num(g.averageRating)}`} onPress={()=>show('ratings',{gameId:g.gameId,mode:g.mode})}/>:<>
@@ -50,12 +50,12 @@ export default function ExploreScreen(){
     {icon:'close-thick',color:colors.icon,value:num(g.results.losses),label:t('losses'),accessibilityLabel:`${t('losses')}: ${num(g.results.losses)}`,onPress:()=>show('losses',{gameId:g.gameId,mode:g.mode})},
     {icon:'scale-balance',color:colors.icon,value:num(g.results.draws),label:t('draws'),accessibilityLabel:`${t('draws')}: ${num(g.results.draws)}`,onPress:()=>show('draws',{gameId:g.gameId,mode:g.mode})},
    ]}/>
-   <View style={s.tiles}>
-    {tile(t('winRate'),g.results.winRate,()=>show('known',{gameId:g.gameId,mode:g.mode}),'%')}
-    {tile(t('withoutResultShort'),g.results.withoutResult,()=>show('undefined',{gameId:g.gameId,mode:g.mode}))}
-    {tile(t('minimumScore'),g.minimum,()=>show('scores',{gameId:g.gameId,mode:g.mode,...(g.minimum==null?{}:{scoreValue:g.minimum})}))}
-    {tile(t('maximumScore'),g.maximum,()=>show('scores',{gameId:g.gameId,mode:g.mode,...(g.maximum==null?{}:{scoreValue:g.maximum})}))}
-   </View>
+   <List>
+    {figure(t('winRate'),g.results.winRate,()=>show('known',{gameId:g.gameId,mode:g.mode}),true,'%')}
+    {figure(t('withoutResultShort'),g.results.withoutResult,()=>show('undefined',{gameId:g.gameId,mode:g.mode}))}
+    {figure(t('minimumScore'),g.minimum,()=>show('scores',{gameId:g.gameId,mode:g.mode,...(g.minimum==null?{}:{scoreValue:g.minimum})}))}
+    {figure(t('maximumScore'),g.maximum,()=>show('scores',{gameId:g.gameId,mode:g.mode,...(g.maximum==null?{}:{scoreValue:g.maximum})}))}
+   </List>
    <View style={s.captions}>
     <Note>{t('scoreSampleKnown',{scored:g.scored,total:g.matches,known:g.results.known})}</Note>
     <Note>{t('firstRecorded',{date:formatDate(g.firstRecorded,i18n.language,query.timeZone)})}</Note>
@@ -150,8 +150,6 @@ const s=themedStyles(() => ({
  cover:{width:44,height:44,borderRadius:10},
  expanded:{backgroundColor:colors.tint,borderTopWidth:1,borderTopColor:colors.hair},
  modeBlock:{paddingHorizontal:space.lg,paddingTop:space.md,gap:space.md},
- tiles:{flexDirection:'row',flexWrap:'wrap',gap:space.sm},
- tile:{flexGrow:1,flexBasis:'45%',minHeight:touch,backgroundColor:colors.card,borderWidth:1,borderColor:colors.line,borderRadius:space.md,paddingVertical:space.sm,paddingHorizontal:space.md},
  captions:{gap:2},
  link:{flexDirection:'row',alignItems:'center',minHeight:touch,gap:space.sm},
  collectionHero:{flexDirection:'row',flexWrap:'wrap',gap:space.md},

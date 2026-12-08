@@ -9,8 +9,9 @@ import {GameSummary,Mode,Period,Query} from '../types/Statistics';
 import {customQuery,inclusiveEnd,localISO,periodQuery,shiftAnchor} from '../utils/period';
 import {formatPeriodLabel} from '../utils/presentation';
 import Sheet from '@/src/ui/Sheet';
-import { Card, Glyph, Row, Segmented, List } from '@/src/ui/components';
-import {colors,currentScheme,isLarge,space,strong,touch,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
+import { Glyph, Row, Segmented, List } from '@/src/ui/components';
+import { ActiveFilter, ActiveFilters, ListToolbar } from '@/src/ui/Filters';
+import {colors,currentScheme,space,strong,touch,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 const MODES:Mode[]=['COMPETITIVE','SOLO','COOPERATIVE','UNKNOWN'];
 const currentYear=(query:Query)=>new Intl.DateTimeFormat('en',{year:'numeric',timeZone:query.timeZone}).format(new Date());
 export const isCurrentYear=(period:Period,query:Query)=>period==='year'&&query.start.slice(0,4)===currentYear(query);
@@ -20,41 +21,60 @@ export function useFilterLabels(query:Query,games:GameSummary[]){
  return {game:query.gameId?games.find(g=>g.gameId===query.gameId)?.name??t('selectedGame'):t('allGames'),mode:query.mode?t(`modes.${query.mode}`):t('allModes')};
 }
 
-// Scope card: period and filters in one object, with the current choices summarised.
+// Scope: the period with its own arrows (tap the label for every period choice), then the kit's Filtros and the active
+// filters as removable chips. Stepping keeps the kind of period; the next arrow stops at the period that holds today.
 export default function ExploreFilters({query,onChange,games,initialPeriod='year',onPeriodChange,visible,onVisibilityChange}:{query:Query;onChange:(q:Query)=>void;games:GameSummary[];initialPeriod?:Period;onPeriodChange?:(p:Period)=>void;visible?:boolean;onVisibilityChange?:(open:boolean)=>void}){
  useThemeScheme();
- const {t,i18n}=useTranslation('statistics');const {width,fontScale}=useWindowDimensions();const large=isLarge(width,fontScale);
+ const {t,i18n}=useTranslation('statistics');
  const [localPeriod,setLocalPeriod]=useState(initialPeriod);
  const [localOpen,setLocalOpen]=useState(false);
  const period=onPeriodChange?initialPeriod:localPeriod;
  const open=visible??localOpen;
  const setOpen=(next:boolean)=>{setLocalOpen(next);onVisibilityChange?.(next);};
- const labels=useFilterLabels(query,games);
  const periodLabel=formatPeriodLabel(period,query,i18n.language)+(isCurrentYear(period,query)?` · ${t('toDate').toLocaleLowerCase(i18n.language)}`:'');
  const fullPeriodLabel=formatPeriodLabel(period,query,i18n.language,true);
- const active=activeFilterCount(query);
- return <View>
-  <Card style={[s.scope,large&&s.scopeLarge]}>
-   <TouchableOpacity style={s.scopeMain} accessibilityRole="button" accessibilityLabel={`${fullPeriodLabel} · ${t(`period.${period}`)}`} accessibilityHint={t('filters')} accessibilityState={{expanded:open}} onPress={()=>setOpen(true)}>
-    <View style={s.periodLine}><Text style={[type.body,strong,s.shrink]}>{periodLabel}</Text><Glyph name="chevron-down" size={18} color={colors.primary}/></View>
-    <Text style={type.caption}>{labels.game} · {labels.mode}</Text>
-   </TouchableOpacity>
-   <View style={large?s.dividerH:s.dividerV}/>
-   <FilterButton count={active} onPress={()=>setOpen(true)} expanded={open}/>
-  </Card>
+ const stepped=(direction:number)=>period==='custom'?null:{...query,...periodQuery(period,shiftAnchor(query.start,period,direction),query.timeZone)};
+ const next=stepped(1);const atToday=!next||next.start>localISO(new Date());
+ return <View style={s.scope}>
+  <PeriodBar label={periodLabel} caption={t(`period.${period}`)} accessibilityLabel={`${fullPeriodLabel} · ${t(`period.${period}`)}`} expanded={open} onPressLabel={()=>setOpen(true)}
+   previous={period==='custom'?undefined:{label:t('previousPeriod'),onPress:()=>{const q=stepped(-1);if(q)onChange(q);}}}
+   next={period==='custom'?undefined:{label:t('nextPeriod'),disabled:atToday,onPress:()=>{const q=stepped(1);if(q)onChange(q);}}}/>
+  <FilterLine query={query} games={games} onChange={onChange} onOpen={()=>setOpen(true)}/>
   <FiltersSheet visible={open} query={query} period={period} games={games} onClose={()=>{setOpen(false);Keyboard.dismiss();}}
    onApply={(next,nextPeriod)=>{onChange(next);setLocalPeriod(nextPeriod);onPeriodChange?.(nextPeriod);setOpen(false);Keyboard.dismiss();}}/>
  </View>;
 }
 
-export function FilterButton({count,onPress,expanded}:{count:number;onPress:()=>void;expanded?:boolean}){
+type Step={label:string;onPress:()=>void;disabled?:boolean};
+// The period between its arrows, the same in every area; the label opens the period choices when there are any.
+export function PeriodBar({label,caption,accessibilityLabel,previous,next,onPressLabel,expanded}:{label:string;caption:string;accessibilityLabel:string;previous?:Step;next?:Step;onPressLabel?:()=>void;expanded?:boolean}){
  useThemeScheme();
  const {t}=useTranslation('statistics');
- return <TouchableOpacity style={s.filterButton} accessibilityRole="button" accessibilityLabel={t('filters')} accessibilityValue={count?{text:t('activeFilters',{count})}:undefined} accessibilityState={{expanded:!!expanded}} onPress={onPress}>
-  <Glyph name="tune-variant" size={20} color={colors.primary}/>
-  <Text style={[type.body,strong,{color:colors.primary}]}>{t('filters')}</Text>
-  {count>0&&<View style={s.badge}><Text style={s.badgeText}>{count}</Text></View>}
- </TouchableOpacity>;
+ const arrow=(step:Step,icon:'chevron-left'|'chevron-right')=><TouchableOpacity style={[s.circle,step.disabled&&s.disabled]} disabled={step.disabled} accessibilityRole="button"
+  accessibilityLabel={step.label} accessibilityState={{disabled:!!step.disabled}} onPress={step.onPress}><Glyph name={icon} size={24} color={step.disabled?colors.muted:colors.primary}/></TouchableOpacity>;
+ const body=<><View style={s.periodLine}><Text style={[type.head,s.shrink]} numberOfLines={2}>{label}</Text>{onPressLabel&&<Glyph name="chevron-down" size={18} color={colors.primary}/>}</View>
+  <Text style={type.caption}>{caption}</Text></>;
+ return <View style={s.periodBar}>
+  {previous&&arrow(previous,'chevron-left')}
+  {onPressLabel?<TouchableOpacity style={s.periodMain} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityHint={t('filters')} accessibilityState={{expanded:!!expanded}} onPress={onPressLabel}>{body}</TouchableOpacity>
+   :<View style={s.periodMain} accessible accessibilityLabel={accessibilityLabel}>{body}</View>}
+  {next&&arrow(next,'chevron-right')}
+ </View>;
+}
+
+// The kit's Filtros with what is applied as removable chips (game, mode); with none, what the figures cover.
+export function FilterLine({query,games,onChange,onOpen}:{query:Query;games:GameSummary[];onChange:(q:Query)=>void;onOpen:()=>void}){
+ useThemeScheme();
+ const {t}=useTranslation('statistics');
+ const labels=useFilterLabels(query,games);const active=activeFilterCount(query);
+ const chips:ActiveFilter[]=[
+  ...(query.gameId?[{key:'game',label:`${t('game')}: ${labels.game}`,onRemove:()=>onChange({...query,gameId:undefined})}]:[]),
+  ...(query.mode?[{key:'mode',label:`${t('modeShort')}: ${labels.mode}`,onRemove:()=>onChange({...query,mode:undefined})}]:[]),
+ ];
+ return <>
+  <ListToolbar filterCount={active} onFilters={onOpen} count={active?undefined:`${labels.game} · ${labels.mode}`}/>
+  <ActiveFilters items={chips} onClearAll={()=>onChange({...query,gameId:undefined,mode:undefined})}/>
+ </>;
 }
 
 type Page='main'|'game'|'mode';
@@ -126,16 +146,12 @@ export function FiltersSheet({visible,query,period,games,onClose,onApply,periodE
 }
 
 const s=themedStyles(() => ({
- scope:{flexDirection:'row',alignItems:'stretch',minHeight:60},
- scopeLarge:{flexDirection:'column'},
- scopeMain:{flex:1,minWidth:0,minHeight:touch,justifyContent:'center',gap:2,paddingVertical:space.sm,paddingLeft:space.lg,paddingRight:space.md},
- periodLine:{flexDirection:'row',alignItems:'center',gap:4},
- shrink:{flexShrink:1},
- dividerV:{width:1,backgroundColor:colors.line,marginVertical:space.md},
- dividerH:{height:1,backgroundColor:colors.line,marginHorizontal:space.lg},
- filterButton:{flexDirection:'row',alignItems:'center',gap:6,minHeight:touch,paddingLeft:space.md,paddingRight:14},
- badge:{minWidth:20,height:20,borderRadius:10,paddingHorizontal:6,backgroundColor:colors.primary,alignItems:'center',justifyContent:'center'},
- badgeText:{fontSize:12,lineHeight:16,fontWeight:'600',color:colors.onPrimary},
+ scope:{gap:space.xs},
+ periodBar:{flexDirection:'row',alignItems:'center',gap:space.sm},
+ periodMain:{flex:1,minWidth:0,minHeight:touch,alignItems:'center',justifyContent:'center',gap:2,paddingVertical:space.xs},
+ periodLine:{flexDirection:'row',alignItems:'center',gap:4,maxWidth:'100%'},
+ shrink:{flexShrink:1,textAlign:'center'},
+ disabled:{opacity:0.5},
  group:{gap:space.sm},
  stepper:{flexDirection:'row',alignItems:'center',gap:space.sm},
  stepperLabel:{flex:1,textAlign:'center'},

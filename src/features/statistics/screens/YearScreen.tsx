@@ -1,16 +1,16 @@
 import { locale } from '@/src/ui/format';
 import {useStatisticsWorkspace} from '../components/Workspace';
 import {useRef,useState} from 'react';
-import { ActivityIndicator, Modal, ScrollViewInstance, TouchableOpacity, View, ViewInstance } from 'react-native';
+import { ActivityIndicator, Modal, ScrollViewInstance, View, ViewInstance } from 'react-native';
 import { Text } from '@/src/ui/Text';
 import {SafeAreaView,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useRouter} from 'expo-router';
 import {useTranslation} from 'react-i18next';
 import {captureRef,releaseCapture} from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
-import SummaryHeader from '../components/SummaryHeader';
+import ScreenHeader from '@/src/ui/ScreenHeader';
 import AreaHeader from '../components/AreaHeader';
-import {FilterButton,FiltersSheet,activeFilterCount,useFilterLabels} from '../components/ExploreFilters';
+import {FilterLine,FiltersSheet,PeriodBar} from '../components/ExploreFilters';
 import useRouteQuery from '../hooks/useRouteQuery';
 import useReport from '../hooks/useReport';
 import service from '../services/statisticsService';
@@ -21,7 +21,7 @@ import GameCover from '@/src/ui/GameCover';
 import ScreenScroll from '@/src/ui/Screen';
 import { Button, Card, Disclosure, EmptyState, Glyph, Note, Row, Section, List } from '@/src/ui/components';
 import ScreenState from '@/src/ui/ScreenState';
-import {colors,space,touch,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
+import {colors,space,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 export default function YearScreen(){
  useThemeScheme();
  const workspace=useStatisticsWorkspace();
@@ -31,7 +31,6 @@ export default function YearScreen(){
  const report=useReport<YearReport>(JSON.stringify({kind:'year',year,gameId:query.gameId,mode:query.mode,timeZone:query.timeZone}),signal=>service.year(year,query,signal));const data=report.data;const id=YEAR_CARDS[index];
  const fullQuery={...query,start:`${year}-01-01`,endExclusive:`${year+1}-01-01`};
  const thisYear=Number(new Intl.DateTimeFormat('en',{year:'numeric',timeZone:query.timeZone}).format(new Date()));
- const labels=useFilterLabels(query,data?.summary.gameOptions??[]);
  const change=(next:number)=>{setIndex(next);scroll.current?.scrollTo({y:0,animated:false});};
  const share=async()=>{if(sharing||!capture.current)return;setSharing(true);setShareError(false);let uri:string|undefined;
   try{if(!await Sharing.isAvailableAsync())throw new Error('unavailable');uri=await captureRef(capture.current,{format:'png',quality:1,result:'tmpfile'});await Sharing.shareAsync(uri,{mimeType:'image/png',UTI:'public.png',dialogTitle:t('shareYearCard')});}
@@ -50,17 +49,9 @@ export default function YearScreen(){
  return <SafeAreaView style={s.screen} edges={workspace?[]:['top','left','right']}><ScreenScroll ref={scroll}>
   <View style={s.group}>
    <AreaHeader area="year" query={query} period={(value('period')||'year') as Period}/>
-   <Card>
-    <View style={s.years}>
-     <TouchableOpacity style={[s.arrow,year<=1900&&s.off]} accessibilityRole="button" accessibilityLabel={t('previousYear')} disabled={year<=1900} accessibilityState={{disabled:year<=1900}} onPress={()=>goYear(year-1)}><Glyph name="chevron-left" size={26} color={colors.primary}/></TouchableOpacity>
-     <View style={s.yearLabel}><Text style={type.head}>{year}</Text><Text style={type.caption}>{year===thisYear?t('toDate'):t('fullYear')}</Text></View>
-     <TouchableOpacity style={[s.arrow,year>=thisYear&&s.off]} accessibilityRole="button" accessibilityLabel={t('nextYear')} disabled={year>=thisYear} accessibilityState={{disabled:year>=thisYear}} onPress={()=>goYear(year+1)}><Glyph name="chevron-right" size={26} color={colors.primary}/></TouchableOpacity>
-    </View>
-    <View style={s.filterRow}>
-     <Text style={[type.caption,s.flex]}>{labels.game} · {labels.mode}</Text>
-     <FilterButton count={activeFilterCount(query)} expanded={filters} onPress={()=>setFilters(true)}/>
-    </View>
-   </Card>
+   <PeriodBar label={String(year)} caption={year===thisYear?t('toDate'):t('fullYear')} accessibilityLabel={`${year} · ${year===thisYear?t('toDate'):t('fullYear')}`}
+    previous={{label:t('previousYear'),disabled:year<=1900,onPress:()=>goYear(year-1)}} next={{label:t('nextYear'),disabled:year>=thisYear,onPress:()=>goYear(year+1)}}/>
+   <FilterLine query={query} games={data?.summary.gameOptions??[]} onChange={next=>setQuery({...query,gameId:next.gameId,mode:next.mode})} onOpen={()=>setFilters(true)}/>
   </View>
   {report.busy&&<ActivityIndicator color={colors.primary}/>}
   {report.error&&<ScreenState error message={t('error')} onRetry={report.refresh} retryLabel={t('retry')}/>}
@@ -88,9 +79,8 @@ export default function YearScreen(){
  <FiltersSheet visible={filters} periodEditable={false} query={query} period="year" games={data?.summary.gameOptions??[]} onClose={()=>setFilters(false)} onApply={next=>{setQuery({...query,gameId:next.gameId,mode:next.mode});setFilters(false);}}/>
  <Modal visible={preview&&!!data} animationType="slide" onRequestClose={()=>{if(!sharing)setPreview(false);}}>
   <SafeAreaView style={s.screen} edges={['left','right']}>
-   <SummaryHeader topInset={insets.top} backLabel={t('back')} onBack={()=>{if(!sharing)setPreview(false);}}/>
+   <View style={{paddingTop:insets.top}}><ScreenHeader title={t('previewShare')} leftAccessibilityLabel={t('back')} onLeftPress={()=>{if(!sharing)setPreview(false);}}/></View>
    <ScreenScroll>
-    <Text style={[type.title,{textAlign:'center'}]} accessibilityRole="header">{t('previewShare')}</Text>
     <View style={s.group}>
      {data&&<View ref={capture} collapsable={false}><YearCard report={data} id={id} variant="share"/></View>}
      <View style={s.privacy}><Glyph name="shield-check" size={24} color={colors.primary}/><View style={s.flex}><Text style={[type.body,{fontWeight:'600'}]}>{t('anonymousFriends')}</Text><Note>{t('anonymousShare')}</Note></View></View>
@@ -108,11 +98,6 @@ const s=themedStyles(() => ({
  screen:{flex:1,backgroundColor:colors.background},
  flex:{flex:1,minWidth:0},
  group:{gap:space.md},
- years:{flexDirection:'row',alignItems:'center',minHeight:52},
- arrow:{width:48,minHeight:touch,alignItems:'center',justifyContent:'center'},
- off:{opacity:0.35},
- yearLabel:{flex:1,minWidth:0,alignItems:'center',paddingVertical:4},
- filterRow:{flexDirection:'row',alignItems:'center',borderTopWidth:1,borderTopColor:colors.hair,paddingLeft:space.lg},
  progress:{flexDirection:'row',alignItems:'center',gap:space.md},
  dots:{flex:1,flexDirection:'row',gap:4},
  dot:{flex:1,height:4,borderRadius:2,backgroundColor:colors.field},

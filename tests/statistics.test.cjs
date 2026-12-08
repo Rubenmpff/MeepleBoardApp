@@ -36,13 +36,17 @@ test('Evolution columns open their supporting period, including zero activity, w
  // Only the enlarged area strip may scroll sideways; the chart itself never does.
  assert.ok(!r.nativeViews.some(([kind,props])=>kind==='scroll'&&props.horizontal&&props.accessibilityRole!=='tablist'));
  const selections=[];
- const daily=await renderNative('src/features/statistics/components/StatisticsEvolution.tsx','default',{
-  buckets:[{key:'2024-10-27',matches:2}],unit:'day',language:'pt',title:'Evolução',
-  countLabel:n=>`${n} partidas`,onSelect:key=>selections.push(key),
- });
- await daily.press('27 de outubro de 2024: 2 partidas');
+ // Days of a week or month use the same chart; «Consultar dias» lists only the days with matches.
+ const days=Array.from({length:31},(_,i)=>({key:`2024-10-${String(i+1).padStart(2,'0')}`,matches:i===26?2:0}));
+ const props={buckets:days,unit:'day',language:'pt',title:'Evolução',countLabel:n=>`${n} partidas`,onSelect:key=>selections.push(key)};
+ const daily=await renderNative('src/features/statistics/components/StatisticsEvolution.tsx','default',props);
+ assert.ok(!daily.nativeViews.some(([kind,p])=>kind==='scroll'&&p.horizontal),'a month of days fits without scrolling');
+ assert.doesNotMatch(daily.html,/<span>0<\/span><span>0<\/span>/);
+ await daily.press('Consultar dias');assert.ok(daily.updates.some(([i,v])=>i===0&&v===true));
+ const open=await renderNative('src/features/statistics/components/StatisticsEvolution.tsx','default',props,{states:{0:true}});
+ assert.equal(open.controls.filter(c=>/de outubro de 2024: /.test(c.accessibilityLabel||'')&&c.accessibilityRole!=='button'||/^\d+ de outubro de 2024: /.test(c.accessibilityLabel||'')).length,1,'only the day with matches is listed');
+ await open.press('27 de outubro de 2024: 2 partidas');
  assert.deepEqual(selections,['2024-10-27']);
- assert.match(daily.html,/27/);
 });
 test('Statistics separates unavailable, empty, failed and loading states',async()=>{
  const empty={...summary,matches:0,distinctGames:0,recordedMinutes:null,averagePersonalRating:null,results:{wins:0,losses:0,draws:0,known:0,withoutResult:0,legacy:0,winRate:null},games:[],gameOptions:[],evolution:[],modes:[]};
@@ -64,8 +68,8 @@ test('Shared game and mode choices only update a draft, preserving the period',a
 test('Supporting list keeps own score/rating zero, negative values, legacy label and detail/back context',async()=>{
  const data={total:1,offset:0,limit:25,items:[{id:'match-id',gameId:'game-id',gameName:game.name,gameImageUrl:null,matchDate:'2024-01-03T12:00:00Z',gameMode:'SOLO',outcome:null,resultSource:'Legacy',durationInMinutes:0,score:-5,personalRating:0}]};
  const r=await renderNative('src/features/statistics/screens/StatisticsMatchesScreen.tsx','default',{}, {params:{...query,metric:'legacy'},states:{1:data,3:false},width:320,fontScale:2});
- assert.match(r.html,/-5/);assert.match(r.html,/0\/10/);assert.match(r.html,/0 min/);assert.match(r.html,/Registo antigo com resultado incompleto/);
- await r.press(game.name);assert.deepEqual(r.routes.at(-1),{pathname:'/games/matches/[id]',params:{id:'match-id'}});
+ assert.match(r.html,/-5/);assert.ok(r.controls.some(c=>/avaliação 0/.test(c.accessibilityLabel||'')),'a zero rating is a rating');assert.match(r.html,/0 min/);assert.match(r.html,/Registo antigo com resultado incompleto/);
+ await r.controls.find(c=>c.accessibilityLabel?.startsWith(game.name)).onPress();assert.deepEqual(r.routes.at(-1),{pathname:'/games/matches/[id]',params:{id:'match-id'}});
  await r.press('Voltar');assert.equal(r.routes.at(-1),'back');
 });
 test('Calendar periods use local date arithmetic and inclusive custom end becomes exclusive',async()=>{
@@ -84,10 +88,12 @@ test('A cancelled statistics request cannot publish a late response or another a
  const before=r.updates.length;cleanup.forEach(fn=>fn());assert.equal(request[2].aborted,true);
  resolve(summary);await new Promise(r=>setImmediate(r));assert.equal(r.updates.length,before);
 });
-test('Statistics header puts Back in its own row when keyboard or enlarged text collapses the logo',async()=>{
- const props={title:'Estatísticas',backLabel:'Voltar',onBack(){}};
- const r=await renderNative('src/features/statistics/components/StatisticsHeader.tsx','default',props,{states:{0:true,1:true},stateModules:['src/features/statistics/components/ClubHeader.tsx'],width:390});
- assert.equal(r.images.length,0);assert.ok(r.controls.some(c=>c.accessibilityLabel==='Voltar'&&c.style.position!=='absolute'));assert.match(r.html,/Estatísticas/);
+test('Statistics use the app header: Back and the title; with large text the four areas wrap two by two',async()=>{
+ const header=await renderNative('src/features/statistics/components/AreaHeader.tsx','default',{area:'summary',query,period:'year'},{width:320,fontScale:2});
+ assert.equal(header.images.length,0,'no logo band');assert.match(header.html,/Estatísticas/);
+ await header.press('Voltar');assert.ok(header.routes.length>0);
+ const tabs=header.controls.filter(c=>c.accessibilityRole==='tab');assert.equal(tabs.length,4);
+ assert.ok(tabs.every(c=>flat(c.style).flexBasis==='50%'),'two by two, never off screen');
 });
 test('Selectors and calculation notes stay collapsed until requested, while filters and coverage remain available',async()=>{
  const r=await renderNative(source,'default',{}, {statisticsSummary:summary,states:{0:'Europe/Lisbon',3:query}});
@@ -145,7 +151,7 @@ test('Real area tabs select their screen and carry the active filters without ov
   await r.press(label);const route=r.routes.at(-1);assert.equal(route.pathname,path);
   for(const [key,value] of Object.entries(filtered))assert.equal(route.params[key],value);
  }
- await r.press('Filtros');assert.ok(r.updates.some(([i,v])=>i===4&&v===true));
+ await r.press('Filtros, 2 ativos');assert.ok(r.updates.some(([i,v])=>i===4&&v===true));
  assert.match(r.html,/Partidas por mês/);
  assert.ok(r.html.indexOf('Partidas por mês')<r.html.indexOf('Resultados pessoais'));
  assert.ok(!r.controls.some(c=>c.accessibilityLabel==='Atividade por mês'));
@@ -165,14 +171,6 @@ test('Frequent games group by ID, retain ties at third place and offer every rem
  await expanded.press(games[5].name);assert.equal(expanded.routes.at(-1).params.gameId,'game-5');
 });
 
-test('Summary header keeps the real logo independent of Back and removes decoration with keyboard',async()=>{
- const source='src/features/statistics/components/SummaryHeader.tsx';
- const normal=await renderNative(source,'default',{backLabel:'Voltar',onBack(){}},{width:402});
- assert.equal(normal.images.length,1);assert.equal(flat(normal.controls.find(c=>c.accessibilityLabel==='Voltar').style).position,'absolute');
- const compact=await renderNative(source,'default',{backLabel:'Voltar',onBack(){}},{width:320,fontScale:2,states:{0:true}});
- assert.equal(compact.images.length,0);assert.notEqual(flat(compact.controls.find(c=>c.accessibilityLabel==='Voltar').style).position,'absolute');
-});
-
 test('Summary restores the incoming period, timezone and filters after switching real areas',async()=>{
  const incoming={start:'2024-05-01',endExclusive:'2024-06-01',timeZone:'America/New_York',mode:'SOLO',gameId:'game-id',period:'month'};
  const r=await renderNative(source,'default',{}, {params:incoming,statisticsSummary:summary});
@@ -182,8 +180,8 @@ test('Summary restores the incoming period, timezone and filters after switching
 test('Shared filters defer period changes until one apply action',async()=>{
  const changes=[],periods=[],props={query,onChange:q=>changes.push(q),games:[],initialPeriod:'year',onPeriodChange:p=>periods.push(p)};
  const r=await renderNative('src/features/statistics/components/ExploreFilters.tsx','default',props);
- assert.equal(r.controls.filter(c=>c.accessibilityLabel==='Filtros').length,1);
- await r.press('Filtros');assert.ok(r.updates.some(([i,v])=>i===1&&v===true));
+ assert.equal(r.controls.filter(c=>c.accessibilityLabel==='Abrir filtros').length,1);
+ await r.press('Abrir filtros');assert.ok(r.updates.some(([i,v])=>i===1&&v===true));
  const editor=await renderNative('src/features/statistics/components/ExploreFilters.tsx','default',props,{states:{1:true}});
  await editor.press('Mês');assert.deepEqual(changes,[]);assert.deepEqual(periods,[]);
  assert.ok(editor.updates.some(([i,v])=>i===2&&v.endExclusive==='2024-02-01'));
@@ -223,7 +221,7 @@ test('More details keeps legacy and missing duration one tap away and separate f
  assert.ok(!r.calls.some(c=>c[0]==='statisticsBar'&&c[1].testID==='statistics-bar-2025-11'));
  assert.ok(r.controls.some(c=>c.accessibilityLabel?.includes(`novembro de 2025: ${r.i18n.t('statistics:matchCount',{count:0})}`)));
  assert.ok(r.html.indexOf('Partidas por mês')<r.html.indexOf('Resultados pessoais'));
- assert.equal(r.controls.filter(c=>c.accessibilityLabel==='Filtros').length,1);
+ assert.equal(r.controls.filter(c=>c.accessibilityLabel==='Abrir filtros').length,1);
  const periodButton=r.controls.find(c=>c.accessibilityRole==='button'&&c.accessibilityHint==='Filtros');
  assert.ok(periodButton);await periodButton.onPress();
  assert.ok(r.updates.some(([i,v])=>i===4&&v===true));
@@ -273,3 +271,14 @@ test('More details keeps legacy and missing duration one tap away and separate f
  assert.ok(!r.updates.some(([i])=>i===3));
  }
  });
+test('The period steps with its own arrows, keeps its kind and stops at the period that holds today',async()=>{
+ const changes=[],props={query,onChange:q=>changes.push(q),games:[],initialPeriod:'year',onPeriodChange(){}};
+ const r=await renderNative('src/features/statistics/components/ExploreFilters.tsx','default',props);
+ await r.press('Período anterior');assert.deepEqual([changes[0].start,changes[0].endExclusive],['2023-01-01','2024-01-01']);
+ await r.press('Período seguinte');assert.equal(changes[1].start,'2025-01-01');
+ const year=String(new Date().getFullYear());
+ const now=await renderNative('src/features/statistics/components/ExploreFilters.tsx','default',{...props,query:{...query,start:`${year}-01-01`,endExclusive:`${Number(year)+1}-01-01`}});
+ assert.equal(now.controls.find(c=>c.accessibilityLabel==='Período seguinte').disabled,true,'no future periods');
+ const custom=await renderNative('src/features/statistics/components/ExploreFilters.tsx','default',{...props,initialPeriod:'custom'});
+ assert.equal(custom.controls.some(c=>c.accessibilityLabel==='Período anterior'),false,'an interval has no arrows');
+});

@@ -128,7 +128,8 @@ test('Company and Explore reuse the Summary filter toolbar and one apply sheet',
  for(const area of ['Company','Explore']){
  const file=`src/features/statistics/screens/${area}Screen.tsx`;
  const closed=await renderNative(file,'default',{}, {params:query,statisticsReport:{...company,friendId:null},statisticsSummary:summary});
- assert.equal(closed.controls.filter(c=>c.accessibilityLabel==='Filtros').length,1);
+ assert.equal(closed.controls.filter(c=>c.accessibilityLabel==='Filtros, 2 ativos').length,1,'the kit toolbar says how many filters are on');
+ assert.ok(closed.controls.some(c=>c.accessibilityLabel==='Retirar filtro: Modo: Competitivo'),'each active filter can be removed');
  assert.ok(closed.controls.some(c=>c.accessibilityHint==='Filtros'&&c.accessibilityRole==='button'));
  assert.ok(!closed.controls.some(c=>c.accessibilityLabel==='Jogo'||c.accessibilityLabel==='Modo de jogo'));
  const open=await renderNative(file,'default',{}, {params:query,statisticsReport:{...company,friendId:null},statisticsSummary:summary,stateModules:['src/features/statistics/components/ExploreFilters.tsx'],states:{[area==='Company'?7:6]:true}});

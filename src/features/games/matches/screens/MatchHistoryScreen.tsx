@@ -5,7 +5,6 @@
  */
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
-import { Text } from "@/src/ui/Text";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -13,14 +12,14 @@ import { RootState } from "@/src/store/store";
 import ScreenState from "@/src/ui/ScreenState";
 import GameCover from "@/src/ui/GameCover";
 import Sheet from "@/src/ui/Sheet";
-import { Badge, Button, EmptyState, FilterChips, Row, List, SearchField } from "@/src/ui/components";
+import { Button, EmptyState, FilterChips, Row, List, SearchField } from "@/src/ui/components";
 import { ActiveFilters, ListToolbar } from "@/src/ui/Filters";
-import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
-import { formatDate, formatRating } from "@/src/ui/format";
+import { colors, space, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES } from "@/src/constants/routes";
+import MatchHistoryRow from "../components/MatchHistoryRow";
 import statisticsService from "@/src/features/statistics/services/statisticsService";
 import { localISO, periodQuery } from "@/src/features/statistics/utils/period";
-import { GameSummary, MatchPage, Mode, Query, SupportingMatch } from "@/src/features/statistics/types/Statistics";
+import { GameSummary, MatchPage, Mode, Query } from "@/src/features/statistics/types/Statistics";
 
 type Result = "all" | "wins" | "losses" | "draws" | "undefined";
 /** "all", "month" or a calendar year such as "2025". */
@@ -47,9 +46,8 @@ export function rangeQuery(range: Range, timeZone: string, today = new Date()): 
 
 export default function MatchHistoryScreen() {
   useThemeScheme();
-  const { t, i18n } = useTranslation("matches");
+  const { t } = useTranslation("matches");
   const router = useRouter();
-  const language = i18n?.language ?? "pt";
   const account = useSelector((state: RootState) => state.auth.user?.id) ?? "";
   const [filters, setFilters] = useState<Filters>(() => remembered.get(account) ?? DEFAULT);
   useEffect(() => { remembered.set(account, filters); }, [account, filters]);
@@ -120,11 +118,6 @@ export default function MatchHistoryScreen() {
   const draftActive = (draft.range !== "all" ? 1 : 0) + (draft.gameId ? 1 : 0) + (draft.mode ? 1 : 0);
   const active = (filters.range !== "all" ? 1 : 0) + (filters.gameId ? 1 : 0) + (filters.mode ? 1 : 0);
   const filtered = active > 0 || filters.result !== "all";
-  // Each result as it was recorded: a shared victory says so; an older record is never read as a result.
-  const outcome = (m: SupportingMatch) => m.resultSource === "Legacy" ? t("statistics:legacyItem")
-    : m.outcome === "Win" && m.sharedWin ? t("history.sharedWin")
-    : m.outcome && m.gameMode === "COOPERATIVE" ? t(`history.team.${m.outcome}`)
-    : m.outcome ? t(`statistics:outcomes.${m.outcome}`) : t("statistics:undefinedItem");
   const activeItems = [
     filters.range !== "all" ? { key: "range", label: rangeLabel(filters.range), onRemove: () => change({ range: "all" }) } : null,
     filters.gameId ? { key: "game", label: gameLabel, onRemove: () => change({ gameId: undefined }) } : null,
@@ -161,19 +154,8 @@ export default function MatchHistoryScreen() {
       contentContainerStyle={styles.list}
       refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} tintColor={colors.primary}
         onRefresh={() => { setRefreshing(true); void loadOptions(); void load(filters, 0, true); }} />}
-      renderItem={({ item, index }) => {
-        const rating = item.personalRating == null ? null : formatRating(item.personalRating, language);
-        const pending = [item.ratingPending ? t("history.toRate") : null, item.durationPending ? t("history.durationPending") : null].filter(Boolean) as string[];
-        return <List><Row first={index === 0} inset={72} strongTitle title={item.gameName} lead={<GameCover uri={item.gameImageUrl} size={44} />}
-          subtitle={[formatDate(item.matchDate, language), t(`statistics:modes.${item.gameMode}`)].join(" · ")}
-          detail={<View style={styles.detail}>
-            <Text style={[type.caption, styles.result, item.outcome === "Win" && item.resultSource !== "Legacy" && styles.win]}>{outcome(item)}</Text>
-            {pending.map(p => <Badge key={p} label={p} tone="pending" />)}
-          </View>}
-          value={rating ?? undefined}
-          accessibilityLabel={[item.gameName, formatDate(item.matchDate, language), outcome(item), rating ? t("history.rating", { value: rating }) : null, ...pending].filter(Boolean).join(", ")}
-          onPress={() => router.push({ pathname: ROUTES.MATCH_DETAILS, params: { id: item.id } } as never)} /></List>;
-      }}
+      renderItem={({ item, index }) => <List><MatchHistoryRow item={item} first={index === 0}
+        onPress={() => router.push({ pathname: ROUTES.MATCH_DETAILS, params: { id: item.id } } as never)} /></List>}
     />
 
     <Sheet visible={sheet !== null} onClose={() => setSheet(null)} closeLabel={t("history.close")}
@@ -210,8 +192,5 @@ export default function MatchHistoryScreen() {
 const styles = themedStyles(() => ({
   list: { padding: space.lg, paddingTop: space.xs, paddingBottom: 32 },
   header: { gap: space.sm, marginBottom: space.sm },
-  detail: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm, marginTop: 2 },
-  result: { color: colors.text },
-  win: { color: colors.primary, fontWeight: "600" },
   footer: { marginTop: space.md },
 }));

@@ -1,0 +1,266 @@
+{
+ "name": "estatisticas-6-5",
+ "screens": [
+  {
+   "id": "01-resumo-ano-claro",
+   "route": "/statistics",
+   "steps": []
+  },
+  {
+   "id": "02-resumo-mes-claro",
+   "route": "/statistics",
+   "steps": [],
+   "params": {
+    "start": "2024-10-01",
+    "endExclusive": "2024-11-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "month"
+   }
+  },
+  {
+   "id": "03-resumo-semana-claro",
+   "route": "/statistics",
+   "steps": [],
+   "params": {
+    "start": "2024-10-21",
+    "endExclusive": "2024-10-28",
+    "timeZone": "Europe/Lisbon",
+    "period": "week"
+   }
+  },
+  {
+   "id": "04-resumo-poucos-claro",
+   "route": "/statistics",
+   "steps": [],
+   "params": {
+    "start": "2024-01-01",
+    "endExclusive": "2025-01-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "year",
+    "mode": "SOLO"
+   }
+  },
+  {
+   "id": "05-resumo-vazio-claro",
+   "route": "/statistics",
+   "steps": [],
+   "params": {
+    "start": "2025-01-01",
+    "endExclusive": "2026-01-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "year"
+   }
+  },
+  {
+   "id": "06-filtros-claro",
+   "route": "/statistics",
+   "steps": [
+    {
+     "click": "Abrir filtros"
+    }
+   ]
+  },
+  {
+   "id": "07-companhia-claro",
+   "route": "/statistics/company",
+   "steps": [
+    {
+     "scrollTo": "Competitivo",
+     "offset": 80
+    }
+   ],
+   "params": {
+    "start": "2026-01-01",
+    "endExclusive": "2027-01-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "year",
+    "friendId": "{{user:participante}}"
+   }
+  },
+  {
+   "id": "08-companhia-sem-resultado-claro",
+   "route": "/statistics/company",
+   "steps": [],
+   "params": {
+    "start": "2026-01-01",
+    "endExclusive": "2027-01-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "year",
+    "friendId": "{{user:participante}}",
+    "groupContext": "only-two"
+   }
+  },
+  {
+   "id": "09-explorar-claro",
+   "route": "/statistics/explore",
+   "steps": [
+    {
+     "click": "Meeple Teste Competitivo"
+    }
+   ]
+  },
+  {
+   "id": "10-ano-claro",
+   "route": "/statistics/year",
+   "steps": []
+  },
+  {
+   "id": "11-partidas-vitorias-claro",
+   "route": "/statistics/matches",
+   "steps": [],
+   "params": {
+    "start": "2024-01-01",
+    "endExclusive": "2025-01-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "year",
+    "metric": "wins"
+   }
+  },
+  {
+   "id": "01-resumo-ano-escuro",
+   "route": "/statistics",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-resumo-mes-escuro",
+   "route": "/statistics",
+   "steps": [],
+   "params": {
+    "start": "2024-10-01",
+    "endExclusive": "2024-11-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "month"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-resumo-semana-escuro",
+   "route": "/statistics",
+   "steps": [],
+   "params": {
+    "start": "2024-10-21",
+    "endExclusive": "2024-10-28",
+    "timeZone": "Europe/Lisbon",
+    "period": "week"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "04-resumo-poucos-escuro",
+   "route": "/statistics",
+   "steps": [],
+   "params": {
+    "start": "2024-01-01",
+    "endExclusive": "2025-01-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "year",
+    "mode": "SOLO"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "05-resumo-vazio-escuro",
+   "route": "/statistics",
+   "steps": [],
+   "params": {
+    "start": "2025-01-01",
+    "endExclusive": "2026-01-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "year"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "06-filtros-escuro",
+   "route": "/statistics",
+   "steps": [
+    {
+     "click": "Abrir filtros"
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "07-companhia-escuro",
+   "route": "/statistics/company",
+   "steps": [
+    {
+     "scrollTo": "Competitivo",
+     "offset": 80
+    }
+   ],
+   "params": {
+    "start": "2026-01-01",
+    "endExclusive": "2027-01-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "year",
+    "friendId": "{{user:participante}}"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "08-companhia-sem-resultado-escuro",
+   "route": "/statistics/company",
+   "steps": [],
+   "params": {
+    "start": "2026-01-01",
+    "endExclusive": "2027-01-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "year",
+    "friendId": "{{user:participante}}",
+    "groupContext": "only-two"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "09-explorar-escuro",
+   "route": "/statistics/explore",
+   "steps": [
+    {
+     "click": "Meeple Teste Competitivo"
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "10-ano-escuro",
+   "route": "/statistics/year",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "11-partidas-vitorias-escuro",
+   "route": "/statistics/matches",
+   "steps": [],
+   "params": {
+    "start": "2024-01-01",
+    "endExclusive": "2025-01-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "year",
+    "metric": "wins"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "12-ampliado-claro",
+   "route": "/statistics",
+   "steps": [],
+   "fontScale": 1.3
+  },
+  {
+   "id": "13-ampliado-companhia-escuro",
+   "route": "/statistics/company",
+   "steps": [],
+   "fontScale": 1.3,
+   "colorScheme": "dark",
+   "params": {
+    "start": "2026-01-01",
+    "endExclusive": "2027-01-01",
+    "timeZone": "Europe/Lisbon",
+    "period": "year",
+    "friendId": "{{user:participante}}"
+   }
+  }
+ ]
+}

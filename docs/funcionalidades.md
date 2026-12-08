@@ -52,7 +52,7 @@ Tudo foi desenvolvido e verificado no DeviceTests. Nada está em QA nem em produ
 
 ## Estatísticas
 
-Quatro áreas com cabeçalho e filtros comuns (período semana, mês, ano ou intervalo; jogo; modo), em rascunho até aplicar:
+Quatro áreas com o cabeçalho da app e filtros comuns: o período entre setas (semana, mês, ano ou intervalo, sem avançar para lá de hoje), «Filtros» do kit com jogo e modo em rascunho até aplicar, e o que está aplicado em chips removíveis. Meses e dias usam o mesmo gráfico; as partidas por trás de cada número usam as linhas do histórico:
 
 - **Resumo:** partidas, jogos, tempo com cobertura, evolução mensal com lista de meses, vitórias, derrotas, empates, taxa com amostra, sem resultado conhecido, jogos mais jogados. Cada número abre as partidas que o sustentam.
 - **Companhia:** escolher um amigo, contextos Todas, Só vocês e Em grupo, vitórias de cada um (incluindo partilhadas), empates, cooperativo em separado, jogos, evolução e pontuações.

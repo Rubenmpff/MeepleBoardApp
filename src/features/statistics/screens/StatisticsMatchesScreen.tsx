@@ -1,21 +1,22 @@
 import { useThemeScheme } from "@/src/ui/theme";
 import { formatDate, formatDuration } from '@/src/ui/format';
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, TouchableOpacity, View } from "react-native";
-import { Text } from "@/src/ui/Text";
+import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import { RootState } from "@/src/store/store";
 import { useTranslation } from "react-i18next";
-import StatisticsHeader from "../components/StatisticsHeader";
-import GameCover from "@/src/ui/GameCover";
-import { Button } from "@/src/ui/components";
-import { APP_THEME as theme } from "@/src/styles/clubTheme";
+import ScreenHeader from "@/src/ui/ScreenHeader";
+import ScreenState from "@/src/ui/ScreenState";
+import { Button, EmptyState, List, Note } from "@/src/ui/components";
+import { ListToolbar } from "@/src/ui/Filters";
+import { locale } from "@/src/ui/format";
+import { colors, space, themedStyles } from "@/src/ui/theme";
+import MatchHistoryRow from "@/src/features/games/matches/components/MatchHistoryRow";
 import { MatchPage, Metric, Mode, Query, GroupContext } from "../types/Statistics";
 import service from "../services/statisticsService";
 import { inclusiveEnd } from "../utils/period";
-import { styles } from "../styles/statisticsStyles";
 export default function StatisticsMatchesScreen() {
  useThemeScheme();
  const account=useSelector((state:RootState)=>state.auth.user?.id);
@@ -38,31 +39,36 @@ export default function StatisticsMatchesScreen() {
  const visiblePage=loadedScope===scope?page:null;
  const visibleLoading=loading||(!error&&loadedScope!==scope);
  const back=()=>router.canGoBack()?router.back():router.replace("/statistics");
- const date=(iso:string)=>formatDate(iso,i18n.language,query.timeZone);
+ const day=(iso:string)=>formatDate(`${iso}T12:00:00Z`,i18n.language,"UTC");
  const num=(v:number)=>new Intl.NumberFormat(i18n.language,{maximumFractionDigits:2}).format(v);
- return <SafeAreaView style={styles.screen} edges={["top","left","right"]}><ScrollView contentContainerStyle={styles.content}>
-  <StatisticsHeader title={t("supportingTitle")} subtitle={t(`metrics.${metric}`)} backLabel={t("back")} onBack={back}/>
-  <Text style={styles.text}>{query.start} — {inclusiveEnd(query.endExclusive)}{bucket?` · ${bucket}`:""}</Text>
-  <Text style={styles.muted}>{t("timeZone",{zone:query.timeZone})}{query.mode?` · ${t(`modes.${query.mode}`)}`:""}</Text>
-  {friendId&&groupContext&&<Text style={styles.muted}>{t(`groupContexts.${groupContext}`)}</Text>}
-  {visiblePage&&<Text style={styles.text}>{t("matchCount",{count:visiblePage.total})}</Text>}
-  {/* These lists join two states: a valid «Não definido» choice and older records with an incomplete result. */}
-  {(metric==="undefined"||metric==="unknown-pair")&&<Text style={styles.muted}>{t("withoutKnownExplanation")}</Text>}
-  {visiblePage?.items.map(match=><TouchableOpacity key={match.id} style={styles.card} accessibilityRole="button" accessibilityLabel={match.gameName} onPress={()=>router.push({pathname:"/games/matches/[id]",params:{id:match.id}})}>
-   <View style={styles.gameRow}><GameCover uri={match.gameImageUrl} style={styles.cover}/><View style={styles.grow}>
-    <Text style={styles.gameName}>{match.gameName}</Text><Text style={styles.muted}>{date(match.matchDate)} · {t(`modes.${match.gameMode}`)}</Text>
-   </View></View>
-   <Text style={styles.text}>{match.resultSource==="Legacy"?t("legacyItem"):match.outcome?t(`outcomes.${match.outcome}`):t("undefinedItem")}{match.gameMode==="COOPERATIVE"?` · ${t("teamResult")}`:""}</Text>
-   <Text style={styles.muted}>{t("recordedTime")}: {match.durationInMinutes==null?t("unavailable"):formatDuration(match.durationInMinutes,i18n.language)}</Text>
-   {match.score!=null&&<Text style={styles.text}>{t("myScore")}: {num(match.score)}</Text>}
-   {friendId&&<Text style={styles.text}>{t("friendScore")}: {match.friendScore==null?t("unavailable"):num(match.friendScore)}</Text>}
-   {friendId&&<Text style={styles.text}>{t("friendResult")}: {match.resultSource==="Legacy"?t("legacyItem"):match.friendOutcome==="Undefined"?t("undefinedItem"):match.friendOutcome?t(`outcomes.${match.friendOutcome}`):t("unavailable")}</Text>}
-   <Text style={styles.text}>{t("myRating")}: {match.personalRating==null?t("unrated"):`${num(match.personalRating)}/10`}</Text>
-   <Text style={styles.link}>{t("details")} ›</Text>
-  </TouchableOpacity>)}
-  {visibleLoading&&<View accessibilityState={{busy:true}}><ActivityIndicator color={theme.colors.primary}/><Text style={styles.muted}>{t("loading")}</Text></View>}
-  {error&&<View style={styles.stack}><Text style={styles.text} accessibilityRole="alert">{t("error")}</Text><Button title={t("retry")} onPress={()=>setRefresh(n=>n+1)}/></View>}
-  {!visibleLoading&&!error&&visiblePage?.total===0&&<Text style={styles.text}>{t("empty")}</Text>}
-  {!visibleLoading&&!error&&visiblePage&&visiblePage.items.length<visiblePage.total&&<Button title={t("more")} onPress={()=>setOffset(visiblePage.items.length)}/>}
- </ScrollView></SafeAreaView>;
+ // The period in words; a month or day of the evolution chart is named the same way.
+ const range=query.start?`${day(query.start)} – ${day(inclusiveEnd(query.endExclusive))}`:"";
+ const bucketLabel=!bucket?null:bucket.length===7?new Intl.DateTimeFormat(locale(i18n.language),{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(`${bucket}-15T12:00:00Z`)):day(bucket);
+ const scope2=[bucketLabel??range,query.mode?t(`modes.${query.mode}`):null,friendId&&groupContext?t(`groupContexts.${groupContext}`):null].filter(Boolean).join(" · ");
+ const extra=(match:MatchPage["items"][number])=>[
+  match.durationInMinutes!=null?`${t("recordedTime")}: ${formatDuration(match.durationInMinutes,i18n.language)}`:null,
+  match.score!=null?`${t("myScore")}: ${num(match.score)}`:null,
+  friendId?`${t("friendScore")}: ${match.friendScore==null?t("unavailable"):num(match.friendScore)}`:null,
+  friendId?`${t("friendResult")}: ${match.resultSource==="Legacy"?t("legacyItem"):match.friendOutcome==="Undefined"?t("undefinedItem"):match.friendOutcome?t(`outcomes.${match.friendOutcome}`):t("unavailable")}`:null,
+ ].filter(Boolean) as string[];
+ return <SafeAreaView style={s.screen} edges={["top","left","right"]}>
+  <ScreenHeader title={t(`metrics.${metric}`)} subtitle={scope2} leftAccessibilityLabel={t("back")} onLeftPress={back}/>
+  <ScrollView contentContainerStyle={s.content}>
+   {/* These lists join two states: a valid «Não definido» choice and older records with an incomplete result. */}
+   {(metric==="undefined"||metric==="unknown-pair")&&<Note>{t("withoutKnownExplanation")}</Note>}
+   {visiblePage&&visiblePage.total>0&&<ListToolbar filterCount={0} count={t("matchCount",{count:visiblePage.total})}/>}
+   {!!visiblePage?.items.length&&<List>{visiblePage.items.map((match,index)=><MatchHistoryRow key={match.id} item={match} first={index===0} timeZone={query.timeZone} extra={extra(match)}
+    onPress={()=>router.push({pathname:"/games/matches/[id]",params:{id:match.id}})}/>)}</List>}
+   {visibleLoading&&<ScreenState loading message={t("loading")}/>}
+   {error&&<ScreenState error message={t("error")} onRetry={()=>setRefresh(n=>n+1)} retryLabel={t("retry")}/>}
+   {!visibleLoading&&!error&&visiblePage?.total===0&&<EmptyState title={t("empty")}/>}
+   {!visibleLoading&&!error&&visiblePage&&visiblePage.items.length<visiblePage.total&&<Button title={t("more")} onPress={()=>setOffset(visiblePage.items.length)}/>}
+   <Note>{t("timeZone",{zone:query.timeZone})}</Note>
+  </ScrollView>
+ </SafeAreaView>;
 }
+
+const s=themedStyles(()=>({
+ screen:{flex:1,backgroundColor:colors.background},
+ content:{width:"100%",maxWidth:680,alignSelf:"center",padding:space.lg,paddingTop:space.xs,paddingBottom:40,gap:space.md},
+}));
