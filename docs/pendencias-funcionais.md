@@ -163,3 +163,4 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | PR01 | Leitura de partidas e diários sem verificar participação | Resolvido no código; chega ao QA com a publicação |
 | UPD01, JRN01, S01–S03, M01–M03, S-CANCEL01, COMP-ZERO01, DT-DESC01, RESULT01, P01 | Corrigidos entre 6 e 19 de outubro de 2026 (detalhes no histórico do Git) | Resolvidos; S01, S02 e RESULT01 por validar no iPhone |
 | PHOTO-ORF01 | Ficheiros de fotografias órfãos de verificadores antigos | Em quarentena (QUAR01) |
+| ROT-DATA01 | Dados de teste do antigo `--verify` (`SqlHttpChecks`) nas contas do roteiro: pontuações-limite (−2 147 483 648 e 2 147 483 647) e partidas de verificação no autor e no participante. As regras de pontuação ficam; os dados atuais não se alteram agora. O `--verify` foi retirado e os verificadores usam só pessoas descartáveis | Corrigir na preparação final do roteiro (etapa 8) |
