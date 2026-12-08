@@ -129,7 +129,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | ID | Descrição | Estado |
 | --- | --- | --- |
 | S-LIST02 | A lista de sessões não carrega as partidas: o contador vem a zero (a app esconde-o) | Aberto (código reverificado a 2026-12-04) |
-| C-LIST01 | Igual na lista de campanhas | Aberto (reverificado) |
+| C-LIST01 | Contador de partidas na lista de campanhas | Resolvido a 2026-12-08: as listas trazem o número real de encontros, zero incluído (`verify-sessions-campaigns.cjs`) |
 | S-LIST03 | A lista de sessões pode mostrar «Jogador Desconhecido» (participantes sem utilizador); o detalhe está correto | Aberto |
 | H-LIST01 | Histórico limitado a 10 anos (3660 dias) | Aberto (reverificado) |
 | C02 | Rascunhos dos encontros | Resolvido com P2 (5.5): o encontro é o registo, com o rascunho e a chave do registo; reverificado a 2026-12-08 |
@@ -137,7 +137,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | C04 | Encontro: remover o vencedor ou mudar para solo com vários jogadores | Resolvido com P2 (5.5): o encontro usa o registo e as suas regras |
 | C05 | Encontro gravado em dois pedidos, sem atomicidade | Resolvido (5.5): um só pedido, partida e encontro no mesmo `SaveChanges`, com proteção contra duplicados (`verify-campaign-encounters.cjs`) |
 | C06 | Membros passados em listas separadas por vírgulas; `decodeURIComponent` do nome do jogo | Resolvido (5.5): a rota leva só `campaignId`; campanha, jogo e membros vêm da API. Também corrigido o envio de `campaignId` (ia como `campaignSessionId`, sem validar membros) |
-| C08 | Concluir e abandonar campanha | Resolvido a 2026-12-08 (6.4): um pedido de cada vez, erro da API mostrado, lista atualizada; em campanhas concluídas ou abandonadas não há novo encontro nem convites. Falta confirmar no iPhone |
+| C08 | Concluir e abandonar campanha | Resolvido a 2026-12-08 (6.4): um pedido de cada vez, erro da API mostrado, lista atualizada; em campanhas concluídas ou abandonadas não há novo encontro nem convites, na app e na API (409). Falta confirmar no iPhone |
 | C09 | Criar campanha a partir do jogo | Resolvido a 2026-12-08 (6.4): o jogo mantém-se ao sair e voltar; o aviso só aparece quando se sabe que o jogo não tem campanhas. Falta confirmar no iPhone |
 | C10 | Permissões de membros | Resolvido (regras de gestão de 2026-10-17) |
 | F01 | Pesquisa de pessoas: respostas fora de ordem | Aberto |
