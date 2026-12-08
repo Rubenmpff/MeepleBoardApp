@@ -89,4 +89,34 @@ run({ label: 'sessions-campaigns', people: [{ role: 'autor' }, { role: 'particip
   const members = (await call(A, 'GET', `/campaigns/${campaign.id}`)).data.members;
   assert.ok(members.some(m => m.userId === P.id && m.status === 'Pending'), 'the invitation waits for an answer');
   pass('campaign members invite friends once; not strangers; outsiders cannot invite');
+
+  // 4. C-LIST01: the lists say the real number of encounters (also zero).
+  await call(P, 'POST', `/campaigns/${campaign.id}/members/respond`, true);
+  for (const h of [30, 2]) assert.equal((await call(A, 'POST', '/matches', mapMatchFormToRequest({ ...quickForm({ ...emptyDraft(), game: { id: g.game.id, name: g.game.name }, matchDate: new Date(Date.now() - h * HOUR), competitiveResult: 'Undefined', players: [person(A), person(P)] }), campaignId: campaign.id, addToCampaign: true }))).status, 201);
+  const empty = (await call(A, 'POST', '/campaigns', { name: 'Campanha de teste · vazia', gameId: g.game.id })).data;
+  for (const route of ['/campaigns/mine', `/campaigns/game/${g.game.id}`]) {
+    const list = (await call(A, 'GET', route)).data;
+    assert.equal(list.find(c => c.id === campaign.id).matchCount, 2, route); assert.equal(list.find(c => c.id === empty.id).matchCount, 0, route);
+  }
+  assert.equal((await call(P, 'GET', '/campaigns/mine')).data.find(c => c.id === campaign.id).matchCount, 2, 'the same for a member');
+  pass('the campaign lists (mine and by game) give the real number of encounters, zero included');
+
+  // 5. A completed or abandoned campaign takes no new encounters, invitations or members; its history stays.
+  await call(A, 'POST', `/campaigns/${campaign.id}/members/invite`, { userId: M.id });
+  assert.ok([200, 204].includes((await call(A, 'POST', `/campaigns/${campaign.id}/complete`)).status));
+  const closing = mapMatchFormToRequest({ ...quickForm({ ...emptyDraft(), game: { id: g.game.id, name: g.game.name }, matchDate: new Date(), competitiveResult: 'Undefined', players: [person(A), person(P)] }), campaignId: campaign.id, addToCampaign: true });
+  const refused = await call(A, 'POST', '/matches', closing);
+  assert.equal(refused.status, 409, 'no new encounter'); assert.match(refused.data.message, /concluída/);
+  const loose = await call(A, 'POST', '/matches', { ...closing, campaignId: undefined, addToCampaign: false, clientRequestId: undefined });
+  assert.equal(loose.status, 201, 'a match outside the campaign still saves');
+  assert.equal((await call(A, 'POST', `/campaigns/${campaign.id}/matches`, { matchId: loose.data.id, sessionNumber: 3 })).status, 409, 'nor by the older two-request flow');
+  assert.equal((await call(A, 'POST', `/campaigns/${campaign.id}/members/invite`, { userId: P.id })).status, 409, 'no invitations');
+  assert.equal((await call(M, 'POST', `/campaigns/${campaign.id}/members/respond`, true)).status, 409, 'a pending invitation cannot be accepted');
+  assert.ok([200, 204].includes((await call(M, 'POST', `/campaigns/${campaign.id}/members/respond`, false)).status), 'but can be declined');
+  const kept = (await call(P, 'GET', `/campaigns/${campaign.id}`)).data;
+  assert.equal(kept.status, 'Completed'); assert.equal(kept.matches.length, 2, 'the history stays readable');
+  assert.ok([200, 204].includes((await call(A, 'PATCH', `/campaigns/${campaign.id}/matches/${kept.matches[0].matchId}`, { sessionTitle: 'Capítulo final' })).status), 'titles can still be corrected');
+  assert.ok([200, 204].includes((await call(A, 'POST', `/campaigns/${empty.id}/abandon`)).status));
+  assert.equal((await call(A, 'POST', `/campaigns/${empty.id}/members/invite`, { userId: P.id })).status, 409, 'nor in an abandoned one');
+  pass('a completed or abandoned campaign takes no new encounters, invitations or members; history, titles and declining stay');
 }).catch(error => { console.error('FAIL ' + error.message); process.exitCode = 1; });

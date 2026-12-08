@@ -108,3 +108,16 @@ test('a completed campaign keeps its encounters but offers no new encounter, inv
   const members = await render(C + 'CampaignDetailScreen.tsx', { states: { 0: done, 1: false, 3: 'members' } });
   assert.equal(members.controls.some(c => c.accessibilityLabel === 'Convidar membro'), false);
 });
+
+test('the response deadline row is one touch target: tapping anywhere on it turns the deadline on', async () => {
+  const view = await render(S + 'CreateSessionScreen.tsx', { states: { 4: new Date(Date.now() + 3 * 24 * hour) } });
+  const row = view.controls.find(c => c.accessibilityLabel === 'Prazo de resposta');
+  assert.equal(row.accessibilityRole, 'switch');
+  await view.press('Prazo de resposta');
+  assert.ok(view.updates.some(([i, v]) => i === 6 && v === true), 'the deadline is on');
+});
+
+test('C-LIST01: the campaign list says the real number of matches, zero included', async () => {
+  const view = await render(C + 'CampaignListScreen.tsx', { states: { 0: [{ ...campaign, matchCount: 3 }, { ...campaign, id: 'c2', name: 'Outra', matchCount: 0 }], 1: false } });
+  assert.match(view.html, /3 partidas/); assert.match(view.html, /0 partidas/);
+});

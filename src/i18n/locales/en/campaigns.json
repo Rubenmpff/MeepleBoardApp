@@ -63,7 +63,8 @@
     "emptyStatus": "No campaigns in this state.",
     "count_one": "{{count}} campaign",
     "count_other": "{{count}} campaigns",
-    "count_zero": "0 campaigns"
+    "count_zero": "0 campaigns",
+    "matches_zero": "0 matches"
   },
   "detail": {
     "notFound": "Campaign not found.",

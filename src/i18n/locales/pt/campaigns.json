@@ -63,7 +63,8 @@
     "emptyStatus": "Sem campanhas neste estado.",
     "count_one": "{{count}} campanha",
     "count_other": "{{count}} campanhas",
-    "count_zero": "0 campanhas"
+    "count_zero": "0 campanhas",
+    "matches_zero": "0 partidas"
   },
   "detail": {
     "notFound": "Campanha não encontrada.",

@@ -59,8 +59,7 @@ export default function CampaignListScreen() {
   if (loading) return <ScreenLayout title={t("list.title")}><ScreenState loading message={t("ui.loading")} /></ScreenLayout>;
 
   const goCreate = () => router.push("/(app)/games/campaigns/create");
-  // The list may report 0 matches for a campaign whose detail has some: show the count only when positive.
-  const meta = (c: Campaign) => [t("list.members", { count: c.memberCount }), c.matchCount > 0 ? t("list.matches", { count: c.matchCount }) : null,
+  const meta = (c: Campaign) => [t("list.members", { count: c.memberCount }), t("list.matches", { count: c.matchCount }),
     c.averagePersonalRating != null ? `★ ${formatRating(c.averagePersonalRating, i18n.language)}` : null].filter(Boolean).join(" · ");
 
   const q = search.trim().toLocaleLowerCase();
