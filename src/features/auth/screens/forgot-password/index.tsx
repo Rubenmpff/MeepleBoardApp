@@ -1,93 +1,27 @@
-import { Button } from "@/src/ui/components";
-import { useThemeScheme } from "@/src/ui/theme";
-import { TouchableOpacity } from "react-native";
-import { Text } from "@/src/ui/Text";
+// Recuperar a palavra-passe: the email, then the request accepted said on this same screen (D2), the same whether or not
+// the address has an account; sending again waits 60 s.
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { AUTH_COLORS as AUTH } from "../../styles/authTheme";
-import { UI_STYLES } from "@/src/styles/uiStyles";
+import { Button, List, Row } from "@/src/ui/components";
+import { useThemeScheme } from "@/src/ui/theme";
 import AuthLayout from "../../components/AuthLayout";
 import AuthField from "../../components/AuthField";
-import { AUTH_STYLES as styles } from "../../styles/authStyles";
-import { ROUTES } from "@/src/constants/routes";
+import AuthMessage from "../../components/AuthMessage";
 import { useForgotPassword } from "../../hooks/useForgotPassword";
-
-const COLORS = { ...AUTH, textMuted: AUTH.muted, onBackground: AUTH.text, border: AUTH.border, onPrimary: AUTH.onPrimary, success: AUTH.primary };
 
 export default function ForgotPasswordScreen() {
   useThemeScheme();
   const router = useRouter();
   const { t } = useTranslation("auth");
-
-  const {
-    cancel,
-    email,
-    setEmail,
-    loading,
-    handleSubmit,
-  } = useForgotPassword();
-
-  return (
-    <AuthLayout title={t("forgotPassword.title")} onBack={cancel} cancelForm={!!email || loading} backAccessibilityLabel={t(
-        "forgotPassword.backAccessibility"
-      )}>
-
-      <Text style={styles.subtitle}>
-        {t("forgotPassword.subtitle")}
-      </Text>
-
-      <AuthField label={t(
-        "forgotPassword.email"
-      )}
-        placeholder={t(
-          "forgotPassword.email"
-        )}
-        placeholderTextColor={
-          COLORS.textMuted
-        }
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="email"
-        textContentType="emailAddress"
-        value={email}
-        onChangeText={setEmail}
-        accessibilityLabel={t(
-          "forgotPassword.emailAccessibility"
-        )} />
-
-      <Button variant="primary" title={t("forgotPassword.button")} onPress={handleSubmit} loading={loading} accessibilityLabel={t(
-        "forgotPassword.buttonAccessibility"
-      )} />
-
-      <TouchableOpacity
-        style={UI_STYLES.control} onPress={() =>
-          router.replace(
-            ROUTES.SIGN_IN
-          )
-        }
-        accessibilityRole="button"
-      >
-        <Text
-          style={
-            styles.backToLoginText
-          }
-        >
-          {t(
-            "forgotPassword.rememberedPassword"
-          )}
-
-          <Text
-            style={
-              styles.backToLoginLink
-            }
-          >
-            {t(
-              "forgotPassword.login"
-            )}
-          </Text>
-        </Text>
-      </TouchableOpacity>
-    </AuthLayout>
-  );
+  const f = useForgotPassword();
+  const leave = () => router.canGoBack() ? router.back() : router.replace("/signin");
+  return <AuthLayout title={t("forgotPassword.title")} subtitle={t("forgotPassword.subtitle")} onBack={leave} backAccessibilityLabel={t("forgotPassword.backAccessibility")}>
+    <AuthField label={t("forgotPassword.email")} placeholder={t("signIn.emailPlaceholder")} value={f.email} onChangeText={f.setEmail} error={f.fieldError ?? undefined}
+      keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" returnKeyType="send" onSubmitEditing={f.handleSubmit} />
+    {!!f.sentTo && <AuthMessage variant="success">{t("forgotPassword.sent", { email: f.sentTo })}</AuthMessage>}
+    {!!f.message && <AuthMessage>{f.message}</AuthMessage>}
+    <Button variant="primary" title={f.sentTo ? (f.cooldown > 0 ? t("forgotPassword.again", { seconds: f.cooldown }) : t("forgotPassword.sendAgain")) : t("forgotPassword.button")}
+      onPress={f.handleSubmit} loading={f.loading} disabled={f.loading || f.cooldown > 0} accessibilityLabel={t("forgotPassword.buttonAccessibility")} />
+    <List><Row first title={t("forgotPassword.backToSignIn")} tone="link" onPress={() => router.replace("/signin")} /></List>
+  </AuthLayout>;
 }

@@ -1,157 +1,22 @@
-import { useThemeScheme } from "@/src/ui/theme";
-import { useState } from "react";
-import { Glyph, Button } from "@/src/ui/components";
-import { TouchableOpacity } from "react-native";
-import { Text } from "@/src/ui/Text";
-
-import { useRouter } from "expo-router";
+// Nova palavra-passe (from the recovery link): the registration rule, both fields with «Mostrar / Ocultar».
 import { useTranslation } from "react-i18next";
-import { AUTH_COLORS as AUTH } from "../../styles/authTheme";
+import { Button } from "@/src/ui/components";
+import { useThemeScheme } from "@/src/ui/theme";
 import AuthLayout from "../../components/AuthLayout";
-import AuthField from "../../components/AuthField";
-import { AUTH_STYLES as styles } from "../../styles/authStyles";
-
+import PasswordField from "../../components/PasswordField";
 import { useResetPassword } from "../../hooks/useResetPassword";
-
-const COLORS = { ...AUTH, textMuted: AUTH.muted, onBackground: AUTH.text, border: AUTH.border, onPrimary: AUTH.onPrimary, success: AUTH.primary };
 
 export default function ResetPasswordScreen() {
   useThemeScheme();
-  const router = useRouter();
   const { t } = useTranslation("auth");
-
-  const {
-    cancel,
-    newPassword,
-    confirmPassword,
-    setNewPassword,
-    setConfirmPassword,
-    loading,
-    handleReset,
-  } = useResetPassword();
-
-  const [
-    showPassword,
-    setShowPassword,
-  ] = useState(false);
-
-  const [
-    showConfirmPassword,
-    setShowConfirmPassword,
-  ] = useState(false);
-
-  return (
-    <AuthLayout title={t("resetPassword.title")} onBack={cancel} cancelForm={!!newPassword || !!confirmPassword || loading} backAccessibilityLabel={t(
-        "resetPassword.backAccessibility"
-      )}>
-
-      <Text style={styles.subtitle}>
-        {t("resetPassword.subtitle")}
-      </Text>
-
-      <AuthField label={t(
-        "resetPassword.newPassword"
-      )}
-        placeholder={t(
-          "resetPassword.newPassword"
-        )}
-        placeholderTextColor={
-          COLORS.textMuted
-        }
-        secureTextEntry={
-          !showPassword
-        }
-        autoCapitalize="none"
-        autoCorrect={false}
-        textContentType="newPassword"
-        autoComplete="new-password"
-        value={newPassword}
-        onChangeText={setNewPassword}
-        accessibilityLabel={t(
-          "resetPassword.newPasswordAccessibility"
-        )}>
-        <TouchableOpacity
-          onPress={() =>
-            setShowPassword(
-              (current) => !current
-            )
-          }
-          style={styles.eyeIcon}
-          accessibilityRole="button"
-          accessibilityLabel={t(
-            showPassword
-              ? "resetPassword.hidePassword"
-              : "resetPassword.showPassword"
-          )}
-        >
-          <Glyph
-            name={
-              showPassword
-                ? "eye-off-outline"
-                : "eye-outline"
-            }
-            size={20}
-            color={
-              COLORS.onBackground
-            }
-          />
-        </TouchableOpacity>
-      </AuthField>
-
-      <AuthField label={t(
-        "resetPassword.confirmPassword"
-      )}
-        placeholder={t(
-          "resetPassword.confirmPassword"
-        )}
-        placeholderTextColor={
-          COLORS.textMuted
-        }
-        secureTextEntry={
-          !showConfirmPassword
-        }
-        autoCapitalize="none"
-        autoCorrect={false}
-        textContentType="newPassword"
-        autoComplete="new-password"
-        value={confirmPassword}
-        onChangeText={
-          setConfirmPassword
-        }
-        accessibilityLabel={t(
-          "resetPassword.confirmPasswordAccessibility"
-        )}>
-        <TouchableOpacity
-          onPress={() =>
-            setShowConfirmPassword(
-              (current) => !current
-            )
-          }
-          style={styles.eyeIcon}
-          accessibilityRole="button"
-          accessibilityLabel={t(
-            showConfirmPassword
-              ? "resetPassword.hideConfirmPassword"
-              : "resetPassword.showConfirmPassword"
-          )}
-        >
-          <Glyph
-            name={
-              showConfirmPassword
-                ? "eye-off-outline"
-                : "eye-outline"
-            }
-            size={20}
-            color={
-              COLORS.onBackground
-            }
-          />
-        </TouchableOpacity>
-      </AuthField>
-
-      <Button variant="primary" title={t("resetPassword.button")} onPress={handleReset} loading={loading} accessibilityLabel={t(
-        "resetPassword.submitAccessibility"
-      )} />
-    </AuthLayout>
-  );
+  const { cancel, newPassword, confirmPassword, setNewPassword, setConfirmPassword, loading, handleReset } = useResetPassword();
+  return <AuthLayout title={t("resetPassword.title")} subtitle={t("resetPassword.subtitle")} onBack={cancel} cancelForm={!!newPassword || !!confirmPassword || loading}
+    backAccessibilityLabel={t("resetPassword.backAccessibility")}>
+    <PasswordField label={t("resetPassword.newPassword")} value={newPassword} onChangeText={setNewPassword} textContentType="newPassword" autoComplete="new-password"
+      help={t("registerValidation.weakPasswordDescription")} accessibilityLabel={t("resetPassword.newPasswordAccessibility")}
+      showLabel={t("resetPassword.showPassword")} hideLabel={t("resetPassword.hidePassword")} />
+    <PasswordField label={t("resetPassword.confirmPassword")} value={confirmPassword} onChangeText={setConfirmPassword} textContentType="newPassword" autoComplete="new-password"
+      accessibilityLabel={t("resetPassword.confirmPasswordAccessibility")} showLabel={t("resetPassword.showConfirmPassword")} hideLabel={t("resetPassword.hideConfirmPassword")} />
+    <Button variant="primary" title={t("resetPassword.button")} onPress={handleReset} loading={loading} accessibilityLabel={t("resetPassword.submitAccessibility")} />
+  </AuthLayout>;
 }

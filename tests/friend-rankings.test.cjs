@@ -15,8 +15,8 @@ test('confirmation payload carries only exact reviewed revisions and explicit ch
  assert.equal(JSON.stringify(model.selectedCounts(choices)),JSON.stringify({participations:5,results:4,wins:1}));
  const payload=model.confirmation(choices[0]);assert.deepEqual(Object.keys(payload).sort(),['matchId','participationRevision','resultRevision','confirmParticipation','confirmResult'].sort());assert.equal(payload.resultRevision,9);assert.equal(payload.participationRevision,4);assert.doesNotMatch(JSON.stringify(payload),/players|name|notes|rating|photo/);
 });
-test('DeviceTests gate hides the feature without fetching ranking data',async()=>{
- const v=await render('FriendRankingsScreen',{0:false});assert.match(v.html,/apenas em DeviceTests/);assert.equal(v.calls.some(c=>c[0]==='ranking'),false);
+test('The gate hides the feature without fetching ranking data (no technical wording)',async()=>{
+ const v=await render('FriendRankingsScreen',{0:false});assert.match(v.html,/ainda não estão disponíveis/);assert.doesNotMatch(v.html,/DeviceTests/);assert.equal(v.calls.some(c=>c[0]==='ranking'),false);
 });
 test('Off shows opt-in and never renders totals; cancellation never saves a visibility choice',async()=>{
  const data={visibility:'Off',items:[],myRow:null,total:0,empty:true};const v=await render('FriendRankingsScreen',{3:data,4:false});assert.match(v.html,/rankings estão desligados/);assert.doesNotMatch(v.html,/4 pessoas/);await v.press('Escolher visibilidade');assert.equal(v.calls.some(c=>c[0]==='savePreference'),false);assert.ok(v.routes.some(r=>r.pathname==='/games/friend-rankings/visibility'));

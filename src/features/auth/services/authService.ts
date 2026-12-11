@@ -690,56 +690,14 @@ function handleError(
           action
         );
 
-  const normalizedMessage =
-    (serverText ?? message).toLowerCase();
-
-  let code: string | undefined;
-
-  if (
-    normalizedMessage.includes(
-      "email not confirmed"
-    ) ||
-    normalizedMessage.includes(
-      "email não confirmado"
-    )
-  ) {
-    code =
-      "email_not_confirmed";
-  } else if (
-    normalizedMessage.includes(
-      "expired"
-    ) ||
-    normalizedMessage.includes(
-      "invalid token"
-    ) ||
-    normalizedMessage.includes(
-      "token inválido"
-    ) ||
-    normalizedMessage.includes(
-      "token expirado"
-    )
-  ) {
-    code =
-      "invalid_token";
-  } else if (
-    axiosError.response.status ===
-    401
-  ) {
-    code =
-      "unauthorized";
-  } else if (
-    axiosError.response.status ===
-    403
-  ) {
-    code =
-      "forbidden";
-  } else if (
-    axiosError.response.status >=
-    500
-  ) {
-    code =
-      "server_error";
-  }
+  // ERR01: the API's stable code decides (email_not_confirmed, invalid_credentials, email_taken, username_taken,
+  // invalid_username, password_rules, content_filter, invalid_token, legal_stale…); never its wording.
+  const code: string | undefined =
+    typeof responseData?.code === "string" && responseData.code ? responseData.code
+      : axiosError.response.status === 401 ? "unauthorized"
+      : axiosError.response.status === 403 ? "forbidden"
+      : axiosError.response.status >= 500 ? "server_error"
+      : undefined;
 
   if (__DEV__) {
     console.warn(

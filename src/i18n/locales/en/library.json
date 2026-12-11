@@ -48,7 +48,7 @@
   },
   "manageModal": {
     "title": "Manage entry: \"{{name}}\"",
-    "invalid": "This game cannot be managed because it has no valid ID.",
+    "invalid": "This game could not be opened. Try again.",
     "remove": "Remove",
     "close": "Close",
     "confirmTitle": "Remove game",

@@ -48,7 +48,7 @@
   },
   "manageModal": {
     "title": "Gerir entrada: \"{{name}}\"",
-    "invalid": "Este jogo não pode ser gerido porque não tem um ID válido.",
+    "invalid": "Não foi possível abrir este jogo. Tenta novamente.",
     "remove": "Remover",
     "close": "Fechar",
     "confirmTitle": "Remover jogo",

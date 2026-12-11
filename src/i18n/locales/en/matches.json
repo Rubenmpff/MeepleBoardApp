@@ -903,7 +903,7 @@
     "share": "Share image",
     "shareError": "Could not share. You can try again; your choices were kept.",
     "ordinalError": "Could not calculate the number in your complete history. Tap again to retry.",
-    "loadError": "Card unavailable. Check the DeviceTests connection and your access to the match.",
+    "loadError": "The card could not be prepared. Check your connection and try again.",
     "results": {
       "Win": "Win",
       "Loss": "Loss",

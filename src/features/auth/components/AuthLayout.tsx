@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useTranslation } from "react-i18next";
 import BrandLogo from "@/src/ui/BrandLogo";
-import { AUTH_COLORS as colors } from "../styles/authTheme";
+import { colors } from "@/src/ui/theme";
 
 type FocusTarget = FocusEvent["target"];
 const FocusContext = createContext<(target: FocusTarget) => void>(() => {});

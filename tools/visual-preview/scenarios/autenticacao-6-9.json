@@ -1,0 +1,16 @@
+{"name":"autenticacao-6-9","screens":[
+ {"id":"01-entrada-claro","route":"/welcome","steps":[]},
+ {"id":"02-entrar-claro","route":"/signin","steps":[]},
+ {"id":"03-entrar-erros-claro","route":"/signin","steps":[{"click":"Entrar"}]},
+ {"id":"04-registo-erros-claro","route":"/signup","steps":[{"click":"Criar conta"}]},
+ {"id":"05-recuperar-claro","route":"/forgot-password","steps":[{"click":"Enviar ligação para recuperar a palavra-passe"}]},
+ {"id":"06-confirma-email-claro","route":"/check-email","params":{"email":"jogador@exemplo.pt"},"steps":[]},
+ {"id":"07-nova-palavra-passe-claro","route":"/reset-password","params":{"token":"x","email":"jogador@exemplo.pt"},"steps":[]},
+ {"id":"08-entrar-ampliado-claro","route":"/signin","steps":[],"fontScale":1.35},
+ {"id":"09-registo-pequeno-claro","route":"/signup","steps":[],"viewport":{"width":320,"height":568}},
+ {"id":"01-entrada-escuro","route":"/welcome","steps":[],"colorScheme":"dark"},
+ {"id":"02-entrar-escuro","route":"/signin","steps":[],"colorScheme":"dark"},
+ {"id":"03-entrar-erros-escuro","route":"/signin","steps":[{"click":"Entrar"}],"colorScheme":"dark"},
+ {"id":"04-registo-erros-escuro","route":"/signup","steps":[{"click":"Criar conta"}],"colorScheme":"dark"},
+ {"id":"06-confirma-email-escuro","route":"/check-email","params":{"email":"jogador@exemplo.pt"},"steps":[],"colorScheme":"dark"}
+]}

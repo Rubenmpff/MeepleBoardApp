@@ -1,9 +1,8 @@
-import { themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { colors, space, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { ScrollView } from "react-native";
 import BrandLogo from "./BrandLogo";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import { APP_THEME } from "@/src/styles/appTheme";
 import ScreenState from "./ScreenState";
 
 export default function StartupState({ redirecting = false }: { redirecting?: boolean }) {
@@ -20,6 +19,6 @@ export default function StartupState({ redirecting = false }: { redirecting?: bo
 }
 
 const styles = themedStyles(() => ({
-  screen: { flex: 1, backgroundColor: APP_THEME.colors.background },
-  content: { flexGrow: 1, justifyContent: "center", alignItems: "center", padding: APP_THEME.space.lg, gap: APP_THEME.space.lg },
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { flexGrow: 1, justifyContent: "center", alignItems: "center", padding: space.lg, gap: space.lg },
 }));

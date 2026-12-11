@@ -1,125 +1,39 @@
-import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
-import { useState } from "react";
-import { useRouter } from "expo-router";
+// Recuperar a palavra-passe: the email checked in place; the request accepted is said on this screen (D2), the same
+// whether or not the address has an account; a new request waits 60 s, the daily limit is the server's.
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import Toast from "react-native-toast-message";
-
 import { authService } from "../services/authService";
-
-function isValidEmail(email: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-    email.trim()
-  );
-}
+import { isValidEmail } from "./useSignIn";
 
 export const useForgotPassword = () => {
-  const router = useRouter();
   const { t } = useTranslation("auth");
-
-  const [email, setEmail] =
-    useState("");
-
-  const [loading, setLoading] =
-    useState(false);
-
-  const navigationGuard = useUnsavedChanges(!!email, loading, "/signin");
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [fieldError, setFieldError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
 
   async function handleSubmit() {
-    const normalizedEmail =
-      email.trim().toLowerCase();
-
-    if (!normalizedEmail) {
-      Toast.show({
-        type: "error",
-        text1: t(
-          "forgotPasswordValidation.missingEmailTitle"
-        ),
-        text2: t(
-          "forgotPasswordValidation.missingEmailDescription"
-        ),
-      });
-
-      return;
-    }
-
-    if (
-      !isValidEmail(normalizedEmail)
-    ) {
-      Toast.show({
-        type: "error",
-        text1: t(
-          "forgotPasswordValidation.invalidEmailTitle"
-        ),
-        text2: t(
-          "forgotPasswordValidation.invalidEmailDescription"
-        ),
-      });
-
-      return;
-    }
-
+    const normalized = email.trim().toLowerCase();
+    setMessage(null);
+    if (!normalized) { setFieldError(t("forgotPasswordValidation.missingEmailDescription")); return; }
+    if (!isValidEmail(normalized)) { setFieldError(t("forgotPasswordValidation.invalidEmailDescription")); return; }
+    if (loading || cooldown > 0) return;
     setLoading(true);
-
     try {
-      const response =
-        await authService.forgotPassword(
-          normalizedEmail
-        );
-
+      const response = await authService.forgotPassword(normalized);
       if (response.success) {
-        Toast.show({
-          type: "success",
-          text1: t(
-            "forgotPasswordValidation.successTitle"
-          ),
-          text2: t(
-            "forgotPasswordValidation.successDescription"
-          ),
-        });
-
-        navigationGuard.allowExit();
-        router.replace("/signin");
-
-        return;
-      }
-
-      // The answer never says whether the address has an account; a limit comes as a stable code.
-      Toast.show({
-        type: "error",
-        text1: t(
-          "forgotPasswordValidation.failedTitle"
-        ),
-        text2:
-          response.message ||
-          t(
-            "forgotPasswordValidation.failedDescription"
-          ),
-      });
-    } catch (error) {
-      console.error(
-        "Erro ao solicitar recuperação da palavra-passe:",
-        error
-      );
-
-      Toast.show({
-        type: "error",
-        text1: t(
-          "forgotPasswordValidation.unexpectedTitle"
-        ),
-        text2: t(
-          "forgotPasswordValidation.unexpectedDescription"
-        ),
-      });
-    } finally {
-      setLoading(false);
-    }
+        setSentTo(normalized);
+        setCooldown(60);
+        if (timer.current) clearInterval(timer.current);
+        timer.current = setInterval(() => setCooldown(v => { if (v <= 1) { if (timer.current) clearInterval(timer.current); return 0; } return v - 1; }), 1000);
+      } else setMessage(response.message || t("forgotPasswordValidation.failedDescription"));
+    } catch { setMessage(t("forgotPasswordValidation.unexpectedDescription")); }
+    finally { setLoading(false); }
   }
 
-  return {
-    cancel: navigationGuard.cancel,
-    email,
-    setEmail,
-    loading,
-    handleSubmit,
-  };
+  return { email, setEmail: (v: string) => { setEmail(v); setFieldError(null); }, loading, fieldError, message, sentTo, cooldown, handleSubmit };
 };

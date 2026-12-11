@@ -1,48 +1,31 @@
-import { Button } from "@/src/ui/components";
-import { themedStyles, useThemeScheme } from "@/src/ui/theme";
-import { Linking, TouchableOpacity, View } from "react-native";
-import { Text } from "@/src/ui/Text";
+// Entrada: what MeepleBoard is, Entrar and Criar conta, and the legal documents in force (from the server, by version;
+// nothing before they are published).
+import { useEffect, useState } from "react";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { Text } from "@/src/ui/Text";
+import { Button, Note } from "@/src/ui/components";
+import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
+import legalService, { LegalDocument } from "@/src/features/legal/services/legalService";
 import AuthLayout from "../../components/AuthLayout";
-import { AUTH_COLORS } from "../../styles/authTheme";
-import { LEGAL_URLS } from "@/src/constants/legal";
-
-const DOCUMENTS = [
-  { key: "terms", url: LEGAL_URLS.terms },
-  { key: "privacy", url: LEGAL_URLS.privacy },
-  { key: "guidelines", url: LEGAL_URLS.guidelines },
-] as const;
-
-const APP_THEME = { colors: AUTH_COLORS, space: { xs: 4, lg: 16 } };
+import LegalLinks from "../../components/LegalLinks";
 
 export default function Welcome() {
   useThemeScheme();
   const router = useRouter();
   const { t } = useTranslation("auth");
-  return (
-    <AuthLayout title={t("welcome.title")}>
-      <Text style={styles.subtitle}>{t("welcome.subtitle")}</Text>
-      <Button variant="primary" title={t("welcome.login")} onPress={() => router.push("/signin")} />
-      <Button variant="secondary" title={t("welcome.signUp")} onPress={() => router.push("/signup")} />
-      <View style={styles.documents}>
-        <Text style={styles.subtitle}>{t("welcome.termsIntro")}</Text>
-        <View style={styles.documentLinks}>
-        {DOCUMENTS.map(document => (
-          <TouchableOpacity key={document.key} style={styles.documentLink} accessibilityRole="link" accessibilityLabel={t("welcome." + document.key)} onPress={() => Linking.openURL(document.url)}>
-            <Text style={styles.link}>{t("welcome." + document.key)}</Text>
-          </TouchableOpacity>
-        ))}
-        </View>
-      </View>
-    </AuthLayout>
-  );
+  const [legal, setLegal] = useState<LegalDocument[]>([]);
+  useEffect(() => { legalService.current().then(d => setLegal(Array.isArray(d) ? d : [])).catch(() => setLegal([])); }, []);
+  return <AuthLayout title={t("welcome.title")}>
+    <Text style={[type.body, { color: colors.muted }]}>{t("welcome.subtitle")}</Text>
+    <Button variant="primary" title={t("welcome.login")} onPress={() => router.push("/signin")} />
+    <Button title={t("welcome.signUp")} onPress={() => router.push("/signup")} />
+    {legal.length > 0 && <View style={styles.legal}>
+      <Note>{t("welcome.termsIntro")}</Note>
+      <LegalLinks documents={legal} />
+    </View>}
+  </AuthLayout>;
 }
 
-const styles = themedStyles(() => ({
-  subtitle: { fontSize: 16, lineHeight: 24, color: APP_THEME.colors.muted, textAlign: "left" },
-  documents: { borderTopWidth: 1, borderTopColor: APP_THEME.colors.border, paddingTop: 12, gap: APP_THEME.space.xs },
-  documentLinks: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 0 },
-  documentLink: { minHeight: 44, justifyContent: "center", maxWidth: "100%", paddingVertical: 8 },
-  link: { fontSize: 16, lineHeight: 24, color: APP_THEME.colors.primary, fontWeight: "600" },
-}));
+const styles = themedStyles(() => ({ legal: { gap: space.xs, paddingTop: space.sm } }));

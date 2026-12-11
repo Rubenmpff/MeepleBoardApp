@@ -1,281 +1,44 @@
-import { media, useThemeScheme } from "@/src/ui/theme";
-import { useState } from "react";
-import { Glyph, Button } from "@/src/ui/components";
-import { Switch, TouchableOpacity, View, Linking } from "react-native";
-import { Text } from "@/src/ui/Text";
-
+// Criar conta: name, email, password and its confirmation with every problem under its field at once (D1); the legal
+// versions in force with one acceptance (only when published); success leads to «Confirma o teu email» (D2).
+import { useEffect } from "react";
+import { BackHandler, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { AUTH_COLORS as AUTH } from "../../styles/authTheme";
-import { UI_STYLES } from "@/src/styles/uiStyles";
+import { Text } from "@/src/ui/Text";
+import { Button, List, Note, Row, SwitchRow } from "@/src/ui/components";
+import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import AuthLayout from "../../components/AuthLayout";
 import AuthField from "../../components/AuthField";
-import { AUTH_STYLES as styles } from "../../styles/authStyles";
+import PasswordField from "../../components/PasswordField";
+import AuthMessage from "../../components/AuthMessage";
+import LegalLinks from "../../components/LegalLinks";
 import { useRegister } from "../../hooks/useRegister";
-
-const COLORS = { ...AUTH, textMuted: AUTH.muted, onBackground: AUTH.text, border: AUTH.border, onPrimary: AUTH.onPrimary, success: AUTH.primary };
 
 export default function SignUpScreen() {
   useThemeScheme();
   const router = useRouter();
-
-  const { t } =
-    useTranslation("auth");
-
-  const {
-    cancel,
-    username,
-    setUsername,
-    email,
-    setEmail,
-    password,
-    setPassword,
-    confirmPassword,
-    setConfirmPassword,
-    acceptTerms,
-    setAcceptTerms,
-    legal,
-    loading,
-    handleSignUp,
-  } = useRegister();
-  // C12/D8: the links open the current published version; with none published yet they do nothing.
-  const openLegal = (kind: "Terms" | "Privacy") => { const doc = legal.find(d => d.kind === kind); if (doc) void Linking.openURL(doc.url); };
-
-  const [
-    showPassword,
-    setShowPassword,
-  ] = useState(false);
-
-  const [
-    showConfirmPassword,
-    setShowConfirmPassword,
-  ] = useState(false);
-
-  return (
-    <AuthLayout title={t("visual.signUpTitle")} subtitle={t("visual.signUpSubtitle")} onBack={cancel} cancelForm={!!username || !!email || !!password || !!confirmPassword || acceptTerms || loading} backAccessibilityLabel={t(
-        "signUp.backAccessibility"
-      )}>
-
-      <AuthField label={t(
-        "signUp.username"
-      )}
-        placeholder={t(
-          "signUp.username"
-        )}
-        placeholderTextColor={
-          COLORS.textMuted
-        }
-        value={username}
-        onChangeText={
-          setUsername
-        }
-        autoCapitalize="none"
-        autoCorrect={false}
-        textContentType="username"
-        autoComplete="username-new" />
-
-      <AuthField label={t(
-        "signUp.email"
-      )}
-        placeholder={t(
-          "signUp.email"
-        )}
-        placeholderTextColor={
-          COLORS.textMuted
-        }
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        value={email}
-        onChangeText={setEmail}
-        textContentType="emailAddress"
-        autoComplete="email" />
-
-      <AuthField label={t(
-        "signUp.password"
-      )}
-        placeholder={t(
-          "signUp.password"
-        )}
-        placeholderTextColor={
-          COLORS.textMuted
-        }
-        secureTextEntry={
-          !showPassword
-        }
-        value={password}
-        onChangeText={
-          setPassword
-        }
-        autoCapitalize="none"
-        textContentType="newPassword"
-        autoComplete="new-password">
-        <TouchableOpacity
-          onPress={() =>
-            setShowPassword(
-              (current) =>
-                !current
-            )
-          }
-          style={styles.eyeIcon}
-          accessibilityRole="button"
-          accessibilityLabel={t(
-            showPassword
-              ? "signUp.hidePassword"
-              : "signUp.showPassword"
-          )}
-        >
-          <Glyph
-            name={
-              showPassword
-                ? "eye-off-outline"
-                : "eye-outline"
-            }
-            size={20}
-            color={
-              COLORS.onBackground
-            }
-          />
-        </TouchableOpacity>
-      </AuthField>
-
-      <Text style={styles.helper}>{t("registerValidation.weakPasswordDescription")}</Text>
-
-      <AuthField label={t(
-        "signUp.confirmPassword"
-      )}
-        placeholder={t(
-          "signUp.confirmPassword"
-        )}
-        placeholderTextColor={
-          COLORS.textMuted
-        }
-        secureTextEntry={
-          !showConfirmPassword
-        }
-        value={
-          confirmPassword
-        }
-        onChangeText={
-          setConfirmPassword
-        }
-        autoCapitalize="none"
-        textContentType="newPassword"
-        autoComplete="new-password">
-        <TouchableOpacity
-          onPress={() =>
-            setShowConfirmPassword(
-              (current) =>
-                !current
-            )
-          }
-          style={styles.eyeIcon}
-          accessibilityRole="button"
-          accessibilityLabel={t(
-            showConfirmPassword
-              ? "signUp.hideConfirmPassword"
-              : "signUp.showConfirmPassword"
-          )}
-        >
-          <Glyph
-            name={
-              showConfirmPassword
-                ? "eye-off-outline"
-                : "eye-outline"
-            }
-            size={20}
-            color={
-              COLORS.onBackground
-            }
-          />
-        </TouchableOpacity>
-      </AuthField>
-
-      <View
-        style={
-          styles.termsContainer
-        }
-      >
-        <Switch hitSlop={8} ios_backgroundColor={AUTH.switchOff} accessibilityState={{ checked: acceptTerms }}
-          accessibilityLabel={t("signUp.acceptAccessibility")} value={acceptTerms}
-          onValueChange={
-            setAcceptTerms
-          }
-          thumbColor={media.on}
-          trackColor={{
-            false:
-              AUTH.switchOff,
-            true:
-              COLORS.primary,
-          }}
-        />
-
-        {/* The sentence toggles too; the switch carries the accessible control. */}
-        <Text
-          style={styles.termsText}
-          onPress={() => setAcceptTerms(value => !value)}
-          accessible={false}
-          suppressHighlighting
-        >
-          <Text>
-            {t(
-              "signUp.acceptPrefix"
-            )}
-          </Text>
-
-          <Text style={styles.link} onPress={() => openLegal("Terms")}>
-            {t(
-              "signUp.terms"
-            )}
-          </Text>
-
-          <Text>
-            {t("signUp.and")}
-          </Text>
-
-          <Text style={styles.link} onPress={() => openLegal("Privacy")}>
-            {t(
-              "signUp.privacy"
-            )}
-          </Text>
-
-          <Text>
-            {t("signUp.end")}
-          </Text>
-        </Text>
-      </View>
-
-      <Button variant="primary" title={t("signUp.button")} onPress={handleSignUp} loading={loading} accessibilityLabel={t(
-        "signUp.createAccessibility"
-      )} />
-
-      <TouchableOpacity
-        style={UI_STYLES.control} onPress={() =>
-          router.push("/signin")
-        }
-        accessibilityRole="button"
-      >
-        <Text
-          style={
-            styles.alreadyText
-          }
-        >
-          {t(
-            "signUp.alreadyHaveAccount"
-          )}
-
-          <Text
-            style={
-              styles.loginLink
-            }
-          >
-            {t(
-              "signUp.login"
-            )}
-          </Text>
-        </Text>
-      </TouchableOpacity>
-
-    </AuthLayout>
-  );
+  const { t } = useTranslation("auth");
+  const r = useRegister();
+  useEffect(() => { const sub = BackHandler.addEventListener("hardwareBackPress", () => { r.cancel(); return true; }); return () => sub.remove(); });
+  const dirty = !!r.username || !!r.email || !!r.password || !!r.confirmPassword || r.acceptTerms || r.loading;
+  return <AuthLayout title={t("visual.signUpTitle")} subtitle={t("visual.signUpSubtitle")} onBack={r.cancel} cancelForm={dirty} backAccessibilityLabel={t("signUp.backAccessibility")}>
+    <AuthField label={t("signUp.username")} placeholder={t("signUp.usernamePlaceholder")} value={r.username} onChangeText={r.setUsername} error={r.errors.username}
+      autoCapitalize="none" autoCorrect={false} autoComplete="username" textContentType="username" maxLength={30} help={t("signUp.usernameHelp")} />
+    <AuthField label={t("signUp.email")} placeholder={t("signIn.emailPlaceholder")} value={r.email} onChangeText={r.setEmail} error={r.errors.email}
+      keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" />
+    <PasswordField label={t("signUp.password")} value={r.password} onChangeText={r.setPassword} error={r.errors.password} autoComplete="new-password" textContentType="newPassword"
+      help={t("registerValidation.weakPasswordDescription")} showLabel={t("signUp.showPassword")} hideLabel={t("signUp.hidePassword")} />
+    <PasswordField label={t("signUp.confirmPassword")} value={r.confirmPassword} onChangeText={r.setConfirmPassword} error={r.errors.confirmPassword} autoComplete="new-password"
+      textContentType="newPassword" showLabel={t("signUp.showConfirmPassword")} hideLabel={t("signUp.hideConfirmPassword")} />
+    {r.needsTerms ? <View style={styles.legal}>
+      <LegalLinks documents={r.legal} />
+      <List><SwitchRow first title={t("signUp.accept")} value={r.acceptTerms} onChange={r.setAcceptTerms} /></List>
+      {!!r.errors.terms && <Text style={[type.caption, { color: colors.danger }]} accessibilityRole="alert">{r.errors.terms}</Text>}
+    </View> : <Note>{t("signUp.legalLater")}</Note>}
+    {!!r.message && <AuthMessage>{r.message}</AuthMessage>}
+    <Button variant="primary" title={t("signUp.button")} onPress={r.handleSignUp} loading={r.loading} accessibilityLabel={t("signUp.createAccessibility")} />
+    <List><Row first title={t("signUp.signInRow")} tone="link" onPress={() => router.replace("/signin")} /></List>
+  </AuthLayout>;
 }
+
+const styles = themedStyles(() => ({ legal: { gap: space.sm } }));

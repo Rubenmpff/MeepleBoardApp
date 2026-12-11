@@ -1,14 +1,12 @@
-import { useThemeScheme } from "@/src/ui/theme";
+import { colors, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Glyph, Button } from "@/src/ui/components";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { AUTH_COLORS as AUTH } from "../../styles/authTheme";
 import AuthLayout from "../../components/AuthLayout";
 import AuthMessage from "../../components/AuthMessage";
 import ScreenState from "@/src/ui/ScreenState";
-import { AUTH_STYLES as styles } from "../../styles/authStyles";
 import { ROUTES } from "@/src/constants/routes";
 import { authService } from "../../services/authService";
 
@@ -25,7 +23,6 @@ function getSingleParam(
   return value ?? "";
 }
 
-const COLORS = { ...AUTH, textMuted: AUTH.muted, onBackground: AUTH.text, border: AUTH.border, onPrimary: AUTH.onPrimary, success: AUTH.primary };
 
 export default function ConfirmEmailScreen() {
   useThemeScheme();
@@ -141,8 +138,8 @@ export default function ConfirmEmailScreen() {
       : "close-circle";
 
   const iconColor = success
-    ? COLORS.success
-    : COLORS.error;
+    ? colors.primary
+    : colors.danger;
 
   const buttonLabel = success
     ? t("confirmEmail.loginButton")
@@ -174,3 +171,5 @@ export default function ConfirmEmailScreen() {
     </AuthLayout>
   );
 }
+
+const styles = themedStyles(() => ({ icon: { alignSelf: "center" } }));

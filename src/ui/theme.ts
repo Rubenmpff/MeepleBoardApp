@@ -6,7 +6,7 @@ import { fonts } from "./fonts";
 export { fonts };
 
 // MeepleBoard design tokens (direction C evolved, «Peças em Jogo»), the single source of colour for the app.
-// Every older palette (constants/colors, styles/appTheme, styles/clubTheme, styles/uiStyles, auth/styles/authTheme)
+// Every older palette (constants/colors, styles/appTheme, styles/clubTheme, styles/uiStyles)
 // reads from here. Light and dark have the same keys; components never hold their own colours.
 //
 // Light primary and info are a shade darker than the prototype (#C8461A, #2F6FD6) so text on every light

@@ -903,7 +903,7 @@
     "share": "Partilhar imagem",
     "shareError": "Não foi possível partilhar. Podes tentar novamente; as escolhas foram mantidas.",
     "ordinalError": "Não foi possível calcular o número no teu histórico completo. Toca novamente para tentar.",
-    "loadError": "Cartão indisponível. Confirma a ligação a DeviceTests e o acesso à partida.",
+    "loadError": "Não foi possível preparar o cartão. Verifica a ligação e tenta novamente.",
     "results": {
       "Win": "Vitória",
       "Loss": "Derrota",

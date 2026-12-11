@@ -181,20 +181,8 @@ export const useResetPassword = () => {
         return;
       }
 
-      const normalizedMessage =
-        result.message?.toLowerCase() ??
-        "";
-
-      const linkExpired =
-        normalizedMessage.includes(
-          "reset link is no longer valid"
-        ) ||
-        normalizedMessage.includes(
-          "expired"
-        ) ||
-        normalizedMessage.includes(
-          "invalid token"
-        );
+      // ERR01: the API's stable code says the link is no longer valid; never its wording.
+      const linkExpired = result.code === "invalid_token";
 
       if (linkExpired) {
         Toast.show({

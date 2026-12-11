@@ -1,7 +1,7 @@
 {
   "title": "Rankings",
   "entry": "Rankings",
-  "unavailable": "Rankings are available in DeviceTests only.",
+  "unavailable": "Rankings are not available yet.",
   "loading": "Loading…",
   "error": "Could not load. Try again.",
   "retry": "Try again",

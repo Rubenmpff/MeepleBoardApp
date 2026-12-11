@@ -6,9 +6,9 @@ Tudo foi desenvolvido e verificado no DeviceTests. Nada está em QA nem em produ
 
 ## Entrada e conta
 
-- Boas-vindas com Entrar, Criar conta e ligações para Termos, Privacidade e Regras (os endereços ainda não existem).
+- Boas-vindas com Entrar, Criar conta e os documentos legais em vigor (do servidor, por versão; nada antes de serem publicados).
 - Criar conta: nome de utilizador, email, palavra-passe e confirmação, mostrar e ocultar, aceitação obrigatória dos Termos e da Privacidade. Erros mostrados um de cada vez, em avisos temporários.
-- Entrar com «Manter sessão iniciada»; reenvio da confirmação de email; recuperar e definir nova palavra-passe por ligação `meepleboard://`.
+- Entrar com «Manter sessão iniciada»; erros no campo; reenvio da confirmação de email; «Confirma o teu email» depois do registo; recuperar (pedido aceite no próprio ecrã) e definir nova palavra-passe por ligação `meepleboard://`. Não há início de sessão com redes sociais.
 - Conta suspensa: mensagem com a data de fim e indicação do apoio (sem endereço ainda).
 - Eliminar conta (Definições › Eliminar conta): resumo do que é apagado e do que fica sem nome, avisos de sessões e campanhas afetadas, escolha do novo gestor de cada campanha, palavra-passe (com recuperação que regressa ao ecrã), confirmação final, limpeza dos dados locais.
 
