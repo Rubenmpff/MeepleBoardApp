@@ -10,7 +10,7 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const i18next = require('i18next');
 const root = path.resolve(__dirname, '..');
-const resources = Object.fromEntries(['pt', 'en'].map(lang => [lang, Object.fromEntries(['dashboard', 'matches', 'navigation'].map(ns => [ns,
+const resources = Object.fromEntries(['pt', 'en'].map(lang => [lang, Object.fromEntries(['dashboard', 'matches', 'navigation', 'statistics'].map(ns => [ns,
   JSON.parse(fs.readFileSync(path.join(root, `src/i18n/locales/${lang}/${ns}.json`), 'utf8'))]))]));
 
 async function renderHome(options = {}) {
@@ -33,6 +33,7 @@ async function renderHome(options = {}) {
     'expo-router': { useRouter: () => ({ push: route => routes.push(route) }), useFocusEffect: callback => focusEffects.push(callback) },
     'react-i18next': { useTranslation: ns => ({ t: (key, opts) => i18n.t(key, { ns, ...opts }), i18n }) },
     'react-redux': { useSelector: selector => selector({ auth: { user: { id: 'me', userName: 'Player with a long name' } } }) },
+    'expo-image': { Image: () => null },
     'lottie-react-native': { __esModule: true, default: () => null },
   };
   function load(filename) {
@@ -45,11 +46,13 @@ async function renderHome(options = {}) {
       // Friend requests load in an effect, which static rendering skips; their count is the screen's only numeric state.
       if (id === 'react' && filename.endsWith('DashboardScreen.tsx')) return { ...React, useState: initial => React.useState(initial === 0 && options.requests ? options.requests : initial) };
       if (mocks[id]) return mocks[id];
-      if (id.includes('/hooks/useLastMatch')) return { useLastMatch: () => ({ data: null, loading: false, error: null, ...options.lastMatch, refetch: silent => calls.push(['lastMatch', !!silent]) }) };
+      if (id.includes('/hooks/useRecentMatches')) return { RECENT: 2, useRecentMatches: () => ({ items: options.recent === undefined ? [] : options.recent, total: (options.recent || []).length, error: !!options.recentError, refetch: async () => calls.push(['recent']) }) };
+      if (id.includes('/services/sessionService')) return { __esModule: true, default: { respondInvite: async (...a) => { calls.push(['respondInvite', ...a]); } } };
       if (id.includes('/hooks/useGameSessions')) return { useGameSessions: () => ({ sessions: options.sessions || [], fetchSessions: async () => calls.push(['sessions']) }) };
-      if (id.includes('/hooks/usePendingJournal')) return { usePendingJournal: () => ({ count: options.reviewCount || 0, refetch: async () => calls.push(['ratings']) }) };
+      if (id.includes('/hooks/usePendingJournal')) return { usePendingJournal: () => ({ count: options.reviewCount || 0, latest: options.latestToRate || null, refetch: async () => calls.push(['ratings']) }) };
       if (id.includes('/hooks/useStatistics')) return { __esModule: true, default: () => ({ data: options.year || null, refetch: () => calls.push(['year']) }) };
       if (id.includes('/services/friendshipService')) return { getIncomingRequests: async () => { calls.push(['requests']); return []; } };
+      if (id.includes('/screens/MatchHistoryScreen')) return { rangeQuery: () => ({ start: '2017-01-01', endExclusive: '2027-01-01', timeZone: 'UTC' }) };
       if (id.startsWith('@/assets/')) return {};
       if (id.startsWith('@/') || id.startsWith('.')) {
         const base = id.startsWith('@/') ? path.join(root, id.slice(2)) : path.resolve(path.dirname(filename), id);
@@ -76,134 +79,94 @@ async function renderHome(options = {}) {
 
 const session = (id, status, extra = {}) => ({ id, name: `Session ${id}`, organizerId: 'other', organizerUserName: 'Ana', status, players: [], matches: [], ...extra });
 const accepted = { userId: 'me', status: 'Accepted' };
+const pending = { userId: 'me', status: 0 };
+const played = { id: 'm1', gameId: 'g', gameName: 'Wingspan', gameImageUrl: null, matchDate: '2026-12-05T20:00:00Z', gameMode: 'COMPETITIVE', outcome: 'Win', resultSource: 'Explicit', sharedWin: false, personalRating: 8, ratingPending: false, durationPending: false };
+const year = { matches: 12, distinctGames: 3, results: { wins: 5, losses: 4, draws: 1, known: 10, withoutResult: 2, legacy: 0, winRate: 50 } };
 
-test('Home keeps Register match prominent and no longer repeats the tabs, in Portuguese and English', async () => {
+test('someone new: three ways to start (register, friends, a session), no empty sections', async () => {
   for (const language of ['pt', 'en']) {
-    const rendered = await renderHome({ language });
+    const r = await renderHome({ language });
     const t = resources[language].dashboard;
-    assert.equal((rendered.html.match(/Player with a long name/g) || []).length, 1);
-    assert.ok(rendered.html.includes(t.lastMatch.empty.replace(/'/g, '&#x27;')), rendered.html);
-    rendered.press(t.register.title);
-    rendered.press(t.upcoming.create);
-    rendered.press(t.year.statistics);
-    assert.deepEqual(rendered.routes, ['/games/register-match', '/games/sessions/create', '/statistics']);
-    assert.ok(!rendered.html.includes(t.todo.title));
-    for (const shortcut of language === 'pt' ? ['Sessões', 'Biblioteca', 'Campanhas'] : ['Sessions', 'Library', 'Campaigns']) assert.ok(!rendered.find(shortcut), shortcut);
+    assert.equal((r.html.match(/Player with a long name/g) || []).length, 1);
+    r.press(t.start.register); r.press(t.start.friends); r.press(t.upcoming.create);
+    assert.deepEqual(r.routes, ['/games/register-match', '/friends/search', '/games/sessions/create']);
+    for (const absent of [t.todo.title, t.recent.title, t.upcoming.title, t.clear.title]) assert.ok(!r.html.includes(absent), absent);
+    for (const shortcut of language === 'pt' ? ['Sessões', 'Biblioteca', 'Campanhas'] : ['Sessions', 'Library', 'Campaigns']) assert.ok(!r.find(shortcut), shortcut);
   }
 });
 
-test('an active session I joined leads the page and registers the match inside it', async () => {
-  const rendered = await renderHome({ sessions: [session('live', 'Active', {
-    location: 'Casa da Ana', startDate: '2026-10-07T09:49:00', players: [accepted, { userId: 'other', status: 1 }, { userId: 'x', status: 'Pending' }], matches: [{}, {}],
-  })] });
-  assert.ok(rendered.html.includes('A decorrer'));
-  assert.ok(rendered.html.includes('Session live'));
-  assert.ok(rendered.html.includes('2 confirmados · 2 partidas · Casa da Ana'), rendered.html);
-  assert.match(rendered.html, /desde [^<]* 7 out\. · 09:49/, 'a session opened on another day shows its date');
-  assert.ok(!rendered.find('Registar partida'), 'the session action replaces the general one');
-  rendered.press('Registar partida aqui');
-  rendered.press('Abrir a sessão Session live');
-  assert.deepEqual(rendered.routes, [
-    { pathname: '/games/sessions/register', params: { sessionId: 'live' } },
-    { pathname: '/games/sessions/[id]', params: { id: 'live' } },
-  ]);
-  assert.ok(!rendered.find('Combinar uma sessão'), 'no planning prompt while a session is running');
-  const fresh = await renderHome({ sessions: [session('fresh', 'Active', { players: [accepted], startDate: new Date(new Date().setHours(0, 5)).toISOString() })] });
-  assert.ok(fresh.html.includes('desde as 00:05'), 'today only the time');
-  assert.ok(fresh.html.includes('1 confirmado'));
-  assert.ok(!/\d partida/.test(fresh.html), 'no match count before the first match');
+test('the highlight: a session happening now first, registering inside it', async () => {
+  const r = await renderHome({ reviewCount: 3, recent: [played], sessions: [session('live', 'Active', { location: 'Casa da Ana', startDate: '2026-10-07T09:49:00',
+    players: [accepted, { userId: 'other', status: 1 }, { userId: 'x', status: 'Pending' }], matches: [{}, {}] }), session('inv', 'Upcoming', { players: [pending] })] });
+  assert.ok(r.html.includes('A decorrer') && r.html.includes('Session live') && r.html.includes('2 confirmados') && r.html.includes('Casa da Ana'));
+  r.press('Registar partida aqui');
+  assert.deepEqual(r.routes[0], { pathname: '/games/sessions/register', params: { sessionId: 'live' } });
+  assert.ok(r.html.includes('Para ti') && r.html.includes('Convite: Session inv') && r.html.includes('3 partidas por avaliar'), 'the rest waits under «Para ti»');
 });
 
-test('To do uses actual memberships, including numeric invite status, and skips finished sessions', async () => {
-  const rendered = await renderHome({ reviewCount: 2, sessions: [
-    session('mine', 'Active', { organizerId: 'me', players: [{ userId: 'me', status: 'Pending' }] }),
-    session('invite', 'Upcoming', { players: [{ userId: 'me', status: 0 }], scheduledStartDate: '2026-10-16T20:00:00' }),
-    session('answered', 'Upcoming', { players: [accepted] }),
-    session('closed', 'Closed', { players: [{ userId: 'me', status: 'Pending' }] }),
-    session('cancelled', 'Cancelled', { players: [{ userId: 'me', status: 'Pending' }] }),
-    session('pendingLive', 'Active', { players: [{ userId: 'me', status: 'Pending' }] }),
-  ] });
-  assert.ok(rendered.html.includes('Por fazer'));
-  assert.match(rendered.html, /de Ana · [^<]* 16 out\. · 20:00/);
-  for (const id of ['closed', 'cancelled']) assert.ok(!rendered.find(`Convite: Session ${id}`));
-  assert.ok(rendered.html.includes('Session mine'), 'the organiser sees their own active session');
-  rendered.press('Convite: Session invite');
-  rendered.press('Convite: Session pendingLive');
-  rendered.press('2 partidas por avaliar');
-  assert.deepEqual(rendered.routes, [
-    { pathname: '/games/sessions/[id]', params: { id: 'invite' } },
-    { pathname: '/games/sessions/[id]', params: { id: 'pendingLive' } },
-    '/games/pending-journal',
-  ]);
+test('the highlight: else an invitation, the nearest deadline first, answered in place', async () => {
+  const later = session('later', 'Upcoming', { players: [pending], effectiveDeadline: '2026-12-30T10:00:00Z' });
+  const soon = session('soon', 'Upcoming', { players: [pending], effectiveDeadline: '2026-12-20T10:00:00Z', responseDeadline: '2026-12-20T10:00:00Z', location: 'Clube' });
+  const r = await renderHome({ sessions: [later, soon], recent: [played] });
+  assert.ok(r.html.includes('Convite de Ana') && r.html.includes('Session soon') && r.html.includes('Responde até'));
+  r.press('Vou a Session soon');
+  await new Promise(res => setImmediate(res));
+  assert.deepEqual(r.calls.find(c => c[0] === 'respondInvite'), ['respondInvite', 'soon', true]);
+  assert.ok(r.html.includes('Convite: Session later'), 'the other invitation under «Para ti»');
+  const finished = await renderHome({ sessions: [session('old', 'Closed', { players: [pending] }), session('cancel', 'Cancelled', { players: [pending] })], recent: [played] });
+  assert.ok(!finished.html.includes('Convite de'), 'finished or cancelled sessions are not invitations');
 });
 
-test('friend requests wait in To do and open the requests page', async () => {
-  for (const language of ['pt', 'en']) {
-    const rendered = await renderHome({ language, requests: 2 });
-    const t = resources[language].dashboard;
-    assert.ok(rendered.html.includes(t.todo.title));
-    rendered.press(t.todo.requests_other.replace('{{count}}', '2'));
-    assert.deepEqual(rendered.routes, ['/friends/requests']);
-  }
+test('the highlight: else the matches to rate, opening the most recent; then «Tudo em dia»', async () => {
+  const r = await renderHome({ reviewCount: 2, latestToRate: { id: 'm9', gameName: 'Azul', matchDate: '2026-12-06T20:00:00Z' }, recent: [played] });
+  assert.ok(r.html.includes('2 partidas por avaliar') && r.html.includes('A mais recente: Azul'));
+  r.press('Avaliar agora');
+  assert.deepEqual(r.routes[0], { pathname: '/games/matches/[id]/journal', params: { id: 'm9' } });
+  const clear = await renderHome({ recent: [played] });
+  assert.ok(clear.html.includes('Tudo em dia.') && !clear.html.includes('Para ti'));
 });
 
-test('many invitations collapse into a link to the sessions list', async () => {
-  const sessions = ['a', 'b', 'c', 'd'].map(id => session(id, 'Upcoming', { players: [{ userId: 'me', status: 'Pending' }] }));
-  const rendered = await renderHome({ sessions });
-  assert.equal(rendered.buttons.filter(b => b.accessibilityLabel?.startsWith('Convite:')).length, 3);
-  rendered.press('Ver os 4 convites');
-  assert.deepEqual(rendered.routes, ['/games/sessions']);
+test('friend requests wait under «Para ti» and open the requests page', async () => {
+  const r = await renderHome({ requests: 2, recent: [played] });
+  r.press('2 pedidos de amizade');
+  assert.equal(r.routes[0], '/friends/requests');
 });
 
-test('upcoming sessions are mine, from today on, soonest first, and undated ones last', async () => {
-  const inDays = days => new Date(Date.now() + days * 86400000).toISOString();
-  const rendered = await renderHome({ sessions: [
-    session('later', 'Upcoming', { players: [accepted], scheduledStartDate: inDays(20) }),
-    session('undated', 'Upcoming', { organizerId: 'me' }),
-    session('overdue', 'Upcoming', { organizerId: 'me', scheduledStartDate: inDays(-3) }),
-    session('soon', 'Upcoming', { organizerId: 'me', scheduledStartDate: inDays(1), location: 'Clube' }),
-  ] });
-  const order = rendered.buttons.map(b => b.accessibilityLabel).filter(label => label?.startsWith('Session'));
-  assert.deepEqual(order, ['Session soon', 'Session later']);
-  assert.ok(!rendered.html.includes('Session overdue'), 'overdue sessions stay in Jogar');
-  assert.ok(rendered.html.includes('Clube'));
-  rendered.press('Ver todas as sessões');
-  assert.deepEqual(rendered.routes, ['/games/sessions']);
-  assert.ok(!rendered.find('Combinar uma sessão'));
+test('«A seguir»: my sessions from today on, soonest first, undated last, with a link to all', async () => {
+  const day = d => new Date(Date.now() + d * 86400000).toISOString();
+  const r = await renderHome({ recent: [played], sessions: [
+    session('c', 'Upcoming', { organizerId: 'me', scheduledStartDate: day(3) }), session('a', 'Upcoming', { players: [accepted], scheduledStartDate: day(1), acceptedGuestCount: 2 }),
+    session('n', 'Upcoming', { organizerId: 'me' }), session('past', 'Upcoming', { organizerId: 'me', scheduledStartDate: day(-2) }), session('notmine', 'Upcoming', {})] });
+  const order = ['Session a', 'Session c'].map(x => r.html.indexOf(x));
+  assert.ok(order[0] > 0 && order[0] < order[1]);
+  assert.ok(!r.html.includes('Session past') && !r.html.includes('Session notmine') && !r.html.includes('Session n<'), 'two shown; undated after');
+  r.press('Todas (3)'); assert.equal(r.routes.at(-1), '/games/sessions');
 });
 
-test('last match data and the single registration action survive small screens and enlarged text', async () => {
-  for (const options of [{ width: 320 }, { width: 390, fontScale: 1.6 }]) {
-    const rendered = await renderHome({ ...options, lastMatch: { data: { name: 'Existing match', date: '2026-10-05', winner: 'Existing winner', imageUrl: null } } });
-    for (const text of ['Existing match', 'Existing winner', '5 out. 2026']) assert.ok(rendered.html.includes(text), rendered.html);
-    assert.equal(rendered.buttons.filter(b => b.accessibilityLabel === 'Registar partida').length, 1);
-    rendered.press('Registar partida');
-    rendered.press('Ver todas as partidas');
-    assert.deepEqual(rendered.routes, ['/games/register-match', { pathname: '/(app)/(tabs)/(play)/play', params: { area: 'matches' } }]);
-  }
+test('«Recente» shows matches as the history does, opens them; the year is one line to Estatísticas', async () => {
+  const r = await renderHome({ recent: [played], year });
+  assert.ok(r.html.includes('Wingspan') && r.html.includes('Recente'));
+  r.press(r.buttons.find(b => (b.accessibilityLabel || '').startsWith('Wingspan')).accessibilityLabel);
+  assert.deepEqual(r.routes[0], { pathname: '/games/matches/[id]', params: { id: 'm1' } });
+  assert.ok(r.html.includes('12 partidas · 5 vitórias'));
+  r.press('2026: 12 partidas · 5 vitórias: Estatísticas'.replace(/^\d{4}/, String(new Date().getFullYear())));
+  assert.equal(r.routes.at(-1), '/statistics');
+  const none = await renderHome({ recent: [played], year: { ...year, matches: 0 } });
+  assert.ok(!none.html.includes('Estatísticas'), 'no year line without matches this year');
 });
 
-test('loading and errors are distinguished from an empty history; retry works', async () => {
-  const loading = await renderHome({ lastMatch: { loading: true } });
-  assert.ok(loading.html.includes('A carregar a última partida'), loading.html);
-  assert.ok(!loading.html.includes('Ainda não tens partidas'));
-  const error = await renderHome({ lastMatch: { error: 'Network failure' } });
-  assert.ok(error.html.includes('Não foi possível carregar a última partida.'));
-  assert.ok(!error.html.includes('Ainda não tens partidas'));
-  error.press('Tentar novamente');
-  assert.deepEqual(error.calls.filter(c => c[0] === 'lastMatch'), [['lastMatch', false]]);
+test('a failed recent list is said with retry and never taken as a new account', async () => {
+  const r = await renderHome({ recent: null, recentError: true });
+  assert.ok(!r.html.includes('Começa aqui'));
+  r.press('Não foi possível carregar a última partida.');
+  assert.ok(r.calls.some(c => c[0] === 'recent'));
 });
 
-test('the year shows real numbers, a dash while unknown, and returning to Home refreshes everything quietly', async () => {
-  const unknown = await renderHome();
-  assert.equal((unknown.html.match(/<span>—<\/span>/g) || []).length, 3);
-  const rendered = await renderHome({ year: { matches: 12345, distinctGames: 3, results: { wins: 29 } } });
-  for (const value of [new Intl.NumberFormat('pt-PT').format(12345), '3', '29']) assert.ok(rendered.html.includes(`<span>${value}</span>`), value);
-  const focus = rendered.focusEffects.at(-1);
-  focus();
-  assert.deepEqual(rendered.calls, [], 'the first focus relies on the initial loads');
-  focus();
-  await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(rendered.calls.map(c => c[0]).sort(), ['lastMatch', 'ratings', 'requests', 'sessions', 'year']);
-  assert.deepEqual(rendered.calls.find(c => c[0] === 'lastMatch'), ['lastMatch', true]);
+test('returning to Início refreshes everything quietly; the first visit only loads friend requests', async () => {
+  const r = await renderHome({ recent: [played] });
+  r.focusEffects.at(-1)();
+  assert.deepEqual(r.calls.map(c => c[0]), ['requests']);
+  r.focusEffects.at(-1)();
+  await new Promise(res => setImmediate(res));
+  for (const call of ['year', 'sessions', 'ratings', 'recent', 'requests']) assert.ok(r.calls.some(c => c[0] === call), call);
 });

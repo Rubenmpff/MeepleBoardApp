@@ -5,7 +5,8 @@ export default {
  async explore(query:Query,signal?:AbortSignal):Promise<ExploreReport>{return (await api.get("/statistics/me/explore",{params:query,signal})).data;},
  async year(year:number,query:Query,signal?:AbortSignal):Promise<YearReport>{return (await api.get("/statistics/me/year",{params:{year,timeZone:query.timeZone,mode:query.mode,gameId:query.gameId},signal})).data;},
  async summary(query: Query, signal?: AbortSignal): Promise<Summary> {return (await api.get<Summary>("/statistics/me",{params:query,signal})).data;},
- async matches(query: Query, metric: Metric, offset=0, bucket?: string, signal?: AbortSignal, extra: {friendId?:string;scoreValue?:number;groupContext?:GroupContext} = {}): Promise<MatchPage> {
-  return (await api.get<MatchPage>("/statistics/me/matches",{params:{...query,...extra,metric,offset,limit:25,bucket},signal})).data;
+ async matches(query: Query, metric: Metric, offset=0, bucket?: string, signal?: AbortSignal, extra: {friendId?:string;scoreValue?:number;groupContext?:GroupContext;limit?:number} = {}): Promise<MatchPage> {
+  const {limit=25,...rest}=extra;
+  return (await api.get<MatchPage>("/statistics/me/matches",{params:{...query,...rest,metric,offset,limit,bucket},signal})).data;
  },
 };

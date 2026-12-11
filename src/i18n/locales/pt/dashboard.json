@@ -21,7 +21,7 @@
     "openAccessibility": "Abrir a sessão {{name}}"
   },
   "todo": {
-    "title": "Por fazer",
+    "title": "Para ti",
     "invite": "Convite: {{name}}",
     "from": "de {{name}}",
     "allInvites_one": "Ver {{count}} convite",
@@ -34,11 +34,15 @@
     "requestsHint": "Aceita ou recusa."
   },
   "upcoming": {
-    "title": "Próximas sessões",
+    "title": "A seguir",
     "noDate": "Data por definir",
     "all": "Ver todas as sessões",
     "create": "Combinar uma sessão",
-    "createHint": "Escolhe quando e convida amigos."
+    "createHint": "Escolhe quando e convida amigos.",
+    "allCount": "Todas ({{count}})",
+    "confirmed_one": "{{count}} confirmado",
+    "confirmed_other": "{{count}} confirmados",
+    "confirmed_zero": "ainda sem confirmados"
   },
   "lastMatch": {
     "title": "Última partida",
@@ -54,6 +58,44 @@
     "matches": "Partidas",
     "games": "Jogos",
     "wins": "Vitórias",
-    "statistics": "Ver estatísticas"
+    "statistics": "Ver estatísticas",
+    "line": "{{year}}: {{matches}} · {{wins}}",
+    "matchesCount_one": "{{count}} partida",
+    "matchesCount_other": "{{count}} partidas",
+    "winsCount_one": "{{count}} vitória",
+    "winsCount_other": "{{count}} vitórias",
+    "winsCount_zero": "0 vitórias",
+    "statisticsShort": "Estatísticas"
+  },
+  "invite": {
+    "from": "Convite de {{name}}",
+    "replyBy": "Responde até {{date}}",
+    "going": "Vou",
+    "notGoing": "Não posso",
+    "goingTo": "Vou a {{name}}",
+    "notGoingTo": "Não posso ir a {{name}}",
+    "errorTitle": "Convite",
+    "error": "Não foi possível responder ao convite.",
+    "open": "Abrir o convite {{name}}"
+  },
+  "ratings": {
+    "latest": "A mais recente: {{game}}, {{date}}",
+    "rateNow": "Avaliar agora"
+  },
+  "clear": {
+    "title": "Tudo em dia.",
+    "hint": "Sem convites nem avaliações por fazer."
+  },
+  "start": {
+    "title": "Começa aqui",
+    "register": "Registar a primeira partida",
+    "registerHint": "Escolhe o jogo e quem jogou; o resto pode esperar.",
+    "friends": "Encontrar amigos",
+    "friendsHint": "Para registar partidas e combinar sessões juntos."
+  },
+  "recent": {
+    "title": "Recente",
+    "history_one": "Histórico ({{count}} partida)",
+    "history_other": "Histórico ({{count}} partidas)"
   }
 }

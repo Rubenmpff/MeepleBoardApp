@@ -21,7 +21,7 @@
     "openAccessibility": "Open the session {{name}}"
   },
   "todo": {
-    "title": "To do",
+    "title": "For you",
     "invite": "Invitation: {{name}}",
     "from": "from {{name}}",
     "allInvites_one": "See {{count}} invitation",
@@ -34,11 +34,15 @@
     "requestsHint": "Accept or decline."
   },
   "upcoming": {
-    "title": "Upcoming sessions",
+    "title": "Coming up",
     "noDate": "Date to be decided",
     "all": "See all sessions",
     "create": "Plan a session",
-    "createHint": "Choose when and invite friends."
+    "createHint": "Choose when and invite friends.",
+    "allCount": "All ({{count}})",
+    "confirmed_one": "{{count}} confirmed",
+    "confirmed_other": "{{count}} confirmed",
+    "confirmed_zero": "no one confirmed yet"
   },
   "lastMatch": {
     "title": "Last match",
@@ -54,6 +58,44 @@
     "matches": "Matches",
     "games": "Games",
     "wins": "Wins",
-    "statistics": "See statistics"
+    "statistics": "See statistics",
+    "line": "{{year}}: {{matches}} · {{wins}}",
+    "matchesCount_one": "{{count}} match",
+    "matchesCount_other": "{{count}} matches",
+    "winsCount_one": "{{count}} win",
+    "winsCount_other": "{{count}} wins",
+    "winsCount_zero": "0 wins",
+    "statisticsShort": "Statistics"
+  },
+  "invite": {
+    "from": "Invitation from {{name}}",
+    "replyBy": "Reply by {{date}}",
+    "going": "I'm in",
+    "notGoing": "Can't make it",
+    "goingTo": "I'm going to {{name}}",
+    "notGoingTo": "I can't make it to {{name}}",
+    "errorTitle": "Invitation",
+    "error": "The invitation could not be answered.",
+    "open": "Open the invitation {{name}}"
+  },
+  "ratings": {
+    "latest": "Most recent: {{game}}, {{date}}",
+    "rateNow": "Rate now"
+  },
+  "clear": {
+    "title": "All caught up.",
+    "hint": "No invitations or ratings waiting."
+  },
+  "start": {
+    "title": "Start here",
+    "register": "Record your first match",
+    "registerHint": "Pick the game and who played; the rest can wait.",
+    "friends": "Find friends",
+    "friendsHint": "To record matches and plan sessions together."
+  },
+  "recent": {
+    "title": "Recent",
+    "history_one": "History ({{count}} match)",
+    "history_other": "History ({{count}} matches)"
   }
 }

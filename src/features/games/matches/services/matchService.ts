@@ -2,7 +2,7 @@
 
 import api, { friendlyErrorMessage } from "@/src/services/api";
 import i18n from "i18next";
-import { MatchDto, MatchFormData, LastMatch } from "../types/MatchForm";
+import { MatchDto, MatchFormData } from "../types/MatchForm";
 import { JournalEntry, UpsertJournalEntryPayload } from "../../campaigns/types/Campaign";
 import { mapMatchFormToRequest } from "../utils/mapMatchFormToRequest";
 import getEnvVars from "@/src/constants/env";
@@ -62,16 +62,6 @@ const matchService = {
   },
 
   /** Última partida do utilizador autenticado. */
-  async getLastMatch(): Promise<LastMatch | null> {
-    try {
-      const res = await api.get<LastMatch>("/matches/last");
-      return res.data;
-    } catch (error: any) {
-      if (error?.response?.status === 404) return null;
-      throw new Error(extractApiErrorMessage(error, i18n.t("matches:errors.lastMatch")));
-    }
-  },
-
   /** Historial de partidas do utilizador para um jogo específico. */
   /** «Quem ganha» (C8): computed by the API over your matches of this game. */
   async getWhoWins(gameId: string): Promise<WhoWins> {
@@ -223,4 +213,3 @@ const matchService = {
 export default matchService;
 
 export const registerMatch = (data: MatchFormData) => matchService.registerMatch(data);
-export const getLastMatch = () => matchService.getLastMatch();

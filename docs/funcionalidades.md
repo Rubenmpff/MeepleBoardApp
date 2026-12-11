@@ -16,7 +16,7 @@ Tudo foi desenvolvido e verificado no DeviceTests. Nada está em QA nem em produ
 
 - Sessão a decorrer, com «Registar partida aqui» e «Abrir»; sem ela, «Registar partida» como ação principal.
 - «Por fazer»: convites por responder (até três), partidas por avaliar e pedidos de amizade.
-- Próximas sessões, última partida e «O teu ano» com acesso às estatísticas. Recarrega ao regressar; puxar para atualizar.
+- Um destaque de cada vez: a sessão a decorrer (registar nela), senão um convite por responder (prazo mais próximo; «Vou» ou «Não posso» no lugar), senão as partidas por avaliar («Avaliar agora»), senão «Tudo em dia». O resto que espera em «Para ti» (convites, avaliações, pedidos de amizade); «A seguir» (próximas sessões); «Recente» (as duas últimas partidas como no histórico); uma linha do ano para as Estatísticas. Quem começa tem «Começa aqui» (registar, encontrar amigos, combinar sessão). O registo geral fica no «Novo». Recarrega ao regressar; puxar para atualizar.
 
 ## Jogos
 

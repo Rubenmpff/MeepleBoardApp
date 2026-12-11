@@ -300,7 +300,7 @@ test('Welcome describes existing features without promising messages and auth ne
   }
   const layout = fs.readFileSync('src/features/auth/components/AuthLayout.tsx', 'utf8');
   assert.doesNotMatch(layout, /ghost.json|LottieView/);
-  for (const file of ['src/features/dashboard/screens/DashboardScreen.tsx', 'src/features/games/catalog/components/GameSelector.tsx']) assert.match(fs.readFileSync(file,'utf8'), /ghost.json/);
+  for (const file of ['src/features/games/catalog/components/GameSelector.tsx']) assert.match(fs.readFileSync(file,'utf8'), /ghost.json/);
 });
 
 test('Brand header: no decorations or curve; the symbol on the welcome page, the logo above the forms', async () => {

@@ -1,0 +1,75 @@
+{
+ "name": "inicio-6-8",
+ "screens": [
+  {
+   "id": "novo-claro",
+   "route": "/dashboard",
+   "steps": []
+  },
+  {
+   "id": "novo-escuro",
+   "route": "/dashboard",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "calmo-claro",
+   "route": "/dashboard",
+   "steps": []
+  },
+  {
+   "id": "calmo-escuro",
+   "route": "/dashboard",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "convidado-claro",
+   "route": "/dashboard",
+   "steps": []
+  },
+  {
+   "id": "convidado-escuro",
+   "route": "/dashboard",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "ativo-claro",
+   "route": "/dashboard",
+   "steps": []
+  },
+  {
+   "id": "ativo-escuro",
+   "route": "/dashboard",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "avaliar-claro",
+   "route": "/dashboard",
+   "steps": []
+  },
+  {
+   "id": "avaliar-escuro",
+   "route": "/dashboard",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "convidado-continuacao-claro",
+   "route": "/dashboard",
+   "steps": [
+    {
+     "scroll": 600
+    }
+   ]
+  },
+  {
+   "id": "ativo-ampliado-claro",
+   "route": "/dashboard",
+   "steps": [],
+   "fontScale": 1.3
+  }
+ ]
+}
