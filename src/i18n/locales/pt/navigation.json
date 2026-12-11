@@ -73,13 +73,14 @@
     "sharedMatches_one": "{{count}} partida juntos",
     "sharedMatches_other": "{{count}} partidas juntos",
     "account": "Conta",
-    "settingsHint": "Idioma e privacidade da coleção",
+    "settingsHint": "Conta, aparência, privacidade e notificações",
     "pendingJournal": "Avaliações pendentes",
     "loadError": "Não foi possível carregar.",
     "retry": "Tentar novamente",
     "about": "Sobre e créditos",
     "aboutHint": "Versão e dados do BoardGameGeek",
     "moderation": "Moderação",
-    "moderationHint": "Comentários reportados"
+    "moderationHint": "Comentários reportados",
+    "editProfile": "Editar perfil"
   }
 }

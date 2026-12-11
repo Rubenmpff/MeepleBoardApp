@@ -105,6 +105,12 @@ test('Registration keeps its existing payload, consent and sign-in destination',
   assert.equal(r.switches[0].value, true); assert.equal(r.inputs[2].autoComplete, 'new-password');
   assert.doesNotMatch(r.html, /Google|Apple|Ou cria conta com/);
 });
+test('C12/D8: registration sends the exact current versions accepted; none published sends nothing', async () => {
+  const docs = [{ id: 'terms-2', kind: 'Terms', version: '2', title: 'Termos', url: 'https://example.invalid/t', requiresAcceptance: true }, { id: 'privacy-1', kind: 'Privacy', version: '1', title: 'Privacidade', url: 'https://example.invalid/p', requiresAcceptance: false }];
+  const r = await render('signup', { states: { ...signUpStates, 6: docs }, services: { register: { success: true } } });
+  await r.press('Criar conta');
+  assert.deepEqual(r.calls.find(x => x[0] === 'register')[1].acceptedLegalDocumentIds, ['terms-2'], 'only what requires acceptance');
+});
 test('Registration retains all existing validations without API writes', async () => {
   for (const patch of [{ 0: '' }, { 1: 'invalid' }, { 2: 'weak', 3: 'weak' }, { 3: 'Different1!' }, { 4: false }]) {
     const r = await render('signup', { states: { ...signUpStates, ...patch } }); await r.press('Criar conta');
@@ -115,7 +121,7 @@ test('Registration retains all existing validations without API writes', async (
 test('Registration retains both visibility toggles, consent editing and back action', async () => {
   const r = await render('signup');
   await r.press('Mostrar palavra-passe'); await r.press('Mostrar confirmação da palavra-passe');
-  assert.deepEqual(r.updates.slice(-2), [[6, true], [7, true]]);
+  assert.deepEqual(r.updates.slice(-2), [[7, true], [8, true]]);
   r.switches[0].onValueChange(true); assert.deepEqual(r.updates.at(-1), [4, true]);
   await r.press('Voltar'); assert.deepEqual(r.routes, ['back']);
 });

@@ -2,12 +2,14 @@ import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import { isStrongPassword } from "@/src/features/auth/utils/passwordRules";
 // src/features/auth/hooks/useRegister.ts
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import Toast from "react-native-toast-message";
 
 import { authService } from "../services/authService";
+import legalService, { LegalDocument } from "@/src/features/legal/services/legalService";
+import { requiredIds } from "@/src/features/legal/utils/legal";
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
@@ -41,6 +43,10 @@ export const useRegister = () => {
 
   const [loading, setLoading] =
     useState(false);
+
+  // C12/D8: the current versions shown and accepted here; none published yet means nothing is recorded.
+  const [legal, setLegal] = useState<LegalDocument[]>([]);
+  useEffect(() => { legalService.current().then(d => setLegal(Array.isArray(d) ? d : [])).catch(() => setLegal([])); }, []);
 
   const navigationGuard = useUnsavedChanges(!!username || !!email || !!password || !!confirmPassword || acceptTerms, loading, "/welcome");
 
@@ -136,6 +142,7 @@ export const useRegister = () => {
           email: normalizedEmail,
           password,
           isMobile: true,
+          ...(requiredIds(legal).length ? { acceptedLegalDocumentIds: requiredIds(legal) } : {}),
         });
 
       if (response.success) {
@@ -205,5 +212,6 @@ export const useRegister = () => {
 
     loading,
     handleSignUp,
+    legal,
   };
 };

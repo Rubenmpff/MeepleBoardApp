@@ -73,13 +73,14 @@
     "sharedMatches_one": "{{count}} match together",
     "sharedMatches_other": "{{count}} matches together",
     "account": "Account",
-    "settingsHint": "Language and collection privacy",
+    "settingsHint": "Account, appearance, privacy and notifications",
     "pendingJournal": "Pending ratings",
     "loadError": "Could not load.",
     "retry": "Try again",
     "about": "About and credits",
     "aboutHint": "Version and BoardGameGeek data",
     "moderation": "Moderation",
-    "moderationHint": "Reported comments"
+    "moderationHint": "Reported comments",
+    "editProfile": "Edit profile"
   }
 }

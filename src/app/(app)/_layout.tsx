@@ -5,6 +5,7 @@ import "react-native-get-random-values";
 import { useEffect, useRef } from "react";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
+import LegalGate from "@/src/features/legal/components/LegalGate";
 import { Stack } from "expo-router";
 
 
@@ -106,5 +107,6 @@ export default function AppLayout() {
     };
   }, [router]);
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  // C12/D8: a current legal version to accept waits for the person, above everything else.
+  return <><Stack screenOptions={{ headerShown: false }} /><LegalGate /></>;
 }

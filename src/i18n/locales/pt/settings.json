@@ -6,7 +6,9 @@
     "system": "Idioma do dispositivo",
     "portuguese": "Português",
     "english": "English",
-    "changeError": "Não foi possível alterar o idioma."
+    "changeError": "Não foi possível alterar o idioma.",
+    "systemIs": "Neste dispositivo: {{language}}",
+    "inUse": "Em uso: {{language}}"
   },
   "backToDashboard": "Voltar ao início",
   "logout": {
@@ -136,6 +138,85 @@
         "title": "Saber quando respondem?",
         "message": "Ativa as notificações para receberes convites e saberes das tuas sessões. Podes mudar nas Definições."
       }
+    },
+    "hint": "Convites, pedidos de amizade, partidas",
+    "kindsTitle": "O que recebes"
+  },
+  "groups": {
+    "account": "Conta",
+    "appearance": "Aparência",
+    "privacy": "Privacidade e segurança",
+    "notifications": "Notificações",
+    "legal": "Legal e informação"
+  },
+  "theme": {
+    "system": "Automático",
+    "light": "Claro",
+    "dark": "Escuro"
+  },
+  "account": {
+    "title": "Perfil",
+    "editHint": "Alterar o nome de utilizador",
+    "nameSection": "Nome de utilizador",
+    "name": "Nome de utilizador",
+    "nameHelp": "Entre 3 e 30 caracteres; é como os outros te encontram e te veem nas partidas.",
+    "nameLength": "O nome tem de ter entre 3 e 30 caracteres.",
+    "nameTaken": "Esse nome de utilizador já está a ser usado.",
+    "saveError": "Não foi possível guardar o nome.",
+    "save": "Guardar",
+    "savedTitle": "Nome alterado",
+    "saved": "O teu nome de utilizador foi alterado.",
+    "emailSection": "Email",
+    "email": "Email",
+    "emailNote": "O email identifica a tua conta e não se altera na app."
+  },
+  "password": {
+    "title": "Palavra-passe",
+    "current": "Palavra-passe atual",
+    "new": "Nova palavra-passe",
+    "confirm": "Confirmar a nova palavra-passe",
+    "rule": "Pelo menos 8 caracteres, com maiúscula, minúscula, número e símbolo.",
+    "save": "Alterar palavra-passe",
+    "changedTitle": "Palavra-passe alterada",
+    "changed": "As outras sessões terminaram; neste telemóvel continuas com a nova palavra-passe.",
+    "signInAgain": "As sessões terminaram. Entra com a nova palavra-passe.",
+    "sessionsNote": "Ao alterar a palavra-passe, terminam as sessões noutros dispositivos.",
+    "errors": {
+      "current": "Indica a palavra-passe atual.",
+      "wrong": "A palavra-passe atual não está correta.",
+      "rule": "A nova palavra-passe não cumpre a regra.",
+      "same": "A nova palavra-passe tem de ser diferente da atual.",
+      "confirm": "As palavras-passe não coincidem.",
+      "server": "Não foi possível alterar a palavra-passe."
     }
+  },
+  "privacyScreen": {
+    "title": "Privacidade",
+    "hint": "Coleção e estatísticas",
+    "loadError": "Não foi possível carregar a tua privacidade."
+  },
+  "legal": {
+    "title": "Documentos legais",
+    "pendingShort": "Por aceitar",
+    "inForce": "Em vigor",
+    "version": "Versão {{version}}",
+    "informative": "informativo",
+    "acceptedOn": "aceite a versão {{version}} a {{date}}",
+    "toAccept": "por aceitar",
+    "openHint": "Abre o texto publicado",
+    "nonePublished": "Os documentos legais ainda não foram publicados.",
+    "serverNote": "As aceitações ficam registadas na tua conta, com a versão e a data.",
+    "loadError": "Não foi possível carregar os documentos legais.",
+    "retry": "Tentar novamente",
+    "loading": "A carregar…",
+    "toAcceptTitle": "Para aceitar",
+    "toAcceptNote": "Lê cada documento antes de aceitar.",
+    "previouslyAccepted": "aceitaste a versão {{version}}",
+    "agree": "Li e aceito os documentos acima",
+    "accept": "Aceitar",
+    "stale": "Entretanto saiu uma versão nova. Revê-a e aceita de novo.",
+    "acceptError": "Não foi possível registar a aceitação.",
+    "gateTitle": "Antes de continuar",
+    "gateMessage": "Há uma versão dos documentos legais que ainda não aceitaste."
   }
 }

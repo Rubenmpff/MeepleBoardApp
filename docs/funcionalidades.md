@@ -72,4 +72,4 @@ Na página do jogo: âmbitos Amigos e Mundial, «Mais partidas» e «Mais vitór
 
 ## Definições
 
-Idioma (PT/EN), privacidade da coleção, privacidade das estatísticas («Contribuir para a duração da comunidade», desligado por omissão), pessoas bloqueadas, terminar sessão, eliminar conta.
+Por categorias: Conta (nome de utilizador, palavra-passe), Aparência (tema Automático, Claro ou Escuro, guardado no dispositivo; idioma PT/EN), Privacidade e segurança (coleção, «Contribuir para a duração da comunidade», desligado por omissão; pessoas bloqueadas), Notificações, Legal e informação (documentos em vigor com a versão aceite e a data; Sobre e créditos), terminar sessão e eliminar conta. Quando há uma versão legal por aceitar, a app pede-a à entrada.

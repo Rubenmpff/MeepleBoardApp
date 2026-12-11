@@ -51,6 +51,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
     'i18next': { __esModule: true, default: i18n },
     '@/src/i18n': {
       getStoredLanguage: async () => options.storedLanguage || 'system',
+      getSystemLanguage: () => options.systemLanguage || 'pt',
       changeAppLanguage: async language => {
         calls.push(['changeAppLanguage', language]);
         if (options.languageError) throw options.languageError;

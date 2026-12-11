@@ -29,7 +29,8 @@ async function writePendingLogouts(list: PendingLogout[]): Promise<void> {
   else await SecureStore.setItemAsync(PENDING_LOGOUTS_KEY, JSON.stringify(list.slice(-MAX_PENDING_LOGOUTS)));
 }
 import { store } from "@/src/store/store";
-import { setToken } from "@/src/features/auth/store/authSlice";
+import { setToken, setUser } from "@/src/features/auth/store/authSlice";
+import type { User } from "@/src/features/users/types/User";
 
 // ======================================================
 // TYPES
@@ -51,6 +52,8 @@ interface RegisterData {
   email: string;
   password: string;
   isMobile: boolean;
+  /** C12/D8: the exact current versions accepted (none when no document is published yet). */
+  acceptedLegalDocumentIds?: string[];
 }
 
 interface LoginData {
@@ -153,6 +156,12 @@ function extractErrors(
 // ======================================================
 
 export const authService = {
+  /** PERF01: keeps the stored copy of the signed-in user in step after a change (the name). */
+  rememberCurrentUser: async (user: User): Promise<void> => {
+    store.dispatch(setUser(user));
+    await SecureStore.setItemAsync("current_user", JSON.stringify(user));
+  },
+
   // ====================================================
   // REGISTER
   // ====================================================

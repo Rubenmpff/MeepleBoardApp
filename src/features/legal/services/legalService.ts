@@ -1,0 +1,18 @@
+// C12/D8: legal documents by version, and what this account accepted (recorded on the server, never on the phone).
+import api from "@/src/services/api";
+
+export type LegalKind = "Terms" | "CommunityRules" | "Privacy";
+export type LegalDocument = { id: string; kind: LegalKind; version: string; title: string; url: string; requiresAcceptance: boolean; publishedAt: string };
+export type LegalStatusItem = { document: LegalDocument; accepted: boolean; acceptedAt?: string | null; acceptedVersion?: string | null };
+export type LegalStatus = { documents: LegalStatusItem[]; pending: boolean };
+
+const legalService = {
+  /** The current version of each document (also before signing in). */
+  async current(): Promise<LegalDocument[]> { return (await api.get("/legal/current")).data ?? []; },
+  /** What this account accepted, and whether a current version must be accepted now. */
+  async mine(): Promise<LegalStatus> { return (await api.get("/legal/me")).data; },
+  /** Accepts exact current versions; 409 (legal_stale) when one is no longer current. */
+  async accept(documentIds: string[]): Promise<void> { await api.post("/legal/me/accept", { documentIds }); },
+};
+
+export default legalService;

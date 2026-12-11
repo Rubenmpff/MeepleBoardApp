@@ -1,7 +1,7 @@
 import { media, useThemeScheme } from "@/src/ui/theme";
 import { useState } from "react";
 import { Glyph, Button } from "@/src/ui/components";
-import { Switch, TouchableOpacity, View } from "react-native";
+import { Switch, TouchableOpacity, View, Linking } from "react-native";
 import { Text } from "@/src/ui/Text";
 
 import { useRouter } from "expo-router";
@@ -34,9 +34,12 @@ export default function SignUpScreen() {
     setConfirmPassword,
     acceptTerms,
     setAcceptTerms,
+    legal,
     loading,
     handleSignUp,
   } = useRegister();
+  // C12/D8: the links open the current published version; with none published yet they do nothing.
+  const openLegal = (kind: "Terms" | "Privacy") => { const doc = legal.find(d => d.kind === kind); if (doc) void Linking.openURL(doc.url); };
 
   const [
     showPassword,
@@ -220,7 +223,7 @@ export default function SignUpScreen() {
             )}
           </Text>
 
-          <Text style={styles.link}>
+          <Text style={styles.link} onPress={() => openLegal("Terms")}>
             {t(
               "signUp.terms"
             )}
@@ -230,7 +233,7 @@ export default function SignUpScreen() {
             {t("signUp.and")}
           </Text>
 
-          <Text style={styles.link}>
+          <Text style={styles.link} onPress={() => openLegal("Privacy")}>
             {t(
               "signUp.privacy"
             )}

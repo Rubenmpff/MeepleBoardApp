@@ -13,6 +13,16 @@ export const updateLibraryPrivacy = async (privacy: LibraryPrivacy): Promise<voi
 };
 
 /** Turns this account's contribution to community duration statistics on or off. */
+/** PERF01: change the user name (same rules as registration; 409 username_taken). */
+export const updateProfile = async (userName: string): Promise<void> => {
+  await api.patch("/users/me/profile", { userName: userName.trim() });
+};
+
+/** PERF01: change the password; every session ends, so the app signs in again with the new one. */
+export const changePassword = async (currentPassword: string, newPassword: string): Promise<void> => {
+  await api.post("/users/me/password", { currentPassword, newPassword });
+};
+
 export type NotificationPreferences = { invitations: boolean; friendRequests: boolean; matchActivity: boolean };
 /** NOT01: changes only the kinds given. */
 export const updateNotificationPreferences = async (change: Partial<NotificationPreferences>): Promise<void> => {

@@ -100,7 +100,7 @@ test('F01: an older search answering late never replaces the latest results', as
 });
 
 test('NOT01: notification kinds in Definições change one at a time; the phone permission is said', async () => {
-  const S = 'src/features/settings/screens/SettingsScreen.tsx';
+  const S = 'src/features/settings/screens/NotificationsScreen.tsx';
   const r = await renderNative(S, 'default', {}, { services: { updateNotificationPreferences: undefined } });
   const kinds = ['Convites', 'Pedidos de amizade', 'Partidas e diário'];
   for (const k of kinds) assert.ok(r.controls.some(c => c.accessibilityRole === 'switch' && c.accessibilityLabel === k), k);

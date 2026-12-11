@@ -6,7 +6,9 @@
     "system": "Device language",
     "portuguese": "Português",
     "english": "English",
-    "changeError": "The language could not be changed."
+    "changeError": "The language could not be changed.",
+    "systemIs": "On this device: {{language}}",
+    "inUse": "In use: {{language}}"
   },
   "backToDashboard": "Back to Home",
   "logout": {
@@ -136,6 +138,85 @@
         "title": "Know when they answer?",
         "message": "Turn on notifications to receive invitations and news about your sessions. You can change this in Settings."
       }
+    },
+    "hint": "Invitations, friend requests, matches",
+    "kindsTitle": "What you receive"
+  },
+  "groups": {
+    "account": "Account",
+    "appearance": "Appearance",
+    "privacy": "Privacy and security",
+    "notifications": "Notifications",
+    "legal": "Legal and information"
+  },
+  "theme": {
+    "system": "Automatic",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "account": {
+    "title": "Profile",
+    "editHint": "Change your user name",
+    "nameSection": "User name",
+    "name": "User name",
+    "nameHelp": "3 to 30 characters; how others find you and see you in matches.",
+    "nameLength": "The name must have 3 to 30 characters.",
+    "nameTaken": "That user name is already in use.",
+    "saveError": "The name could not be saved.",
+    "save": "Save",
+    "savedTitle": "Name changed",
+    "saved": "Your user name was changed.",
+    "emailSection": "Email",
+    "email": "Email",
+    "emailNote": "Your email identifies your account and is not changed in the app."
+  },
+  "password": {
+    "title": "Password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm the new password",
+    "rule": "At least 8 characters, with upper and lower case, a number and a symbol.",
+    "save": "Change password",
+    "changedTitle": "Password changed",
+    "changed": "Your other sessions ended; on this phone you stay signed in with the new password.",
+    "signInAgain": "Your sessions ended. Sign in with the new password.",
+    "sessionsNote": "Changing your password ends your sessions on other devices.",
+    "errors": {
+      "current": "Enter your current password.",
+      "wrong": "The current password is not correct.",
+      "rule": "The new password does not follow the rule.",
+      "same": "The new password must differ from the current one.",
+      "confirm": "The passwords do not match.",
+      "server": "The password could not be changed."
     }
+  },
+  "privacyScreen": {
+    "title": "Privacy",
+    "hint": "Collection and statistics",
+    "loadError": "Your privacy settings could not be loaded."
+  },
+  "legal": {
+    "title": "Legal documents",
+    "pendingShort": "To accept",
+    "inForce": "In force",
+    "version": "Version {{version}}",
+    "informative": "informative",
+    "acceptedOn": "version {{version}} accepted on {{date}}",
+    "toAccept": "to accept",
+    "openHint": "Opens the published text",
+    "nonePublished": "The legal documents have not been published yet.",
+    "serverNote": "Acceptances are recorded in your account, with the version and date.",
+    "loadError": "The legal documents could not be loaded.",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "toAcceptTitle": "To accept",
+    "toAcceptNote": "Read each document before accepting.",
+    "previouslyAccepted": "you accepted version {{version}}",
+    "agree": "I have read and accept the documents above",
+    "accept": "Accept",
+    "stale": "A new version came out meanwhile. Review it and accept again.",
+    "acceptError": "The acceptance could not be recorded.",
+    "gateTitle": "Before you continue",
+    "gateMessage": "There is a version of the legal documents you have not accepted yet."
   }
 }

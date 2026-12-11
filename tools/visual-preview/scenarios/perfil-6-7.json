@@ -1,0 +1,122 @@
+{
+ "name": "perfil-6-7",
+ "account": "autor",
+ "screens": [
+  {
+   "id": "01-perfil-claro",
+   "route": "/me",
+   "steps": []
+  },
+  {
+   "id": "02-definicoes-claro",
+   "route": "/settings",
+   "steps": []
+  },
+  {
+   "id": "03-definicoes-tema-escuro-claro",
+   "route": "/settings",
+   "steps": [
+    {
+     "click": "Escuro"
+    }
+   ]
+  },
+  {
+   "id": "04-conta-claro",
+   "route": "/settings/account",
+   "steps": []
+  },
+  {
+   "id": "05-palavra-passe-claro",
+   "route": "/settings/password",
+   "steps": []
+  },
+  {
+   "id": "06-idioma-claro",
+   "route": "/settings/language",
+   "steps": []
+  },
+  {
+   "id": "07-privacidade-claro",
+   "route": "/settings/privacy",
+   "steps": []
+  },
+  {
+   "id": "08-notificacoes-claro",
+   "route": "/settings/notifications",
+   "steps": []
+  },
+  {
+   "id": "09-legal-claro",
+   "route": "/settings/legal",
+   "steps": []
+  },
+  {
+   "id": "01-perfil-escuro",
+   "route": "/me",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-definicoes-escuro",
+   "route": "/settings",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "04-conta-escuro",
+   "route": "/settings/account",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "05-palavra-passe-escuro",
+   "route": "/settings/password",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "06-idioma-escuro",
+   "route": "/settings/language",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "07-privacidade-escuro",
+   "route": "/settings/privacy",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "08-notificacoes-escuro",
+   "route": "/settings/notifications",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "09-legal-escuro",
+   "route": "/settings/legal",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "10-aceitacao-claro",
+   "route": "/me",
+   "steps": [],
+   "account": "novo"
+  },
+  {
+   "id": "10-aceitacao-escuro",
+   "route": "/me",
+   "steps": [],
+   "account": "novo",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "11-definicoes-ampliado-claro",
+   "route": "/settings",
+   "steps": [],
+   "fontScale": 1.3
+  }
+ ]
+}

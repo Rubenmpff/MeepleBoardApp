@@ -9,7 +9,7 @@ import { RootState } from "@/src/store/store";
 import { ROUTES } from "@/src/constants/routes";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenScroll from "@/src/ui/Screen";
-import { Avatar, Button, Hero, Row, Section, List, LeadIcon } from "@/src/ui/components";
+import { Avatar, Button, Hero, IconButton, Row, Section, List, LeadIcon } from "@/src/ui/components";
 import { colors, personTints, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import useStatistics from "@/src/features/statistics/hooks/useStatistics";
 import { localISO, periodQuery } from "@/src/features/statistics/utils/period";
@@ -46,6 +46,7 @@ export default function ProfileHomeScreen() {
         <View style={styles.identity}>
           <Avatar name={name} size={64} tint={tint(user?.id)} />
           <View style={styles.flex}><Text style={type.title}>{name}</Text>{!!user?.email && <Text style={type.caption}>{user.email}</Text>}</View>
+          <IconButton icon="pencil-outline" accessibilityLabel={t("me.editProfile")} onPress={() => router.push("/settings/account" as never)} />
         </View>
       </View>
 

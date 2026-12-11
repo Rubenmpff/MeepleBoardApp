@@ -178,19 +178,9 @@ export async function changeAppLanguage(
 
     return language;
   } catch (error) {
-    console.error(
-      "❌ Failed to change language:",
-      error
-    );
-
-    const fallbackLanguage =
-      getSystemLanguage();
-
-    await i18n.changeLanguage(
-      fallbackLanguage
-    );
-
-    return fallbackLanguage;
+    // D02: the screen must never show a choice that is not in use — go back to what is stored and say it failed.
+    await initializeLanguage().catch(() => undefined);
+    throw error;
   }
 }
 

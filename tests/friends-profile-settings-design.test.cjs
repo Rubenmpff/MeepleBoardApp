@@ -132,18 +132,23 @@ test('Profile opens «Sobre e créditos»: version, BGG data with the official l
   }
 });
 
-test('Settings preserve privacy enums, selected state and language requests', async () => {
-  const r = await renderNative(settingsScreen, 'default', {}, { language: 'en', states: { 0: 'pt', 2: 2 }, services: { updateLibraryPrivacy: undefined } });
-  await r.press('Private'); await r.press('English');
+test('Privacy and language keep their enums, selected state and requests', async () => {
+  const r = await renderNative('src/features/settings/screens/PrivacyScreen.tsx', 'default', {}, { language: 'en', states: { 0: 2, 1: false }, services: { updateLibraryPrivacy: undefined } });
+  await r.press('Private');
   assert.deepEqual(r.calls.find(x => x[0] === 'updateLibraryPrivacy'), ['updateLibraryPrivacy', 0]);
-  assert.deepEqual(r.calls.find(x => x[0] === 'changeAppLanguage'), ['changeAppLanguage', 'en']);
+  const lang = await renderNative('src/features/settings/screens/LanguageScreen.tsx', 'default', {}, { language: 'en', states: { 0: 'pt' } });
+  await lang.press('English');
+  assert.deepEqual(lang.calls.find(x => x[0] === 'changeAppLanguage'), ['changeAppLanguage', 'en']);
   assert.equal(r.controls.find(x => x.accessibilityLabel === 'Public').accessibilityState.selected, true);
 });
-test('Settings restore the previous privacy after a failed update', async () => {
-  const r = await renderNative(settingsScreen, 'default', {}, { states: { 2: 1 }, services: { updateLibraryPrivacy: new Error('isolated failure') } });
+test('Privacy restores the previous choice after a failed update; a failed load is said with retry (D01)', async () => {
+  const r = await renderNative('src/features/settings/screens/PrivacyScreen.tsx', 'default', {}, { states: { 0: 1, 1: false }, services: { updateLibraryPrivacy: new Error('isolated failure') } });
   await r.press('Privada');
-  assert.deepEqual(r.updates.filter(x => x[0] === 2), [[2, 0], [2, 1]]);
+  assert.deepEqual(r.updates.filter(x => x[0] === 0), [[0, 0], [0, 1]]);
   assert.ok(r.calls.some(x => x[0] === 'alert' && x[2].includes('privacidade')));
+  const failed = await renderNative('src/features/settings/screens/PrivacyScreen.tsx', 'default', {}, { states: { 2: true } });
+  assert.match(failed.html, /Não foi possível carregar a tua privacidade/);
+  assert.ok(failed.controls.some(c => c.accessibilityLabel === 'Tentar novamente'));
 });
 test('Settings logout requires confirmation and then uses the existing welcome route', async () => {
   const r = await renderNative(settingsScreen, 'default', {}, { language: 'en', services: { logout: undefined } });
