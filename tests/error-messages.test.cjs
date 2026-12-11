@@ -19,6 +19,7 @@ function loadApi() {
     if (id === 'i18next') return { __esModule: true, default: i18n };
     if (id === '../constants/env') return { __esModule: true, default: () => ({ API_URL: 'http://localhost.invalid', API_MODE: 'test' }) };
     if (id === './tokenService') return { tokenService: {} };
+    if (id === '@/src/features/legal/legalSignal') return { signalLegalRequired: () => {} };
     if (id === '../ui/format') { const format = new Module(path.resolve('src/ui/format.ts')); format._compile(ts.transpileModule(fs.readFileSync('src/ui/format.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, format.id); return format.exports; }
     throw new Error('Unexpected dependency: ' + id);
   };

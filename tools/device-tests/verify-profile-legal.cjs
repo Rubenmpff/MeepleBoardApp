@@ -52,6 +52,15 @@ run({ label: 'profile-legal', people: [{ role: 'admin', admin: true }, { role: '
   assert.equal((await call(null, 'POST', '/auth/login', { email, password: 'Registo-Teste1!', deviceInfo: 'verify' })).status === 200, false, 'no account was created');
   pass('existing accounts are asked and never given an acceptance; registration refuses a replaced version before creating anything');
 
+  // 4b. The API enforces it: everything waits, except reading and accepting, who is signed in, the session and deletion.
+  const blocked = await call(P, 'GET', '/friendships');
+  assert.equal(blocked.status, 403); assert.equal(blocked.data.code, 'legal_acceptance_required');
+  for (const [method, route] of [['GET', '/legal/me'], ['GET', '/legal/current'], ['GET', '/users/me'], ['GET', '/users/me/deletion-summary']])
+    assert.ok((await call(P, method, route)).status < 400, `${method} ${route} stays open`);
+  const second = await (await fetch(base + '/MeepleBoard/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: world.people.participante.email, password: world.people.participante.password, deviceInfo: 'verify-logout' }) })).json();
+  assert.ok((await call({ token: second.token }, 'POST', '/auth/logout', { refreshToken: second.refreshToken })).status < 400, 'signing out stays open');
+  pass('the API itself refuses other requests (403 legal_acceptance_required) and keeps legal, session, sign-out and deletion open');
+
   // 5. Accepting: exact current versions only; recorded with version and moment; a new version asks again.
   assert.equal((await call(P, 'POST', '/legal/me/accept', { documentIds: [terms1.id] })).status, 409, 'a replaced version');
   assert.equal((await call(P, 'POST', '/legal/me/accept', { documentIds: [privacy.id] })).status, 409, 'privacy is not accepted');
@@ -68,6 +77,9 @@ run({ label: 'profile-legal', people: [{ role: 'admin', admin: true }, { role: '
   await publish(ADM, 'CommunityRules', v + '-1b', false);
   assert.ok(!(await call(P, 'GET', '/legal/me')).data.documents.find(d => d.document.kind === 'CommunityRules').document.requiresAcceptance, 'an editorial correction asks nobody');
   pass('only exact current versions are accepted, with version and moment; a new version asks again; the earlier acceptance stays');
+  assert.equal((await call(P, 'GET', '/friendships')).status, 403, 'blocked again by the new version');
+  assert.equal((await call(P, 'POST', '/legal/me/accept', { documentIds: [terms3.id] })).status, 204);
+  assert.equal((await call(P, 'GET', '/friendships')).status, 200, 'open at once after accepting');
 
   // 6. PERF01: the user name — taken, too short, changed.
   assert.equal((await call(P, 'PATCH', '/users/me/profile', { userName: world.people.autor.userName })).status, 409, 'taken');
@@ -77,10 +89,16 @@ run({ label: 'profile-legal', people: [{ role: 'admin', admin: true }, { role: '
   assert.equal((await call(P, 'GET', '/users/me')).data.userName, newName);
   // The password: current required, the registration rule, then every session ends.
   const account = world.people.participante;
+  // Another device signed in before the change: its access and refresh tokens must stop working too.
+  const other = await (await fetch(base + '/MeepleBoard/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: account.email, password: account.password, deviceInfo: 'verify-other-device' }) })).json();
+  assert.equal((await call({ token: other.token }, 'GET', '/users/me')).status, 200, 'the other device works before');
   assert.equal((await call(P, 'POST', '/users/me/password', { currentPassword: 'Errada-123!', newPassword: 'Nova-Senha-1!' })).data.code, 'current_password');
   assert.equal((await call(P, 'POST', '/users/me/password', { currentPassword: account.password, newPassword: 'fraca' })).status, 400, 'the rule');
   assert.equal((await call(P, 'POST', '/users/me/password', { currentPassword: account.password, newPassword: 'Nova-Senha-1!' })).status, 204);
   assert.equal((await call(P, 'GET', '/users/me')).status, 401, 'the session that changed it ended too');
+  assert.equal((await call({ token: other.token }, 'GET', '/users/me')).status, 401, 'the other device\'s access token is refused');
+  const refresh = await fetch(base + '/MeepleBoard/auth/refresh-token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: other.refreshToken }) });
+  assert.notEqual(refresh.status, 200, 'and its refresh token cannot renew it');
   assert.notEqual((await call(null, 'POST', '/auth/login', { email: account.email, password: account.password, deviceInfo: 'verify' })).status, 200, 'the old password no longer works');
   assert.equal((await call(null, 'POST', '/auth/login', { email: account.email, password: 'Nova-Senha-1!', deviceInfo: 'verify' })).status, 200, 'the new one does');
   pass('user name (taken, too short, changed) and password (current required, rule; every session ends; the new one signs in)');

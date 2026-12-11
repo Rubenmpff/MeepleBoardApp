@@ -6,16 +6,14 @@
  */
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Linking, ScrollView, View } from "react-native";
-import { Text, TextInput } from "@/src/ui/Text";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import Toast from "react-native-toast-message";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import Sheet from "@/src/ui/Sheet";
-import { Note, Row, Section, Button, List } from "@/src/ui/components";
-import { colors, space, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
-import { UI_STYLES } from "@/src/styles/uiStyles";
+import { Field, Note, Row, Section, Button, List } from "@/src/ui/components";
+import { colors, space, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { LEGAL_URLS } from "@/src/constants/legal";
 import { ROUTES } from "@/src/constants/routes";
 import { authService } from "@/src/features/auth/services/authService";
@@ -123,13 +121,8 @@ export default function DeleteAccountScreen() {
         </Section>}
 
         <Section title={t("deleteAccount.confirmTitle")}>
-          <View style={styles.field}>
-            <Text style={styles.label}>{t("deleteAccount.password")}</Text>
-            <TextInput value={password} onChangeText={value => { setPassword(value); setError(null); }} secureTextEntry autoCapitalize="none" autoCorrect={false}
-              autoComplete="current-password" textContentType="password" style={[UI_STYLES.field, error && styles.fieldError]}
-              accessibilityLabel={t("deleteAccount.password")} selectionColor={colors.primary} />
-            {!!error && <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">{error}</Text>}
-          </View>
+          <Field label={t("deleteAccount.password")} value={password} onChangeText={value => { setPassword(value); setError(null); }} secureTextEntry autoCapitalize="none" autoCorrect={false}
+            autoComplete="current-password" textContentType="password" accessibilityLabel={t("deleteAccount.password")} error={error ?? undefined} />
           <List>
             <Row first title={t("deleteAccount.forgot")} subtitle={resetSent ? t("deleteAccount.resetSent", { email: account?.email ?? "" }) : t("deleteAccount.forgotHint")}
               tone="link" onPress={() => { void sendReset(); }} />
@@ -162,9 +155,5 @@ export default function DeleteAccountScreen() {
 
 const styles = themedStyles(() => ({
   container: { padding: space.lg, paddingTop: space.xs, paddingBottom: 32, gap: space.xl },
-  field: { gap: space.sm },
-  label: { ...type.body, fontWeight: "700", color: colors.text },
-  fieldError: { borderColor: colors.danger },
-  error: { ...type.caption, color: colors.danger },
   sheetActions: { paddingHorizontal: space.lg, paddingBottom: space.lg },
 }));

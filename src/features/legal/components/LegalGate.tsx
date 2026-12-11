@@ -14,6 +14,7 @@ import { authService } from "@/src/features/auth/services/authService";
 import { forgetAccountMemory } from "@/src/shared/hooks/useAccountMemory";
 import legalService, { LegalStatus } from "../services/legalService";
 import LegalAcceptance from "./LegalAcceptance";
+import { onLegalRequired } from "../legalSignal";
 
 export default function LegalGate() {
   useThemeScheme();
@@ -24,7 +25,8 @@ export default function LegalGate() {
   useEffect(() => {
     check();
     const sub = AppState.addEventListener("change", s => { if (s === "active") check(); });
-    return () => sub.remove();
+    const off = onLegalRequired(check);
+    return () => { sub.remove(); off(); };
   }, [check]);
   const signOut = async () => { await authService.logout().catch(() => undefined); forgetAccountMemory(); setStatus(null); router.replace("/welcome"); };
   return <Modal visible={!!status?.pending} animationType="slide" onRequestClose={() => undefined}>

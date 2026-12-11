@@ -9,6 +9,7 @@ import axios, {
 import i18n from "i18next";
 import { formatDate } from "../ui/format";
 import getEnvVars from "../constants/env";
+import { signalLegalRequired } from "@/src/features/legal/legalSignal";
 import { tokenService } from "./tokenService";
 
 const { API_URL, API_MODE } = getEnvVars();
@@ -340,6 +341,8 @@ api.interceptors.response.use((response) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // C12/D8: the server asks for a legal acceptance first — the gate opens over whatever was on screen.
+    if (error?.response?.status === 403 && error.response.data?.code === "legal_acceptance_required") signalLegalRequired();
     if (error && !axios.isCancel(error) && error.isAxiosError && !error.friendly) {
       error.technicalMessage = error.message;
       error.message = friendlyErrorMessage(error);
