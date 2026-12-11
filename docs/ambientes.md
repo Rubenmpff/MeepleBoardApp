@@ -48,23 +48,25 @@ Nunca copiar `node_modules`, `bin`, `obj`, `.expo` nem `.device-tests` entre má
 
 **Windows:** o arranque cria a instância LocalDB `MeepleBoardDeviceTests` se não existir. Este percurso não é executado desde 2026-10-06; confirmar antes de depender dele.
 
-## Arrancar o DeviceTests
+## Arrancar e parar
 
-Cada serviço no seu terminal, por esta ordem.
-
-**macOS:**
+**macOS:** um comando por ambiente, na pasta `MeepleBoardApp`, com o Docker Desktop aberto.
 
 ```sh
-# 1. SQL (Docker Desktop aberto)
-cd MeepleBoardApi && ./scripts/start-device-test-sql.sh
-./scripts/start-device-test-api.sh --sql-probe        # opcional: confirma a ligação
+./scripts/meepleboard.sh test start      # DeviceTests: SQL 14339, API 5099, Metro 8082 (contas de teste)
+./scripts/meepleboard.sh test stop
+./scripts/meepleboard.sh test restart    # por exemplo, depois de mudar de rede
+./scripts/meepleboard.sh test status
 
-# 2. API, em primeiro plano, porta 5099
-./scripts/start-device-test-api.sh
-
-# 3. App, com o IPv4 atual do Mac na rede local
-cd ../MeepleBoardApp && ./scripts/start-device-test-expo.sh 192.168.1.203
+./scripts/meepleboard.sh dev start       # desenvolvimento habitual: SQL 1433, API 5000, Metro 8081 (ver o cuidado acima)
+./scripts/meepleboard.sh dev stop | restart | status
 ```
+
+`start` deteta o IPv4 atual do Mac, arranca o contentor SQL do ambiente se estiver parado, arranca a API em segundo plano (registo em `$TMPDIR/meepleboard/<ambiente>-api.log`) e espera que responda como esse ambiente, e por fim abre o Metro nesse terminal com o QR code. Ctrl+C para só o Metro; `stop` para a API e o Metro desse ambiente. O que já estiver a correr é reutilizado, nunca duplicado; uma porta ocupada por outro processo, ou pelo outro ambiente, faz o comando parar com a explicação. Se o Metro tiver sido aberto noutra rede, `start` reinicia-o com o IP novo. Os contentores SQL e os seus volumes nunca são parados nem alterados, e cada ambiente usa a sua base. `--check` depois de `start` ou `restart` só verifica e diz o que faria.
+
+No Mac, a porta 5000 está ocupada pelo Recetor AirPlay; para o ambiente `dev`, desligá-lo em Definições do Sistema › Geral › AirDrop e Handoff. O `test` não depende disso.
+
+Por baixo, `test start` usa `MeepleBoardApi/scripts/start-device-test-sql.sh` (preparação inicial), `start-device-test-api.sh` e `scripts/start-device-test-expo.sh <IPv4>`, que continuam a poder ser usados um a um.
 
 **Windows (PowerShell):**
 
@@ -77,17 +79,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-device-test-
 
 No Windows, as regras de firewall para as portas 5099 e 8082 preparam-se uma vez, como administrador: `scripts/enable-device-test-firewall.ps1 -ApiHost <IPv4>`. No Mac, a firewall aceita o Node e o anfitrião por serem software assinado.
 
-O script da app confirma primeiro a saúde da API nesse IPv4 (DeviceTests, base certa, sem entregas externas), define as variáveis só no processo (não altera `.env`) e inicia o Metro na porta 8082 com a cache limpa. A app descobre a API a partir do endereço do Metro, por isso **o IP tem de ser o atual**: se a rede mudar, reiniciar o Metro com o IP novo. Obter o IP em Definições do Sistema › Rede, ou `ipconfig getifaddr en0`.
+O script do Metro confirma primeiro a saúde da API nesse IPv4 (DeviceTests, base certa, sem entregas externas), define as variáveis só no processo (não altera `.env`) e inicia o Metro na porta 8082 com a cache limpa. A app descobre a API a partir do endereço do Metro, por isso **o IP tem de ser o atual**: se a rede mudar, `./scripts/meepleboard.sh test restart` (no Windows, reiniciar o Metro com o IP novo). Um `npx expo start` manual aponta para a porta 5000, não para o DeviceTests.
 
 **No iPhone:** na mesma rede, abrir `http://<IPv4>:5099/device-test/health` no Safari (deve mostrar `DeviceTests`) e depois `exp://<IPv4>:8082` no Expo Go. Depois de reiniciar a API, voltar a iniciar sessão (a chave JWT muda em cada arranque). Não usar `--tunnel` nem `CI=1` (desliga o recarregamento).
 
 **Se o Metro mostrar «Unable to resolve module ./ExpoRoot»** depois de reinstalar dependências: parar o Metro e arrancar de novo com o script (usa `--clear`).
 
-## Parar
-
-- API e Metro: Ctrl+C no terminal de cada um, ou `./scripts/stop-device-tests.sh` na app (confirma porta, comando e pasta antes de parar; `--check` só verifica). Windows: `scripts/stop-device-tests.ps1`.
-- SQL: `docker stop meepleboard-device-tests-sql`.
-- Nunca parar processos globalmente (`pkill node`, `pkill dotnet`) nem remover o volume do SQL.
+**Parar no Windows:** `scripts/stop-device-tests.ps1`. Em qualquer sistema, nunca parar processos globalmente (`pkill node`, `pkill dotnet`) nem remover o volume do SQL; o contentor SQL só se para à mão (`docker stop <contentor>`), sem perder dados.
 
 ## Testar
 

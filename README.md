@@ -6,11 +6,12 @@ Expo com React Native e TypeScript, Expo Router, Redux Toolkit e i18next (PT e E
 
 ## Começar
 
-Requisitos: Node 22.14.0 com npm 10.9.2 e o Expo Go no iPhone. A API de testes (DeviceTests) tem de estar a correr.
+Requisitos: Node 22.14.0 com npm 10.9.2, Docker Desktop, o repositório `MeepleBoardApi` ao lado deste e o Expo Go no iPhone.
 
 ```sh
 npm ci
-./scripts/start-device-test-expo.sh <IPv4-do-Mac>     # Metro na porta 8082, ligado à API de testes
+./scripts/meepleboard.sh test start      # SQL, API 5099 e Metro 8082 com as contas de teste; mostra o QR code
+./scripts/meepleboard.sh test stop       # também restart e status; "dev" para a API normal (5000)
 ```
 
 No Windows: `scripts/start-device-test-expo.ps1 -ApiHost <IPv4>`. Instalação completa, ambientes (desenvolvimento, DeviceTests, QA, produção), arranque e paragem: [docs/ambientes.md](docs/ambientes.md).
