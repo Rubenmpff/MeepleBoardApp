@@ -47,6 +47,8 @@ Pendentes: P2 (encontros de campanha), P3 (retenção das aceitações). P1 reso
 - **Eliminação de conta:** anonimizar, e as avaliações saem da média MeepleBoard (2026-10-16); D1–D9 da eliminação pela própria pessoa (2026-10-17): imediata, título neutro para textos da pessoa, partidas partilhadas preservadas, texto das denúncias apagado em 90 dias no máximo, pedido pela web com ligação de uso único, palavra-passe com recuperação, push quando disponível; sucessor obrigatório nas campanhas (2026-10-17).
 - **Comunidade** (2026-10-18): bloqueio em tabela própria, sem aviso, sem expulsar ninguém; convite impossível de aceitar fica indisponível e volta ao desbloquear; registo fora de sessões só entre amigos (exceção: encontros de campanha); suspensão por administrador; filtro de termos inicial.
 - **Rankings de jogadores** (2026-10-19): declarações individuais sem confirmação da mesa; contestações sem prazo nem arbitragem; Público só com consentimento explícito; posição mundial calculada antes dos bloqueios, aceitando que os saltos permitem alguma inferência.
+- **Rankings na API normal** (2026-12-11): rankings de jogadores e cartão de partilha promovidos do DeviceTests (RK01), com as regras acima.
+- **Conta e documentos legais** (2026-12-11): com os textos definitivos publicados, os documentos obrigatórios são aceites antes de criar a conta; sem login social nesta fase.
 - **Duração da comunidade** (2026-10-16): contribuição desligada por omissão; só partidas em que todos contribuem; mínimos de 5 partidas e 3 pessoas.
 
 ## Técnica

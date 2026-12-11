@@ -94,7 +94,7 @@ test('scope starts at Friends, and changing scope does not save or upgrade visib
 test('service sends consent only for explicit Public saves and uses opaque world continuation instead of offsets',async()=>{
  const calls=[],mod={exports:{}};const api={get:async(path,options)=>{calls.push(['get',path,options]);return {data:{items:[]}}},put:async(path,body)=>calls.push(['put',path,body])};
  const js=ts.transpileModule(fs.readFileSync('src/features/games/friend-rankings/service.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
- vm.runInNewContext(js,{module:mod,exports:mod.exports,URL,require:id=>id.includes('/services/api')?{__esModule:true,default:api}:id.includes('/constants/env')?{__esModule:true,default:()=>({API_MODE:'local',API_URL:'http://127.0.0.1:5099/MeepleBoard'})}:model});
+ vm.runInNewContext(js,{module:mod,exports:mod.exports,URL,require:id=>id.includes('/services/api')?{__esModule:true,default:api}:model});
  await mod.exports.default.savePreference('Friends');await mod.exports.default.savePreference('Public');await mod.exports.default.ranking('g','wins','all','UTC',3,'world','opaque');
  assert.deepEqual(JSON.parse(JSON.stringify(calls[0][2])),{visibility:'Friends'});assert.deepEqual(JSON.parse(JSON.stringify(calls[1][2])),{visibility:'Public',consentVersion:'public-v1'});
  assert.equal(calls[2][2].params.offset,0);assert.equal(calls[2][2].params.cursor,'opaque');assert.equal(calls[2][2].params.scope,'world');

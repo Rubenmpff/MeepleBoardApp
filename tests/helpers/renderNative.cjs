@@ -141,7 +141,6 @@ async function renderNative(source, exportName, props = {}, options = {}) {
         }]));
         return { __esModule: true, askForNotificationsInContext: async (...args) => { calls.push(['askNotifications', ...args]); }, ...services, authService: services, tokenService: services, default: {
         getById: async id => { calls.push(['getById', id]); return options.game || null; },
-        isShareCardAvailable: async () => false,
         available: async () => false,
         getHistoryByGame: async id => { calls.push(['getHistoryByGame', id]); return []; },
         getUserRatingForGame: async () => null,

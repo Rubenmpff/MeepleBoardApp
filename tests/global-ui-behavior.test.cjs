@@ -17,9 +17,9 @@ test('Rankings preserves overall endpoint, pagination and game destination', asy
   await ui.press(game.name);
   assert.deepEqual(ui.routes[0], { pathname: '/games/details/[id]', params: { id: game.id } });
   ui.effects[0](); await flush();
-  assert.deepEqual(ui.calls[0], ['getRankings', 0, 20, 'meepleboard']);
+  assert.deepEqual(ui.calls[0].slice(0, 4), ['getRankings', 0, 20, 'meepleboard']);
   ui.lists[0].onEndReached(); await flush();
-  assert.deepEqual(ui.calls[1], ['getRankings', 1, 20, 'meepleboard']);
+  assert.deepEqual(ui.calls[1].slice(0, 4), ['getRankings', 1, 20, 'meepleboard']);
 });
 
 test('Personal ranking preserves zero and personal endpoint', async () => {
@@ -27,8 +27,40 @@ test('Personal ranking preserves zero and personal endpoint', async () => {
     services: { getMyRankings: { data: [game], totalPages: 1 } } });
   assert.match(ui.html, /★ 0,0/); assert.doesNotMatch(ui.html, /BGG/);
   ui.effects[0](); await flush();
-  assert.deepEqual(ui.calls, [['getMyRankings', 0, 20]]);
+  assert.deepEqual(ui.calls.map(c => c.slice(0, 3)), [['getMyRankings', 0, 20]]);
   ui.lists[0].onEndReached(); await flush(); assert.equal(ui.calls.length, 1);
+});
+
+test('N01: a late answer from an earlier request never replaces the latest list', async () => {
+  const pending = [];
+  const later = { ...game, id: 'latest-game', name: 'Latest fixture' };
+  const ui = await renderNative(rankings, 'default', {}, { captureEffects: true,
+    services: { getRankings: (page, size, source, config) => new Promise(resolve => pending.push({ resolve, signal: config.signal })) } });
+  ui.effects[0](); ui.effects[0](); await flush();
+  assert.equal(pending.length, 2); assert.equal(pending[0].signal.aborted, true); assert.equal(pending[1].signal.aborted, false);
+  pending[1].resolve({ data: [later], totalPages: 1 }); await flush();
+  pending[0].resolve({ data: [game], totalPages: 3 }); await flush();
+  const lists = ui.updates.filter(([index, value]) => index === 1 && value.length).map(([, value]) => value.map(g => g.id));
+  assert.deepEqual(lists, [['latest-game']]);
+  assert.deepEqual(ui.updates.filter(([index]) => index === 3).map(([, value]) => value), [1]);
+});
+
+test('N01: one «more» page at a time, and a game seen on an earlier page is not repeated', async () => {
+  const pending = [];
+  const ui = await renderNative(rankings, 'default', {}, { states: ['geral', [game], 0, 3, false, false], captureEffects: true,
+    services: { getRankings: () => new Promise(resolve => pending.push(resolve)) } });
+  ui.lists[0].onEndReached(); ui.lists[0].onEndReached(); await flush();
+  assert.equal(pending.length, 1);
+  pending[0]({ data: [game, { ...game, id: 'next-game' }], totalPages: 3 }); await flush();
+  const append = ui.updates.filter(([index]) => index === 1).map(([, value]) => value.map(g => g.id));
+  assert.deepEqual(append, [['ranked-game', 'next-game']]);
+});
+
+test('Rankings without ranked games (204, no body) shows the empty list, not an error', async () => {
+  const ui = await renderNative(rankings, 'default', {}, { captureEffects: true, services: { getRankings: '' } });
+  ui.effects[0](); await flush();
+  assert.deepEqual(ui.updates.filter(([index]) => index === 1).map(([, value]) => value), [[], []]);
+  assert.equal(ui.updates.some(([index, value]) => index === 6 && value !== null), false);
 });
 
 test('Rankings failure records the page and retry clears the visible error', async () => {
@@ -54,11 +86,11 @@ for (const language of ['pt', 'en']) {
       services: { getRankings: { data: [], totalPages: 1 } } });
     assert.equal(error.lists.length, 0);
     await error.press(language === 'pt' ? 'Tentar novamente' : 'Try again');
-    assert.deepEqual(error.calls, [['getRankings', 0, 20, 'meepleboard']]);
+    assert.deepEqual(error.calls.map(c => c.slice(0, 4)), [['getRankings', 0, 20, 'meepleboard']]);
     const more = await renderNative(rankings, 'default', {}, { language, states: ['geral', [game], 0, 2, false, false, 1],
       services: { getRankings: { data: [game], totalPages: 2 } } });
     await more.press(language === 'pt' ? 'Tentar novamente' : 'Try again');
-    assert.deepEqual(more.calls, [['getRankings', 1, 20, 'meepleboard']]);
+    assert.deepEqual(more.calls.map(c => c.slice(0, 4)), [['getRankings', 1, 20, 'meepleboard']]);
     assert.match(more.html, /Ranked fixture/);
   });
   test(`Perfil keeps the pending count and every former More destination (${language})`, async () => {

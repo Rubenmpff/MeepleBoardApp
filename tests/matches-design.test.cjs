@@ -228,7 +228,7 @@ test('match detail: the expansions used are shown to everyone and corrected only
   await creator.press('Europa');
   assert.deepEqual(creator.calls.find(c => c[0] === 'getMatchExpansions'), ['getMatchExpansions', 'game-id']);
   assert.deepEqual(creator.updates.find(u => u[1]?.[0]?.id === 'e1')?.[1].map(e => e.id), ['e1'], 'the sheet opens with what is stored');
-  const editing = await renderNative(detail, 'default', {}, { states: { 0: withExp, 1: false, 2: false, 15: [{ id: 'e1', name: 'Europa' }, { id: 'e2', name: 'Oceania' }], 16: [{ id: 'e1', name: 'Europa' }, { id: 'e2', name: 'Oceania' }] },
+  const editing = await renderNative(detail, 'default', {}, { states: { 0: withExp, 1: false, 2: false, 14: [{ id: 'e1', name: 'Europa' }, { id: 'e2', name: 'Oceania' }], 15: [{ id: 'e1', name: 'Europa' }, { id: 'e2', name: 'Oceania' }] },
     services: { updateExpansions: undefined } });
   await editing.press('Guardar');
   assert.deepEqual(editing.calls.find(c => c[0] === 'updateExpansions'), ['updateExpansions', 'match-id', ['e1', 'e2']]);

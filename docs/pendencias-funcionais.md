@@ -12,7 +12,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 | QA01 | Definir as contas de teste do QA e onde ficam as credenciais, fora do Git | Antes do QA |
 | BRAND01 | Validar num build nativo (iOS e Android) o ícone da app (claro, escuro, tingido; adaptativo e temático), o splash claro e escuro e o ícone de notificação. O Expo Go não mostra estes recursos | Antes da publicação |
 | NOT-NAT01 | Validar num build nativo (iOS e Android) as notificações remotas: permissão em contexto, receção por tipo (convites, pedidos de amizade, partidas e diário), respeito das preferências e abertura do ecrã certo. O Expo Go não recebe notificações remotas; depende de APNs e FCM (V9, F13 em `lancamento-lojas.md`) | Antes da publicação (obrigatório) |
-| LEGAL01 | Aprovar os textos definitivos dos Termos de utilização, das Regras da comunidade e da Política de privacidade (análise jurídica) e publicá-los como primeira versão através do administrador; nenhum texto definitivo foi criado pela app | Antes da publicação (obrigatório) |
+| LEGAL01 | Aprovar os textos definitivos dos Termos de utilização, das Regras da comunidade e da Política de privacidade (análise jurídica) e publicá-los como primeira versão através do administrador; nenhum texto definitivo foi criado pela app. Publicados os textos definitivos, a aceitação dos documentos obrigatórios passa a ser exigida antes de criar a conta (decisão de 2026-12-11) | Antes da publicação (obrigatório) |
 | TXT01 | Feito a 2026-12-11 (6.9): sem «DeviceTests» nem mensagens técnicas nos textos para quem usa a app | 6 |
 
 **Segurança (etapa 3):**
@@ -82,7 +82,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | D5 | Feito a 2026-12-07 (6.1): cartões sem registo; «Adicionar à coleção» em Quero, menu ⋯ nos restantes. Falta confirmar no iPhone | 6 |
 | D6 | Feito a 2026-12-06 (5.6): o cartão lê `ResultSource` e os vencedores do detalhe (contrato igual); registo antigo sem resultado no cartão, «Não definido» só quando escolhido, vitória partilhada nomeada. Falta confirmar no iPhone | 5 |
 | D9 | Feito a 2026-12-08 (6.4): A decorrer › Convites › Agendadas › Terminadas (com as canceladas); linhas do kit com jogo previsto, estado, presenças e contagem; um convite por responder aparece só em Convites. Falta confirmar no iPhone | 6 |
-| RK01 | Rankings de jogadores e cartão de partilha na API normal (hoje só no DeviceTests), com medição de carga | 7 |
+| RK01 | Feito a 2026-12-11 (7.1): rankings de jogadores e cartão de partilha na API normal, com o mesmo código do DeviceTests (`MeepleBoardApi/Rankings`); a app deixa de exigir a porta 5099. Amigos parte das amizades de quem consulta (130–340 ms com 300 amigos entre 50 000 contas, antes 360–620 ms); Mundial 115–330 ms com 2 000 pessoas e 200 000 partidas (`--benchmark-world`, dados sintéticos anulados). Falta validar no iPhone e o PNG nativo do cartão | 7 |
 | FILT-CLASS01 | Classificação BGG (tipo, estrutura, «melhor com», temas, mecânicas, idade, idioma) e filtros dependentes; espera pela amostra XML (`fetch-bgg-sample.sh`, precisa de `Bgg__Token`) | 7 |
 | FILT-TOTAL01 | Total de resultados em Descobrir (precisa de contagem no catálogo) | 7 |
 | FILT-MATCH01 | Partidas por sessão ou campanha nas estatísticas | 7 |
@@ -102,7 +102,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 - **Sessão agendada que passou da hora sem confirmações:** mostrar «Sem confirmações · será cancelada».
 - **Cartão com todas as pontuações** («Jogador A, B…», folhas de continuação): fase futura.
 - **Duas confirmações nos rankings:** alternativa futura, não implementada.
-- **Etiquetas pessoais:** segunda fase, por confirmar.
+- **Etiquetas pessoais (7.4):** segunda fase; só com aprovação.
 - **«O que podemos jogar» para uma sessão em grupo:** ideia futura.
 - **AutoMapper (obrigatório antes da publicação):** mantém-se a versão 14 com a mitigação (decisão de 2026-12-05). Antes de publicar: avaliar a substituição por mapeamentos explícitos (estimativa em `MeepleBoardApi/docs/arquitetura.md`) e confirmar a segurança e a licença da versão que for publicada.
 
@@ -121,7 +121,6 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | BGG01 | Licença BGG: cobre monetização? cobre a importação do catálogo pelo ficheiro de rankings? onde fica a cópia do email (fora do repositório)? `Bgg__Token` definido em produção? |
 | F16 | Idade mínima |
 | V18 | iPad: validar ou `supportsTablet: false` |
-| A07 | Login social (Google, Apple) e retirar ou manter o fornecedor Apple |
 | BUILD01 | Builds nativos: Xcode ou EAS |
 | QUAR01 | Fotografias em quarentena do DeviceTests: mantidas por agora (2026-12-04); decidir antes da etapa 8 |
 | D7 | Nome do separador «Jogar»: mantido; testar com 3–5 pessoas antes de mudar |
@@ -148,7 +147,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | F04 | Perfil do amigo e histórico conjunto sem parâmetros ficam a carregar | Resolvido a 2026-12-08 (6.6): dizem que não foi possível abrir |
 | F05 | Falha da coleção própria impede ver a do amigo | Resolvido a 2026-12-08 (6.6): a do amigo aparece sempre; só se perde «Também tens» |
 | F06 | Falha ao carregar pedidos parece lista vazia | Resolvido a 2026-12-08 (6.6): erro com «Tenta novamente» |
-| N01 | Rankings de jogos: respostas fora de ordem ao trocar separador ou paginar | Aberto |
+| N01 | Rankings de jogos: respostas fora de ordem ao trocar separador ou paginar | Resolvido a 2026-12-11 (7.1): só o pedido mais recente muda a lista; trocar de separador cancela o anterior; uma página de cada vez, sem jogos repetidos; 204 (sem jogos no ranking) é lista vazia |
 | D01 | Privacidade: falha inicial só na consola; resposta tardia pode sobrepor a escolha | Resolvido a 2026-12-11 (6.7): erro com «Tentar novamente»; uma escolha feita entretanto prevalece |
 | D02 | Idioma selecionado pode divergir do idioma efetivo | Resolvido a 2026-12-11 (6.7): a escolha mostrada é sempre a que está em uso; uma falha volta à guardada e é dita |
 | A01 | Regras da palavra-passe diferentes entre app e servidor; espaços tratados de forma diferente | Resolvido a 2026-12-05: a mesma regra nos dois; nunca se retiram espaços |
@@ -157,7 +156,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 | A04 | O reenvio desaparecia numa segunda tentativa | Resolvido a 2026-12-05: aparece sempre que o email não está confirmado |
 | A05 | Parâmetros das ligações descodificados várias vezes (emails com «+» falhavam) | Resolvido a 2026-12-05: uma só descodificação (`parseLinkParams`) |
 | A06 | Falha de rede ao renovar no arranque terminava a sessão | Resolvido a 2026-12-05: a sessão persistente mantém-se e renova depois |
-| A07 | Login social retirado do ecrã; documentos legais não abrem a partir do registo | Aberto |
+| A07 | Login social retirado do ecrã; documentos legais não abrem a partir do registo | Resolvido a 2026-12-11 (6.9); login social fora desta fase (decisão de 2026-12-11) |
 | A08 | Logout do antigo menu sem limpar o token temporário | Resolvido no código (o único logout é `authService.logout`, que limpa tudo; reverificado) |
 | ERR01 | Registo e aviso de email por confirmar comparavam frases em inglês da API | Resolvido a 2026-12-11 (6.9): a API envia códigos estáveis (`invalid_credentials`, `email_not_confirmed`, `email_taken`, `username_taken`, `invalid_username`, `invalid_email`, `password_rules`, `content_filter`, `invalid_token`, `legal_stale`) e a app decide por eles (`verify-auth-codes.cjs`) |
 | LINT01 | `npm run lint` (ESLint) não corre: falta a configuração no formato atual (flat config). Até ser corrigido, a verificação de símbolos sem uso faz-se com `tsc --noUnusedLocals` | Aberto |

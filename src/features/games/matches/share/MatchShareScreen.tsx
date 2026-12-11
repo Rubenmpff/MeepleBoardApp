@@ -38,7 +38,6 @@ export default function MatchShareScreen() {
     ordinalRequest.current++; setOrdinalBusy(false);
     setLoading(true); setLoadError(false); setData(null); setPhoto(null); setReviewed(false); setShareError(false);
     try {
-      if (!await matchService.isShareCardAvailable()) throw new Error('unavailable');
       // The detail says whether the result is explicit or from an older registration, and if a victory is shared (D6).
       const [card, match] = await Promise.all([matchService.getShareCard(id), matchService.getById(id)]);
       if (!match) throw new Error('match-unavailable'); // without the detail the result could be misread

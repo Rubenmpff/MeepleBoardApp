@@ -181,12 +181,12 @@ test('D6: an older record shows no result (not «não definido»); explicit resu
 test('D6: the card reads the result source and shared victory from the match detail; without it nothing is shown', async () => {
   const card = data({ outcome: 'Win' });
   const detail = { id: 'm', gameMode: 'COMPETITIVE', result: 'Win', resultSource: 'Explicit', winnerIds: ['me', 'other'] };
-  const view = await renderNative(screen, 'default', {}, { params: { id: 'm' }, captureEffects: true, services: { isShareCardAvailable: true, getShareCard: card, getById: detail } });
+  const view = await renderNative(screen, 'default', {}, { params: { id: 'm' }, captureEffects: true, services: { getShareCard: card, getById: detail } });
   for (const effect of view.effects) effect();
   await flush();
   const loaded = view.updates.filter(u => u[0] === 0 && u[1]).at(-1)[1];
   assert.equal(loaded.resultSource, 'Explicit'); assert.equal(loaded.sharedVictory, true);
-  const missing = await renderNative(screen, 'default', {}, { params: { id: 'm' }, captureEffects: true, services: { isShareCardAvailable: true, getShareCard: card, getById: null } });
+  const missing = await renderNative(screen, 'default', {}, { params: { id: 'm' }, captureEffects: true, services: { getShareCard: card, getById: null } });
   for (const effect of missing.effects) effect();
   await flush();
   assert.ok(missing.updates.some(u => u[0] === 2 && u[1] === true), 'a load error, never a guessed result');

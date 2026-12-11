@@ -71,7 +71,6 @@ export default function MatchDetailScreen() {
   const othersY = useRef<number | null>(null);
   const scrollWhenMeasured = useRef(false);
   const firstFocus = useRef(true);
-  const [shareAvailable, setShareAvailable] = useState(false);
   const [friendRankingsAvailable,setFriendRankingsAvailable]=useState(false);
   // Correcting the expansions used (creator only): the game's compatible expansions and the choice being edited.
   const [expansionOptions, setExpansionOptions] = useState<ExpansionOption[] | null>(null);
@@ -79,11 +78,6 @@ export default function MatchDetailScreen() {
   const [savingExpansions, setSavingExpansions] = useState(false);
   const [expansionsError, setExpansionsError] = useState(false);
   useEffect(()=>{let active=true;friendRankingsService.available().then(v=>{if(active)setFriendRankingsAvailable(v)});return()=>{active=false}},[]);
-  useEffect(() => {
-    let active = true;
-    matchService.isShareCardAvailable().then(value => { if (active) setShareAvailable(value); }).catch(() => {});
-    return () => { active = false; };
-  }, []);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -266,11 +260,11 @@ export default function MatchDetailScreen() {
           </List>
         </Section>
 
-        {participant && (shareAvailable || friendRankingsAvailable) && <Section title={t("details.more")}>
+        {participant && <Section title={t("details.more")}>
           <List>
-            {shareAvailable && <Row first lead={<LeadIcon name={icons.share} tone="primary" />} title={t("shareCard.open")} subtitle={t("details.shareHint")}
-              onPress={() => router.push({ pathname: '/games/matches/[id]/share', params: { id: match.id } } as never)} />}
-            {friendRankingsAvailable && <Row first={!shareAvailable} lead={<LeadIcon name={icons.rankings} tone="info" />} title={i18n.t("friendRankings:confirmTitle")} subtitle={i18n.t("friendRankings:noRating")}
+            <Row first lead={<LeadIcon name={icons.share} tone="primary" />} title={t("shareCard.open")} subtitle={t("details.shareHint")}
+              onPress={() => router.push({ pathname: '/games/matches/[id]/share', params: { id: match.id } } as never)} />
+            {friendRankingsAvailable && <Row lead={<LeadIcon name={icons.rankings} tone="info" />} title={i18n.t("friendRankings:confirmTitle")} subtitle={i18n.t("friendRankings:noRating")}
               onPress={() => router.push({ pathname: "/games/friend-rankings/match", params: { id: match.id } } as never)} />}
           </List>
         </Section>}

@@ -42,7 +42,7 @@ export default function WhoWins({ data, me }: { data: Data | null; me?: string }
       <View style={styles.legend}>
         {data.players.map(p => <View key={p.userId} style={styles.person}>
           <Avatar name={p.userName} tint={tint(p.userId)} size={26} />
-          <Text style={[type.body, p.userId === me && strong]} numberOfLines={1}>{name(p)}</Text>
+          <Text style={[type.body, p.userId === me && strong, styles.name]} numberOfLines={1}>{name(p)}</Text>
           <Text style={[type.body, strong, styles.num]}>{p.wins}</Text>
           <Text style={[type.caption, styles.num]}>{t("whoWins.ofMatches", { count: p.matches })}</Text>
         </View>)}
@@ -57,5 +57,6 @@ const styles = themedStyles(() => ({
   block: { gap: space.sm },
   legend: { flexDirection: "row", flexWrap: "wrap", columnGap: space.lg, rowGap: space.sm },
   person: { flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%" },
+  name: { flexShrink: 1 }, // a long name is cut, never pushing the count off the screen
   num: { fontVariant: ["tabular-nums"] },
 }));

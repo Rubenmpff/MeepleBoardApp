@@ -8,7 +8,7 @@
  *            próprias notas — não mistura com as avaliações de outros jogadores.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { View, FlatList, ActivityIndicator, TouchableOpacity, Image } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { useRouter } from "expo-router";
@@ -42,30 +42,50 @@ export default function RankingsScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [failedPage, setFailedPage] = useState<number | null>(null);
 
+  // N01: only the latest request may change the list. A new tab or a first page cancels whatever is in flight,
+  // a late answer from an older request is ignored, and one «more» page is asked for at a time.
+  const request = useRef(0);
+  const inFlight = useRef<AbortController | null>(null);
+  const appending = useRef(false);
+
   const loadPage = useCallback(async (page: number, append: boolean, activeTab: Tab) => {
+    if (append && appending.current) return;
+    if (!append) { inFlight.current?.abort(); appending.current = false; }
+    const id = ++request.current;
+    const controller = new AbortController();
+    inFlight.current = controller;
+    appending.current = append;
+    const current = () => id === request.current;
     try {
       setFailedPage(null);
-      if (append) setLoadingMore(true); else setLoading(true);
+      if (append) setLoadingMore(true); else { setLoading(true); setGames([]); }
       const res = activeTab === "minha"
-        ? await gameService.getMyRankings(page, PAGE_SIZE)
-        : await gameService.getRankings(page, PAGE_SIZE, "meepleboard");
-      setGames((prev) => (append ? [...prev, ...res.data] : res.data));
-      setTotalPages(res.totalPages || 1);
+        ? await gameService.getMyRankings(page, PAGE_SIZE, { signal: controller.signal })
+        : await gameService.getRankings(page, PAGE_SIZE, "meepleboard", { signal: controller.signal });
+      if (!current()) return;
+      // No ranked games yet: the API answers 204 without a body.
+      const received: Game[] = Array.isArray(res?.data) ? res.data : [];
+      // A game that moved between pages while scrolling is shown once, where it was first seen.
+      setGames((prev) => append ? [...prev, ...received.filter((g) => !prev.some((p) => p.id === g.id))] : received);
+      setTotalPages(res?.totalPages || 1);
       setPageIndex(page);
     } catch (err) {
+      if (!current()) return;
       console.error("Erro ao carregar rankings", err);
       setFailedPage(page);
       if (!append) setGames([]);
     } finally {
-      setLoading(false);
-      setLoadingMore(false);
+      if (current()) { setLoading(false); setLoadingMore(false); appending.current = false; inFlight.current = null; }
     }
   }, []);
 
-  useEffect(() => { loadPage(0, false, tab); }, [loadPage, tab]);
+  useEffect(() => {
+    loadPage(0, false, tab);
+    return () => { request.current++; inFlight.current?.abort(); };
+  }, [loadPage, tab]);
 
   const handleLoadMore = () => {
-    if (loadingMore || pageIndex + 1 >= totalPages) return;
+    if (loading || loadingMore || pageIndex + 1 >= totalPages) return;
     loadPage(pageIndex + 1, true, tab);
   };
 

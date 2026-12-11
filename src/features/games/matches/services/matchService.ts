@@ -5,7 +5,6 @@ import i18n from "i18next";
 import { MatchDto, MatchFormData } from "../types/MatchForm";
 import { JournalEntry, UpsertJournalEntryPayload } from "../../campaigns/types/Campaign";
 import { mapMatchFormToRequest } from "../utils/mapMatchFormToRequest";
-import getEnvVars from "@/src/constants/env";
 import type { ShareCardData } from "../share/model";
 import type { DurationMethod } from "../utils/matchDuration";
 
@@ -31,13 +30,6 @@ function extractApiErrorMessage(error: any, fallback: string) {
 }
 
 const matchService = {
-  async isShareCardAvailable(): Promise<boolean> {
-    const { API_MODE, API_URL } = getEnvVars();
-    if (API_MODE !== 'local' || new URL(API_URL).port !== '5099') return false;
-    const { data } = await api.get(new URL('/device-test/health', API_URL).toString());
-    return data?.environment === 'DeviceTests' && data?.database === 'MeepleBoard_DeviceTests' && data?.externalDelivery === false;
-  },
-
   async getShareCard(matchId: string, includeOrdinal = false): Promise<ShareCardData> {
     const { data } = await api.get<ShareCardData>(`/matches/${matchId}/share-card`, { params: { includeOrdinal } });
     return data;

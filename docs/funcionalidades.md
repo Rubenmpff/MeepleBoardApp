@@ -41,7 +41,7 @@ Tudo foi desenvolvido e verificado no DeviceTests. Nada está em QA nem em produ
 - **Detalhe da partida:** resultado, jogadores e pontuações, duração com método («Corrigir duração» para o criador), resumo, a tua avaliação ou «Avaliar», experiências dos participantes, fotografias, «Partilhar» (cartão) e confirmação para rankings.
 - **Diário:** avaliação que fica fechada depois de confirmar; nota pessoal só tua; etiquetas e fotografias visíveis aos participantes; denunciar fotografias de outros.
 - **Publicar experiência:** avaliação com o nome e/ou comentário (até 500), com pré-visualização igual ao que os outros veem; retirar cada parte em separado.
-- **Cartão de partilha** (só DeviceTests): imagem 9:16 desenhada no telemóvel com «O meu resultado», data, duração, a minha pontuação e o número da partida opcionais; fundo MeepleBoard ou fotografia própria com aviso e enquadramento; nunca nomes de outros, local ou notas.
+- **Cartão de partilha:** imagem 9:16 desenhada no telemóvel com «O meu resultado», data, duração, a minha pontuação e o número da partida opcionais; fundo MeepleBoard ou fotografia própria com aviso e enquadramento; nunca nomes de outros, local ou notas.
 - **Jogar › Partidas:** todas as partidas, com filtros de resultado, período, jogo e modo; «Todas as datas» cobre os últimos 10 anos.
 - Textos dos resultados antigos: «Registo antigo com resultado incompleto», «Vencedor registado: X · registo antigo», «Sem resultado individual»; «Não definido» nunca aparece como pendência.
 
@@ -66,7 +66,7 @@ Quatro áreas com o cabeçalho da app e filtros comuns: o período entre setas (
 - Bloquear (perfil, pesquisa, publicação), lista «Pessoas bloqueadas» com desbloquear, denunciar pessoas, publicações e fotografias.
 - Moderação para administradores: comentários, pessoas (arquivar, suspender, levantar suspensão) e fotografias.
 
-## Rankings de jogadores (só DeviceTests)
+## Rankings de jogadores
 
 Na página do jogo: âmbitos Amigos e Mundial, «Mais partidas» e «Mais vitórias», 30 dias, este ano e sempre; visibilidade Desligado, Só eu, Amigos e Público (com o alcance explicado antes de guardar); confirmar participação e resultado, rever partidas antigas em lote, contestar e resolver.
 
