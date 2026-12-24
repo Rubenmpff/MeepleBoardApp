@@ -263,7 +263,8 @@ export default function CampaignDetailScreen() {
                         <Text style={[type.body, strong]}>{title}</Text>
                         <View style={styles.matchMeta}>
                           <Text style={type.caption}>{[cm.durationInMinutes ? formatDuration(cm.durationInMinutes, i18n.language) : null, journalEntries[cm.matchId] ? t("detail.sessions.ratings", { count: entries.length }) : null].filter(Boolean).join(" · ")}</Text>
-                          {!myEntry && isMember && readable && <Badge label={t("detail.sessions.evaluate")} tone="pending" />}
+                          {/* Before the diary is opened, the campaign answer says whether the viewer already rated this match. */}
+                          {!(journalEntries[cm.matchId] ? myEntry?.personalRating != null : cm.viewerRated) && isMember && readable && <Badge label={t("detail.sessions.evaluate")} tone="pending" />}
                         </View>
                       </View>
                       {readable || cm.canEdit || cm.canRemove ? <Glyph name={isExp ? "chevron-up" : "chevron-down"} size={22} color={colors.chevron} /> : <Text style={type.caption}>{t("detail.sessions.participantsOnly")}</Text>}

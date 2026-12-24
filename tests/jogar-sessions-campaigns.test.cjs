@@ -126,3 +126,11 @@ test('C-LIST01: the campaign list says the real number of matches, zero included
   const view = await render(C + 'CampaignListScreen.tsx', { states: { campaigns: [{ ...campaign, matchCount: 3 }, { ...campaign, id: 'c2', name: 'Outra', matchCount: 0 }], loading: false } });
   assert.match(view.html, /3 partidas/); assert.match(view.html, /0 partidas/);
 });
+
+test('E8 campaign ratings: «Avaliar» follows the campaign answer before the diary is opened, also for a match rated before it joined', async () => {
+  const match = (matchId, viewerRated) => ({ id: 'cm-' + matchId, matchId, canReadJournal: true, canEdit: false, canRemove: false, gameName: 'Test-only game', matchDate: '2026-12-20T20:00:00Z', sessionNumber: 1, sessionTitle: 'Encontro ' + matchId, isSoloGame: false, viewerRated, journalEntries: [] });
+  const withMatches = { ...campaign, members: [{ userId: 'me', userName: 'Test player', isCreator: true, status: 'Accepted' }], matchCount: 2, matches: [match('rated', true), match('open', false)] };
+  const view = await render(C + 'CampaignDetailScreen.tsx', { params: { id: campaign.id }, states: { campaign: withMatches, loading: false }, services: { getById: withMatches } });
+  const text = view.html.replace(/<[^>]+>/g, ' ');
+  assert.equal((text.match(/Avaliar/g) || []).length, 1, text);
+});

@@ -48,6 +48,8 @@ export interface CampaignMatch {
   durationInMinutes?: number | null;
   location?: string | null;
   journalEntries: JournalEntry[];
+  /** The viewer already rated this match (zero counts), also before it joined the campaign. */
+  viewerRated?: boolean;
 }
 
 export interface Campaign {
