@@ -22,6 +22,7 @@ import { ROUTES } from "@/src/constants/routes";
 import { colors, personTints, radius, space, strong, touch, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useFriends } from "@/src/features/friends/hooks/useFriends";
 import { RootState } from "@/src/store/store";
+import { useReloadOnReturn } from "@/src/hooks/useReloadOnReturn";
 type Tab = "matches" | "members" | "notes";
 interface DaySession {
   dateKey: string;
@@ -70,8 +71,12 @@ export default function CampaignDetailScreen() {
   const [inviting, setInviting] = useState(false);
   const { friends } = useFriends();
   const navigationGuard = useUnsavedChanges(editingNotes && notesDraft !== (campaign?.notes ?? ""), actionLoading, "/(app)/games/campaigns");
-  const fetchCampaign = useCallback(async (silent = false) => {
+  // E8-02: back from an encounter registered (or a diary saved) elsewhere, the campaign reloads quietly — only then.
+  const markFresh = useReloadOnReturn("play", () => { void fetchCampaign(true, true); });
+  // `quiet`: that reload — a failure keeps the campaign on screen, without an alert.
+  const fetchCampaign = useCallback(async (silent = false, quiet = false) => {
     if (!id) return;
+    markFresh();
     try {
       setLoadError(false);
       if (!silent) setLoading(true);
@@ -79,13 +84,14 @@ export default function CampaignDetailScreen() {
       setCampaign(data);
       setNotesDraft(data.notes ?? "");
     } catch {
+      if (quiet) return;
       setLoadError(true);
       Alert.alert(t("common.error"), t("detail.loadError"));
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [id, t]);
+  }, [id, t, markFresh]);
   useEffect(() => { fetchCampaign(); }, [fetchCampaign]);
   // campaign.creatorId is who MANAGES the campaign now; member.isCreator is who wrote it (kept after an account deletion).
   const isManager = campaign?.creatorId === currentUser?.id;

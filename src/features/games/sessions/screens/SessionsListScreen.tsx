@@ -14,7 +14,8 @@ import { FilterChips, SearchField, Glyph, Button, Badge, List, Row } from "@/src
 import { ActiveFilters, FilterSheet, ListToolbar, NoResults, OptionGroup } from "@/src/ui/Filters";
 import { recall, useAccountId, useRemember } from "@/src/shared/hooks/useAccountMemory";
 import { formatDateTime } from "@/src/ui/format";
-import ScreenState from "@/src/ui/ScreenState";
+import ScreenState, { StaleNotice } from "@/src/ui/ScreenState";
+import { isOfflineError } from "@/src/services/networkError";
 import { useCallback, useContext, useMemo, useState } from "react";
 import { View, FlatList, RefreshControl } from "react-native";
 import { Text } from "@/src/ui/Text";
@@ -42,6 +43,9 @@ export default function SessionsListScreen() {
   const account = useAccountId();
   const [tab, setTab] = useState<TabKey>(() => recall<TabKey>(account, "sessions:tab", "Active"));
   const [loadError, setLoadError] = useState(false);
+  // E8-01: counts and «no sessions» only after a successful load; a failed reload keeps the last list and says so.
+  const [loaded, setLoaded] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [search, setSearch] = useState(() => recall(account, "sessions:search", ""));
   // Planned game id, "none" for «Por definir», or undefined for any.
   const [planned, setPlanned] = useState<string | undefined>(() => recall<string | undefined>(account, "sessions:planned", undefined));
@@ -55,8 +59,10 @@ export default function SessionsListScreen() {
       setLoading(true);
       const data = await sessionService.getMine();
       setSessions(data ?? []);
-    } catch {
+      setLoaded(true);
+    } catch (failure) {
       setLoadError(true);
+      setOffline(isOfflineError(failure));
     } finally {
       setLoading(false);
     }
@@ -123,17 +129,18 @@ export default function SessionsListScreen() {
       <View style={styles.headerRow}>
         {!embedded && <Button variant="primary" title={t("sessions.create")} icon={<Glyph name="plus" size={20} color={colors.onPrimary} />} onPress={goCreate} />}
         <SearchField value={search} onChangeText={setSearch} placeholder={t("sessions.list.search")} />
-        <FilterChips items={TABS.map(key => ({ key, label: t("sessions.tabs." + key), count: countFor(key) }))} value={tab} onChange={setTab} />
-        <ListToolbar filterCount={planned === undefined ? 0 : 1} onFilters={() => setFiltersVisible(true)} count={loadError ? undefined : t("sessions.list.count", { count: filtered.length })} />
+        <FilterChips items={TABS.map(key => ({ key, label: t("sessions.tabs." + key), count: loaded ? countFor(key) : undefined }))} value={tab} onChange={setTab} />
+        <ListToolbar filterCount={planned === undefined ? 0 : 1} onFilters={() => setFiltersVisible(true)} count={loadError || !loaded ? undefined : t("sessions.list.count", { count: filtered.length })} />
         <ActiveFilters items={plannedLabel ? [{ key: "planned", label: `${t("sessions.list.plannedFilter")}: ${plannedLabel}`, onRemove: () => setPlanned(undefined) }] : []} onClearAll={() => setPlanned(undefined)} />
       </View>
-      {loadError && <ScreenState error message={t("sessions.listError")} onRetry={load} retryLabel={t("ui.retry")} />}
+      {loadError && (loaded ? <StaleNotice offline={offline} onRetry={() => { void load(); }} />
+        : <ScreenState error message={t(offline ? "common:errors.network" : "sessions.listError")} onRetry={load} retryLabel={t("ui.retry")} />)}
       <FlatList
         data={filtered}
         keyExtractor={(i) => i.id}
         renderItem={renderCard}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} colors={[colors.primary]} tintColor={colors.primary} />}
-        ListEmptyComponent={loadError ? undefined : (search.trim() || planned !== undefined) && sessions.length > 0
+        ListEmptyComponent={loadError || !loaded ? undefined : (search.trim() || planned !== undefined) && sessions.length > 0
           ? <NoResults detail={t("sessions.list.noneFound")} onAdjust={() => setFiltersVisible(true)} onClear={() => { setSearch(""); setPlanned(undefined); }} />
           : <ScreenState message={t("sessions.empty." + tab)} />}
         keyboardDismissMode="on-drag"

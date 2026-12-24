@@ -18,6 +18,7 @@ function fixture() {
     };
     if (name === 'react-i18next') return { useTranslation: () => ({ t: key => key }) };
     if (name === 'expo-secure-store') return { getItemAsync: async () => token };
+    if (name.endsWith('/networkError')) return { isOfflineError: error => error?.code === 'ERR_NETWORK' };
     return { getMyFriends: async () => { reads++; return typeof data === 'function' ? data() : data; } };
   } });
   return {
@@ -84,4 +85,15 @@ test('a list already on screen (Perfil) reloads when friends change elsewhere: a
   f.invalidate();
   await new Promise(r => setTimeout(r, 0));
   assert.equal(f.reads(), before + 1, 'an unmounted list no longer reloads');
+});
+
+test('E8-01: a failed reload of the same account keeps its last list, marked stale; offline is told apart', async () => {
+  const f = fixture(), view = f.mount();
+  f.account('author-session', [{ id: 'bruno', userName: 'Bruno' }]);
+  await view.hook.refetch(true);
+  f.account('author-session', () => { throw Object.assign(Error('no network'), { code: 'ERR_NETWORK' }); });
+  await view.hook.refetch(true);
+  assert.deepEqual(view.states[0].map(x => x.id), ['bruno'], 'the last list stays');
+  assert.equal(view.states[2], 'common:errors.network');
+  assert.deepEqual([view.states[3], view.states[4]], [true, true], 'offline and stale');
 });

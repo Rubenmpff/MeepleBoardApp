@@ -25,13 +25,15 @@ import sessionService from "@/src/features/games/sessions/services/sessionServic
 import { usePendingJournal } from "@/src/features/games/matches/hooks/usePendingJournal";
 import MatchHistoryRow from "@/src/features/games/matches/components/MatchHistoryRow";
 import { getIncomingRequests } from "@/src/features/friends/services/friendshipService";
+import { LoadFailedRow } from "@/src/ui/ScreenState";
+import { isOfflineError } from "@/src/services/networkError";
 import useStatistics from "@/src/features/statistics/hooks/useStatistics";
 import { localISO, periodQuery } from "@/src/features/statistics/utils/period";
 import { Summary } from "@/src/features/statistics/types/Statistics";
 import { useRecentMatches } from "../hooks/useRecentMatches";
 
 const SHOWN_UPCOMING = 2;
-type Highlight = "active" | "invite" | "ratings" | "clear" | "start";
+type Highlight = "active" | "invite" | "ratings" | "failed" | "clear" | "start";
 
 export default function DashboardScreen() {
   useThemeScheme();
@@ -41,8 +43,11 @@ export default function DashboardScreen() {
   const { width, fontScale } = useWindowDimensions();
   const large = isLarge(width, fontScale);
   const user = useSelector((state: RootState) => state.auth.user);
-  const { sessions, fetchSessions } = useGameSessions();
-  const { count: pendingRatings, latest: latestToRate, refetch: refetchRatings } = usePendingJournal();
+  const { sessions, fetchSessions, failure: sessionsFailure } = useGameSessions();
+  const { count: pendingRatings, latest: latestToRate, refetch: refetchRatings, error: ratingsFailure } = usePendingJournal();
+  // E8-01: «Tudo em dia» and «Começa aqui» only when invitations and ratings were really checked.
+  const checkFailed = !!sessionsFailure || !!ratingsFailure;
+  const checkOffline = isOfflineError(sessionsFailure) || isOfflineError(ratingsFailure);
   const recent = useRecentMatches();
   const [query] = useState(() => periodQuery("year", localISO(new Date()), Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"));
   const year = useStatistics(query);
@@ -85,7 +90,7 @@ export default function DashboardScreen() {
     .sort((a, b) => (time(a.scheduledStartDate) || Infinity) - (time(b.scheduledStartDate) || Infinity));
   const isNew = recent.items?.length === 0 && !recent.error && sessions.length === 0;
   // While the recent list is still loading, nothing quiet is claimed yet (neither «Tudo em dia» nor «Começa aqui»).
-  const highlight: Highlight | null = active ? "active" : invites.length ? "invite" : pendingRatings > 0 ? "ratings" : recent.items === null ? null : isNew ? "start" : "clear";
+  const highlight: Highlight | null = active ? "active" : invites.length ? "invite" : pendingRatings > 0 ? "ratings" : checkFailed ? "failed" : recent.items === null ? null : isNew ? "start" : "clear";
   const invite = highlight === "invite" ? invites[0] : undefined;
 
   const hour = new Date().getHours();
@@ -158,6 +163,8 @@ export default function DashboardScreen() {
           <Button variant="primary" title={t("ratings.rateNow")} onPress={() => latestToRate?.id
             ? router.push({ pathname: ROUTES.MATCH_JOURNAL, params: { id: latestToRate.id } } as never) : router.push(ROUTES.PENDING_JOURNAL as never)} />
         </Hero>}
+
+        {highlight === "failed" && <LoadFailedRow message={t(checkOffline ? "checkFailed.offline" : "checkFailed.other")} offline={checkOffline} onRetry={() => { void refresh(); }} />}
 
         {highlight === "clear" && <View style={styles.clear} accessible accessibilityLabel={`${t("clear.title")} ${t("clear.hint")}`}>
           <Glyph name="check" size={18} color={colors.muted} />

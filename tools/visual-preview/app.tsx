@@ -24,6 +24,9 @@ i18next.changeLanguage(sc.lang || 'pt');
 const { store } = require('@/src/store/store');
 const { setToken } = require('@/src/features/auth/store/authSlice');
 if (W.__session?.token) store.dispatch(setToken(W.__session.token));
+// As the app's start (E8-03): the email, absent from the token, comes from the stored profile — here /users/me.
+if (W.__session?.token) fetch(W.__session.apiBase + '/users/me', { headers: { Authorization: `Bearer ${W.__session.token}` } })
+  .then(r => r.ok ? r.json() : null).then(u => { if (u?.id) store.dispatch(require('@/src/features/auth/store/authSlice').rememberEmail({ id: String(u.id), email: u.email })); }).catch(() => undefined);
 
 type Row = [string, string, boolean, () => any];
 // Static segments win over dynamic ones, as in Expo Router (/sessions/create before /sessions/[id]).

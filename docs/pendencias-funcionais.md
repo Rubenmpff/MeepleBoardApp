@@ -131,7 +131,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 
 | ID | Descrição | Estado |
 | --- | --- | --- |
-| E8 (17 achados) | Revisão funcional e visual da etapa 8: estados vazios falsos sem rede, dados desatualizados ao regressar, email «—», plural «0 amigo», cabeçalhos com texto grande e outros | Identificados a 2026-12-24, por corrigir (aguarda aprovação). Lista, provas e roteiro do iPhone em `docs/revisao-etapa8.md` |
+| E8 (17 achados) | Revisão funcional e visual da etapa 8: estados vazios falsos sem rede, dados desatualizados ao regressar, email «—», plural «0 amigo», cabeçalhos com texto grande e outros | Identificados a 2026-12-24. Lote 1 (E8-01 a E8-04) corrigido a 2026-12-24, por validar no iPhone; lotes 2 e 3 aguardam aprovação. Lista, provas e roteiro do iPhone em `docs/revisao-etapa8.md` |
 | S-LIST02 | A lista de sessões não carregava as partidas: o contador vinha a zero (a app escondia-o) | Resolvido a 2026-12-24 (7.3): a API conta em SQL as partidas da sessão em que o leitor participou (as mesmas do detalhe) e a lista mostra sempre o número, zero incluído; o Início usa a mesma contagem (`verify-session-list.cjs`). Falta ver no iPhone |
 | C-LIST01 | Contador de partidas na lista de campanhas | Resolvido a 2026-12-08: as listas trazem o número real de encontros, zero incluído (`verify-sessions-campaigns.cjs`) |
 | S-LIST03 | A lista de sessões mostrava «Jogador Desconhecido»: a consulta da lista não carregava a conta dos participantes | Resolvido a 2026-12-24 (7.3): a lista carrega as sessões do leitor filtradas em SQL com a conta de cada participante; uma conta eliminada mostra «Conta eliminada» (marcador anonimizado), como no detalhe (`verify-session-list.cjs`). Falta ver no iPhone |

@@ -9,12 +9,12 @@ import {
 } from "../store/librarySlice";
 import { Game } from "@/src/features/games/catalog/types/Game";
 import { GameLibraryStatus } from "../types/GameLibraryStatus";
-import { useUser } from "@/src/features/users/hooks/useUser";
 import api from "@/src/services/api";
 
 export function useLibraryActions() {
   const dispatch = useDispatch();
-  const { user } = useUser();
+  // The signed-in person (from the session token), as the library hooks.
+  const user = useSelector((state: RootState) => state.auth.user);
   const loading = useSelector((state: RootState) => state.library.loading);
 
   /** Adicionar jogo (importa se necessário) */

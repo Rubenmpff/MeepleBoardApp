@@ -5,7 +5,7 @@ import { Text } from "@/src/ui/Text";
 import { router } from "expo-router";
 import Toast from "react-native-toast-message";
 import { useTranslation } from "react-i18next";
-import { Card, Button, Note, SearchField } from "@/src/ui/components";
+import { Button, Note, SearchField } from "@/src/ui/components";
 
 
 import { CollectionTabs, CollectionTab } from "../components/CollectionTabs";
@@ -16,6 +16,8 @@ import { ActiveFilterChips, activeFilterItems } from "../components/ActiveFilter
 import { CollectionQuickFilters, QUICK_KEYS } from "../components/CollectionQuickFilters";
 import { ChooseToPlaySheet } from "../components/ChooseToPlaySheet";
 import { NoResults } from "@/src/ui/Filters";
+import ScreenState, { StaleNotice } from "@/src/ui/ScreenState";
+import { useReloadOnReturn } from "@/src/hooks/useReloadOnReturn";
 import { recall, useAccountId, useAccountPreference, useRemember, useRememberedRef } from "@/src/shared/hooks/useAccountMemory";
 import { CollectionGridCard } from "../components/CollectionGridCard";
 import { CollectionListItem } from "../components/CollectionListItem";
@@ -49,8 +51,10 @@ export default function MyLibraryScreen() {
   useThemeScheme();
   const { t, i18n } = useTranslation("library");
   const { width, fontScale } = useWindowDimensions();
-  const { library = [], loading, error, refetch } = useUserLibrary();
-  const { playedGames, loading: playedLoading, error: playedError, refetch: refetchPlayed } = usePlayedGames();
+  const { library = [], loading, error, offline, refetch } = useUserLibrary({ refresh: true });
+  const { playedGames, loading: playedLoading, error: playedError, offline: playedOffline, refetch: refetchPlayed } = usePlayedGames({ refresh: true });
+  // E8-02: the play counts change with every match registered elsewhere; reloaded on return only then.
+  useReloadOnReturn("play", () => { void refetchPlayed(); });
   const { updateGame } = useLibraryActions();
   const { viewMode, setViewMode } = useViewModePreference();
 
@@ -165,6 +169,7 @@ export default function MyLibraryScreen() {
   }
 
   const isLoading = (loading || playedLoading) && allEntries.length === 0;
+  const failed = !!(error || playedError), failedOffline = offline || playedOffline, noData = allEntries.length === 0;
   const tabLabel = t(`ui.${activeTab === "ALL" ? "all" : activeTab === "PLAYED" ? "playedTab" : activeTab === GameLibraryStatus.Owned ? "owned" : "wanted"}`);
   const unknown = unknownForFilters(searchFiltered, filters);
 
@@ -183,19 +188,17 @@ export default function MyLibraryScreen() {
   const listHeader = (
     <View style={styles.header}>
       <SearchField value={search} onChangeText={setSearch} placeholder={t("ui.searchPlaceholder")} />
-      {(error || playedError) && (
-        <Card padded>
-          <Text style={styles.errorText} accessibilityRole="alert">{t("toast.loadErrorDescription")}</Text>
-          <Button title={t("screen.retry")} onPress={() => { void onRefresh(); }} variant="secondary" />
-        </Card>
-      )}
+      {/* E8-01: without any list, the failure takes the place of the collection; with one, it stays and says so. */}
+      {failed && (noData
+        ? <ScreenState error message={t(failedOffline ? "common:errors.network" : "toast.loadErrorDescription")} onRetry={() => { void onRefresh(); }} retryLabel={t("screen.retry")} />
+        : <StaleNotice offline={failedOffline} onRetry={() => { void onRefresh(); }} />)}
 
-      <CollectionTabs active={activeTab} onChange={setActiveTab} counts={{ total: counts.total, owned: counts.owned, wishlist: counts.wishlist, played: counts.played }} />
+      <CollectionTabs active={activeTab} onChange={setActiveTab} counts={failed && noData ? undefined : { total: counts.total, owned: counts.owned, wishlist: counts.wishlist, played: counts.played }} />
       <CollectionQuickFilters filters={filters} onChange={setFilters} showDuration={showDuration} />
       <ActiveFilterChips filters={filters} onChange={setFilters} onClearAll={() => setFilters(EMPTY_FILTERS)} except={QUICK_KEYS} tagNames={tagNames} />
 
       <CollectionToolbar
-        count={narrowedBy ? t("ui.resultsOf", { shown: visibleEntries.length, total: tabFiltered.length }) : t("ui.gamesCount", { count: visibleEntries.length })}
+        count={failed && noData ? undefined : narrowedBy ? t("ui.resultsOf", { shown: visibleEntries.length, total: tabFiltered.length }) : t("ui.gamesCount", { count: visibleEntries.length })}
         viewMode={viewMode}
         onChangeViewMode={setViewMode}
         activeFilterCount={filterCount}
@@ -329,5 +332,4 @@ const styles = themedStyles(() => ({
   listContent: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xl + space.sm },
   spent: { ...type.caption, marginBottom: space.sm },
   spentValue: { fontWeight: "600", color: colors.text },
-  errorText: { ...type.body, color: colors.muted, marginBottom: space.lg },
 }));

@@ -36,7 +36,7 @@ function loadAuthService(responseData, refusal, pushToken = 'ExponentPushToken[f
     } };
     if (id === '@/src/services/pushTokenState') return { pushTokenState: { get: () => pushToken, set: value => { pushToken = value; calls.push(['pushTokenState', value]); } } };
     if (id === '@/src/store/store') return { store: { dispatch: action => calls.push(['dispatch', action]) } };
-    if (id === '@/src/features/auth/store/authSlice') return { setToken: token => ({ type: 'auth/setToken', payload: token }) };
+    if (id === '@/src/features/auth/store/authSlice') return { setToken: token => ({ type: 'auth/setToken', payload: token }), setUser: user => ({ type: 'auth/setUser', payload: user }), rememberEmail: payload => ({ type: 'auth/rememberEmail', payload }) };
     throw new Error('Unexpected service dependency: ' + id);
   };
   module._compile('const __DEV__ = false;\n' + ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
@@ -46,7 +46,7 @@ function loadAuthService(responseData, refusal, pushToken = 'ExponentPushToken[f
 }
 for (const rememberMe of [false, true]) {
   test(`Login retains storage delegation and rememberMe=${rememberMe}`, async () => {
-    const user = { id: 'fixture-user', userName: 'Fixture' };
+    const user = { id: 'fixture-user', userName: 'Fixture', email: 'fixture@example.org' };
     const r = loadAuthService({ success: true, token: 'access-fixture', refreshToken: 'refresh-fixture', user });
     const response = await r.service.login({ email: ' TEST@example.org ', password: ' Example1! ' }, rememberMe);
     assert.equal(response.success, true);
@@ -55,7 +55,9 @@ for (const rememberMe of [false, true]) {
     }]);
     assert.deepEqual(r.calls[1], ['storeTokens', 'access-fixture', 'refresh-fixture', rememberMe]);
     assert.deepEqual(r.calls[2], ['dispatch', { type: 'auth/setToken', payload: 'access-fixture' }]);
-    assert.deepEqual(r.calls[3], ['secureStore', 'current_user', JSON.stringify(user)]);
+    // E8-03: the token has no email, so the login answer's email reaches Redux for that person.
+    assert.deepEqual(r.calls[3], ['dispatch', { type: 'auth/rememberEmail', payload: { id: 'fixture-user', email: 'fixture@example.org' } }]);
+    assert.deepEqual(r.calls[4], ['secureStore', 'current_user', JSON.stringify(user)]);
   });
 }
 test('Incomplete login responses never reach token storage or Redux', async () => {

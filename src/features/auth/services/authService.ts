@@ -7,7 +7,7 @@ import { tokenService } from "@/src/services/tokenService";
 import { pushTokenState } from "@/src/services/pushTokenState";
 import { refreshTokenHash } from "@/src/services/tokenHash";
 import { store } from "@/src/store/store";
-import { setToken, setUser } from "@/src/features/auth/store/authSlice";
+import { rememberEmail, setToken, setUser } from "@/src/features/auth/store/authSlice";
 import type { User } from "@/src/features/users/types/User";
 
 // Terminar sessão feito sem Internet, por enviar: só o hash do refresh token
@@ -72,7 +72,7 @@ interface LoginResponseData {
   success: boolean;
   token?: string;
   refreshToken?: string;
-  user?: unknown;
+  user?: { id: string; email?: string };
   message?: string;
 }
 
@@ -273,6 +273,8 @@ export const authService = {
       store.dispatch(
         setToken(token)
       );
+      // E8-03: the token has no email; the login answer has it.
+      store.dispatch(rememberEmail({ id: String(user.id), email: user.email }));
 
       // ----------------------------------------------
       // UTILIZADOR ATUAL

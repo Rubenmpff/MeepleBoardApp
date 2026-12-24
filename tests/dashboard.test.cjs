@@ -48,8 +48,8 @@ async function renderHome(options = {}) {
       if (mocks[id]) return mocks[id];
       if (id.includes('/hooks/useRecentMatches')) return { RECENT: 2, useRecentMatches: () => ({ items: options.recent === undefined ? [] : options.recent, total: (options.recent || []).length, error: !!options.recentError, refetch: async () => calls.push(['recent']) }) };
       if (id.includes('/services/sessionService')) return { __esModule: true, default: { respondInvite: async (...a) => { calls.push(['respondInvite', ...a]); } } };
-      if (id.includes('/hooks/useGameSessions')) return { useGameSessions: () => ({ sessions: options.sessions || [], fetchSessions: async () => calls.push(['sessions']) }) };
-      if (id.includes('/hooks/usePendingJournal')) return { usePendingJournal: () => ({ count: options.reviewCount || 0, latest: options.latestToRate || null, refetch: async () => calls.push(['ratings']) }) };
+      if (id.includes('/hooks/useGameSessions')) return { useGameSessions: () => ({ sessions: options.sessions || [], failure: options.sessionsFailure ?? null, fetchSessions: async () => calls.push(['sessions']) }) };
+      if (id.includes('/hooks/usePendingJournal')) return { usePendingJournal: () => ({ count: options.reviewCount || 0, latest: options.latestToRate || null, error: options.ratingsFailure ?? null, refetch: async () => calls.push(['ratings']) }) };
       if (id.includes('/hooks/useStatistics')) return { __esModule: true, default: () => ({ data: options.year || null, refetch: () => calls.push(['year']) }) };
       if (id.includes('/services/friendshipService')) return { getIncomingRequests: async () => { calls.push(['requests']); return []; } };
       if (id.includes('/screens/MatchHistoryScreen')) return { rangeQuery: () => ({ start: '2017-01-01', endExclusive: '2027-01-01', timeZone: 'UTC' }) };
@@ -115,6 +115,20 @@ test('the highlight: else an invitation, the nearest deadline first, answered in
   assert.ok(r.html.includes('Convite: Session later'), 'the other invitation under «Para ti»');
   const finished = await renderHome({ sessions: [session('old', 'Closed', { players: [pending] }), session('cancel', 'Cancelled', { players: [pending] })], recent: [played] });
   assert.ok(!finished.html.includes('Convite de'), 'finished or cancelled sessions are not invitations');
+});
+
+test('E8-01: when invitations or ratings could not be checked, Início says so instead of «Tudo em dia» or «Começa aqui»', async () => {
+  const offline = { isAxiosError: true, code: 'ERR_NETWORK' };
+  for (const options of [{ ratingsFailure: offline, recent: [played] }, { sessionsFailure: offline, recent: [] }]) {
+    const r = await renderHome(options);
+    assert.ok(r.html.includes('Sem ligação: não foi possível ver os teus convites e avaliações.'));
+    assert.ok(!r.html.includes('Tudo em dia.') && !r.html.includes('Começa aqui'));
+  }
+  const other = await renderHome({ ratingsFailure: { isAxiosError: true, response: { status: 500 } }, recent: [played] });
+  assert.ok(other.html.includes('Não foi possível ver os teus convites e avaliações.') && !other.html.includes('Sem ligação'));
+  // Something to do still wins: the matches to rate are known even if the sessions failed.
+  const known = await renderHome({ sessionsFailure: offline, reviewCount: 2, recent: [played] });
+  assert.ok(known.html.includes('2 partidas por avaliar'));
 });
 
 test('the highlight: else the matches to rate, opening the most recent; then «Tudo em dia»', async () => {

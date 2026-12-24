@@ -12,7 +12,7 @@ import { ROUTES } from "@/src/constants/routes";
 import { useFriends } from "../hooks/useFriends";
 import { FriendLite } from "../services/friendshipService";
 import OnlineDot from "../components/OnlineDot";
-import ScreenState from "@/src/ui/ScreenState";
+import ScreenState, { StaleNotice } from "@/src/ui/ScreenState";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 
 type SortMode = "all" | "mostPlayed" | "recent";
@@ -21,7 +21,7 @@ export default function FriendsScreen() {
   useThemeScheme();
   const { t } = useTranslation("friends");
   const router = useRouter();
-  const { friends, loading, error, refetch } = useFriends();
+  const { friends, loading, error, offline, stale, refetch } = useFriends();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortMode>("all");
   const [refreshing, setRefreshing] = useState(false);
@@ -63,12 +63,14 @@ export default function FriendsScreen() {
               onPress={() => router.push(ROUTES.FRIEND_REQUESTS as never)} />
           </List>
           <View style={styles.sortRow}>
-            <Text style={[type.head, styles.flex]} accessibilityRole="header">{t("screen.count", { count: friends.length })}</Text>
+            <Text style={[type.head, styles.flex]} accessibilityRole="header">{error && !stale ? t("screen.title") : t("screen.count", { count: friends.length })}</Text>
           </View>
           <Segmented items={(["all", "mostPlayed", "recent"] as SortMode[]).map(value => ({ key: value, label: t(`sort.${value}`) }))} value={sort} onChange={setSort} />
-          {!!error && <ScreenState error message={error} onRetry={() => refetch(true)} retryLabel={t("screen.retry")} />}
+          {!!error && (stale ? <StaleNotice offline={offline} onRetry={() => { void refetch(true); }} />
+            : <ScreenState error message={error} onRetry={() => refetch(true)} retryLabel={t("screen.retry")} />)}
         </View>}
-        ListEmptyComponent={<EmptyState title={t(query ? "screen.noResults" : "screen.emptyTitle")} message={t(query ? "screen.noResultsDescription" : "screen.emptyDescription")}
+        // E8-01: a failed load is not «Ainda não tens amigos» (nor «0 amigos»); loading claims nothing either.
+        ListEmptyComponent={error || loading ? undefined : <EmptyState title={t(query ? "screen.noResults" : "screen.emptyTitle")} message={t(query ? "screen.noResultsDescription" : "screen.emptyDescription")}
           action={<Button variant="primary" title={t(query ? "screen.clearSearch" : "screen.findFriends")} onPress={() => query ? setQuery("") : router.push(ROUTES.FRIEND_SEARCH as never)} />} />}
       />
     </SafeAreaView>

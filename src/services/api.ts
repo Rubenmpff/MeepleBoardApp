@@ -11,6 +11,8 @@ import { formatDate } from "../ui/format";
 import getEnvVars from "../constants/env";
 import { signalLegalRequired } from "@/src/features/legal/legalSignal";
 import { tokenService } from "./tokenService";
+import { noteWrite } from "./dataRevision";
+export { isOfflineError } from "./networkError";
 
 const { API_URL, API_MODE } = getEnvVars();
 
@@ -332,6 +334,8 @@ export function presentDeletedAccounts<T>(data: T): T {
 
 api.interceptors.response.use((response) => {
   if (response?.data && typeof response.data === "object") response.data = presentDeletedAccounts(response.data);
+  // E8-02: a write that changes matches, sessions or campaigns tells the screens that show them.
+  noteWrite(response?.config?.method, response?.config?.url);
   return response;
 });
 

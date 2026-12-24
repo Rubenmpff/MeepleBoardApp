@@ -955,7 +955,8 @@
     "saved": "Partida registada",
     "savedHint": "A tua avaliação ficou nas avaliações pendentes.",
     "winnerLabel": "{{name}}, vencedor",
-    "player": "{{name}}"
+    "player": "{{name}}",
+    "libraryFailed": "Não foi possível carregar a tua biblioteca. Podes procurar o jogo."
   },
   "expansionsEdit": {
     "edit": "Corrigir expansões",

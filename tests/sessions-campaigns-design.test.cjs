@@ -26,7 +26,7 @@ test('session tabs preserve filters, numeric pending statuses and destinations i
   const invited = { ...session, id: 'invited', organizerId: 'other', players: [{ userId: 'me', status: 0 }] };
   const data = [session, invited, { ...invited, id: 'cancelled', status: 'Cancelled' }, { ...session, id: 'active', status: 'Active' }];
   for (const language of ['pt', 'en']) {
-    const view = await render(list, { states: { sessions: data, loading: false, tab: 'Invites' }, language });
+    const view = await render(list, { states: { sessions: data, loading: false, loaded: true, tab: 'Invites' }, language });
     assert.deepEqual(view.lists[0].data.map(s => s.id), ['invited']);
     // Each row says its status and its planned game, or that it is still to be decided.
     await view.press(language === 'pt' ? 'Test-only session. Agendada. Jogo previsto: Por definir' : 'Test-only session. Scheduled. Planned game: To be decided');
@@ -47,6 +47,17 @@ test('session loading and error do not masquerade as empty lists; retry uses get
   await error.press('Tentar novamente');
   assert.deepEqual(error.calls.find(c => c[0] === 'getMine'), ['getMine']);
   assert.deepEqual(error.updates.find(c => c[0] === 'loadError'), ['loadError', false]);
+});
+
+test('E8-01: before a successful load the tabs show no counts; a failed reload keeps the list and says it is the last one', async () => {
+  const first = await render(list, { states: { loading: true } });
+  assert.doesNotMatch(first.html.replace(/<[^>]+>/g, ' '), /A decorrer 0|Agendadas 0|0 sessões/);
+  const session = { id: 's1', name: 'Noite de jogos', status: 'Upcoming', organizerId: 'me', players: [], scheduledStartDate: '2026-12-30T19:00:00Z' };
+  const stale = await render(list, { states: { sessions: [session], loading: false, loaded: true, loadError: true, offline: true, tab: 'Upcoming' }, services: { getMine: [session] } });
+  assert.match(stale.html, /Noite de jogos/);
+  assert.match(stale.html, /Sem ligação: estás a ver os últimos dados carregados/);
+  await stale.press('Sem ligação: estás a ver os últimos dados carregados.');
+  assert.ok(stale.calls.some(c => c[0] === 'getMine'));
 });
 
 test('session creation preserves trimmed fields, ISO dates, deadline, invitations and success destination', async () => {
@@ -360,13 +371,13 @@ test('all seven screens translate headings and existing actions in English', asy
 test('sessions and campaigns: search and game filter narrow the list and its counts; no results offers clearing', async () => {
   const sessions = [{ ...session, id: 's1', name: 'Noite de Wingspan', status: 'Active', plannedGameId: 'w', plannedGameName: 'Wingspan' },
     { ...session, id: 's2', name: 'Domingo', status: 'Active' }, { ...session, id: 's3', name: 'Outra', status: 'Upcoming', plannedGameId: 'w', plannedGameName: 'Wingspan' }];
-  const byGame = await render(list, { states: { sessions: sessions, loading: false, tab: 'Active', planned: 'w' } });
+  const byGame = await render(list, { states: { sessions: sessions, loading: false, loaded: true, tab: 'Active', planned: 'w' } });
   assert.deepEqual(byGame.lists[0].data.map(s => s.id), ['s1']);
   assert.ok(byGame.controls.some(c => c.accessibilityLabel === 'Agendadas, 1') && byGame.controls.some(c => c.accessibilityLabel === 'A decorrer, 1'), 'counts follow the filter');
   assert.ok(byGame.controls.some(c => c.accessibilityLabel === 'Retirar filtro: Jogo previsto: Wingspan'));
-  const undecided = await render(list, { states: { sessions: sessions, loading: false, tab: 'Active', planned: 'none' } });
+  const undecided = await render(list, { states: { sessions: sessions, loading: false, loaded: true, tab: 'Active', planned: 'none' } });
   assert.deepEqual(undecided.lists[0].data.map(s => s.id), ['s2']);
-  const searched = await render(list, { states: { sessions: sessions, loading: false, tab: 'Active', search: 'zzz' } });
+  const searched = await render(list, { states: { sessions: sessions, loading: false, loaded: true, tab: 'Active', search: 'zzz' } });
   assert.match(searched.html, /Nenhum resultado com estes filtros/);
   await searched.press('Limpar filtros');
   assert.ok(searched.updates.some(([i, v]) => i === 'search' && v === ''));

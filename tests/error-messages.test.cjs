@@ -21,6 +21,7 @@ function loadApi() {
     if (id === './tokenService') return { tokenService: {} };
     if (id === '@/src/features/legal/legalSignal') return { signalLegalRequired: () => {} };
     if (id === '../ui/format') { const format = new Module(path.resolve('src/ui/format.ts')); format._compile(ts.transpileModule(fs.readFileSync('src/ui/format.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, format.id); return format.exports; }
+    if (id === './dataRevision' || id === './networkError') { const file = path.resolve(`src/services/${id.slice(2)}.ts`), m = new Module(file); m.require = require; m._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText, file); return m.exports; }
     throw new Error('Unexpected dependency: ' + id);
   };
   module._compile('const __DEV__ = false;\n' + ts.transpileModule(fs.readFileSync(filename, 'utf8'), {

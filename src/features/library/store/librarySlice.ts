@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import libraryService from "../services/libraryService";
+import { isOfflineError } from "@/src/services/networkError";
 import { UserGameLibrary, PlayedGame } from "../types/UserGameLibrary";
 import { GameLibraryStatus } from "../types/GameLibraryStatus";
 import { v4 as uuidv4 } from "uuid";
@@ -145,22 +146,37 @@ export const fetchPlayedGames = createAsyncThunk<PlayedGame[], string>(
 );
 
 // --- Estado ---
+// E8-01: each list remembers whose it is (`owner`) and which account was last asked for (`requested`), so another
+// account's data is never shown or overwritten by a late answer; a failed refresh keeps the last list and says whether
+// the network was missing (`…Offline`).
 type LibraryState = {
   items: UserGameLibrary[];
   loading: boolean;
   error: string | null;
+  errorOffline: boolean;
+  owner: string | null;
+  requested: string | null;
   playedGames: PlayedGame[];
   playedGamesLoading: boolean;
   playedGamesError: string | null;
+  playedGamesOffline: boolean;
+  playedOwner: string | null;
+  playedRequested: string | null;
 };
 
 const initialState: LibraryState = {
   items: [],
   loading: false,
   error: null,
+  errorOffline: false,
+  owner: null,
+  requested: null,
   playedGames: [],
   playedGamesLoading: false,
   playedGamesError: null,
+  playedGamesOffline: false,
+  playedOwner: null,
+  playedRequested: null,
 };
 
 // --- Slice ---
@@ -180,17 +196,24 @@ const librarySlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchUserLibrary.pending, (state) => {
+      .addCase(fetchUserLibrary.pending, (state, action) => {
+        if (state.owner !== action.meta.arg) { state.items = []; state.owner = null; }
+        state.requested = action.meta.arg;
         state.loading = true;
         state.error = null;
+        state.errorOffline = false;
       })
       .addCase(fetchUserLibrary.fulfilled, (state, action) => {
+        if (state.requested !== action.meta.arg) return;
         state.items = action.payload;
+        state.owner = action.meta.arg;
         state.loading = false;
       })
       .addCase(fetchUserLibrary.rejected, (state, action) => {
+        if (state.requested !== action.meta.arg) return;
         state.loading = false;
         state.error = action.error.message ?? "Failed to load library";
+        state.errorOffline = isOfflineError(action.error);
       })
       .addCase(addGameToLibrary.fulfilled, (state, action) => {
         state.items.push(action.payload);
@@ -210,19 +233,28 @@ const librarySlice = createSlice({
         const played = state.playedGames.find(g => g.gameId === gameId);
         if (played) { played.status = status; played.pricePaid = pricePaid ?? undefined; }
       })
-      .addCase(fetchPlayedGames.pending, (state) => {
+      .addCase(fetchPlayedGames.pending, (state, action) => {
+        if (state.playedOwner !== action.meta.arg) { state.playedGames = []; state.playedOwner = null; }
+        state.playedRequested = action.meta.arg;
         state.playedGamesLoading = true;
         state.playedGamesError = null;
+        state.playedGamesOffline = false;
       })
       .addCase(fetchPlayedGames.fulfilled, (state, action) => {
+        if (state.playedRequested !== action.meta.arg) return;
         state.playedGames = action.payload;
+        state.playedOwner = action.meta.arg;
         state.playedGamesLoading = false;
         state.playedGamesError = null;
       })
       .addCase(fetchPlayedGames.rejected, (state, action) => {
+        if (state.playedRequested !== action.meta.arg) return;
         state.playedGamesLoading = false;
         state.playedGamesError = action.error.message ?? "Failed to load played games";
-      });
+        state.playedGamesOffline = isOfflineError(action.error);
+      })
+      // Signing out forgets the whole library (the next person starts empty).
+      .addMatcher(action => action.type === "auth/logout", () => initialState);
   },
 });
 

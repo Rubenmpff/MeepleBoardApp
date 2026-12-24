@@ -57,7 +57,9 @@ const authSlice = createSlice({
       if (action.payload) {
         // Guardar fica com o tokenService.storeTokens, que respeita
         // «Manter sessão iniciada»; aqui só se atualiza o estado.
-        state.user = decodeToken(action.payload);
+        // E8-03: the token has no email; a refreshed token for the same person keeps the one already known.
+        const decoded = decodeToken(action.payload);
+        state.user = decoded && state.user?.id === decoded.id && !decoded.email && state.user.email ? { ...decoded, email: state.user.email } : decoded;
       } else {
         SecureStore.deleteItemAsync("secure_token");
         state.user = null;
@@ -66,6 +68,11 @@ const authSlice = createSlice({
 
     setUser: (state, action: PayloadAction<User | null>) => {
       state.user = action.payload;
+    },
+
+    /** E8-03: the email of the signed-in person (from the login answer or the stored profile), only for that person. */
+    rememberEmail: (state, action: PayloadAction<{ id: string; email?: string | null }>) => {
+      if (state.user && state.user.id === action.payload.id && action.payload.email) state.user.email = action.payload.email;
     },
 
     logout: (state) => {
@@ -79,5 +86,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { setToken, setUser, logout } = authSlice.actions;
+export const { setToken, setUser, rememberEmail, logout } = authSlice.actions;
 export default authSlice.reducer;

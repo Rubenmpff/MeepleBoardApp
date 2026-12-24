@@ -955,7 +955,8 @@
     "saved": "Match saved",
     "savedHint": "Your rating is waiting in your pending ratings.",
     "winnerLabel": "{{name}}, winner",
-    "player": "{{name}}"
+    "player": "{{name}}",
+    "libraryFailed": "Couldn't load your library. You can search for the game."
   },
   "expansionsEdit": {
     "edit": "Correct expansions",

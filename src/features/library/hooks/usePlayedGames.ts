@@ -1,25 +1,35 @@
 import { useCallback, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import { RootState } from "@/src/store/store";
-import { useUser } from "@/src/features/users/hooks/useUser";
+import { PlayedGame } from "../types/UserGameLibrary";
 import { fetchPlayedGames } from "../store/librarySlice";
 
-export function usePlayedGames() {
-  const dispatch = useDispatch();
-  const { user } = useUser();
+const NONE: PlayedGame[] = [];
 
-  const playedGames = useSelector((state: RootState) => state.library.playedGames);
+/** The signed-in person's played games, with the same account and refresh rules as useUserLibrary (E8-01). */
+export function usePlayedGames({ refresh = false }: { refresh?: boolean } = {}) {
+  const dispatch = useDispatch();
+  const store = useStore<RootState>();
+  const me = useSelector((state: RootState) => state.auth.user?.id);
+
+  const mine = useSelector((state: RootState) => !!me && state.library.playedOwner === me);
+  const items = useSelector((state: RootState) => state.library.playedGames);
+  const playedGames = mine ? items : NONE;
   const loading = useSelector((state: RootState) => state.library.playedGamesLoading);
-  const error = useSelector((state: RootState) => state.library.playedGamesError);
+  const error = useSelector((state: RootState) => state.library.playedRequested === me ? state.library.playedGamesError : null);
+  const offline = useSelector((state: RootState) => state.library.playedRequested === me && state.library.playedGamesOffline);
 
   const refetch = useCallback(() => {
-    if (!user?.id) return;
-    return dispatch(fetchPlayedGames(user.id) as any);
-  }, [dispatch, user?.id]);
+    if (!me) return;
+    return dispatch(fetchPlayedGames(me) as any);
+  }, [dispatch, me]);
 
   useEffect(() => {
-    refetch();
-  }, [refetch]);
+    if (!me) return;
+    const state = store.getState().library;
+    const ready = state.playedOwner === me || (state.playedGamesLoading && state.playedRequested === me);
+    if (refresh || !ready) void refetch();
+  }, [me, refresh, refetch, store]);
 
-  return { playedGames, loading, error, refetch };
+  return { playedGames, loading, error, offline, refetch };
 }

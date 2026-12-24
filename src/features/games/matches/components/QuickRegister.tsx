@@ -17,6 +17,7 @@ import GameCover from "@/src/ui/GameCover";
 import { Button, Chip, Note, PersonToken, Section, Segmented } from "@/src/ui/components";
 import { colors, radius, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
+import { LoadFailedRow } from "@/src/ui/ScreenState";
 import { useUserLibrary } from "@/src/features/library/hooks/useUserLibrary";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
 import { useFriends } from "../../../friends/hooks/useFriends";
@@ -56,7 +57,7 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, ini
   const { t, i18n } = useTranslation("matches");
   const router = useRouter();
   const { friends } = useFriends();
-  const { library } = useUserLibrary();
+  const { library, loading: libraryLoading, error: libraryError, offline: libraryOffline, refetch: reloadLibrary } = useUserLibrary();
   const { searchGame } = useGameSearch();
   const { submitMatch, loading, error, savedMatchId } = useRegisterMatch();
   const me = currentUser;
@@ -177,7 +178,8 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, ini
               <Text style={[type.micro, on && [strong, { color: colors.text }]]} numberOfLines={2}>{game.name}</Text>
             </TouchableOpacity>;
           })}
-        </ScrollView> : <Note>{t("quick.noGames")}</Note>}
+        </ScrollView> : libraryError ? <LoadFailedRow message={t(libraryOffline ? "common:errors.network" : "quick.libraryFailed")} offline={libraryOffline} onRetry={() => { void reloadLibrary(); }} />
+          : libraryLoading ? null : <Note>{t("quick.noGames")}</Note>}
         {draft.game && officialModes.length > 1 && <Segmented role="button" value={draft.mode} onChange={m => setDraft(d => withMode(d, m))}
           items={officialModes.map(m => ({ key: m, label: modeLabel(m) }))} />}
         {yourExpansions.length > 0 && <ExpansionChips options={yourExpansions} selected={draft.expansions} owned={() => true}

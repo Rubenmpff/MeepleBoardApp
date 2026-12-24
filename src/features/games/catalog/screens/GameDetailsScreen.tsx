@@ -40,6 +40,7 @@ import GameHero, { GameFacts } from "../components/GameHero";
 import GameExperience from "../components/GameExperience";
 import WhoWins from "../components/WhoWins";
 import GameDurationsSection, { bggDuration } from "@/src/features/games/durations/components/GameDurationsSection";
+import { useReloadOnReturn } from "@/src/hooks/useReloadOnReturn";
 import GameExperiencesSection from "@/src/features/games/experiences/components/GameExperiencesSection";
 import FriendOwners from "../components/FriendOwners";
 import GameExpansions from "../components/GameExpansions";
@@ -108,31 +109,32 @@ export default function GameDetailsScreen() {
   const resourceLanguage = useResourceLanguage(language);
   const resources = useGameResources(game?.id, resourceLanguage.language, area !== "about" && resourceLanguage.loaded);
 
-  const fetchGame = useCallback(async () => {
+  // `quiet`: a reload on return (E8-02) — no loading state, and a failure keeps what is on screen.
+  const fetchGame = useCallback(async (quiet = false) => {
     if (!id) { setLoading(false); return; }
-    try { setLoading(true); setGameError(false); setGame(await gameService.getById(id)); }
-    catch (err) { setGameError(true); console.error("Erro ao carregar jogo", err); }
-    finally { setLoading(false); }
+    try { if (!quiet) { setLoading(true); setGameError(false); } setGame(await gameService.getById(id)); }
+    catch (err) { if (!quiet) setGameError(true); console.error("Erro ao carregar jogo", err); }
+    finally { if (!quiet) setLoading(false); }
   }, [id]);
 
-  const fetchHistory = useCallback(async () => {
+  const fetchHistory = useCallback(async (quiet = false) => {
     if (!id || !currentUser?.id) { setHistoryLoading(false); return; }
-    setHistoryLoading(true); setHistoryError(false);
+    if (!quiet) { setHistoryLoading(true); setHistoryError(false); }
     try {
       // «Quem ganha» is a summary: if it cannot be read the page still shows the matches, without the comparison.
       const [historyRes, ratingRes, winsRes] = await Promise.all([matchService.getHistoryByGame(id), matchService.getUserRatingForGame(id),
         Promise.resolve().then(() => matchService.getWhoWins(id)).catch(() => null)]);
       setMatches(historyRes); setUserRating(ratingRes); setWhoWins(winsRes);
-    } catch (err) { console.error("Erro ao carregar histórico", err); setHistoryError(true); }
-    finally { setHistoryLoading(false); }
+    } catch (err) { console.error("Erro ao carregar histórico", err); if (!quiet) setHistoryError(true); }
+    finally { if (!quiet) setHistoryLoading(false); }
   }, [id, currentUser?.id]);
 
-  const fetchCampaigns = useCallback(async () => {
+  const fetchCampaigns = useCallback(async (quiet = false) => {
     if (!id) { setCampaignsLoading(false); return; }
-    setCampaignsLoading(true); setCampaignsError(false);
+    if (!quiet) { setCampaignsLoading(true); setCampaignsError(false); }
     try { setCampaigns(await campaignService.getByGame(id)); }
-    catch (err) { console.error("Erro ao carregar campanhas", err); setCampaignsError(true); }
-    finally { setCampaignsLoading(false); }
+    catch (err) { console.error("Erro ao carregar campanhas", err); if (!quiet) setCampaignsError(true); }
+    finally { if (!quiet) setCampaignsLoading(false); }
   }, [id]);
 
   const fetchFriends = useCallback(async () => {
@@ -144,6 +146,9 @@ export default function GameDetailsScreen() {
   }, [id]);
 
   useEffect(() => { fetchGame(); fetchHistory(); fetchCampaigns(); fetchFriends(); }, [fetchGame, fetchHistory, fetchCampaigns, fetchFriends]);
+  // E8-02: back from a match registered here (or a diary, a campaign encounter): the ratings, history and campaigns
+  // follow — only when something changed, quietly.
+  useReloadOnReturn("play", () => { void fetchGame(true); void fetchHistory(true); void fetchCampaigns(true); });
   useEffect(() => { resourceService.canManage().then(setCanManage).catch(() => setCanManage(false)); }, []);
 
   if (loading || !game || gameError) {

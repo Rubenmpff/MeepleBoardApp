@@ -8,6 +8,14 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const i18next = require('i18next');
 const root = path.resolve(__dirname, '../..');
+// The app's own pt-PT plural rule (src/i18n/plurals.ts), compiled once for the harness and the tests.
+function loadTs(file) {
+  const filename = path.join(root, file), m = new Module(filename, module);
+  m.filename = filename; m.paths = Module._nodeModulePaths(path.dirname(filename));
+  m._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, filename);
+  return m.exports;
+}
+const { applyPortuguesePlurals } = loadTs('src/i18n/plurals.ts');
 
 async function renderNative(source, exportName, props = {}, options = {}) {
   const resources = Object.fromEntries(['pt', 'en'].map(lang => [lang, Object.fromEntries(['games', 'library', 'common', 'matches', 'campaigns', 'friends', 'settings', 'auth', 'navigation', 'statistics', 'friendRankings'].map(ns => [ns,
@@ -15,7 +23,8 @@ async function renderNative(source, exportName, props = {}, options = {}) {
   ]))]));
   const i18n = i18next.createInstance();
   await i18n.init({ lng: options.language || 'pt', resources, interpolation: { escapeValue: false } });
-  const controls = [], lists = [], routes = [], calls = [], inputs = [], updates = [], datePickers = [], effects = [], nativeViews = [], switches = [], images = [], guards = [], redirects = [], cache = new Map();
+  applyPortuguesePlurals(i18n); // as in src/i18n: European Portuguese plurals («0 amigos»)
+  const controls = [], lists = [], routes = [], calls = [], inputs = [], updates = [], datePickers = [], effects = [], nativeViews = [], switches = [], images = [], guards = [], redirects = [], reloadsOnReturn = [], cache = new Map();
   // States are named after their variable (`const [busy, setBusy] = useState` → "busy"; a second "busy" in the same
   // render is "busy#2"), so tests set and read behaviour by name, not by the order of hooks inside the component.
   let stateIndex = 0, refIndex = 0, pendingStateName;
@@ -93,8 +102,8 @@ async function renderNative(source, exportName, props = {}, options = {}) {
   };
   if (options.isolateAuth) mocks['@/src/features/auth/store/authSlice'] = { logout: () => ({ type: 'auth/logout' }) };
   const hooks = {
-    useUserLibrary: () => ({ library: options.library || [], loading: !!options.loading, error: options.error, refetch: async () => calls.push(['refetch']) }),
-    usePlayedGames: () => ({ playedGames: options.playedGames || [], loading: !!options.playedLoading, error: options.playedError, refetch: async () => calls.push(['refetchPlayed']) }),
+    useUserLibrary: () => ({ library: options.library || [], loading: !!options.loading, error: options.error, offline: !!options.offline, refetch: async () => calls.push(['refetch']) }),
+    usePlayedGames: () => ({ playedGames: options.playedGames || [], loading: !!options.playedLoading, error: options.playedError, offline: !!options.playedOffline, refetch: async () => calls.push(['refetchPlayed']) }),
     usePendingJournal: () => ({ count: options.pendingJournalCount || 0 }),
     useLibraryActions: () => ({ loading: false, updateGame: async (...args) => calls.push(['updateGame', ...args]), removeGame: async (...args) => calls.push(['removeGame', ...args]), addGame: async (...args) => calls.push(['addGame', ...args]) }),
     useViewModePreference: () => ({ viewMode: options.viewMode || 'grid', setViewMode: value => calls.push(['viewMode', value]) }),
@@ -109,6 +118,8 @@ async function renderNative(source, exportName, props = {}, options = {}) {
       refetch: async force => calls.push(['refetchFriends', force]) }),
     useGameSearch: () => ({ searchGame: async name => { calls.push(['searchGame', name]); return options.searchResult ?? null; }, loading: false }),
     useGameExperiences: id => { calls.push(['gameExperiences', id]); return { data: options.experiences ?? null, loading: false, error: !!options.experiencesError, reload: async () => calls.push(['reloadExperiences']) }; },
+    // E8-02: the reload on return is recorded (topic and callback) so tests can run it; it never reloads by itself.
+    useReloadOnReturn: (topic, reload) => { reloadsOnReturn.push([topic, reload]); return () => undefined; },
     useGameDurations: id => { calls.push(['gameDurations', id]); return { data: options.durations ?? null, loading: !!options.durationsLoading, error: !!options.durationsError, reload: async () => calls.push(['reloadDurations']) }; },
     useRegisterMatch: () => ({ loading: !!options.saving, error: options.error, savedMatchId: options.registerHook?.savedMatchId ?? null,
       submitMatch: async payload => { calls.push(['submitMatch', payload]); return options.createdMatch || null; } }),
@@ -144,6 +155,8 @@ async function renderNative(source, exportName, props = {}, options = {}) {
       if (!options.realReportHook && id.endsWith('/hooks/useReport')) return { __esModule:true, default: (key) => { calls.push(['reportKey',key]); return { data: options.statisticsReport || null, busy:!!options.reportBusy, error:!!options.reportError, refresh:()=>calls.push(['refreshReport']) }; } };
       if (!options.realStatisticsHook && id.endsWith('/hooks/useStatistics')) return { __esModule: true, default: query => { calls.push(['statisticsQuery',query]); return { data: options.statisticsSummary || null, loading: !!options.statisticsLoading, error: !!options.statisticsError, refetch: () => calls.push(['refetchStatistics']) }; } };
       if (id.includes('/hooks/') && hooks[hook]) return { [hook]: hooks[hook], invalidateFriendsCache: () => calls.push(['invalidateFriendsCache']) };
+      // Pure helpers of src/services (no requests) are the real ones.
+      if (/\/services\/(dataRevision|networkError)$/.test(id)) return load(path.join(root, 'src/services/' + id.split('/').pop() + '.ts'));
       if (id.includes('/services/') || id.includes('/friend-rankings/service') || (id==='./service' && filename.includes('/friend-rankings/'))) {
         const services = Object.fromEntries(Object.entries(options.services || {}).map(([method, result]) => [method, async (...args) => {
           calls.push([method, ...args]);
@@ -179,7 +192,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
   const html = renderToStaticMarkup(React.createElement(component, props));
   const unused = Object.keys(options.states || {}).filter(key => !namedStates.some(([, name]) => name === key) && !(Number(key) < stateIndex));
   if (unused.length) throw new Error(`Unknown states for ${source}: ${unused.join(', ')}`);
-  return { html, controls, lists, routes, calls, inputs, updates, datePickers, effects, nativeViews, switches, images, guards, redirects, i18n, load: file => load(path.join(root, file)),
+  return { html, reloadsOnReturn, controls, lists, routes, calls, inputs, updates, datePickers, effects, nativeViews, switches, images, guards, redirects, i18n, load: file => load(path.join(root, file)),
     async press(label) {
       const p = controls.find(c => c.accessibilityLabel === label) || controls.find(c =>
         renderToStaticMarkup(React.createElement(React.Fragment, null, c.children)).replace(/<[^>]+>/g, '') === label);
@@ -189,4 +202,4 @@ async function renderNative(source, exportName, props = {}, options = {}) {
     },
   };
 }
-module.exports = { renderNative };
+module.exports = { renderNative, loadTs };

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as SecureStore from "expo-secure-store";
+import { isOfflineError } from "@/src/services/networkError";
 
 import {
   FriendLite,
@@ -29,17 +30,24 @@ export function useFriends() {
   const [friends, setFriends] = useState<FriendLite[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // E8-01: a failed reload keeps this account's last list (`stale`) and says whether the network was missing.
+  const [offline, setOffline] = useState(false);
+  const [stale, setStale] = useState(false);
 
   const refetch = useCallback(async (force = true) => {
+    let sameAccount = false;
     try {
       setLoading(true);
       setError(null);
+      setOffline(false);
+      setStale(false);
       const token = await SecureStore.getItemAsync("secure_token");
+      sameAccount = !!token && token === cachedToken;
       if (!force && token && token === cachedToken && cachedFriends && Date.now() - cachedAt < CACHE_TTL_MS) {
         setFriends(cachedFriends);
         return;
       }
-      setFriends([]);
+      if (!sameAccount) setFriends([]);
 
       const data = await getMyFriends();
       // An in-flight request must not repopulate another account's cache.
@@ -55,8 +63,11 @@ export function useFriends() {
         error
       );
 
-      setFriends([]);
-      setError(t("errors.load"));
+      const keep = sameAccount && cachedFriends ? cachedFriends : null;
+      setFriends(keep ?? []);
+      setStale(!!keep?.length);
+      setOffline(isOfflineError(error));
+      setError(isOfflineError(error) ? t("common:errors.network") : t("errors.load"));
     } finally {
       setLoading(false);
     }
@@ -76,6 +87,8 @@ export function useFriends() {
     friends,
     loading,
     error,
+    offline,
+    stale,
     refetch,
   };
 }

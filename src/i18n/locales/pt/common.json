@@ -46,5 +46,9 @@
   },
   "deletedAccount": "Conta eliminada",
   "deletedSession": "Sessão de {{date}}",
-  "deletedCampaign": "Campanha sem título"
+  "deletedCampaign": "Campanha sem título",
+  "stale": {
+    "offline": "Sem ligação: estás a ver os últimos dados carregados.",
+    "failed": "Não foi possível atualizar: estás a ver os últimos dados carregados."
+  }
 }

@@ -21,7 +21,8 @@ import StartupState from "@/src/ui/StartupState";
 import { loadThemePreference } from "@/src/ui/themePreference";
 import { authService } from "@/src/features/auth/services/authService";
 import { parseLinkParams } from "@/src/features/auth/utils/linkParams";
-import { setToken } from "@/src/features/auth/store/authSlice";
+import { rememberEmail, setToken } from "@/src/features/auth/store/authSlice";
+import { getCurrentUser } from "@/src/features/users/services/userService";
 import { store } from "@/src/store/store";
 
 // The launch screen stays until the bundled fonts are ready, so no text is ever drawn in another font first.
@@ -46,6 +47,8 @@ function AppBootstrapper({
         ]);
 
         dispatch(setToken(token ?? null));
+        // E8-03: the email is not in the token; it comes from the stored profile (without one, from /users/me once).
+        if (token) void rememberStoredEmail(email => dispatch(rememberEmail(email)));
 
         // Revogações de sessões terminadas sem Internet; não atrasa o arranque.
         void authService.sendPendingLogouts().catch(() => undefined);
@@ -202,3 +205,14 @@ const styles = themedStyles(() => ({
     flex: 1,
   },
 }));
+
+async function rememberStoredEmail(remember: (user: { id: string; email?: string }) => void) {
+  try {
+    const stored = await SecureStore.getItemAsync("current_user");
+    const user = stored ? JSON.parse(stored) : await getCurrentUser();
+    if (!stored && user) await SecureStore.setItemAsync("current_user", JSON.stringify(user));
+    if (user?.id) remember({ id: String(user.id), email: user.email });
+  } catch {
+    // Without it the account screen shows «—» until the next start; nothing else depends on the email.
+  }
+}

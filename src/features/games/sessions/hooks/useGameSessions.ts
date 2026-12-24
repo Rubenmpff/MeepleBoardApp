@@ -17,6 +17,8 @@ export function useGameSessions() {
   const [sessions, setSessions] = useState<GameSession[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // E8-01: why the last load failed (no network or another reason); the last list stays.
+  const [failure, setFailure] = useState<unknown>(null);
 
   /* ── Carrega as sessões do utilizador ─────────────────────────────────── */
   const fetchSessions = useCallback(async () => {
@@ -26,8 +28,10 @@ export function useGameSessions() {
       // getMine() devolve sessões onde o utilizador é organizer ou convidado
       const data = await sessionService.getMine();
       setSessions(data);
+      setFailure(null);
     } catch (err) {
       console.error("❌ Erro ao carregar sessões:", err);
+      setFailure(err);
       setError("Não foi possível carregar as sessões.");
     } finally {
       setLoading(false);
@@ -77,6 +81,7 @@ export function useGameSessions() {
     sessions,
     loading,
     error,
+    failure,
     fetchSessions,
     createSession,
     closeSession,

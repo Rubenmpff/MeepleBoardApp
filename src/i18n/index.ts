@@ -32,6 +32,7 @@ import enFriends from "./locales/en/friends.json";
 
 import ptFriendRankings from "./locales/pt/friendRankings.json";
 import enFriendRankings from "./locales/en/friendRankings.json";
+import { applyPortuguesePlurals } from "./plurals";
 
 const LANGUAGE_STORAGE_KEY =
   "@meepleboard:language";
@@ -213,6 +214,7 @@ if (!i18n.isInitialized) {
       },
     });
 }
+applyPortuguesePlurals(i18n);
 
 export {
   LANGUAGE_STORAGE_KEY,

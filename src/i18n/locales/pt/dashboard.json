@@ -97,5 +97,9 @@
     "title": "Recente",
     "history_one": "Histórico ({{count}} partida)",
     "history_other": "Histórico ({{count}} partidas)"
+  },
+  "checkFailed": {
+    "offline": "Sem ligação: não foi possível ver os teus convites e avaliações.",
+    "other": "Não foi possível ver os teus convites e avaliações."
   }
 }

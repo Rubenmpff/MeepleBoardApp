@@ -161,3 +161,17 @@ test('expansions: quick offers only yours of this game, keeps them into the full
   await full.press('Guardar partida');
   assert.deepEqual(full.calls.find(c => c[0] === 'submitMatch')[1].expansionIds, ['e1']);
 });
+
+test('E8-01: a library that failed to load is not «Ainda não tens jogos»; offline is said and retry reloads it', async () => {
+  const props = { currentUser: me, onExpand() {} };
+  const failed = await renderNative(quick, 'default', props, { library: [], error: 'Network Error', offline: true });
+  const text = failed.html.replace(/<[^>]+>/g, ' ');
+  assert.ok(!text.includes(failed.i18n.t('quick.noGames', { ns: 'matches' })));
+  assert.ok(text.includes(failed.i18n.t('errors.network', { ns: 'common' })));
+  await failed.press(failed.i18n.t('errors.network', { ns: 'common' }));
+  assert.ok(failed.calls.some(c => c[0] === 'refetch'));
+  const loading = await renderNative(quick, 'default', props, { library: [], loading: true });
+  assert.ok(!loading.html.includes(loading.i18n.t('quick.noGames', { ns: 'matches' })), 'loading claims nothing');
+  const empty = await renderNative(quick, 'default', props, { library: [] });
+  assert.ok(empty.html.includes(empty.i18n.t('quick.noGames', { ns: 'matches' })), 'a real empty library still says so');
+});

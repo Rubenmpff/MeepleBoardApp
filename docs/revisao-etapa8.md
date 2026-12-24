@@ -25,6 +25,8 @@ O cenário aceita as opções `"width": 375`, `"fontScale": 1.35`, `"colorScheme
 
 ## 1. Problemas encontrados
 
+**Estado:** lote 1 (E8-01 a E8-04) corrigido a 2026-12-24 — falta validar no iPhone (R2, R3, R6, R8, R11, R12 e R15). Lotes 2 e 3 por aprovar.
+
 | ID | Gravidade | Ecrã | Evidência | Proposta de correção |
 |---|---|---|---|---|
 | E8-01 | Alta | Biblioteca, Início, Nova partida, Amigos, Jogar | **Sem rede ou com erro da API, a app mostra estados vazios falsos:** <br>• Biblioteca: «A tua coleção está vazia», com «Adicionar primeiro jogo» e «Todos 0». <br>• Início: «Tudo em dia. Sem convites nem avaliações por fazer», com 13 partidas por avaliar. <br>• Nova partida: «Ainda não tens jogos na biblioteca». <br>• Amigos: mostra o erro e, ao mesmo tempo, «Ainda não tens amigos». <br>• Jogar: as contagens aparecem a 0. <br>Capturas: `out/r8-offline`. | Nestes cinco sítios, separar «erro» de «vazio»: mostrar o estado de erro já existente, com «Tentar novamente», e esconder as contagens enquanto não houver dados. |

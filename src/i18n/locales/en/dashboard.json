@@ -97,5 +97,9 @@
     "title": "Recent",
     "history_one": "History ({{count}} match)",
     "history_other": "History ({{count}} matches)"
+  },
+  "checkFailed": {
+    "offline": "No connection: couldn't check your invitations and ratings.",
+    "other": "Couldn't check your invitations and ratings."
   }
 }

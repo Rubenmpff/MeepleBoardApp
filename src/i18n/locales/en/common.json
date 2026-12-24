@@ -46,5 +46,9 @@
   },
   "deletedAccount": "Deleted account",
   "deletedSession": "Session on {{date}}",
-  "deletedCampaign": "Untitled campaign"
+  "deletedCampaign": "Untitled campaign",
+  "stale": {
+    "offline": "No connection: showing the last data loaded.",
+    "failed": "Couldn't update: showing the last data loaded."
+  }
 }
