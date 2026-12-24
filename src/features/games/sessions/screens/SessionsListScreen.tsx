@@ -23,7 +23,6 @@ import { useSelector } from "react-redux";
 import sessionService from "@/src/features/games/sessions/services/sessionService";
 import { GameSession, sessionMatchCount } from "@/src/features/games/sessions/types/GameSession";
 import { sessionPlayerGuards } from "@/src/features/games/sessions/types/GameSessionPlayer";
-import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 import SessionAttendance from "../components/SessionAttendance";
 import { GameThumb } from "../components/PlannedGame";
 import { RootState } from "@/src/store/store";
@@ -122,7 +121,7 @@ export default function SessionsListScreen() {
   return (
     <ScreenLayout title={t("sessions.title")}>
       <View style={styles.headerRow}>
-        {!embedded && <Button variant="primary" title={t("sessions.create")} icon={<Glyph name="plus" size={20} color={COLORS.onPrimary} />} onPress={goCreate} />}
+        {!embedded && <Button variant="primary" title={t("sessions.create")} icon={<Glyph name="plus" size={20} color={colors.onPrimary} />} onPress={goCreate} />}
         <SearchField value={search} onChangeText={setSearch} placeholder={t("sessions.list.search")} />
         <FilterChips items={TABS.map(key => ({ key, label: t("sessions.tabs." + key), count: countFor(key) }))} value={tab} onChange={setTab} />
         <ListToolbar filterCount={planned === undefined ? 0 : 1} onFilters={() => setFiltersVisible(true)} count={loadError ? undefined : t("sessions.list.count", { count: filtered.length })} />
@@ -133,7 +132,7 @@ export default function SessionsListScreen() {
         data={filtered}
         keyExtractor={(i) => i.id}
         renderItem={renderCard}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={load} colors={[COLORS.primary]} tintColor={COLORS.primary} />}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={load} colors={[colors.primary]} tintColor={colors.primary} />}
         ListEmptyComponent={loadError ? undefined : (search.trim() || planned !== undefined) && sessions.length > 0
           ? <NoResults detail={t("sessions.list.noneFound")} onAdjust={() => setFiltersVisible(true)} onClear={() => { setSearch(""); setPlanned(undefined); }} />
           : <ScreenState message={t("sessions.empty." + tab)} />}
@@ -153,7 +152,7 @@ const styles = themedStyles(() => ({
   headerRow: { paddingHorizontal: 16, paddingTop: 4, gap: 12 },
   list: { padding: 16, paddingTop: 4, paddingBottom: 32 },
   detail: { gap: 4, marginTop: 2 },
-  meta: { fontSize: 13, lineHeight: 18, color: COLORS.textMuted },
+  meta: { fontSize: 13, lineHeight: 18, color: colors.muted },
   deadline: { fontSize: 13, lineHeight: 18, color: colors.pendingText, fontWeight: "600" },
   footer: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 2 },
 }));

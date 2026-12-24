@@ -1,5 +1,5 @@
-import { themedStyles, useThemeScheme } from "@/src/ui/theme";
-import { UI_STYLES } from "@/src/styles/uiStyles";
+import { colors, radius, themedStyles, type, useThemeScheme } from "@/src/ui/theme";
+import { Field } from "@/src/ui/components";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -10,12 +10,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Text, TextInput } from "@/src/ui/Text";
+import { Text } from "@/src/ui/Text";
 import debounce from "lodash.debounce";
 import LottieView from "lottie-react-native";
 import { useTranslation } from "react-i18next";
 
-import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 import { useGameSearch } from "../hooks/useGameSearch";
 import { useGameSuggestions } from "../hooks/useGameSuggestions";
 import { Game } from "../types/Game";
@@ -84,7 +83,7 @@ export const GameSelector = ({ onSelect, appearance = "default" }: Props) => {
 
   return (
     <View style={styles.container}>
-      <TextInput
+      <Field
         placeholder={t("selector.placeholder")}
         value={query}
         onChangeText={(text) => {
@@ -92,20 +91,18 @@ export const GameSelector = ({ onSelect, appearance = "default" }: Props) => {
           setNotFound(false);
           debouncedFetch(text);
         }}
-        style={[styles.input, appearance === "refresh" && UI_STYLES.field]}
-        placeholderTextColor={COLORS.textMuted}
         autoCorrect={false}
       />
 
       {loading && suggestions.length === 0 && (
         <ActivityIndicator
           style={styles.loader}
-          color={COLORS.primary}
+          color={colors.primary}
         />
       )}
 
       {suggestions.length > 0 && (
-        <View style={[styles.card, appearance === "refresh" && UI_STYLES.card]}>
+        <View style={[styles.card, appearance === "refresh" && { borderRadius: radius.card }]}>
           <ScrollView
             style={styles.results}
             keyboardShouldPersistTaps="handled"
@@ -151,7 +148,7 @@ export const GameSelector = ({ onSelect, appearance = "default" }: Props) => {
                   </View>
                 )}
 
-                <Text style={[styles.itemText, appearance === "refresh" && UI_STYLES.body]}>
+                <Text style={[styles.itemText, appearance === "refresh" && type.body]}>
                   {item.name}
                   {item.yearPublished
                     ? ` (${item.yearPublished})`
@@ -163,7 +160,7 @@ export const GameSelector = ({ onSelect, appearance = "default" }: Props) => {
             {loading && suggestions.length > 0 && (
               <ActivityIndicator
                 style={styles.footerLoader}
-                color={COLORS.primary}
+                color={colors.primary}
               />
             )}
           </ScrollView>
@@ -177,7 +174,7 @@ export const GameSelector = ({ onSelect, appearance = "default" }: Props) => {
       {loadingSearch && (
         <ActivityIndicator
           style={styles.loader}
-          color={COLORS.primary}
+          color={colors.primary}
         />
       )}
     </View>
@@ -186,19 +183,11 @@ export const GameSelector = ({ onSelect, appearance = "default" }: Props) => {
 
 const styles = themedStyles(() => ({
   container: { marginBottom: 10 },
-  input: {
-    padding: 10,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 10,
-    backgroundColor: COLORS.surface,
-    color: COLORS.onBackground,
-  },
   loader: { marginTop: 10 },
   card: {
     marginTop: 8,
     borderRadius: 10,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.card,
   },
   results: { maxHeight: 200 },
   item: {
@@ -206,12 +195,12 @@ const styles = themedStyles(() => ({
     alignItems: "center",
     padding: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: COLORS.border,
+    borderColor: colors.line,
   },
   itemText: {
     flex: 1,
     fontSize: 14,
-    color: COLORS.onBackground,
+    color: colors.text,
   },
   image: {
     width: 36,
@@ -219,14 +208,14 @@ const styles = themedStyles(() => ({
     marginRight: 10,
     borderRadius: 6,
     overflow: "hidden",
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     justifyContent: "center",
     alignItems: "center",
   },
   lottieGhost: { width: 36, height: 36 },
   footerLoader: { marginBottom: 8, marginTop: 4 },
   notFound: {
-    color: COLORS.error,
+    color: colors.danger,
     fontSize: 13,
     marginTop: 10,
     textAlign: "center",

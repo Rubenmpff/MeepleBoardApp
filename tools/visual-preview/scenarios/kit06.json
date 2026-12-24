@@ -1,0 +1,223 @@
+{
+ "name": "kit06",
+ "account": "autor",
+ "screens": [
+  {
+   "id": "01-biblioteca-claro",
+   "route": "/library"
+  },
+  {
+   "id": "02-biblioteca-sem-resultados-claro",
+   "route": "/library",
+   "steps": [
+    {
+     "type": [
+      "Pesquisar na minha biblioteca…",
+      "zzzz"
+     ],
+     "wait": 600
+    }
+   ]
+  },
+  {
+   "id": "03-editar-entrada-claro",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Ações para Meeple Teste Competitivo",
+     "wait": 700
+    },
+    {
+     "click": "Editar dados da coleção",
+     "wait": 900
+    }
+   ]
+  },
+  {
+   "id": "04-descobrir-resultados-claro",
+   "route": "/library",
+   "params": {
+    "area": "discover"
+   },
+   "steps": [
+    {
+     "type": [
+      "Pesquisar um jogo de tabuleiro",
+      "Meeple"
+     ],
+     "wait": 1800
+    }
+   ]
+  },
+  {
+   "id": "05-registar-jogo-claro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game}}"
+   },
+   "wait": 1600
+  },
+  {
+   "id": "07-sessoes-claro",
+   "route": "/play",
+   "params": {
+    "area": "sessions"
+   }
+  },
+  {
+   "id": "08-sessao-ativa-claro",
+   "route": "/games/sessions/{{activeSession}}",
+   "wait": 1400
+  },
+  {
+   "id": "09-sessao-claro",
+   "route": "/games/sessions/{{session}}",
+   "wait": 1400
+  },
+  {
+   "id": "10-criar-sessao-claro",
+   "route": "/games/sessions/create",
+   "wait": 1400
+  },
+  {
+   "id": "11-criar-sessao-fim-claro",
+   "route": "/games/sessions/create",
+   "wait": 1400,
+   "scroll": "end"
+  },
+  {
+   "id": "12-convidar-claro",
+   "route": "/games/sessions/invite",
+   "params": {
+    "sessionId": "{{session}}"
+   },
+   "wait": 1400
+  },
+  {
+   "id": "13-criar-campanha-claro",
+   "route": "/games/campaigns/create",
+   "wait": 1400
+  },
+  {
+   "id": "14-criar-campanha-fim-claro",
+   "route": "/games/campaigns/create",
+   "wait": 1400,
+   "scroll": "end"
+  },
+  {
+   "id": "01-biblioteca-escuro",
+   "route": "/library",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-biblioteca-sem-resultados-escuro",
+   "route": "/library",
+   "steps": [
+    {
+     "type": [
+      "Pesquisar na minha biblioteca…",
+      "zzzz"
+     ],
+     "wait": 600
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-editar-entrada-escuro",
+   "route": "/library",
+   "steps": [
+    {
+     "click": "Ações para Meeple Teste Competitivo",
+     "wait": 700
+    },
+    {
+     "click": "Editar dados da coleção",
+     "wait": 900
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "04-descobrir-resultados-escuro",
+   "route": "/library",
+   "params": {
+    "area": "discover"
+   },
+   "steps": [
+    {
+     "type": [
+      "Pesquisar um jogo de tabuleiro",
+      "Meeple"
+     ],
+     "wait": 1800
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "05-registar-jogo-escuro",
+   "route": "/games/register-match",
+   "params": {
+    "gameId": "{{game}}"
+   },
+   "wait": 1600,
+   "colorScheme": "dark"
+  },
+  {
+   "id": "07-sessoes-escuro",
+   "route": "/play",
+   "params": {
+    "area": "sessions"
+   },
+   "colorScheme": "dark"
+  },
+  {
+   "id": "08-sessao-ativa-escuro",
+   "route": "/games/sessions/{{activeSession}}",
+   "wait": 1400,
+   "colorScheme": "dark"
+  },
+  {
+   "id": "09-sessao-escuro",
+   "route": "/games/sessions/{{session}}",
+   "wait": 1400,
+   "colorScheme": "dark"
+  },
+  {
+   "id": "10-criar-sessao-escuro",
+   "route": "/games/sessions/create",
+   "wait": 1400,
+   "colorScheme": "dark"
+  },
+  {
+   "id": "11-criar-sessao-fim-escuro",
+   "route": "/games/sessions/create",
+   "wait": 1400,
+   "scroll": "end",
+   "colorScheme": "dark"
+  },
+  {
+   "id": "12-convidar-escuro",
+   "route": "/games/sessions/invite",
+   "params": {
+    "sessionId": "{{session}}"
+   },
+   "wait": 1400,
+   "colorScheme": "dark"
+  },
+  {
+   "id": "13-criar-campanha-escuro",
+   "route": "/games/campaigns/create",
+   "wait": 1400,
+   "colorScheme": "dark"
+  },
+  {
+   "id": "14-criar-campanha-fim-escuro",
+   "route": "/games/campaigns/create",
+   "wait": 1400,
+   "scroll": "end",
+   "colorScheme": "dark"
+  }
+ ]
+}

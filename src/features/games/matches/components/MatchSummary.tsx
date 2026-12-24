@@ -1,4 +1,4 @@
-import { themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { colors, themedStyles, type, useThemeScheme } from "@/src/ui/theme";
 import { View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { Glyph } from "@/src/ui/components";
@@ -7,8 +7,6 @@ import { useTranslation } from "react-i18next";
 import { MatchDto } from "../types/MatchForm";
 import GameCover from "@/src/ui/GameCover";
 import { matchResultText } from "../../sessions/utils/matchResultKey";
-import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
-import { UI_STYLES } from "@/src/styles/uiStyles";
 
 export default function MatchSummary({ match }: { match: MatchDto }) {
   useThemeScheme();
@@ -26,7 +24,7 @@ export default function MatchSummary({ match }: { match: MatchDto }) {
     </View>
     {(match.players ?? []).map(player => <View key={player.userId} style={styles.player}>
       <View style={styles.playerName}>
-        {(match.result != null ? player.outcome === "Win" : match.winnerId === player.userId) && <Glyph name="trophy-outline" size={15} color={COLORS.primary} />}
+        {(match.result != null ? player.outcome === "Win" : match.winnerId === player.userId) && <Glyph name="trophy-outline" size={15} color={colors.primary} />}
         <Text style={[styles.body, (match.result != null ? player.outcome === "Win" : match.winnerId === player.userId) && styles.winner]}>{player.userName?.trim() || t("sessions.playerNameUnavailable")}</Text>
       </View>
       <Text style={styles.meta}>{player.outcome ? t(`outcomes.${player.outcome}`) : t("outcomes.noIndividualResult")}</Text>
@@ -36,9 +34,9 @@ export default function MatchSummary({ match }: { match: MatchDto }) {
 }
 const styles = themedStyles(() => ({
   summary: { gap: 10 }, heading: { flexDirection: "row", alignItems: "center", gap: 12 },
-  info: { flex: 1, gap: 4 }, name: { ...UI_STYLES.section }, meta: { ...UI_STYLES.caption, color: COLORS.textMuted },
+  info: { flex: 1, gap: 4 }, name: { ...type.head }, meta: { ...type.caption },
   player: { flexDirection: "row", alignItems: "baseline", gap: 12 },
   playerName: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6 },
-  body: { ...UI_STYLES.body, flexShrink: 1 }, winner: { fontWeight: "700", color: COLORS.primary },
-  score: { ...UI_STYLES.body, fontWeight: "700" },
+  body: { ...type.body, flexShrink: 1 }, winner: { fontWeight: "700", color: colors.primary },
+  score: { ...type.body, fontWeight: "700" },
 }));

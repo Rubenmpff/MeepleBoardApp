@@ -12,7 +12,7 @@ Expo com React Native e TypeScript, Expo Router (rotas por ficheiros em `src/app
 | `src/shared/hooks` | Hooks que não são de interface: `useAccountMemory`, `useUnsavedChanges`. |
 | `src/services` | Cliente HTTP (`api.ts`) e tokens (`tokenService.ts`). |
 | `src/store`, `src/constants`, `src/i18n` | Store Redux, constantes (incluindo `env.ts`) e traduções. |
-| `src/styles`, `src/constants/colors` | Nomes antigos do tema (`appTheme`, `clubTheme`, `uiStyles`), vistas de `src/ui/theme` sem cores próprias. Desaparecem à medida que cada área passa ao kit. |
+| `src/styles` | `statusColors.ts`: tons de estado sobre as cores do kit (`src/ui/theme`). Os nomes antigos do tema (`appTheme`, `clubTheme`, `uiStyles`, `constants/colors`) foram retirados na KIT06. |
 
 **Regra dos componentes:** um componente usado por uma só área fica nessa área; passa para `src/ui` quando várias áreas o usam. A unificação dos componentes paralelos (`PrimaryButton`/`Button`, `ScreenState`/`EmptyState`, `ScreenLayout`/`Screen`, `GameSelector`/`GamePicker`) fica para a etapa de design, porque muda a apresentação.
 

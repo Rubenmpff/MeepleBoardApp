@@ -1,11 +1,10 @@
-import { themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { colors, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useEffect, useState } from "react";
 
 import { useLocalSearchParams } from "expo-router";
 import { useSelector } from "react-redux";
 
-import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 import MatchRegistration from "@/src/features/games/matches/components/MatchRegistration";
 import gameService from "@/src/features/games/catalog/services/gameService";
 import { Game } from "@/src/features/games/catalog/types/Game";
@@ -34,5 +33,5 @@ export default function RegisterMatchScreen() {
 }
 
 const styles = themedStyles(() => ({
-  container: { flex: 1, backgroundColor: COLORS.background },
+  container: { flex: 1, backgroundColor: colors.background },
 }));

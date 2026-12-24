@@ -1,14 +1,12 @@
-import { themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { colors, space, themedStyles, type, useThemeScheme } from "@/src/ui/theme";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, View, useWindowDimensions } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { router } from "expo-router";
 import Toast from "react-native-toast-message";
 import { useTranslation } from "react-i18next";
-import { APP_THEME as theme } from "@/src/styles/clubTheme";
 import { Card, Button, Note, SearchField } from "@/src/ui/components";
 
-import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
 
 import { CollectionTabs, CollectionTab } from "../components/CollectionTabs";
 import { CollectionToolbar } from "../components/CollectionToolbar";
@@ -265,7 +263,7 @@ export default function MyLibraryScreen() {
           windowSize={7}
           removeClippedSubviews={Platform.OS === "android"}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.primary]} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />
           }
           contentContainerStyle={styles.listContent}
           contentOffset={{ x: 0, y: scrollY.current }}
@@ -322,14 +320,14 @@ export default function MyLibraryScreen() {
 }
 
 const styles = themedStyles(() => ({
-  container: { flex: 1, backgroundColor: theme.colors.background },
-  header: { gap: theme.space.sm, paddingBottom: theme.space.sm },
+  container: { flex: 1, backgroundColor: colors.background },
+  header: { gap: space.sm, paddingBottom: space.sm },
   choose: { flexDirection: "row" },
   content: { flex: 1, width: "100%", maxWidth: 680, alignSelf: "center" },
-  gridColumnWrap: { gap: theme.space.md },
-  gridItemWrap: { flex: 1, marginBottom: theme.space.md },
-  listContent: { paddingHorizontal: theme.space.lg, paddingTop: theme.space.sm, paddingBottom: theme.space.xxl },
-  spent: { ...theme.text.caption, color: theme.colors.muted, marginBottom: theme.space.sm },
-  spentValue: { fontWeight: "600", color: theme.colors.text },
-  errorText: { ...theme.text.body, color: theme.colors.muted, marginBottom: theme.space.lg },
+  gridColumnWrap: { gap: space.md },
+  gridItemWrap: { flex: 1, marginBottom: space.md },
+  listContent: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xl + space.sm },
+  spent: { ...type.caption, marginBottom: space.sm },
+  spentValue: { fontWeight: "600", color: colors.text },
+  errorText: { ...type.body, color: colors.muted, marginBottom: space.lg },
 }));

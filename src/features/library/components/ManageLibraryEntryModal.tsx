@@ -1,12 +1,12 @@
-import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
+import { themedStyles, colors, space, type, useThemeScheme } from "@/src/ui/theme";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import DialogSurface from "@/src/ui/DialogSurface";
 import React, { useCallback, useMemo, useState } from "react";
-import { Alert, Pressable, View, ActivityIndicator } from "react-native";
-import { Text, TextInput } from "@/src/ui/Text";
+import { Alert, View } from "react-native";
+import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import Toast from "react-native-toast-message";
-import { Segmented } from "@/src/ui/components";
+import { Button, Field, Segmented } from "@/src/ui/components";
 
 import { useSelector } from "react-redux";
 import { RootState } from "@/src/store/store";
@@ -15,8 +15,6 @@ import { GameSuggestion } from "@/src/features/games/catalog/types/GameSuggestio
 import { useLibraryActions } from "@/src/features/library/hooks/useLibraryActions";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
 import { UserGameLibrary } from "@/src/features/library/types/UserGameLibrary";
-import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
-import { UI_STYLES } from "@/src/styles/uiStyles";
 import { parsePurchasePrice } from "../utils/purchasePrice";
 
 type Props = {
@@ -141,64 +139,42 @@ export default function ManageLibraryEntryModal({ visible, onClose, game, entry:
             <>
               <Text style={styles.sectionLabel}>{t("ui.price")}
               </Text>
-              <TextInput
-                style={styles.priceInput} accessibilityLabel={t("ui.price")}
-                value={priceText}
-                onChangeText={setPriceText}
-                placeholder="0.00"
-                placeholderTextColor={COLORS.textMuted}
-                keyboardType="decimal-pad"
-                editable={!saving}
-              />
-              <Text style={UI_STYLES.muted}>{t("ui.priceHelp")}</Text>
+              <View style={styles.priceField}>
+                <Field accessibilityLabel={t("ui.price")} help={t("ui.priceHelp")}
+                  value={priceText}
+                  onChangeText={setPriceText}
+                  placeholder="0.00"
+                  keyboardType="decimal-pad"
+                  editable={!saving}
+                />
+              </View>
             </>
           )}
 
-          <Pressable
-            style={[styles.button, styles.save, saving && { opacity: 0.6 }]}
-            onPress={handleSave} accessibilityRole="button" accessibilityLabel={t("ui.save")} accessibilityState={{ disabled: saving, busy: saving }}
-            disabled={saving}
-          >
-            {saving
-              ? <ActivityIndicator color={colors.onPrimary} size="small" />
-              : <Text style={styles.buttonText}>{t("ui.save")}
-              </Text>}
-          </Pressable>
+          <Button variant="primary" title={t("ui.save")} onPress={handleSave} loading={saving} />
         </>
       )}
 
       <View style={styles.actions}>
         {isValidGame && (
-          <Pressable
-            style={[styles.button, styles.remove]}
-            onPress={handleRemove} accessibilityRole="button" accessibilityLabel={t("manageModal.remove")}
-            disabled={loading || saving}
-          >
-            <Text style={styles.buttonText}>{t("manageModal.remove")}</Text>
-          </Pressable>
+          <Button variant="danger" title={t("manageModal.remove")} onPress={handleRemove} disabled={loading || saving} style={styles.action} />
         )}
 
-        <Pressable style={[styles.button, styles.close]} onPress={requestClose} accessibilityRole="button" accessibilityLabel={t("manageModal.close")}>
-          <Text style={styles.buttonText}>{t("manageModal.close")}</Text>
-        </Pressable>
+        <Button title={t("manageModal.close")} onPress={requestClose} style={styles.action} />
       </View>
     </DialogSurface>
   );
 }
 
 const styles = themedStyles(() => ({
-  title: { ...UI_STYLES.section, textAlign: "center", marginBottom: 16 },
+  title: { ...type.head, textAlign: "center", marginBottom: 16 },
 
-  sectionLabel: { ...UI_STYLES.body, fontWeight: "700", color: colors.muted, marginBottom: 8 },
+  sectionLabel: { ...type.body, fontWeight: "700", color: colors.muted, marginBottom: 8 },
 
   statusRow: { marginBottom: 16 },
 
-  priceInput: { ...UI_STYLES.field, marginBottom: 16 },
+  priceField: { marginBottom: space.lg },
 
   actions: { flexDirection: "row", justifyContent: "space-between", width: "100%", gap: 10, marginTop: 8 },
-  button: { ...UI_STYLES.button, flexGrow: 1 },
-  close: { backgroundColor: COLORS.primary },
-  remove: { backgroundColor: colors.danger },
-  save: { backgroundColor: COLORS.success, width: "100%", flexGrow: 0 },
-  buttonText: { ...UI_STYLES.body, color: colors.onPrimary, fontWeight: "700" },
+  action: { flexGrow: 1 },
 }));

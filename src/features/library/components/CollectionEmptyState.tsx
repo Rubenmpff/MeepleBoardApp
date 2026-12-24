@@ -1,4 +1,4 @@
-import { themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { colors, themedStyles, type, useThemeScheme } from "@/src/ui/theme";
 import { useTranslation } from "react-i18next";
 import { Glyph, Button } from "@/src/ui/components";
 // src/features/library/components/CollectionEmptyState.tsx
@@ -6,8 +6,6 @@ import React from "react";
 import { View } from "react-native";
 import { Text } from "@/src/ui/Text";
 
-import { UI_COLORS as COLORS } from "@/src/styles/clubTheme";
-import { UI_STYLES } from "@/src/styles/clubTheme";
 
 type Variant = "collection" | "wishlist" | "played" | "search" | "all" | "filters";
 
@@ -61,7 +59,7 @@ export function CollectionEmptyState({ variant, onActionPress }: Props) {
 
   return (
     <View style={styles.wrap}>
-      <View style={{ alignSelf: "center" }}><Glyph name={content.icon as any} size={44} color={COLORS.textMuted} /></View>
+      <View style={{ alignSelf: "center" }}><Glyph name={content.icon as any} size={44} color={colors.muted} /></View>
       <Text style={styles.title}>{uiT(`ui.${content.title}`)}
       </Text>
       {!!content.subtitle && <Text style={styles.subtitle}>{uiT(`ui.${content.subtitle}`)}
@@ -75,6 +73,6 @@ export function CollectionEmptyState({ variant, onActionPress }: Props) {
 
 const styles = themedStyles(() => ({
   wrap: { alignItems: "stretch", paddingVertical: 32, paddingHorizontal: 16, gap: 16 },
-  title: { ...UI_STYLES.section, textAlign: "center", marginTop: 4 },
-  subtitle: { ...UI_STYLES.empty },
+  title: { ...type.head, textAlign: "center", marginTop: 4 },
+  subtitle: { ...type.body, color: colors.muted, textAlign: "center" },
 }));

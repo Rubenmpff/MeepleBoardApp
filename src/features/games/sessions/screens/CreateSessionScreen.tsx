@@ -1,6 +1,6 @@
-import { themedStyles, colors, currentScheme, useThemeScheme } from "@/src/ui/theme";
+import { themedStyles, colors, currentScheme, radius, space, type, useThemeScheme } from "@/src/ui/theme";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
-import { Glyph, Button } from "@/src/ui/components";
+import { Glyph, Button, Field as TextField } from "@/src/ui/components";
 import { ROUTES } from "@/src/constants/routes";
 /**
  * CreateSessionScreen.tsx
@@ -17,11 +17,9 @@ import { useTranslation } from "react-i18next";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { View, TouchableOpacity, Alert, Keyboard, ScrollView, Platform, Switch } from "react-native";
-import { Text, TextInput } from "@/src/ui/Text";
+import { Text } from "@/src/ui/Text";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
-import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
-import { UI_STYLES } from "@/src/styles/uiStyles";
 import { useGameSessions } from "../hooks/useGameSessions";
 import FriendSelector from "../components/FriendSelector";
 import { useFriends } from "@/src/features/friends/hooks/useFriends";
@@ -160,7 +158,7 @@ export default function CreateSessionScreen() {
   return (
     <ScreenLayout title={t("sessions.createTitle")} keyboard mode="cancel" onCancel={navigationGuard.cancel}>
       <ScrollView keyboardDismissMode="on-drag" contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        {createError && <Text accessibilityRole="alert" style={{ color: COLORS.error }}>{createError}</Text>}
+        {createError && <Text accessibilityRole="alert" style={{ color: colors.danger }}>{createError}</Text>}
         <Text style={styles.headerSub}>{t("sessions.createWarmIntro")}</Text>
         {/* ── Card: Detalhes ── */}
         <View style={styles.card}>
@@ -169,21 +167,17 @@ export default function CreateSessionScreen() {
             <PlannedGameField game={plannedGame} note={plannedGame && plannedGame.id === fromPage?.id ? t("sessions.plannedFromGame") : undefined} onChange={() => { Keyboard.dismiss(); setPickingGame(true); }} />
           </Field>
           <Field label={t("sessions.name")}>
-            <TextInput
-              style={[styles.input, nameError && styles.inputError]}
+            <TextField
               value={name} onChangeText={value => { navigationGuard.markUnsaved(); setName(value); }}
-              placeholder={t("sessions.nameHint")}
-              placeholderTextColor={COLORS.textMuted} maxLength={60} accessibilityLabel={t("sessions.name")}
+              placeholder={t("sessions.nameHint")} error={nameError ?? undefined}
+              maxLength={60} accessibilityLabel={t("sessions.name")}
             />
-            {nameError && <Text style={styles.fieldError}>{nameError}</Text>}
             <Text style={styles.fieldHint}>{name.trim().length}/60</Text>
           </Field>
           <Field label={t("sessions.location")}>
-            <TextInput
-              style={styles.input}
+            <TextField
               value={location} onChangeText={value => { navigationGuard.markUnsaved(); setLocation(value); }}
-              placeholder={t("sessions.locationHint")}
-              placeholderTextColor={COLORS.textMuted} accessibilityLabel={t("sessions.location")}
+              placeholder={t("sessions.locationHint")} accessibilityLabel={t("sessions.location")}
             />
           </Field>
         </View>
@@ -231,14 +225,14 @@ export default function CreateSessionScreen() {
           {/* The whole row toggles, not only the switch. */}
           <TouchableOpacity style={[styles.deadlineHeader, !deadlinePossible && !useDeadline && { opacity: 0.5 }]} activeOpacity={0.7} disabled={!deadlinePossible && !useDeadline}
             onPress={toggleDeadline} accessibilityRole="switch" accessibilityLabel={t("sessions.deadline")} accessibilityState={{ checked: useDeadline, disabled: !deadlinePossible && !useDeadline }}>
-            <Glyph name="timer-outline" size={18} color={COLORS.primary} />
+            <Glyph name="timer-outline" size={18} color={colors.primary} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.cardTitleText}>{t("sessions.deadline")}</Text>
               <Text style={styles.deadlineHint}>{useDeadline ? t("sessions.enabled") : t("sessions.disabled")}</Text>
             </View>
             {/* The native switch only shows the state: the whole row (≥ 44 pt) takes the tap, so there is one target. */}
             <View pointerEvents="none">
-              <Switch value={useDeadline} disabled={!deadlinePossible && !useDeadline} accessible={false} trackColor={{ true: COLORS.primary, false: colors.track }} />
+              <Switch value={useDeadline} disabled={!deadlinePossible && !useDeadline} accessible={false} trackColor={{ true: colors.primary, false: colors.track }} />
             </View>
           </TouchableOpacity>
           <Text style={styles.deadlineHint}>
@@ -300,8 +294,8 @@ export default function CreateSessionScreen() {
           {inviteValidation && selectedIds.length === 0 && (
             <Text accessibilityRole="alert" style={styles.fieldError}>{t("sessions.friendRequired")}</Text>
           )}
-          <Text style={[UI_STYLES.body, { fontWeight: "700", marginBottom: 8 }]}>{t("sessions.organizerYou")}</Text>
-          {!(inviteValidation && selectedIds.length === 0) && <Text style={[UI_STYLES.caption, { marginBottom: 12 }]}>{t("sessions.friendRequired")}</Text>}
+          <Text style={[type.body, { fontWeight: "700", marginBottom: 8 }]}>{t("sessions.organizerYou")}</Text>
+          {!(inviteValidation && selectedIds.length === 0) && <Text style={[type.caption, { color: colors.text, marginBottom: 12 }]}>{t("sessions.friendRequired")}</Text>}
           <FriendSelector friends={friendList} loading={friendsLoading} error={friendsError}
             selectedIds={selectedIds} onChange={ids => { navigationGuard.markUnsaved(); setSelectedIds(ids); }} onRetry={() => void refetchFriends(true)}
             emptyMessage={t("sessions.noFriends")}
@@ -311,7 +305,7 @@ export default function CreateSessionScreen() {
       </ScrollView>
       {/* Sticky save */}
       <View style={styles.stickyBar}>
-        <Text style={[UI_STYLES.caption, { marginBottom: 8 }]}>{t("sessions.invitesPreview", { count: selectedIds.length })}</Text>
+        <Text style={[type.caption, { color: colors.text, marginBottom: 8 }]}>{t("sessions.invitesPreview", { count: selectedIds.length })}</Text>
         <Button variant="primary" title={t("sessions.createTitle")} onPress={handleSave} disabled={!canSave} loading={saving} />
       </View>
       <PlannedGamePicker visible={pickingGame} current={plannedGame} onClose={() => setPickingGame(false)}
@@ -324,7 +318,7 @@ function CardTitle({ icon, label }: { icon: string; label: string }) {
   useThemeScheme();
   return (
     <View style={styles.cardTitleRow}>
-      <Glyph name={icon as any} size={18} color={COLORS.primary} />
+      <Glyph name={icon as any} size={18} color={colors.primary} />
       <Text style={styles.cardTitleText}>{label}</Text>
     </View>
   );
@@ -347,7 +341,7 @@ function DateButton({ icon, label, value, onPress, flex = 1 }: {
       style={styles.dateBtn}
       onPress={onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={label + ": " + value}
     >
-      <Glyph name={icon as any} size={18} color={COLORS.primary} />
+      <Glyph name={icon as any} size={18} color={colors.primary} />
       <View style={{ marginLeft: 8, flex: 1, minWidth: 0 }}>
         <Text style={styles.dateBtnLabel}>{label}</Text>
         <Text style={styles.dateBtnValue}>{value}</Text>
@@ -367,42 +361,37 @@ function InlinePicker({ value, mode, onChange, onDone, minimumDate, maximumDate 
     <View style={styles.iosPickerWrap}>
       <DateTimePicker
         value={value} mode={mode} display="spinner"
-        themeVariant={currentScheme()} textColor={COLORS.onBackground}
+        themeVariant={currentScheme()} textColor={colors.text}
         style={{ width: "100%", height: 216 }}
         onChange={onChange}
         minimumDate={minimumDate} maximumDate={maximumDate}
         locale={i18n.resolvedLanguage === "pt" ? "pt-PT" : "en-GB"}
       />
-      <TouchableOpacity style={styles.iosPickerDone} onPress={onDone} accessibilityRole="button" accessibilityLabel={t("sessions.done")}>
-        <Text style={styles.iosPickerDoneText}>{t("sessions.done")}</Text>
-      </TouchableOpacity>
+      <Button variant="primary" title={t("sessions.done")} onPress={onDone} style={styles.iosPickerDone} />
     </View>
   );
 }
 /* ── Styles ── */
 const styles = themedStyles(() => ({
   scroll: { padding: 16, paddingBottom: 20 },
-  headerSub: { ...UI_STYLES.body, color: COLORS.textMuted, marginBottom: 16 },
-  card: { ...UI_STYLES.card, padding: 16, marginBottom: 16 },
+  headerSub: { ...type.body, color: colors.muted, marginBottom: 16 },
+  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 16, marginBottom: 16 },
   cardTitleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 14 },
-  cardTitleText: { ...UI_STYLES.section, flexShrink: 1 },
+  cardTitleText: { ...type.head, flexShrink: 1 },
   field: { marginBottom: 12 },
-  fieldLabel: { ...UI_STYLES.body, color: COLORS.onBackground, fontWeight: "700", marginBottom: 8 },
-  fieldError: { ...UI_STYLES.caption, color: COLORS.error, marginTop: 4 },
-  fieldHint: { ...UI_STYLES.caption, color: COLORS.textMuted, marginTop: 4, textAlign: "right" },
-  input: { ...UI_STYLES.field },
-  inputError: { borderColor: COLORS.error },
+  fieldLabel: { ...type.body, fontWeight: "700", marginBottom: 8 },
+  fieldError: { ...type.caption, color: colors.danger, marginTop: 4 },
+  fieldHint: { ...type.caption, marginTop: 4, textAlign: "right" },
   dateRow: { gap: 12 },
-  dateBtn: { ...UI_STYLES.field, minHeight: 64, flexDirection: "row", alignItems: "center" },
-  dateBtnLabel: { ...UI_STYLES.caption, color: COLORS.textMuted },
-  dateBtnValue: { ...UI_STYLES.body, color: COLORS.onBackground, fontWeight: "700" },
+  dateBtn: { minHeight: 64, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: colors.fieldStrong, borderRadius: radius.control, backgroundColor: colors.card, padding: space.md },
+  dateBtnLabel: { ...type.caption },
+  dateBtnValue: { ...type.body, fontWeight: "700" },
   // Deadline toggle
   deadlineHeader: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44 },
-  deadlineHint: { ...UI_STYLES.caption, color: COLORS.textMuted },
+  deadlineHint: { ...type.caption },
   iosPickerWrap: {
-    marginTop: 12, borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 8, backgroundColor: COLORS.card,
+    marginTop: 12, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8, backgroundColor: colors.card,
   },
-  iosPickerDone: { ...UI_STYLES.button, backgroundColor: COLORS.primary, marginTop: 12 },
-  iosPickerDoneText: { color: colors.onPrimary, fontWeight: "700", fontSize: 14 },
-  stickyBar: { padding: 16, backgroundColor: COLORS.card, borderTopWidth: 1, borderTopColor: COLORS.border },
+  iosPickerDone: { marginTop: 12 },
+  stickyBar: { padding: 16, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line },
 }));

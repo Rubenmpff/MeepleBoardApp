@@ -28,7 +28,6 @@ import { useSelector } from "react-redux";
 import sessionService from "@/src/features/games/sessions/services/sessionService";
 import { GameSession, gameSessionGuards } from "@/src/features/games/sessions/types/GameSession";
 import { normalizeInviteStatus } from "@/src/features/games/sessions/types/GameSessionPlayer";
-import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 import { RootState } from "@/src/store/store";
 import SessionAttendance from "../components/SessionAttendance";
 import SessionInvitations from "../components/SessionInvitations";
@@ -162,7 +161,7 @@ export default function GameSessionDetailScreen() {
   return (
     <ScreenLayout title={t("sessions.details")}>
       <ScrollView style={styles.screen} contentContainerStyle={styles.scroll}
-        refreshControl={<RefreshControl refreshing={refreshing} tintColor={COLORS.primary} onRefresh={() => { setRefreshing(true); void fetchSession({ silent: true }); }} />}>
+        refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.primary} onRefresh={() => { setRefreshing(true); void fetchSession({ silent: true }); }} />}>
         <View style={styles.summary}>
           <View style={styles.statusRow}>
             <Badge label={t("sessions.status." + session.status)} tone={SESSION_STATUS_TONES[session.status]} />
@@ -260,16 +259,16 @@ function matchTime(value: string | undefined, language: string) {
 }
 function InfoRow({ icon, text }: { icon: Icon; text: string }) {
   useThemeScheme();
-  return <View style={styles.infoRow}><Glyph name={icon} size={18} color={COLORS.textMuted} /><Text style={[type.body, styles.flex]}>{text}</Text></View>;
+  return <View style={styles.infoRow}><Glyph name={icon} size={18} color={colors.muted} /><Text style={[type.body, styles.flex]}>{text}</Text></View>;
 }
 const styles = themedStyles(() => ({
   late: { gap: space.xs },
-  screen: { flex: 1, backgroundColor: COLORS.background },
+  screen: { flex: 1, backgroundColor: colors.background },
   scroll: { padding: space.lg, paddingBottom: 32, gap: space.xl },
   flex: { flex: 1, minWidth: 0 },
   summary: { gap: space.sm },
   statusRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },
-  title: { fontSize: 28, lineHeight: 34, fontWeight: "700", color: COLORS.onBackground },
+  title: { fontSize: 28, lineHeight: 34, fontWeight: "700", color: colors.text },
   infoRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   scores: { marginTop: 2 },
   invite: { gap: space.md, padding: space.lg, borderRadius: 14, backgroundColor: colors.pendingSoft },

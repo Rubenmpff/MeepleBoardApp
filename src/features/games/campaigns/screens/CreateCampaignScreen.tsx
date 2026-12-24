@@ -1,7 +1,7 @@
-import { themedStyles, colors, useThemeScheme } from "@/src/ui/theme";
+import { themedStyles, colors, radius, touch, type, useThemeScheme } from "@/src/ui/theme";
 import { friendlyErrorMessage } from "@/src/services/api";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
-import { Glyph, Button } from "@/src/ui/components";
+import { Glyph, Button, Field } from "@/src/ui/components";
 /**
  * CreateCampaignScreen.tsx
  *
@@ -11,11 +11,9 @@ import { Glyph, Button } from "@/src/ui/components";
 import ScreenLayout from "@/src/ui/ScreenLayout";
 import { useCallback, useState } from "react";
 import { Alert, ScrollView, TouchableOpacity, View } from "react-native";
-import { Text, TextInput } from "@/src/ui/Text";
+import { Text } from "@/src/ui/Text";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
-import { UI_STYLES } from "@/src/styles/uiStyles";
 import { GameSelector } from "@/src/features/games/catalog/components/GameSelector";
 import { Game } from "@/src/features/games/catalog/types/Game";
 import campaignService from "@/src/features/games/campaigns/services/campaignService";
@@ -148,7 +146,7 @@ export default function CreateCampaignScreen() {
               <Glyph
                 name="package-variant-closed"
                 size={14}
-                color={COLORS.primary}
+                color={colors.primary}
               />
               <Text
                 style={styles.gameChipText}
@@ -159,7 +157,7 @@ export default function CreateCampaignScreen() {
                 <Glyph
                   name="close"
                   size={14}
-                  color={COLORS.primary}
+                  color={colors.primary}
                 />
               )}
             </TouchableOpacity>
@@ -171,7 +169,7 @@ export default function CreateCampaignScreen() {
               <Glyph
                 name="package-variant-closed"
                 size={18}
-                color={COLORS.primary}
+                color={colors.primary}
               />
               <Text style={styles.cardTitleText}>
                 {t("create.selectGame")}
@@ -184,7 +182,7 @@ export default function CreateCampaignScreen() {
         )}
         {selectedGame?.supportsCampaign === false && (
           <View style={styles.warningBanner}>
-            <Glyph name="information-outline" size={16} color={COLORS.secondary} />
+            <Glyph name="information-outline" size={16} color={colors.info} />
             <Text style={styles.warningBannerText}>
               {t("create.notCampaignGameWarning")}
             </Text>
@@ -197,7 +195,7 @@ export default function CreateCampaignScreen() {
                 <Glyph
                   name="hexagon-outline"
                   size={18}
-                  color={COLORS.primary}
+                  color={colors.primary}
                 />
                 <Text
                   style={styles.cardTitleText}
@@ -206,54 +204,36 @@ export default function CreateCampaignScreen() {
                 </Text>
               </View>
               <View style={styles.field}>
-                <Text style={styles.fieldLabel}>
-                  {t("create.name")}
-                </Text>
-                <TextInput
-                  style={[
-                    styles.input,
-                    nameError &&
-                      styles.inputError,
-                  ]}
+                <Field
+                  label={t("create.name")}
+                  error={nameError || undefined}
                   value={name}
                   onChangeText={setName}
                   placeholder={t(
                     "create.namePlaceholder"
                   )}
-                  placeholderTextColor={COLORS.textMuted}
                   maxLength={100}
                   autoCapitalize="sentences"
-                  returnKeyType="next" accessibilityLabel={t("create.name")}
+                  returnKeyType="next"
                 />
-                {nameError ? (
-                  <Text style={styles.fieldError}>
-                    {nameError}
-                  </Text>
-                ) : null}
                 <Text style={styles.fieldHint}>
                   {name.length}/100
                 </Text>
               </View>
               <View style={styles.field}>
-                <Text style={styles.fieldLabel}>
-                  {t("create.notes")}
-                </Text>
-                <TextInput
-                  style={[
-                    styles.input,
-                    styles.inputMultiline,
-                  ]}
+                <Field
+                  label={t("create.notes")}
+                  style={styles.inputMultiline}
                   value={notes}
                   onChangeText={setNotes}
                   placeholder={t(
                     "create.notesPlaceholder"
                   )}
-                  placeholderTextColor={COLORS.textMuted}
                   multiline
                   numberOfLines={4}
                   textAlignVertical="top"
                   maxLength={1000}
-                  autoCapitalize="sentences" accessibilityLabel={t("create.notes")}
+                  autoCapitalize="sentences"
                 />
                 <Text style={styles.fieldHint}>
                   {notes.length}/1000
@@ -264,7 +244,7 @@ export default function CreateCampaignScreen() {
               <Glyph
                 name="information-outline"
                 size={16}
-                color={COLORS.primary}
+                color={colors.primary}
               />
               <Text style={styles.infoText}>
                 {t("create.information")}
@@ -288,7 +268,7 @@ const styles = themedStyles(() => ({
     backgroundColor: colors.pendingSoft, borderRadius: 12, padding: 12, marginBottom: 12,
     borderWidth: 1, borderColor: colors.pendingLine,
   },
-  warningBannerText: { ...UI_STYLES.body, color: colors.pendingText, flex: 1 },
+  warningBannerText: { ...type.body, color: colors.pendingText, flex: 1 },
   scroll: {
     padding: 16,
     paddingBottom: 20,
@@ -296,38 +276,32 @@ const styles = themedStyles(() => ({
   header: {
     marginBottom: 20,
   },
-  gameChip: { ...UI_STYLES.control, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, backgroundColor: COLORS.primarySoft },
-  gameChipText: { ...UI_STYLES.body, color: COLORS.primary, flexShrink: 1 },
-  card: { ...UI_STYLES.card, padding: 16, marginBottom: 16 },
+  gameChip: { minHeight: touch, borderRadius: radius.control, justifyContent: "center", flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, backgroundColor: colors.primarySoft },
+  gameChipText: { ...type.body, color: colors.primary, flexShrink: 1 },
+  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 16, marginBottom: 16 },
   cardTitleRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     marginBottom: 14,
   },
-  cardTitleText: { ...UI_STYLES.section, flexShrink: 1 },
+  cardTitleText: { ...type.head, flexShrink: 1 },
   field: {
     marginBottom: 12,
   },
-  fieldLabel: { ...UI_STYLES.body, color: COLORS.onBackground, fontWeight: "700", marginBottom: 8 },
-  fieldError: { ...UI_STYLES.caption, color: COLORS.error, marginTop: 4 },
-  fieldHint: { ...UI_STYLES.caption, color: COLORS.textMuted, marginTop: 4, textAlign: "right" },
-  input: { ...UI_STYLES.field },
-  inputError: {
-    borderColor: COLORS.error,
-  },
+  fieldHint: { ...type.caption, marginTop: 4, textAlign: "right" },
   inputMultiline: { minHeight: 120, textAlignVertical: "top" },
   infoBox: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 8,
-    backgroundColor: COLORS.primary + "0A",
+    backgroundColor: colors.primary + "0A",
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: COLORS.primary + "25",
+    borderColor: colors.primary + "25",
   },
-  infoText: { ...UI_STYLES.body, color: COLORS.textMuted, flex: 1 },
+  infoText: { ...type.body, color: colors.muted, flex: 1 },
   bottomSpacer: { height: 16 },
-  stickyBar: { padding: 16, backgroundColor: COLORS.card, borderTopWidth: 1, borderTopColor: COLORS.border },
+  stickyBar: { padding: 16, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line },
 }));

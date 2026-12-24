@@ -1,5 +1,5 @@
 import { Button } from "@/src/ui/components";
-import { useThemeScheme } from "@/src/ui/theme";
+import { colors, radius, type, useThemeScheme } from "@/src/ui/theme";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Text } from "@/src/ui/Text";
@@ -12,8 +12,6 @@ import ScreenState from "@/src/ui/ScreenState";
 import { ROUTES } from "@/src/constants/routes";
 import { useUnsavedChanges } from "@/src/shared/hooks/useUnsavedChanges";
 import { useFriends } from "@/src/features/friends/hooks/useFriends";
-import { UI_COLORS, APP_THEME } from "@/src/styles/appTheme";
-import { UI_STYLES } from "@/src/styles/uiStyles";
 import FriendSelector from "../components/FriendSelector";
 import sessionService from "../services/sessionService";
 import { InvitationResult, sendSessionInvitations } from "../utils/sendSessionInvitations";
@@ -68,20 +66,20 @@ export default function InviteSessionFriendsScreen() {
       <ScreenState error message={t("sessions.loadError")} onRetry={load} retryLabel={t("common:retry")} />
     ) : session.organizerId !== user?.id || session.status !== "Upcoming" ? <ScreenState message={t("sessions.inviteUnavailable")} /> : <>
       <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: 16, gap: 16 }}>
-        <Text style={UI_STYLES.section}>{session.name}</Text>
-        {refreshFailed && <Text accessibilityRole="alert" style={{ ...UI_STYLES.body, color: UI_COLORS.error }}>{t("sessions.inviteRefreshFailed")}</Text>}
-        {!!results.length && <View style={[UI_STYLES.card, { padding: 16, gap: 8 }]} accessibilityLiveRegion="polite">
-          <Text style={UI_STYLES.section}>{t("sessions.inviteResults")}</Text>
-          {results.map(result => <Text key={result.userId} style={[UI_STYLES.body, { color: result.status === "failed" ? UI_COLORS.error : UI_COLORS.onBackground }]}>
+        <Text style={type.head}>{session.name}</Text>
+        {refreshFailed && <Text accessibilityRole="alert" style={[type.body, { color: colors.danger }]}>{t("sessions.inviteRefreshFailed")}</Text>}
+        {!!results.length && <View style={{ backgroundColor: colors.card, borderRadius: radius.card, padding: 16, gap: 8 }} accessibilityLiveRegion="polite">
+          <Text style={type.head}>{t("sessions.inviteResults")}</Text>
+          {results.map(result => <Text key={result.userId} style={[type.body, { color: result.status === "failed" ? colors.danger : colors.text }]}>
             {result.name}: {t("sessions.result." + (result.reason || result.status))}
           </Text>)}
-          {results.some(r => r.status === "failed") && <Text style={UI_STYLES.caption}>{t("sessions.retryFailedHint")}</Text>}
+          {results.some(r => r.status === "failed") && <Text style={[type.caption, { color: colors.text }]}>{t("sessions.retryFailedHint")}</Text>}
         </View>}
         <FriendSelector {...friends} selectedIds={selected} onChange={ids => { guard.markUnsaved(); setSelected(ids); }} unavailable={unavailable} busy={busy}
           onRetry={() => void friends.refetch(true)} emptyMessage={t("sessions.noFriendsForInvite")}
           onFriends={() => guard.discard(() => { guard.allowExit(); router.push(ROUTES.FRIENDS); })} />
       </ScrollView>
-      <View style={{ padding: 16, gap: 8, borderTopWidth: 1, borderColor: UI_COLORS.border, backgroundColor: APP_THEME.colors.card }}>
+      <View style={{ padding: 16, gap: 8, borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.card }}>
         <Button variant="primary" title={t("sessions.sendInvites", { count: selected.length })} onPress={submit} loading={busy}
           disabled={!selected.length || friends.loading || !!friends.error} />
         {!selected.length && !!results.length && <Button title={t("sessions.backToSession")} variant="secondary" onPress={guard.cancel} />}

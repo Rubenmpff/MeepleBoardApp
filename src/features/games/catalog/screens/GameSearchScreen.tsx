@@ -19,12 +19,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmbeddedScreen } from "@/src/ui/ScreenLayout";
 import { Button, Card, Chip, FilterChips, Row, Glyph, SearchField, Section } from "@/src/ui/components";
-import { colors as ui, themedStyles, media, useThemeScheme } from "@/src/ui/theme";
+import { colors as ui, themedStyles, media, type, useThemeScheme } from "@/src/ui/theme";
 import { ROUTES as APP_ROUTES } from "@/src/constants/routes";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
-import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
-import { UI_STYLES } from "@/src/styles/uiStyles";
 import { ROUTES } from "@/src/constants/routes";
 import { useGameSuggestions } from "../hooks/useGameSuggestions";
 import { useSuggestionTotal } from "../hooks/useSuggestionTotal";
@@ -1537,7 +1535,7 @@ export default function GameSearchScreen() {
                   16,
               }}
               color={
-                COLORS.primary
+                ui.primary
               }
             />
           ) : undefined
@@ -1653,7 +1651,7 @@ export default function GameSearchScreen() {
               <ActivityIndicator
                 size="large"
                 color={
-                  COLORS.primary
+                  ui.primary
                 }
               />
             </View>
@@ -1668,7 +1666,7 @@ const styles =
     container: {
       flex: 1,
       backgroundColor:
-        COLORS.background,
+        ui.background,
 
     },
 
@@ -1692,7 +1690,7 @@ const styles =
       marginBottom: 12,
     },
 
-    offlineBannerText: { ...UI_STYLES.caption, color: ui.pendingText, fontWeight: "600", flex: 1 },
+    offlineBannerText: { ...type.caption, color: ui.pendingText, fontWeight: "600", flex: 1 },
 
     emptyBox: {
       alignItems: "center",
@@ -1700,7 +1698,7 @@ const styles =
       paddingHorizontal: 24,
     },
 
-    emptyText: { ...UI_STYLES.empty },
+    emptyText: { ...type.body, color: ui.muted, textAlign: "center" },
 
     recentBox: {
       marginBottom: 16,
@@ -1734,8 +1732,8 @@ const styles =
     },
 
     recentCardText: {
-      ...UI_STYLES.caption, color:
-        COLORS.onBackground, fontWeight: "600", textAlign: "center"
+      ...type.caption, color:
+        ui.text, fontWeight: "600", textAlign: "center"
     },
 
 
