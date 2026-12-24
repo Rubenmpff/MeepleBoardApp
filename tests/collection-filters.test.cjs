@@ -37,7 +37,7 @@ test('C2: «Escolher o que jogar» picks only games you have from the filtered l
   assert.notEqual(h.pickToPlay(entries, 'a', () => 0)?.gameId, 'a', 'another one when there is another');
   assert.equal(h.pickToPlay([entries[0]], 'a')?.gameId, 'a', 'the only one stays');
   assert.equal(h.pickToPlay([], null), null);
-  const r = await renderNative(screen, 'default', {}, { library, states: { 5: { duration: { max: 60 } }, 8: h.buildCollectionEntries(library, [])[0] } });
+  const r = await renderNative(screen, 'default', {}, { library, states: { filters: { duration: { max: 60 } }, chosen: h.buildCollectionEntries(library, [])[0] } });
   assert.match(r.html, /Que tal este\?/); assert.match(r.html, /O único jogo da tua coleção com estes filtros · Até 60 min/);
   assert.ok(r.controls.some(c => c.accessibilityLabel === 'Ver jogo'));
   assert.equal(r.controls.some(c => c.accessibilityLabel === 'Outra sugestão'), false, 'no «another» with a single game');
@@ -61,11 +61,11 @@ test('C1 on the collection: count always shown, applied filters removable, what 
   assert.match(all.html, /5 jogos/); assert.ok(all.controls.some(c => c.accessibilityLabel === 'Escolher o que jogar'));
   assert.doesNotMatch(all.html, /Registar|Jogar novamente/, 'no registration on the cards');
   const priced = library.map((e, i) => i === 0 ? { ...e, pricePaid: 30 } : i === 1 ? { ...e, pricePaid: 0 } : e);
-  const owned = await renderNative(screen, 'default', {}, { library: priced, states: { 0: 1 } });
+  const owned = await renderNative(screen, 'default', {}, { library: priced, states: { activeTab: 1 } });
   assert.match(owned.html, /Valor registado da coleção: .*30,00.*€.* · 2 jogos com preço \(1 a 0 €\) · 2 sem preço indicado/, 'only «Tenho»; 0 € is a known price, apart from unknown ones; the wish is not counted');
-  const filtered = await renderNative(screen, 'default', {}, { library, states: { 5: { duration: { max: 60 }, minBggRating: 7, history: 'stale' } } });
+  const filtered = await renderNative(screen, 'default', {}, { library, states: { filters: { duration: { max: 60 }, minBggRating: 7, history: 'stale' } } });
   assert.ok(filtered.controls.some(c => c.accessibilityLabel === 'Retirar filtro: BGG 7+'), 'filters not in the quick row are removable chips');
   assert.ok(filtered.controls.some(c => c.accessibilityLabel === 'Até 60 min'), 'duration shows in its quick chip');
-  const some = await renderNative(screen, 'default', {}, { library, states: { 5: { duration: { max: 60 } } } });
+  const some = await renderNative(screen, 'default', {}, { library, states: { filters: { duration: { max: 60 } } } });
   assert.match(some.html, /2 de 5 jogos/); assert.match(some.html, /1 sem esta informação ficou de fora/);
 });

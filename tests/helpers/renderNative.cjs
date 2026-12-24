@@ -16,7 +16,11 @@ async function renderNative(source, exportName, props = {}, options = {}) {
   const i18n = i18next.createInstance();
   await i18n.init({ lng: options.language || 'pt', resources, interpolation: { escapeValue: false } });
   const controls = [], lists = [], routes = [], calls = [], inputs = [], updates = [], datePickers = [], effects = [], nativeViews = [], switches = [], images = [], guards = [], redirects = [], cache = new Map();
-  let stateIndex = 0, refIndex = 0;
+  // States are named after their variable (`const [busy, setBusy] = useState` → "busy"; a second "busy" in the same
+  // render is "busy#2"), so tests set and read behaviour by name, not by the order of hooks inside the component.
+  let stateIndex = 0, refIndex = 0, pendingStateName;
+  const stateNames = new Map(), namedStates = [];
+  const stateFiles = [source, ...(options.stateModules || [])].map(file => path.join(root, file));
   const host = ({ children }) => React.createElement('div', null, children);
   const button = p => { controls.push(p); return React.createElement('button', null, p.children); };
   const native = {
@@ -122,9 +126,13 @@ async function renderNative(source, exportName, props = {}, options = {}) {
         useRef: options.refs ? (initial => { const index=refIndex++; return options.refs[index]??(options.refs[index]={current:initial}); }) : React.useRef,
         useEffect: options.captureEffects ? (callback => { effects.push(callback); }) : React.useEffect,
         useState: initial => {
-        const index = stateIndex++;
-        const [value] = React.useState(options.states && Object.hasOwn(options.states, index) ? options.states[index] : initial);
-        return [value, next => updates.push([index, typeof next === 'function' ? next(value) : next])];
+        const index = stateIndex++, name = pendingStateName; pendingStateName = undefined;
+        let key = index;
+        if (name) { const seen = (stateNames.get(name) || 0) + 1; stateNames.set(name, seen); key = seen > 1 ? `${name}#${seen}` : name; namedStates.push([index, key]); }
+        const states = options.states || {};
+        if (name && Object.hasOwn(states, index)) throw new Error(`State ${index} is named: use states["${key}"]`);
+        const [value] = React.useState(Object.hasOwn(states, key) ? states[key] : initial);
+        return [value, next => updates.push([key, typeof next === 'function' ? next(value) : next])];
       } };
       if (mocks[id]) return mocks[id];
       if (options.stubFriendActions && id.endsWith('/FriendActionsMenu')) return {
@@ -159,13 +167,18 @@ async function renderNative(source, exportName, props = {}, options = {}) {
       }
       return require(id);
     };
-    module._compile('const __DEV__ = false;\n' + ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
+    let code = fs.readFileSync(filename, 'utf8');
+    if (stateFiles.includes(filename)) code = code.replace(/(\[\s*(\w+)\s*(?:,\s*\w+\s*)?,?\s*\]\s*=\s*)((?:React\.)?useState\b)/g, '$1__stateNamed("$2") || $3');
+    globalThis.__stateNamed = name => { pendingStateName = name; };
+    module._compile('const __DEV__ = false;\n' + ts.transpileModule(code, {
       compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
     }).outputText, filename);
     return module.exports;
   }
   const component = load(path.join(root, source))[exportName];
   const html = renderToStaticMarkup(React.createElement(component, props));
+  const unused = Object.keys(options.states || {}).filter(key => !namedStates.some(([, name]) => name === key) && !(Number(key) < stateIndex));
+  if (unused.length) throw new Error(`Unknown states for ${source}: ${unused.join(', ')}`);
   return { html, controls, lists, routes, calls, inputs, updates, datePickers, effects, nativeViews, switches, images, guards, redirects, i18n, load: file => load(path.join(root, file)),
     async press(label) {
       const p = controls.find(c => c.accessibilityLabel === label) || controls.find(c =>

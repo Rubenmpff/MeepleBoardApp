@@ -13,25 +13,24 @@ const menu = 'src/features/friends/components/FriendActionsMenu.tsx';
 const blocked = 'src/features/friends/screens/BlockedPeopleScreen.tsx';
 const panels = 'src/features/friends/components/ModerationPanels.tsx';
 const sessionDetail = 'src/features/games/sessions/screens/GameSessionDetailScreen.tsx';
-const journal = 'src/features/games/journal/screens/MatchJournalScreen.tsx';
 const detail = 'src/features/games/matches/screens/MatchDetailScreen.tsx';
 
 test('person menu: «Denunciar» and «Bloquear» for anyone; «Remover amigo» only for friends; PT/EN', async () => {
-  const stranger = await renderNative(menu, 'FriendActionsMenu', { onReport() {}, onBlock() {} }, { states: { 0: true } });
+  const stranger = await renderNative(menu, 'FriendActionsMenu', { onReport() {}, onBlock() {} }, { states: { open: true } });
   assert.match(stranger.html, /Denunciar/); assert.match(stranger.html, /Bloquear/); assert.doesNotMatch(stranger.html, /Remover/);
   const calls = [];
-  const friend = await renderNative(menu, 'FriendActionsMenu', { onRemove: () => calls.push('remove'), onReport: () => calls.push('report'), onBlock: () => calls.push('block') }, { states: { 0: true } });
+  const friend = await renderNative(menu, 'FriendActionsMenu', { onRemove: () => calls.push('remove'), onReport: () => calls.push('report'), onBlock: () => calls.push('block') }, { states: { open: true } });
   assert.match(friend.html, /Remover/);
   await friend.press('Bloquear'); await friend.press('Denunciar');
   assert.deepEqual(calls, ['block', 'report']);
-  const en = await renderNative(menu, 'FriendActionsMenu', { onReport() {}, onBlock() {} }, { states: { 0: true }, language: 'en' });
+  const en = await renderNative(menu, 'FriendActionsMenu', { onReport() {}, onBlock() {} }, { states: { open: true }, language: 'en' });
   assert.match(en.html, /Report/); assert.match(en.html, /Block/);
 });
 
 test('blocked people: empty state; each row unblocks only after confirming; the friendship does not come back', async () => {
-  const empty = await renderNative(blocked, 'default', {}, { states: { 0: [], 1: false, 2: false } });
+  const empty = await renderNative(blocked, 'default', {}, { states: { items: [], loading: false, error: false } });
   assert.match(empty.html, /Não bloqueaste ninguém/);
-  const list = await renderNative(blocked, 'default', {}, { states: { 0: [{ id: 'x', userName: 'Rita', blockedAt: '2026-10-18T09:00:00Z' }], 1: false, 2: false } });
+  const list = await renderNative(blocked, 'default', {}, { states: { items: [{ id: 'x', userName: 'Rita', blockedAt: '2026-10-18T09:00:00Z' }], loading: false, error: false } });
   assert.match(list.html, /Rita/); assert.match(list.html, /Desbloquear não restaura a amizade/);
   await list.press('Desbloquear Rita');
   const alert = list.calls.find(c => c[0] === 'alert');
@@ -42,11 +41,11 @@ test('blocked people: empty state; each row unblocks only after confirming; the 
 test('session: a pending invitation a block made unavailable shows a neutral text and no «Aceitar»', async () => {
   const session = { id: 's', name: 'Noite de jogos', organizerId: 'other', status: 'Upcoming', scheduledStartDate: '2026-10-20T20:00:00Z', inviteAvailable: false,
     players: [{ userId: 'other', userName: 'Org', isOrganizer: true, status: 1 }, { userId: 'me', userName: 'Me', isOrganizer: false, status: 0 }], matches: [] };
-  const view = await renderNative(sessionDetail, 'default', {}, { states: { 0: session, 1: false }, params: { id: 's' } });
+  const view = await renderNative(sessionDetail, 'default', {}, { states: { session: session, loading: false }, params: { id: 's' } });
   assert.match(view.html, /Este convite já não está disponível/);
   assert.equal(view.controls.some(c => /^Aceitar/.test(c.accessibilityLabel ?? c.title ?? '')), false);
   assert.doesNotMatch(view.html, />Aceitar</);
-  const available = await renderNative(sessionDetail, 'default', {}, { states: { 0: { ...session, inviteAvailable: true }, 1: false }, params: { id: 's' } });
+  const available = await renderNative(sessionDetail, 'default', {}, { states: { session: { ...session, inviteAvailable: true }, loading: false }, params: { id: 's' } });
   assert.match(available.html, /Aceitar/); assert.doesNotMatch(available.html, /já não está disponível/);
 });
 
@@ -54,28 +53,28 @@ test('match page: another participant\'s photo opens larger with «Denunciar fot
   const match = { id: 'm', gameId: 'g', gameName: 'Wingspan', matchDate: '2026-10-15T20:30:00Z', creatorId: 'me', players: [{ userId: 'me', userName: 'Me' }, { userId: 'peer', userName: 'Peer' }] };
   const photo = '/MeepleBoard/campaigns/matches/m/journal/photos/e2/' + 'a'.repeat(64);
   const peer = { id: 'e2', userId: 'peer', userName: 'Peer', personalRating: 9, tags: '', photoUrls: [photo], createdAt: '2026-10-15T21:00:00Z' };
-  const view = await renderNative(detail, 'default', {}, { states: { 0: match, 1: false, 8: [peer] }, params: { id: 'm' } });
+  const view = await renderNative(detail, 'default', {}, { states: { match: match, loading: false, entries: [peer] }, params: { id: 'm' } });
   await view.press('Abrir fotografia de Peer');
   assert.ok(view.updates.some(([, value]) => value?.url === photo && value?.name === 'Peer' && value?.mine === false), 'opens the viewer with the author');
-  const viewer = await renderNative(detail, 'default', {}, { states: { 0: match, 1: false, 8: [peer], 11: { url: photo, name: 'Peer', mine: false } }, params: { id: 'm' } });
+  const viewer = await renderNative(detail, 'default', {}, { states: { match: match, loading: false, entries: [peer], viewingPhoto: { url: photo, name: 'Peer', mine: false } }, params: { id: 'm' } });
   assert.match(viewer.html, /Denunciar fotografia/); assert.match(viewer.html, /Fotografia de Peer/);
-  const sheet = await renderNative(detail, 'default', {}, { states: { 0: match, 1: false, 8: [peer], 12: photo }, params: { id: 'm' } });
+  const sheet = await renderNative(detail, 'default', {}, { states: { match: match, loading: false, entries: [peer], reportingPhoto: photo }, params: { id: 'm' } });
   for (const reason of ['Imprópria', 'Dados pessoais', 'Assédio', 'Spam', 'Outro']) assert.match(sheet.html, new RegExp(reason));
   assert.match(sheet.html, /nada é apagado automaticamente/);
 });
 
 test('moderation: people with reasons, «Arquivar» and «Suspender…»; a suspended person only «Levantar suspensão»; photos keep or remove', async () => {
   const person = { userId: 'p', userName: 'Pessoa', reasons: { Harassment: 2 }, details: ['Mensagens insistentes'], lastReportAt: '2026-10-18T09:00:00Z', suspended: false, suspendedAt: null, suspendedUntil: null, suspensionReason: null };
-  const people = await renderNative(panels, 'ModerationPeoplePanel', {}, { states: { 0: [person], 1: false, 2: false } });
+  const people = await renderNative(panels, 'ModerationPeoplePanel', {}, { states: { items: [person], loading: false, error: false } });
   assert.match(people.html, /Assédio ou ameaça · 2/); assert.match(people.html, /Arquivar/); assert.match(people.html, /Suspender…/);
-  const suspended = await renderNative(panels, 'ModerationPeoplePanel', {}, { states: { 0: [{ ...person, reasons: {}, details: [], suspended: true, suspendedAt: '2026-10-18T09:00:00Z' }], 1: false, 2: false } });
+  const suspended = await renderNative(panels, 'ModerationPeoplePanel', {}, { states: { items: [{ ...person, reasons: {}, details: [], suspended: true, suspendedAt: '2026-10-18T09:00:00Z' }], loading: false, error: false } });
   assert.match(suspended.html, /Suspensa até revisão/); assert.match(suspended.html, /Levantar suspensão/); assert.doesNotMatch(suspended.html, /Arquivar/);
-  const sheet = await renderNative(panels, 'ModerationPeoplePanel', {}, { states: { 0: [person], 1: false, 2: false, 3: person } });
+  const sheet = await renderNative(panels, 'ModerationPeoplePanel', {}, { states: { items: [person], loading: false, error: false, suspending: person } });
   for (const text of ['7 dias', '30 dias', 'Até revisão', 'A conta, as partidas e o histórico ficam']) assert.match(sheet.html, new RegExp(text.replace(/[()]/g, '\\$&')));
   const photo = { journalEntryId: 'e', matchId: 'm', photoKey: 'k', imagePath: '/MeepleBoard/admin/moderation/photos/e/k', ownerName: 'Dona', reasons: { PersonalData: 1 }, details: [], lastReportAt: '2026-10-18T09:00:00Z', present: true };
-  const photos = await renderNative(panels, 'ModerationPhotosPanel', {}, { states: { 0: [photo], 1: false, 2: false } });
+  const photos = await renderNative(panels, 'ModerationPhotosPanel', {}, { states: { items: [photo], loading: false, error: false } });
   assert.match(photos.html, /Diário de Dona/); assert.match(photos.html, /Dados pessoais · 1/); assert.match(photos.html, /Manter/); assert.match(photos.html, /Remover da partida…/); assert.doesNotMatch(photos.html, /Retirar da comunidade/, "not published: nothing to withdraw");
-  const gone = await renderNative(panels, 'ModerationPhotosPanel', {}, { states: { 0: [{ ...photo, present: false }], 1: false, 2: false } });
+  const gone = await renderNative(panels, 'ModerationPhotosPanel', {}, { states: { items: [{ ...photo, present: false }], loading: false, error: false } });
   assert.match(gone.html, /já foi retirada/); assert.doesNotMatch(gone.html, /Remover da partida/);
 });
 
@@ -112,9 +111,9 @@ test('report sheet: when the report is refused (already reported), the message i
   const sheet = 'src/features/friends/components/ReasonReportSheet.tsx';
   let sent = 0;
   const view = await renderNative(sheet, 'default', { visible: true, title: 'Denunciar fotografia', reasons: ['Inappropriate'], label: r => r, detailLabel: 'Detalhe', note: '', cancelLabel: 'Cancelar', sendLabel: 'Enviar',
-    onClose() {}, onSend: async () => { sent++; throw new Error('Já denunciaste esta fotografia.'); } }, { states: { 0: 'Inappropriate' } });
+    onClose() {}, onSend: async () => { sent++; throw new Error('Já denunciaste esta fotografia.'); } }, { states: { reason: 'Inappropriate' } });
   await view.press('Enviar');
   assert.equal(sent, 1);
   assert.deepEqual(view.calls.find(c => c[0] === 'alert').slice(1, 3), ['Denunciar fotografia', 'Já denunciaste esta fotografia.']);
-  assert.equal(view.updates.some(([i, v]) => i === 0 && v === null), false, 'the chosen reason stays (nothing was sent)');
+  assert.equal(view.updates.some(([i, v]) => i === 'reason' && v === null), false, 'the chosen reason stays (nothing was sent)');
 });

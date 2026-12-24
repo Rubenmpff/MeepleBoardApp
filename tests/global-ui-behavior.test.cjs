@@ -10,7 +10,7 @@ const game = { id: 'ranked-game', name: 'Ranked fixture', meepleBoardScore: 80, 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
 test('Rankings preserves overall endpoint, pagination and game destination', async () => {
-  const ui = await renderNative(rankings, 'default', {}, { states: ['geral', [game], 0, 2, false, false], captureEffects: true,
+  const ui = await renderNative(rankings, 'default', {}, { states: { tab: 'geral', games: [game], pageIndex: 0, totalPages: 2, loading: false, loadingMore: false }, captureEffects: true,
     services: { getRankings: { data: [game], totalPages: 2 } } });
   assert.match(ui.html, /★ 8,0 MeepleBoard/);
   assert.match(ui.html, /★ 7,2 BGG/);
@@ -23,7 +23,7 @@ test('Rankings preserves overall endpoint, pagination and game destination', asy
 });
 
 test('Personal ranking preserves zero and personal endpoint', async () => {
-  const ui = await renderNative(rankings, 'default', {}, { states: ['minha', [game], 0, 1, false, false], captureEffects: true,
+  const ui = await renderNative(rankings, 'default', {}, { states: { tab: 'minha', games: [game], pageIndex: 0, totalPages: 1, loading: false, loadingMore: false }, captureEffects: true,
     services: { getMyRankings: { data: [game], totalPages: 1 } } });
   assert.match(ui.html, /★ 0,0/); assert.doesNotMatch(ui.html, /BGG/);
   ui.effects[0](); await flush();
@@ -40,54 +40,54 @@ test('N01: a late answer from an earlier request never replaces the latest list'
   assert.equal(pending.length, 2); assert.equal(pending[0].signal.aborted, true); assert.equal(pending[1].signal.aborted, false);
   pending[1].resolve({ data: [later], totalPages: 1 }); await flush();
   pending[0].resolve({ data: [game], totalPages: 3 }); await flush();
-  const lists = ui.updates.filter(([index, value]) => index === 1 && value.length).map(([, value]) => value.map(g => g.id));
+  const lists = ui.updates.filter(([index, value]) => index === 'games' && value.length).map(([, value]) => value.map(g => g.id));
   assert.deepEqual(lists, [['latest-game']]);
-  assert.deepEqual(ui.updates.filter(([index]) => index === 3).map(([, value]) => value), [1]);
+  assert.deepEqual(ui.updates.filter(([index]) => index === 'totalPages').map(([, value]) => value), [1]);
 });
 
 test('N01: one «more» page at a time, and a game seen on an earlier page is not repeated', async () => {
   const pending = [];
-  const ui = await renderNative(rankings, 'default', {}, { states: ['geral', [game], 0, 3, false, false], captureEffects: true,
+  const ui = await renderNative(rankings, 'default', {}, { states: { tab: 'geral', games: [game], pageIndex: 0, totalPages: 3, loading: false, loadingMore: false }, captureEffects: true,
     services: { getRankings: () => new Promise(resolve => pending.push(resolve)) } });
   ui.lists[0].onEndReached(); ui.lists[0].onEndReached(); await flush();
   assert.equal(pending.length, 1);
   pending[0]({ data: [game, { ...game, id: 'next-game' }], totalPages: 3 }); await flush();
-  const append = ui.updates.filter(([index]) => index === 1).map(([, value]) => value.map(g => g.id));
+  const append = ui.updates.filter(([index]) => index === 'games').map(([, value]) => value.map(g => g.id));
   assert.deepEqual(append, [['ranked-game', 'next-game']]);
 });
 
 test('Rankings without ranked games (204, no body) shows the empty list, not an error', async () => {
   const ui = await renderNative(rankings, 'default', {}, { captureEffects: true, services: { getRankings: '' } });
   ui.effects[0](); await flush();
-  assert.deepEqual(ui.updates.filter(([index]) => index === 1).map(([, value]) => value), [[], []]);
-  assert.equal(ui.updates.some(([index, value]) => index === 6 && value !== null), false);
+  assert.deepEqual(ui.updates.filter(([index]) => index === 'games').map(([, value]) => value), [[], []]);
+  assert.equal(ui.updates.some(([index, value]) => index === 'failedPage' && value !== null), false);
 });
 
 test('Rankings failure records the page and retry clears the visible error', async () => {
   const ui = await renderNative(rankings, 'default', {}, { captureEffects: true, services: { getRankings: new Error('isolated network failure') } });
   const previous = console.error; console.error = () => {};
   try { ui.effects[0](); await flush(); } finally { console.error = previous; }
-  assert.deepEqual(ui.updates.filter(([index]) => index === 6), [[6, null], [6, 0]]);
-  assert.ok(ui.updates.some(([index, value]) => index === 4 && value === false));
+  assert.deepEqual(ui.updates.filter(([index]) => index === 'failedPage'), [['failedPage', null], ['failedPage', 0]]);
+  assert.ok(ui.updates.some(([index, value]) => index === 'loading' && value === false));
 });
 
 test('Jogar shows sessions and campaigns; the new sheet opens campaign creation', async () => {
   const ui = await renderNative(play, 'default', {}, {});
-  await ui.press('Campanhas'); assert.ok(ui.updates.some(([i, v]) => i === 0 && v === 'campaigns'));
+  await ui.press('Campanhas'); assert.ok(ui.updates.some(([i, v]) => i === 'area' && v === 'campaigns'));
   const sheet = await renderNative(newSheet, 'default', { visible: true, onClose() {} });
   await sheet.press('Nova campanha'); assert.deepEqual(sheet.routes, ['/(app)/games/campaigns/create']);
 });
 
 for (const language of ['pt', 'en']) {
   test(`Rankings translates empty/error states and retries the failed page (${language})`, async () => {
-    const empty = await renderNative(rankings, 'default', {}, { language, states: ['minha', [], 0, 1, false, false] });
+    const empty = await renderNative(rankings, 'default', {}, { language, states: { tab: 'minha', games: [], pageIndex: 0, totalPages: 1, loading: false, loadingMore: false } });
     assert.match(empty.html, language === 'pt' ? /Ainda não avaliaste/ : /You have not rated/);
-    const error = await renderNative(rankings, 'default', {}, { language, states: ['geral', [], 0, 1, false, false, 0],
+    const error = await renderNative(rankings, 'default', {}, { language, states: { tab: 'geral', games: [], pageIndex: 0, totalPages: 1, loading: false, loadingMore: false, failedPage: 0 },
       services: { getRankings: { data: [], totalPages: 1 } } });
     assert.equal(error.lists.length, 0);
     await error.press(language === 'pt' ? 'Tentar novamente' : 'Try again');
     assert.deepEqual(error.calls.map(c => c.slice(0, 4)), [['getRankings', 0, 20, 'meepleboard']]);
-    const more = await renderNative(rankings, 'default', {}, { language, states: ['geral', [game], 0, 2, false, false, 1],
+    const more = await renderNative(rankings, 'default', {}, { language, states: { tab: 'geral', games: [game], pageIndex: 0, totalPages: 2, loading: false, loadingMore: false, failedPage: 1 },
       services: { getRankings: { data: [game], totalPages: 2 } } });
     await more.press(language === 'pt' ? 'Tentar novamente' : 'Try again');
     assert.deepEqual(more.calls.map(c => c.slice(0, 4)), [['getRankings', 1, 20, 'meepleboard']]);
@@ -152,11 +152,10 @@ for (const token of [null, 'isolated-token-fixture']) test(`Redirect keeps exist
 });
 
 test('Perfil shows pending friend requests above the friends and opens them', async () => {
-  // ProfileHomeScreen state order: year query, request count.
-  const ui = await renderNative(profile, 'default', {}, { states: { 1: 2 } });
+  const ui = await renderNative(profile, 'default', {}, { states: { requests: 2 } });
   assert.match(ui.html, /2 pedidos de amizade/);
   await ui.press('2 pedidos de amizade');
   assert.deepEqual(ui.routes, ['/friends/requests']);
-  const none = await renderNative(profile, 'default', {}, { states: { 1: 0 } });
+  const none = await renderNative(profile, 'default', {}, { states: { requests: 0 } });
   assert.doesNotMatch(none.html, /pedidos? de amizade/);
 });

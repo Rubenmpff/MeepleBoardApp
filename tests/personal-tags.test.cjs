@@ -39,9 +39,9 @@ test('Without the own tags (a friend\'s collection) there is no tag filter at al
 
 test('The library shows applied tags as one removable chip, «A ou B» or «A e B»', async () => {
   const lib = [{ id: 'e1', gameId: 'a', gameName: 'A', status: 'Owned', timesPlayed: 0 }, { id: 'e2', gameId: 'b', gameName: 'B', status: 'Owned', timesPlayed: 0 }];
-  const any = await renderNative(library, 'default', {}, { library: lib, personalTags: tags, states: { 5: { tagIds: ['t1', 't2'] } } });
+  const any = await renderNative(library, 'default', {}, { library: lib, personalTags: tags, states: { filters: { tagIds: ['t1', 't2'] } } });
   assert.ok(any.controls.some(c => c.accessibilityLabel === 'Retirar filtro: Festa ou A dois'));
-  const all = await renderNative(library, 'default', {}, { library: lib, personalTags: tags, states: { 5: { tagIds: ['t1', 't2'], tagMatch: 'all' } } });
+  const all = await renderNative(library, 'default', {}, { library: lib, personalTags: tags, states: { filters: { tagIds: ['t1', 't2'], tagMatch: 'all' } } });
   assert.ok(all.controls.some(c => c.accessibilityLabel === 'Retirar filtro: Festa e A dois'));
 });
 

@@ -12,11 +12,11 @@ const players = [{ id: 'me', username: 'Test player', score: '0', isWinner: true
 const match = { id: 'match-id', gameId: game.id, gameName: game.name, matchDate: '2026-09-01', players: [{ userId: 'me', userName: me.userName, score: 0, isWinner: true }, { userId: 'other', userName: 'Other player' }], journalStatus: 'Open' };
 // Review is step 4; the duration (state 10) is answered with «Não sei» unless a test sets it.
 const unknownDuration = { hours: '', minutes: '', method: 'Unknown', confirmed: false };
-const formStates = { 2: 2, 3: game, 4: false, 8: players, 10: unknownDuration, 12: 7.5, 23: true };
+const formStates = { step: 2, selectedGame: game, editingGame: false, playerState: players, duration: unknownDuration, personalRating: 7.5, scoresEnabled: true };
 const submit = async (states = {}, props = {}, options = {}) => renderNative(form, 'default', { currentUser: me, ...props }, { states: { ...formStates, ...states }, ...options });
 
 test('registration preserves zero and negative scores, manual winner, expansion and optional details', async () => {
-  const view = await submit({ 5: [{ id: 'exp', bggId: 123, name: 'Test expansion' }], 9: ' Table ', 10: { hours: '', minutes: '45', method: 'Estimated', confirmed: false }, 11: ' Summary ', 12: 7.5, 13: ' Notes ', 14: ' tag ' });
+  const view = await submit({ selectedExpansions: [{ id: 'exp', bggId: 123, name: 'Test expansion' }], location: ' Table ', duration: { hours: '', minutes: '45', method: 'Estimated', confirmed: false }, comments: ' Summary ', personalRating: 7.5, notes: ' Notes ', tags: ' tag ' });
   await view.press('Guardar partida');
   const payload = view.calls.find(c => c[0] === 'submitMatch')[1];
   assert.equal(payload.players[0].score, 0);
@@ -36,26 +36,26 @@ test('registration preserves zero and negative scores, manual winner, expansion 
 
 test('invalid or missing integer score prevents submission and returns to Result', async () => {
   for (const score of ['abc', '1.2', '', '-2147483649']) {
-    const view = await submit({ 8: [{ ...players[0], score }, players[1]] });
+    const view = await submit({ playerState: [{ ...players[0], score }, players[1]] });
     await view.press('Guardar partida');
     assert.equal(view.calls.some(c => c[0] === 'submitMatch'), false);
-    assert.deepEqual(view.updates.find(([i]) => i === 2), [2, 1]);
+    assert.deepEqual(view.updates.find(([i]) => i === 'step'), ['step', 1]);
   }
 });
 
 test('solo and cooperative submissions retain existing winner rules', async () => {
-  const solo = await submit({ 6: 'solo', 7: 'player_win', 8: [players[0]] });
+  const solo = await submit({ gameMode: 'solo', soloResult: 'player_win', playerState: [players[0]] });
   await solo.press('Guardar partida');
   assert.equal(solo.calls.find(c => c[0] === 'submitMatch')[1].winnerId, 'me');
   assert.equal(solo.calls.find(c => c[0] === 'submitMatch')[1].isSoloGame, true);
-  const coop = await submit({ 6: 'cooperative' });
+  const coop = await submit({ gameMode: 'cooperative' });
   await coop.press('Guardar partida');
   assert.equal(coop.calls.find(c => c[0] === 'submitMatch')[1].winnerId, undefined);
 });
 
 test('inline session form retains session id and accepted participants', async () => {
   const session = { id: 'session-id', status: 'Active', players: [{ userId: 'me', userName: me.userName, status: 'Accepted' }] };
-  const view = await submit({ 0: session }, { sessionId: 'session-id' });
+  const view = await submit({ session: session }, { sessionId: 'session-id' });
   await view.press('Guardar partida');
   assert.equal(view.calls.find(c => c[0] === 'submitMatch')[1].sessionId, 'session-id');
 });
@@ -63,17 +63,17 @@ test('inline session form retains session id and accepted participants', async (
 test('step continuation retains game and player requirements', async () => {
   const initial = await renderNative(form, 'default', { currentUser: me });
   assert.equal(initial.controls.find(c => c.accessibilityLabel === 'Continuar').disabled, true);
-  const match = await submit({ 2: 0 });
+  const match = await submit({ step: 0 });
   await match.press('Continuar');
-  assert.deepEqual(match.updates.find(c => c[0] === 2), [2, 1]);
-  const noPlayers = await submit({ 2: 1, 8: [] });
+  assert.deepEqual(match.updates.find(c => c[0] === 'step'), ['step', 1]);
+  const noPlayers = await submit({ step: 1, playerState: [] });
   assert.equal(noPlayers.controls.find(c => c.accessibilityLabel === 'Continuar').disabled, true);
-  const result = await submit({ 2: 1 });
+  const result = await submit({ step: 1 });
   await result.press('Continuar');
-  assert.deepEqual(result.updates.find(c => c[0] === 2), [2, 2]);
+  assert.deepEqual(result.updates.find(c => c[0] === 'step'), ['step', 2]);
   await result.press('Anterior');
-  assert.deepEqual(result.updates.filter(c => c[0] === 2).at(-1), [2, 0], 'going back keeps everything: only the step changes');
-  assert.deepEqual(result.updates.filter(c => c[0] !== 2 && c[0] !== 35 && c[0] !== 25 && c[0] !== 27), []);
+  assert.deepEqual(result.updates.filter(c => c[0] === 'step').at(-1), ['step', 0], 'going back keeps everything: only the step changes');
+  assert.deepEqual(result.updates.filter(c => !['step', 'notice', 'datePicker', 'showResultErrors'].includes(c[0])), []);
 });
 
 test('who played: you are fixed, others toggle, the people beyond seven are in «Mais» and stay visible once chosen', async () => {
@@ -90,7 +90,7 @@ test('who played: you are fixed, others toggle, the people beyond seven are in �
 });
 
 test('match details display zero, omit absent scores and preserve game navigation', async () => {
-  const view = await renderNative(detail, 'default', {}, { states: { 0: match, 1: false } });
+  const view = await renderNative(detail, 'default', {}, { states: { match: match, loading: false } });
   // Zero is shown as a score; a player without a score shows none (no invented 0).
   assert.match(view.html, /Test player · tu<\/span><span>[^<]+<\/span><\/div><span>0<\/span>/);
   assert.match(view.html, /Other player<\/span><span>[^<]+<\/span><\/div><\/div>/);
@@ -101,42 +101,42 @@ test('match details display zero, omit absent scores and preserve game navigatio
 });
 
 test('pending list preserves journal destination and separates error from empty', async () => {
-  const view = await renderNative(pending, 'default', {}, { states: { 0: [match], 1: false } });
+  const view = await renderNative(pending, 'default', {}, { states: { matches: [match], loading: false } });
   await view.press('Avaliar esta partida: ' + game.name);
   assert.equal(view.routes[0], '/(app)/games/matches/match-id/journal');
-  const empty = await renderNative(pending, 'default', {}, { states: { 1: false } });
+  const empty = await renderNative(pending, 'default', {}, { states: { loading: false } });
   assert.match(empty.html, /Tudo em dia/);
-  const error = await renderNative(pending, 'default', {}, { states: { 1: false, 3: true }, services: { getPendingJournalMatches: [] } });
+  const error = await renderNative(pending, 'default', {}, { states: { loading: false, loadError: true }, services: { getPendingJournalMatches: [] } });
   assert.doesNotMatch(error.html, /Tudo em dia/);
   await error.press('Tentar novamente');
   assert.equal(error.calls.some(c => c[0] === 'getPendingJournalMatches'), true);
-  assert.deepEqual(error.updates.find(c => c[0] === 3), [3, false]);
+  assert.deepEqual(error.updates.find(c => c[0] === 'loadError'), ['loadError', false]);
 });
 
 test('detail and journal retry preserve service calls and show load failures separately', async () => {
-  const details = await renderNative(detail, 'default', {}, { states: { 1: false, 3: true }, services: { getById: new Error('test-only failure') } });
+  const details = await renderNative(detail, 'default', {}, { states: { loading: false, loadError: true }, services: { getById: new Error('test-only failure') } });
   assert.match(details.html, /Não foi possível carregar/);
   assert.doesNotMatch(details.html, /Partida não encontrada/);
   await details.press('Tentar novamente');
-  assert.deepEqual(details.updates.filter(c => c[0] === 3), [[3, false], [3, true]]);
-  const diary = await renderNative(journal, 'default', {}, { states: { 2: false, 8: true }, services: { getById: match, getJournalEntries: [] } });
+  assert.deepEqual(details.updates.filter(c => c[0] === 'loadError'), [['loadError', false], ['loadError', true]]);
+  const diary = await renderNative(journal, 'default', {}, { states: { loading: false, loadError: true }, services: { getById: match, getJournalEntries: [] } });
   await diary.press('Tentar novamente');
-  assert.deepEqual(diary.updates.find(c => c[0] === 0), [0, match]);
-  assert.deepEqual(diary.updates.find(c => c[0] === 8), [8, false]);
+  assert.deepEqual(diary.updates.find(c => c[0] === 'match'), ['match', match]);
+  assert.deepEqual(diary.updates.find(c => c[0] === 'loadError'), ['loadError', false]);
 });
 
 test('journal zero remains saveable and existing half-rating rounding is unchanged', async () => {
   for (const rating of [0, 7.5]) {
     // A new rating is confirmed in a sheet (state 9) before it is saved and closed.
-    const choose = await renderNative(journal, 'default', {}, { states: { 0: match, 2: false, 4: rating, 5: ' Notes ', 6: ' tag ' } });
-    await choose.press('Confirmar avaliação'); assert.deepEqual(choose.updates.find(([i]) => i === 9), [9, true]);
+    const choose = await renderNative(journal, 'default', {}, { states: { match: match, loading: false, personalRating: rating, notes: ' Notes ', tags: ' tag ' } });
+    await choose.press('Confirmar avaliação'); assert.deepEqual(choose.updates.find(([i]) => i === 'confirming'), ['confirming', true]);
     assert.equal(choose.calls.some(c => c[0] === 'upsertJournalEntry'), false, 'nothing saved before confirming');
-    const view = await renderNative(journal, 'default', {}, { states: { 0: match, 2: false, 4: rating, 5: ' Notes ', 6: ' tag ', 9: true }, services: { upsertJournalEntry: undefined } });
+    const view = await renderNative(journal, 'default', {}, { states: { match: match, loading: false, personalRating: rating, notes: ' Notes ', tags: ' tag ', confirming: true }, services: { upsertJournalEntry: undefined } });
     assert.match(view.html, /não pode ser alterada/);
     await view.press('Guardar avaliação');
     assert.deepEqual(view.calls.find(c => c[0] === 'upsertJournalEntry')[2], { personalRating: rating, notes: 'Notes', tags: 'tag' });
   }
-  const unrated = await renderNative(journal, 'default', {}, { states: { 0: match, 2: false } });
+  const unrated = await renderNative(journal, 'default', {}, { states: { match: match, loading: false } });
   await unrated.press('Cancelar');
   assert.deepEqual(unrated.routes, ['back']);
   assert.equal(unrated.guards[0].enabled, false);
@@ -144,7 +144,7 @@ test('journal zero remains saveable and existing half-rating rounding is unchang
 });
 
 test('registration queues photos and uploads only after match creation', async () => {
-  const view = await submit({ 15: ['test-only-uri'] }, {}, { createdMatch: { id: 'created' }, services: { uploadJournalPhoto: undefined } });
+  const view = await submit({ pendingPhotos: ['test-only-uri'] }, {}, { createdMatch: { id: 'created' }, services: { uploadJournalPhoto: undefined } });
   await view.press('Guardar partida');
   assert.deepEqual(view.calls.filter(c => c[0] === 'uploadJournalPhoto'), [['uploadJournalPhoto', 'created', 'test-only-uri']]);
   assert.ok(view.calls.findIndex(c => c[0] === 'submitMatch') < view.calls.findIndex(c => c[0] === 'uploadJournalPhoto'));
@@ -152,14 +152,14 @@ test('registration queues photos and uploads only after match creation', async (
 
 test('photo permission denial and picker cancellation never upload', async () => {
   for (const options of [{ photoPermission: false }, { photoResult: { canceled: true } }]) {
-    const view = await renderNative(journal, 'default', {}, { states: { 0: match, 2: false }, ...options });
+    const view = await renderNative(journal, 'default', {}, { states: { match: match, loading: false }, ...options });
     await view.press('Adicionar fotografia');
     assert.equal(view.calls.some(c => c[0] === 'uploadJournalPhoto'), false);
   }
 });
 
 test('journal photo selection uploads the picked URI and refreshes existing entries', async () => {
-  const view = await renderNative(journal, 'default', {}, { states: { 0: match, 2: false },
+  const view = await renderNative(journal, 'default', {}, { states: { match: match, loading: false },
     photoResult: { canceled: false, assets: [{ uri: 'test-only-picked-photo' }] },
     services: { uploadJournalPhoto: undefined, getById: match, getJournalEntries: [] } });
   await view.press('Adicionar fotografia');
@@ -169,7 +169,7 @@ test('journal photo selection uploads the picked URI and refreshes existing entr
 
 test('journal photo cap and confirmed removal preserve existing behaviour', async () => {
   const entries = [{ id: 'entry', userId: 'me', userName: me.userName, photoUrls: ['1', '2', '3', '4', '5'] }];
-  const view = await renderNative(journal, 'default', {}, { states: { 0: match, 1: entries, 2: false }, services: { removeJournalPhoto: undefined, getJournalEntries: entries } });
+  const view = await renderNative(journal, 'default', {}, { states: { match: match, entries: entries, loading: false }, services: { removeJournalPhoto: undefined, getJournalEntries: entries } });
   assert.equal(view.controls.some(c => c.accessibilityLabel === 'Adicionar fotografia'), false);
   await view.press('Remover fotografia');
   assert.equal(view.calls.some(c => c[0] === 'removeJournalPhoto'), false);
@@ -179,7 +179,7 @@ test('journal photo cap and confirmed removal preserve existing behaviour', asyn
 });
 
 test('new screen and selector strings are translated in English', async () => {
-  const view = await renderNative(journal, 'default', {}, { states: { 0: match, 2: false }, language: 'en' });
+  const view = await renderNative(journal, 'default', {}, { states: { match: match, loading: false }, language: 'en' });
   assert.match(view.html, /Match diary/);
   assert.match(view.html, /Save/);
   assert.doesNotMatch(view.html, /Guardar|Adicionar|Notas|Fotografias/);
@@ -191,16 +191,16 @@ test('new screen and selector strings are translated in English', async () => {
 test('session registration preserves draft on save failure and stores successful response without exiting', async () => {
   const session = { id: 'session-id', name: 'Session context', status: 'Active', players: [{ userId: 'me', userName: me.userName, status: 'Accepted' }, { userId: 'other', userName: 'Other player', status: 'Declined' }] };
   let returned = 0;
-  const failed = await submit({ 0: session }, { sessionId: session.id, onRegistered: () => returned++ });
+  const failed = await submit({ session: session }, { sessionId: session.id, onRegistered: () => returned++ });
   assert.match(failed.html, /Session context/);
   await failed.press('Guardar partida');
   assert.equal(returned, 0);
-  assert.equal(failed.updates.some(([index, value]) => index === 3 && value === null), false);
-  const saved = await submit({ 0: session }, { sessionId: session.id, onRegistered: () => returned++ }, { createdMatch: { id: 'new-match' } });
+  assert.equal(failed.updates.some(([index, value]) => index === 'selectedGame' && value === null), false);
+  const saved = await submit({ session: session }, { sessionId: session.id, onRegistered: () => returned++ }, { createdMatch: { id: 'new-match' } });
   await saved.press('Guardar partida');
   assert.equal(returned, 0);
   assert.equal(saved.calls.some(c => c[0] === 'alert'), false);
-  assert.deepEqual(saved.updates.find(([index]) => index === 17), [17, { id: 'new-match' }]);
+  assert.deepEqual(saved.updates.find(([index]) => index === 'savedMatch'), ['savedMatch', { id: 'new-match' }]);
   await saved.press('Guardar partida');
   assert.equal(saved.calls.filter(c => c[0] === 'submitMatch').length, 1);
   assert.equal(returned, 0);
@@ -208,7 +208,7 @@ test('session registration preserves draft on save failure and stores successful
 
 test('session draft cancel uses its session as fallback and keeps editing until discard is confirmed', async () => {
   const session = { id: 'session-id', status: 'Active', players: [{ userId: 'me', userName: me.userName, status: 'Accepted' }] };
-  const draft = await submit({ 0: session }, { sessionId: session.id }, { canGoBack: false });
+  const draft = await submit({ session: session }, { sessionId: session.id }, { canGoBack: false });
   await draft.press('Cancelar');
   assert.equal(draft.routes.length, 0);
   const buttons = draft.calls.find(c => c[0] === 'alert')[3];
@@ -221,17 +221,17 @@ test('session draft cancel uses its session as fallback and keeps editing until 
 
 test('match detail: the expansions used are shown to everyone and corrected only by the creator, with compatible ones only', async () => {
   const withExp = { ...match, creatorId: 'me', expansions: [{ id: 'e1', name: 'Europa' }] };
-  const reader = await renderNative(detail, 'default', {}, { states: { 0: { ...withExp, creatorId: 'other' }, 1: false, 2: false } });
+  const reader = await renderNative(detail, 'default', {}, { states: { match: { ...withExp, creatorId: 'other' }, loading: false, notFound: false } });
   assert.match(reader.html, /Expansões usadas/); assert.match(reader.html, /Europa/); assert.doesNotMatch(reader.html, /Corrigir expansões/);
-  const creator = await renderNative(detail, 'default', {}, { states: { 0: withExp, 1: false, 2: false },
+  const creator = await renderNative(detail, 'default', {}, { states: { match: withExp, loading: false, notFound: false },
     services: { getMatchExpansions: [{ id: 'e1', name: 'Europa', bggId: 1 }, { id: 'e2', name: 'Oceania', bggId: 2 }], updateExpansions: undefined } });
   await creator.press('Europa');
   assert.deepEqual(creator.calls.find(c => c[0] === 'getMatchExpansions'), ['getMatchExpansions', 'game-id']);
   assert.deepEqual(creator.updates.find(u => u[1]?.[0]?.id === 'e1')?.[1].map(e => e.id), ['e1'], 'the sheet opens with what is stored');
-  const editing = await renderNative(detail, 'default', {}, { states: { 0: withExp, 1: false, 2: false, 14: [{ id: 'e1', name: 'Europa' }, { id: 'e2', name: 'Oceania' }], 15: [{ id: 'e1', name: 'Europa' }, { id: 'e2', name: 'Oceania' }] },
+  const editing = await renderNative(detail, 'default', {}, { states: { match: withExp, loading: false, notFound: false, expansionOptions: [{ id: 'e1', name: 'Europa' }, { id: 'e2', name: 'Oceania' }], expansionDraft: [{ id: 'e1', name: 'Europa' }, { id: 'e2', name: 'Oceania' }] },
     services: { updateExpansions: undefined } });
   await editing.press('Guardar');
   assert.deepEqual(editing.calls.find(c => c[0] === 'updateExpansions'), ['updateExpansions', 'match-id', ['e1', 'e2']]);
-  const none = await renderNative(detail, 'default', {}, { states: { 0: { ...match, creatorId: 'other' }, 1: false, 2: false } });
+  const none = await renderNative(detail, 'default', {}, { states: { match: { ...match, creatorId: 'other' }, loading: false, notFound: false } });
   assert.doesNotMatch(none.html, /Expansões usadas/, 'nothing to show to others when none were indicated');
 });

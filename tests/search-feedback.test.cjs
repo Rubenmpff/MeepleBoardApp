@@ -20,7 +20,7 @@ test('Played-history failure is recorded without discarding data and retry clear
 });
 test('Collection search filters loaded entries instead of issuing a catalogue search', async () => {
   const r = await renderNative(libraryScreen, 'default', {}, {
-    states: { 1: 'Meeple Teste Solo' },
+    states: { search: 'Meeple Teste Solo' },
     library: [{ id: 'entry', gameId: 'solo', gameName: 'Meeple Teste Solo', status: 1 }],
     playedGames: [{ gameId: 'other', gameName: 'Meeple Teste Competitivo', timesPlayed: 1 }],
   });
@@ -44,7 +44,7 @@ for (const language of ['pt', 'en']) {
     assert.ok(!failed.html.includes(failed.i18n.t('ui.emptyCollection', { ns: 'library' })));
   });
   test(`Catalogue separates loading, empty success and communication failure (${language})`, async () => {
-    const options = { language, states: { 0: 'zzzinexistente' } };
+    const options = { language, states: { query: 'zzzinexistente' } };
     const loading = await renderNative(searchScreen, 'default', {}, { ...options, loading: true });
     assert.ok(loading.html.includes(loading.i18n.t('search.searching', { ns: 'games' })));
     const empty = await renderNative(searchScreen, 'default', {}, options);

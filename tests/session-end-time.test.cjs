@@ -62,24 +62,24 @@ test('before anyone confirms, start and end are already shown, with what happens
 
 test('quick choices stay inside 48 h and saving sends the chosen time', async () => {
   const nearLimit = { ...active, autoCloseAt: new Date(started.getTime() + 45 * HOUR).toISOString() };
-  const view = await render(nearLimit, true, { states: { 0: true } });
+  const view = await render(nearLimit, true, { states: { open: true } });
   const labels = view.controls.map(c => c.accessibilityLabel);
   assert.ok(labels.includes('Mais 1 hora') && labels.includes('Até ao limite'), labels.join('|'));
   assert.ok(!labels.includes('Mais 3 horas') && !labels.includes('Mais 6 horas'), 'choices past 48 h are hidden');
   const changed = [];
   const choice = new Date(started.getTime() + 46 * HOUR);
-  const save = await render(nearLimit, true, { states: { 0: true, 1: choice }, changed, services: { setCloseTime: { ...nearLimit, autoCloseAt: choice.toISOString(), closeTimeChosen: true } } });
+  const save = await render(nearLimit, true, { states: { open: true, choice: choice }, changed, services: { setCloseTime: { ...nearLimit, autoCloseAt: choice.toISOString(), closeTimeChosen: true } } });
   await save.press('Guardar');
   assert.deepEqual(save.calls.find(c => c[0] === 'setCloseTime'), ['setCloseTime', 'session-test', choice]);
   assert.equal(changed[0].autoCloseAt, choice.toISOString());
-  const invalid = await render(nearLimit, true, { states: { 0: true, 1: new Date(started.getTime() + 49 * HOUR) } });
+  const invalid = await render(nearLimit, true, { states: { open: true, choice: new Date(started.getTime() + 49 * HOUR) } });
   await invalid.press('Guardar');
   assert.ok(!invalid.calls.some(c => c[0] === 'setCloseTime'), 'beyond the limit is not sent');
   assert.ok(invalid.calls.some(c => c[0] === 'alert'));
 });
 
 test('session detail shows the start and end card and keeps closing behind a confirmation', async () => {
-  const view = await renderNative(detail, 'default', {}, { states: { 0: { ...active, players: [{ userId: 'me', userName: 'Me', isOrganizer: true, status: 'Accepted' }] }, 1: false }, stubRegisterForm: true });
+  const view = await renderNative(detail, 'default', {}, { states: { session: { ...active, players: [{ userId: 'me', userName: 'Me', isOrganizer: true, status: 'Accepted' }] }, loading: false }, stubRegisterForm: true });
   assert.match(view.html, /Início.*Começou.*Fim.*Termina automaticamente/);
   assert.ok(view.controls.some(c => c.accessibilityLabel === 'Prolongar'));
   assert.ok(view.controls.some(c => c.accessibilityLabel === 'Terminar sessão'));

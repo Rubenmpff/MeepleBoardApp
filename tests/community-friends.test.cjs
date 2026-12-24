@@ -11,35 +11,35 @@ const collections = (extra = {}) => ({ theirs: [owned('g-both', 'Ambos'), owned(
 const play = (states, options = {}) => renderNative(F + 'WhatCanWePlayScreen.tsx', 'default', {}, { params: { id: 'friend-a', name: 'Carla' }, stateModules: [hook], states, ...options });
 
 test('C11: «Ambos têm», «Tens tu» and «Tem Carla», starting at «Vamos ser 2»; games for one are left out', async () => {
-  const both = await play({ 0: collections(), 2: new Map([['g-both', 3]]) });
+  const both = await play({ state: collections(), together: new Map([['g-both', 3]]) });
   assert.ok(both.controls.some(c => c.accessibilityLabel === 'Ambos'), 'the game both own');
   assert.ok(!both.controls.some(c => c.accessibilityLabel === 'Só meu' || c.accessibilityLabel === 'Só dela'));
   assert.match(both.html, /Já jogaram juntos · 3 partidas/);
   assert.match(both.html, /Vamos ser 2/);
-  const theirs = await play({ 0: collections(), 3: 'theirs' });
+  const theirs = await play({ state: collections(), owner: 'theirs' });
   assert.ok(theirs.controls.some(c => c.accessibilityLabel === 'Só dela') && !theirs.controls.some(c => c.accessibilityLabel === 'Só a solo'), '«Vamos ser 2» leaves out a one-player game');
-  const mine = await play({ 0: collections(), 3: 'mine' });
+  const mine = await play({ state: collections(), owner: 'mine' });
   assert.ok(mine.controls.some(c => c.accessibilityLabel === 'Só meu'));
 });
 
 test('C11: each game leads to registering or planning with this friend; a private collection shows only yours', async () => {
   const chosen = owned('g-both', 'Ambos', { gameImageUrl: 'https://example.invalid/a.png' });
-  const r = await play({ 0: collections(), 6: chosen });
+  const r = await play({ state: collections(), chosen: chosen });
   await r.press('Registar uma partida com Carla');
   assert.deepEqual(r.routes.at(-1), { pathname: '/games/register-match', params: { gameId: 'g-both', friendId: 'friend-a', friendName: 'Carla' } });
-  const s = await play({ 0: collections(), 6: chosen });
+  const s = await play({ state: collections(), chosen: chosen });
   await s.press('Combinar uma sessão com Carla');
   assert.deepEqual(s.routes.at(-1).params, { gameId: 'g-both', gameName: 'Ambos', gameImageUrl: 'https://example.invalid/a.png', inviteId: 'friend-a' });
-  const hidden = await play({ 0: collections({ theirs: null, privateCollection: true }) });
+  const hidden = await play({ state: collections({ theirs: null, privateCollection: true }) });
   assert.match(hidden.html, /A coleção de Carla é privada/);
-  const yours = await play({ 0: collections({ theirs: null, privateCollection: true }), 3: 'mine' });
+  const yours = await play({ state: collections({ theirs: null, privateCollection: true }), owner: 'mine' });
   assert.ok(yours.controls.some(c => c.accessibilityLabel === 'Só meu'));
 });
 
 test('F05: your collection failing never hides your friend\'s', async () => {
-  const r = await play({ 0: collections({ mine: null, mineError: true }), 3: 'theirs' });
+  const r = await play({ state: collections({ mine: null, mineError: true }), owner: 'theirs' });
   assert.ok(r.controls.some(c => c.accessibilityLabel === 'Só dela'));
-  const failed = await play({ 0: collections({ theirs: null, error: true }) });
+  const failed = await play({ state: collections({ theirs: null, error: true }) });
   assert.match(failed.html, /Não foi possível/);
 });
 
@@ -47,7 +47,7 @@ const profile = { id: 'friend-a', userName: 'Carla', relationshipStatus: 'friend
   sharedSessions: 0, currentUserWins: 0, otherUserWins: 0, draws: 0, topSharedGames: [], commonOwnedGames: [], recentSharedMatches: [], recentSharedSessions: [], canViewLibrary: true, libraryPrivacy: 'Public' };
 
 test('Friend profile: register a match, plan a session and «O que podemos jogar» with this friend; online said', async () => {
-  const r = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { 0: profile, 1: false } });
+  const r = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { profile: profile, loading: false } });
   assert.match(r.html, /online agora/);
   await r.press('Registar uma partida com Carla');
   assert.deepEqual(r.routes.at(-1), { pathname: '/games/register-match', params: { friendId: 'friend-a', friendName: 'Carla' } });
@@ -57,15 +57,15 @@ test('Friend profile: register a match, plan a session and «O que podemos jogar
 
 test('Someone who is not a friend: add, accept or decline, cancel; no shared actions; their totals', async () => {
   const stranger = { ...profile, relationshipStatus: 'none', isOnline: false, requestId: 'req-x' };
-  const r = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { 0: stranger, 1: false }, services: { sendFriendRequest: undefined } });
+  const r = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { profile: stranger, loading: false }, services: { sendFriendRequest: undefined } });
   assert.ok(!r.controls.some(c => c.accessibilityLabel === 'Registar uma partida com Carla'));
   assert.match(r.html, /4 partidas · 2 jogos · 3 na coleção/);
   await r.press('Adicionar Carla'); assert.deepEqual(r.calls.find(c => c[0] === 'sendFriendRequest'), ['sendFriendRequest', 'friend-a']);
-  const incoming = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { 0: { ...stranger, relationshipStatus: 'incomingPending' }, 1: false }, services: { rejectFriendRequest: undefined } });
+  const incoming = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { profile: { ...stranger, relationshipStatus: 'incomingPending' }, loading: false }, services: { rejectFriendRequest: undefined } });
   await incoming.press('Recusar o pedido de Carla'); assert.deepEqual(incoming.calls.find(c => c[0] === 'rejectFriendRequest'), ['rejectFriendRequest', 'req-x']);
-  const sent = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { 0: { ...stranger, relationshipStatus: 'outgoingPending' }, 1: false }, services: { cancelFriendRequest: undefined } });
+  const sent = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { profile: { ...stranger, relationshipStatus: 'outgoingPending' }, loading: false }, services: { cancelFriendRequest: undefined } });
   await sent.press('Cancelar o pedido a Carla'); assert.deepEqual(sent.calls.find(c => c[0] === 'cancelFriendRequest'), ['cancelFriendRequest', 'req-x']);
-  const blocked = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { 0: { ...stranger, relationshipStatus: 'blocked' }, 1: false } });
+  const blocked = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { profile: { ...stranger, relationshipStatus: 'blocked' }, loading: false } });
   assert.match(blocked.html, /Indisponível/); assert.ok(!blocked.controls.some(c => /Adicionar/.test(c.accessibilityLabel || '')));
 });
 
@@ -77,14 +77,14 @@ test('F04: a profile or shared history without its ids says so instead of loadin
 });
 
 test('F06: requests that fail to load are said, with retry, never as empty lists', async () => {
-  const r = await renderNative(F + 'FriendRequestsScreen.tsx', 'default', {}, { states: { 2: false, 4: true }, services: { getIncomingRequests: [], getOutgoingRequests: [] } });
+  const r = await renderNative(F + 'FriendRequestsScreen.tsx', 'default', {}, { states: { loading: false, loadError: true }, services: { getIncomingRequests: [], getOutgoingRequests: [] } });
   assert.match(r.html, /Não foi possível carregar os pedidos/); assert.doesNotMatch(r.html, /Não tens pedidos recebidos/);
   await r.press('Tenta novamente.'); assert.ok(r.calls.some(c => c[0] === 'getIncomingRequests'));
 });
 
 test('F02: two requests can be answered at once, each with its own progress', async () => {
   const incoming = [{ requestId: 'a', fromUserId: 'u-a', fromUserName: 'Ana', createdAt: '2026-12-01T10:00:00Z' }, { requestId: 'b', fromUserId: 'u-b', fromUserName: 'Bruno', createdAt: '2026-12-01T10:00:00Z' }];
-  const r = await renderNative(F + 'FriendRequestsScreen.tsx', 'default', {}, { states: { 0: incoming, 1: [], 2: false, 3: { a: true } } });
+  const r = await renderNative(F + 'FriendRequestsScreen.tsx', 'default', {}, { states: { incoming: incoming, outgoing: [], loading: false, busy: { a: true } } });
   assert.equal(r.controls.find(c => c.accessibilityLabel === 'Aceitar o pedido de Ana').disabled, true);
   assert.notEqual(r.controls.find(c => c.accessibilityLabel === 'Aceitar o pedido de Bruno').disabled, true);
 });
@@ -117,10 +117,10 @@ test('The friend chosen on a profile starts the quick registration and the sessi
 
 test('A private collection says so: no size, no «Ambos têm» or «Tem <amigo>»; «Tens tu» lists all your games', async () => {
   const hidden = { ...profile, relationshipStatus: 'none', canViewLibrary: false, totalGamesOwned: 0 };
-  const r = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { 0: hidden, 1: false } });
+  const r = await renderNative(F + 'FriendProfileScreen.tsx', 'default', {}, { params: { id: 'friend-a' }, states: { profile: hidden, loading: false } });
   assert.match(r.html, /coleção privada/); assert.doesNotMatch(r.html, /0 na coleção/);
   const play = await renderNative(F + 'WhatCanWePlayScreen.tsx', 'default', {}, { params: { id: 'friend-a', name: 'Carla' }, stateModules: [hook],
-    states: { 0: collections({ theirs: null, privateCollection: true }), 3: 'mine' } });
+    states: { state: collections({ theirs: null, privateCollection: true }), owner: 'mine' } });
   assert.ok(play.controls.some(c => c.accessibilityLabel === 'Ambos') && play.controls.some(c => c.accessibilityLabel === 'Só meu'), 'nothing of yours is hidden because of theirs');
   assert.ok(play.controls.some(c => c.accessibilityLabel?.startsWith('Ambos têm') || /Ambos têm/.test(c.accessibilityLabel || '')));
   assert.doesNotMatch(play.html, /Ambos têm<\/span><span[^>]*>[0-9]/, 'no count for «Ambos têm»');

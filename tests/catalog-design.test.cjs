@@ -6,7 +6,7 @@ const detailsScreen = 'src/features/games/catalog/screens/GameDetailsScreen.tsx'
 const searchScreen = 'src/features/games/catalog/screens/GameSearchScreen.tsx';
 const library = [{ id: 'entry-id', gameId: 'game-id', gameName: 'Test-only game', status: 3, pricePaid: 0, game: { id: 'game-id', name: 'Test-only game' } }];
 const game = { id: 'game-id', bggId: 42, name: 'Test-only game', description: 'Test-only description', averageRating: 7.6, meepleBoardScore: 0 };
-const detailsStates = () => ({ 0: game, 4: false, 6: false, 8: false });
+const detailsStates = () => ({ game, loading: false, historyLoading: false, campaignsLoading: false });
 
 test('Library retains real entry navigation, wishlist action and view preference in PT and EN', async () => {
   for (const language of ['pt', 'en']) {
@@ -74,7 +74,7 @@ test('Game details preserve data, zero MeepleBoard rating and back navigation in
 test('Game details loading and failure remain distinct from a missing game', async () => {
   const loading = await renderNative(detailsScreen, 'default');
   assert.ok(loading.html.includes('A carregar o jogo'));
-  const error = await renderNative(detailsScreen, 'default', {}, { states: { 4: false, 5: true } });
+  const error = await renderNative(detailsScreen, 'default', {}, { states: { loading: false, gameError: true } });
   assert.ok(error.html.includes('Não foi possível carregar os dados.'));
   await error.press('Tentar novamente');
   assert.deepEqual(error.calls, [['getById', 'game-id']]);
@@ -82,11 +82,11 @@ test('Game details loading and failure remain distinct from a missing game', asy
 
 test('Game history preserves returned data and distinguishes failed requests from empty history', async () => {
   const loaded = await renderNative(detailsScreen, 'default', {}, { states: {
-    ...detailsStates('history'), 1: [{ id: 'match-id', matchDate: '2026-10-05', personalNotes: 'Test-only notes', notes: 'Legacy private notes', winnerName: 'Test-only winner', personalRating: 3, tags: 'test' }],
+    ...detailsStates('history'), matches: [{ id: 'match-id', matchDate: '2026-10-05', personalNotes: 'Test-only notes', notes: 'Legacy private notes', winnerName: 'Test-only winner', personalRating: 3, tags: 'test' }],
   } });
   assert.ok(loaded.html.includes('Vencedor registado: Test-only winner · registo antigo'), 'an older record keeps its stated winner, said as such');
   assert.ok(!loaded.html.includes('Legacy private notes') && !loaded.html.includes('Test-only notes'), 'notes stay in the match and its journal');
-  const error = await renderNative(detailsScreen, 'default', {}, { states: { ...detailsStates('history'), 7: true } });
+  const error = await renderNative(detailsScreen, 'default', {}, { states: { ...detailsStates('history'), historyError: true } });
   assert.ok(!error.html.includes(error.i18n.t('details.historyEmpty', { ns: 'games' })));
   await error.press('Tentar novamente');
   assert.ok(error.calls.some(c => c[0] === 'getHistoryByGame' && c[1] === 'game-id'));
@@ -94,7 +94,7 @@ test('Game history preserves returned data and distinguishes failed requests fro
 
 test('Game campaigns retain create and detail destinations', async () => {
   const r = await renderNative(detailsScreen, 'default', {}, { states: {
-    ...detailsStates('campaigns'), 2: [{ id: 'campaign-id', name: 'Test-only campaign', status: 'Active', memberCount: 2, matchCount: 3 }],
+    ...detailsStates('campaigns'), campaigns: [{ id: 'campaign-id', name: 'Test-only campaign', status: 'Active', memberCount: 2, matchCount: 3 }],
   } });
   assert.ok(r.html.includes('Test-only campaign'));
   await r.press('Nova campanha');
@@ -103,7 +103,7 @@ test('Game campaigns retain create and detail destinations', async () => {
 });
 
 test('Search preserves game detail navigation, refresh and guarded pagination', async () => {
-  const r = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Test' }, suggestions: [game], language: 'en' });
+  const r = await renderNative(searchScreen, 'default', {}, { states: { query: 'Test' }, suggestions: [game], language: 'en' });
   assert.ok(r.html.includes('Test-only game'));
   await r.press(r.i18n.t('listItem.viewDetailsAccessibility', { ns: 'games', name: game.name }));
   assert.deepEqual(r.routes, [{ pathname: '/games/details/[id]', params: { id: 'game-id' } }]);
@@ -116,20 +116,20 @@ test('Search preserves game detail navigation, refresh and guarded pagination', 
 });
 
 test('Search shows the real total counted by the API, and only the query while it is unknown (FILT-TOTAL01)', async () => {
-  const counted = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Test' }, suggestions: [game], suggestionTotal: 1234, language: 'en' });
+  const counted = await renderNative(searchScreen, 'default', {}, { states: { query: 'Test' }, suggestions: [game], suggestionTotal: 1234, language: 'en' });
   assert.ok(counted.html.includes('1,234 results for «test»'));
-  const one = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Test' }, suggestions: [game], suggestionTotal: 1, language: 'pt' });
+  const one = await renderNative(searchScreen, 'default', {}, { states: { query: 'Test' }, suggestions: [game], suggestionTotal: 1, language: 'pt' });
   assert.ok(one.html.includes('1 resultado para «test»'));
-  const unknown = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Test' }, suggestions: [game], language: 'en' });
+  const unknown = await renderNative(searchScreen, 'default', {}, { states: { query: 'Test' }, suggestions: [game], language: 'en' });
   assert.ok(unknown.html.includes('For «test»') && !/\d+ results? for/.test(unknown.html), 'no estimate while the total is unknown');
-  const offline = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Test' }, suggestionTotal: 5, online: false, language: 'en' });
+  const offline = await renderNative(searchScreen, 'default', {}, { states: { query: 'Test' }, suggestionTotal: 5, online: false, language: 'en' });
   assert.ok(!offline.html.includes('5 results'), 'offline never shows a total');
 });
 
 test('Search translates offline and empty states; failed requests have a working retry', async () => {
-  const offline = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Test' }, online: false, language: 'en' });
+  const offline = await renderNative(searchScreen, 'default', {}, { states: { query: 'Test' }, online: false, language: 'en' });
   assert.ok(offline.html.includes('No internet connection'));
-  const error = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Test' }, error: 'Network error', language: 'en' });
+  const error = await renderNative(searchScreen, 'default', {}, { states: { query: 'Test' }, error: 'Network error', language: 'en' });
   assert.ok(error.html.includes('Unable to communicate with the catalogue.'));
   assert.ok(!error.html.includes(error.i18n.t('search.empty', { ns: 'games' })));
   await error.press('Try again');
@@ -184,7 +184,7 @@ test('Library management keeps zero, blank and invalid price behaviour after cha
   for (const [priceText, expected] of [['0', 0], ['', null], ['-1', 'invalid'], ['invalid', 'invalid']]) {
     const entry = { ...library[0], status: 1 };
     const r = await renderNative('src/features/library/components/ManageLibraryEntryModal.tsx', 'default', { visible: true, game, entry, onClose() {} }, {
-      language: 'en', library: [entry], states: { 1: priceText },
+      language: 'en', library: [entry], states: { priceText: priceText },
     });
     assert.ok(r.html.includes('Price paid (optional)'));
     await r.press('Save changes');
@@ -200,30 +200,29 @@ test('Add-to-library price dialog preserves confirmation and skipping without in
   let values = [], closed = 0;
   const props = { visible: true, game, onAddToLibrary: value => values.push(value), onClose: () => closed++ };
   // Status 1 = Tenho; an empty price means "not stated", never zero.
-  const zero = await renderNative(file, 'default', props, { language: 'en', states: { 0: 1, 1: '0' } });
+  const zero = await renderNative(file, 'default', props, { language: 'en', states: { status: 1, price: '0' } });
   await zero.press('Add');
-  const skip = await renderNative(file, 'default', props, { language: 'en', states: { 0: 1 } });
+  const skip = await renderNative(file, 'default', props, { language: 'en', states: { status: 1 } });
   await skip.press('Add');
   assert.deepEqual(values, [0, undefined]); assert.equal(closed, 2);
   const wanted = [];
-  const wish = await renderNative(file, 'default', { ...props, onAddToLibrary: (price, status) => wanted.push([price, status]) }, { language: 'en', states: { 0: 3, 1: '12' } });
+  const wish = await renderNative(file, 'default', { ...props, onAddToLibrary: (price, status) => wanted.push([price, status]) }, { language: 'en', states: { status: 3, price: '12' } });
   assert.equal(wish.inputs.length, 0, 'a wishlist entry has no price');
   await wish.press('Add'); assert.deepEqual(wanted, [[undefined, 3]]);
 });
 
 test('Library list: tab counts follow search and filters; no results says what is active and what was left out', async () => {
-  // MyLibraryScreen state order: tab, search, refreshing, manageEntry, actionsEntry, filters, filtersVisible, sortVisible.
   const library = [{ id: 'e1', gameId: 'a', gameName: 'Alpha', status: 1, game: { id: 'a', name: 'Alpha', minPlayers: 1, maxPlayers: 4 } },
     { id: 'e2', gameId: 'b', gameName: 'Beta', status: 3, game: { id: 'b', name: 'Beta' } }];
-  const r = await renderNative(libraryScreen, 'default', {}, { library, states: { 5: { playerCount: 3 } } });
+  const r = await renderNative(libraryScreen, 'default', {}, { library, states: { filters: { playerCount: 3 } } });
   assert.ok(r.html.includes('Todos 1') && r.html.includes('Tenho 1') && r.html.includes('Quero 0'), 'counts with the filter applied');
   assert.ok(r.html.includes('1 de 2 jogos'));
   assert.ok(r.controls.some(c => c.accessibilityLabel === 'Vamos ser 3' && c.accessibilityState?.selected), 'the player count shows as the selected quick filter');
-  const none = await renderNative(libraryScreen, 'default', {}, { library, states: { 0: 3, 5: { playerCount: 3 } } });
+  const none = await renderNative(libraryScreen, 'default', {}, { library, states: { activeTab: 3, filters: { playerCount: 3 } } });
   assert.match(none.html, /Nenhum resultado com estes filtros/);
   assert.match(none.html, /Em «Quero»: 3 jogadores\. 1 sem esta informação ficou de fora\./);
   await none.press('Limpar filtros');
-  assert.ok(none.updates.some(([index, value]) => index === 5 && Object.keys(value).length === 0));
+  assert.ok(none.updates.some(([index, value]) => index === 'filters' && Object.keys(value).length === 0));
   await none.press('Ajustar');
-  assert.ok(none.updates.some(([index, value]) => index === 6 && value === true));
+  assert.ok(none.updates.some(([index, value]) => index === 'filtersVisible' && value === true));
 });

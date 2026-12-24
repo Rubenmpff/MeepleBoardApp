@@ -33,7 +33,7 @@ test('Root headings have no return action; details return and standalone links h
 async function guard(props, options = {}) {
   // Load through a real form: blank creation has no automatic user edits.
   const ui = await renderNative('src/features/games/sessions/screens/CreateSessionScreen.tsx', 'default', {}, {
-    states: { 0: props.dirty ? 'Draft' : '', 3: !!props.busy }, ...options,
+    states: { name: props.dirty ? 'Draft' : '', saving: !!props.busy }, ...options,
   });
   return ui;
 }
@@ -77,7 +77,7 @@ test('Pending saves block exit without offering destructive discard', async () =
 
 test('Successful creation permits its existing replacement without a discard prompt', async () => {
   const ui = await renderNative('src/features/games/sessions/screens/CreateSessionScreen.tsx', 'default', {}, {
-    states: { 0: 'Fixture session', 2: ['friend'], 4: new Date('2099-10-06T18:00:00Z') }, createdSession: { id: 'created-session' },
+    states: { name: 'Fixture session', selectedIds: ['friend'], sessionDate: new Date('2099-10-06T18:00:00Z') }, createdSession: { id: 'created-session' },
   });
   await ui.press(ui.i18n.t('sessions.createTitle', { ns: 'matches' }));
   const alert = ui.calls.find(c => c[0] === 'alert'); alert[3][0].onPress();
@@ -90,13 +90,13 @@ test('Successful creation permits its existing replacement without a discard pro
 
 test('Register separates previous step from cancelling and preserves zero while going back', async () => {
   const ui = await renderNative('src/features/games/matches/components/RegisterMatchForm.tsx', 'default', { currentUser: { id: 'me', userName: 'Me' } }, {
-    states: { 2: 3, 3: { id: 'game', name: 'Fixture', minPlayers: 1, maxPlayers: 4 }, 4: false, 8: [{ id: 'me', username: 'Me', score: '0', isWinner: true }] },
+    states: { step: 3, selectedGame: { id: 'game', name: 'Fixture', minPlayers: 1, maxPlayers: 4 }, editingGame: false, playerState: [{ id: 'me', username: 'Me', score: '0', isWinner: true }] },
   });
   await ui.press('Anterior');
-  assert.deepEqual(ui.updates.find(update => update[0] === 2), [2, 2]);
+  assert.deepEqual(ui.updates.find(update => update[0] === 'step'), ['step', 2]);
   assert.equal(ui.routes.length, 0);
   assert.equal(ui.calls.some(call => call[0] === 'alert'), false);
-  assert.equal(ui.updates.some(update => update[0] === 8), false);
+  assert.equal(ui.updates.some(update => update[0] === 'playerState'), false);
   await ui.press('Cancelar');
   assert.deepEqual(ui.routes, ['back']);
   assert.equal(ui.guards[0].enabled, true);

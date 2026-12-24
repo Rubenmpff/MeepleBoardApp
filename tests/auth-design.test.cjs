@@ -6,9 +6,9 @@ const screen = name => `src/features/auth/screens/${name}/index.tsx`;
 const hooks = ['useSignIn', 'useRegister', 'useForgotPassword', 'useResetPassword'].map(name => `src/features/auth/hooks/${name}.ts`);
 const render = (name, options = {}) => renderNative(screen(name), 'default', {}, { stateModules: hooks, ...options });
 const password = 'Example1!'; // Isolated test fixture, never submitted to a real API.
-const signInStates = { 0: ' TEST@example.org ', 1: password, 2: true };
-const signUpStates = { 0: ' Player ', 1: ' TEST@example.org ', 2: password, 3: password, 4: true };
-const resetStates = { 0: password, 1: password };
+const signInStates = { email: ' TEST@example.org ', password, rememberMe: true };
+const signUpStates = { username: ' Player ', email: ' TEST@example.org ', password, confirmPassword: password, acceptTerms: true };
+const resetStates = { newPassword: password, confirmPassword: password };
 const linkParams = { token: 'test+value', email: ' TEST@example.org ' }; // already decoded once by parseLinkParams (A05)
 const flushEffects = async r => {
   const cleanups = r.effects.map(effect => effect()).filter(fn => typeof fn === 'function');
@@ -19,7 +19,7 @@ const flushEffects = async r => {
 test('Welcome preserves logo and destinations; the legal documents come from the server, by version', async () => {
   const docs = [{ id: 't', kind: 'Terms', version: '1', title: 'Termos de utilização', url: 'https://example.invalid/t', requiresAcceptance: true }];
   for (const language of ['pt', 'en']) {
-    const r = await render('welcome', { language, states: { 0: docs } , stateModules: [] });
+    const r = await render('welcome', { language, states: { legal: docs } , stateModules: [] });
     await r.press(language === 'pt' ? 'Entrar' : 'Log in');
     await r.press(language === 'pt' ? 'Criar conta' : 'Sign up');
     assert.deepEqual(r.routes, ['/signin', '/signup']);
@@ -42,52 +42,52 @@ test('All six screens render translated headings with shared keyboard scrolling 
   assert.equal(android.nativeViews.find(x => x[0] === 'keyboard')[1].behavior, 'height');
 });
 test('Sign-in preserves email normalization, raw password, remember flag and success navigation', async () => {
-  const r = await render('signin', { states: { ...signInStates, 1: ' Example1! ' }, services: { login: { success: true } } });
+  const r = await render('signin', { states: { ...signInStates, password: ' Example1! ' }, services: { login: { success: true } } });
   await r.press('Entrar');
   assert.deepEqual(r.calls.find(x => x[0] === 'login'), ['login', { email: 'test@example.org', password: ' Example1! ' }, true]);
   assert.deepEqual(r.routes, [['replace', '/dashboard']]);
   assert.equal(r.inputs[0].keyboardType, 'email-address'); assert.equal(r.inputs[1].autoComplete, 'current-password');
 });
 test('Sign-in shows each field\'s problem at once and sends nothing (D1)', async () => {
-  for (const [states, expected] of [[{}, ['email', 'password']], [{ 0: 'invalid', 1: password }, ['email']]]) {
+  for (const [states, expected] of [[{}, ['email', 'password']], [{ email: 'invalid', password }, ['email']]]) {
     const r = await render('signin', { states }); await r.press('Entrar');
-    const errors = r.updates.filter(x => x[0] === 8).at(-1)[1];
+    const errors = r.updates.filter(x => x[0] === 'fieldErrors').at(-1)[1];
     assert.deepEqual(Object.keys(errors).filter(k => errors[k]).sort(), expected);
     assert.ok(!r.calls.some(x => x[0] === 'login'));
   }
 });
 test('Sign-in decides by the API\'s code (ERR01): unconfirmed offers the resend, wrong credentials are said', async () => {
   const unconfirmed = await render('signin', { states: signInStates, services: { login: { success: false, code: 'email_not_confirmed', message: 'any wording' } } });
-  await unconfirmed.press('Entrar'); assert.ok(unconfirmed.updates.some(x => x[0] === 5 && x[1] === true));
+  await unconfirmed.press('Entrar'); assert.ok(unconfirmed.updates.some(x => x[0] === 'showResend' && x[1] === true));
   const wrong = await render('signin', { states: signInStates, services: { login: { success: false, code: 'invalid_credentials', message: 'Please confirm your email' } } });
   await wrong.press('Entrar');
-  assert.ok(!wrong.updates.some(x => x[0] === 5 && x[1] === true), 'the wording no longer decides');
-  assert.ok(wrong.updates.some(x => x[0] === 4 && /inválidos/.test(x[1])));
+  assert.ok(!wrong.updates.some(x => x[0] === 'showResend' && x[1] === true), 'the wording no longer decides');
+  assert.ok(wrong.updates.some(x => x[0] === 'errorMessage' && /inválidos/.test(x[1])));
   await wrong.press('Esqueceste-te da palavra-passe?'); assert.deepEqual(wrong.routes.at(-1), '/forgot-password');
   assert.ok(wrong.controls.some(c => c.accessibilityLabel === 'Mostrar palavra-passe'));
 });
 test('Busy sign-in and the resend cooldown prevent presses', async () => {
-  const busy = await render('signin', { states: { ...signInStates, 3: true } });
+  const busy = await render('signin', { states: { ...signInStates, loading: true } });
   await assert.rejects(busy.press('Entrar'), /Disabled button/);
-  const cooling = await render('signin', { states: { ...signInStates, 5: true, 7: 42 } });
+  const cooling = await render('signin', { states: { ...signInStates, showResend: true, resendCooldown: 42 } });
   assert.match(cooling.html, /42 s/);
 });
 test('Resend keeps the existing email and starts the 60 s cooldown', async () => {
-  const r = await render('signin', { states: { ...signInStates, 5: true }, services: { resendConfirmationEmail: { success: true } } });
+  const r = await render('signin', { states: { ...signInStates, showResend: true }, services: { resendConfirmationEmail: { success: true } } });
   await r.press('Reenviar email de confirmação');
   assert.deepEqual(r.calls.find(x => x[0] === 'resendConfirmationEmail'), ['resendConfirmationEmail', 'test@example.org']);
-  assert.ok(r.updates.some(x => x[0] === 7 && x[1] === 60));
+  assert.ok(r.updates.some(x => x[0] === 'resendCooldown' && x[1] === 60));
 });
 test('A03: the daily limit is the server\'s: its too_many_requests answer is shown, with no local counter', async () => {
-  const r = await render('signin', { states: { ...signInStates, 5: true }, services: { resendConfirmationEmail: { success: false, code: 'too_many_requests', message: 'Já fizeste vários pedidos para este email.' } } });
+  const r = await render('signin', { states: { ...signInStates, showResend: true }, services: { resendConfirmationEmail: { success: false, code: 'too_many_requests', message: 'Já fizeste vários pedidos para este email.' } } });
   await r.press('Reenviar email de confirmação');
-  assert.ok(r.updates.some(x => x[0] === 9 && x[1].text === 'Já fizeste vários pedidos para este email.'));
-  assert.ok(!r.updates.some(x => x[0] === 7 && x[1] === 60), 'no cooldown started');
+  assert.ok(r.updates.some(x => x[0] === 'resendMessage' && x[1].text === 'Já fizeste vários pedidos para este email.'));
+  assert.ok(!r.updates.some(x => x[0] === 'resendCooldown' && x[1] === 60), 'no cooldown started');
 });
 test('A04: every unconfirmed-email answer offers the resend again', async () => {
   for (let i = 0; i < 2; i++) {
     const r = await render('signin', { states: signInStates, services: { login: { success: false, code: 'email_not_confirmed' } } });
-    await r.press('Entrar'); assert.ok(r.updates.some(x => x[0] === 5 && x[1] === true));
+    await r.press('Entrar'); assert.ok(r.updates.some(x => x[0] === 'showResend' && x[1] === true));
   }
 });
 test('Sign-in hardware back retains contextual return and listener cleanup', async () => {
@@ -107,14 +107,14 @@ test('Registration keeps its payload and leads to «Confirma o teu email» (D2)'
 });
 test('C12/D8: registration sends the exact current versions accepted; none published sends nothing', async () => {
   const docs = [{ id: 'terms-2', kind: 'Terms', version: '2', title: 'Termos', url: 'https://example.invalid/t', requiresAcceptance: true }, { id: 'privacy-1', kind: 'Privacy', version: '1', title: 'Privacidade', url: 'https://example.invalid/p', requiresAcceptance: false }];
-  const r = await render('signup', { states: { ...signUpStates, 6: docs }, services: { register: { success: true } } });
+  const r = await render('signup', { states: { ...signUpStates, legal: docs }, services: { register: { success: true } } });
   await r.press('Criar conta');
   assert.deepEqual(r.calls.find(x => x[0] === 'register')[1].acceptedLegalDocumentIds, ['terms-2'], 'only what requires acceptance');
 });
 test('Registration shows every problem at once under its field and sends nothing (D1)', async () => {
-  const r = await render('signup', { states: { 0: 'ab', 1: 'invalid', 2: 'weak', 3: 'other', 6: [{ id: 't', kind: 'Terms', version: '1', title: 'T', url: 'https://example.invalid', requiresAcceptance: true }] } });
+  const r = await render('signup', { states: { username: 'ab', email: 'invalid', password: 'weak', confirmPassword: 'other', legal: [{ id: 't', kind: 'Terms', version: '1', title: 'T', url: 'https://example.invalid', requiresAcceptance: true }] } });
   await r.press('Criar conta');
-  const errors = r.updates.filter(x => x[0] === 7).at(-1)[1];
+  const errors = r.updates.filter(x => x[0] === 'errors').at(-1)[1];
   assert.deepEqual(Object.keys(errors).sort(), ['confirmPassword', 'email', 'password', 'terms', 'username']);
   assert.ok(!r.calls.some(x => x[0] === 'register'));
 });
@@ -122,38 +122,38 @@ test('Registration puts the API\'s refusal under its field by code (ERR01)', asy
   for (const [code, field] of [['email_taken', 'email'], ['username_taken', 'username'], ['content_filter', 'username'], ['password_rules', 'password']]) {
     const r = await render('signup', { states: signUpStates, services: { register: { success: false, code, message: 'whatever the API says' } } });
     await r.press('Criar conta');
-    const errors = r.updates.filter(x => x[0] === 7).at(-1)[1];
+    const errors = r.updates.filter(x => x[0] === 'errors').at(-1)[1];
     assert.ok(errors[field], code); assert.deepEqual(r.routes, []);
   }
 });
 test('Registration retains both visibility toggles, the acceptance switch row and back action', async () => {
-  const r = await render('signup', { states: { 6: [{ id: 't', kind: 'Terms', version: '1', title: 'T', url: 'https://example.invalid', requiresAcceptance: true }] } });
+  const r = await render('signup', { states: { legal: [{ id: 't', kind: 'Terms', version: '1', title: 'T', url: 'https://example.invalid', requiresAcceptance: true }] } });
   assert.ok(r.controls.some(c => c.accessibilityLabel === 'Mostrar palavra-passe') && r.controls.some(c => c.accessibilityLabel === 'Mostrar confirmação da palavra-passe'));
   const row = r.controls.find(c => c.accessibilityRole === 'switch');
-  await row.onPress(); assert.ok(r.updates.some(x => x[0] === 4 && x[1] === true));
+  await row.onPress(); assert.ok(r.updates.some(x => x[0] === 'acceptTerms' && x[1] === true));
   await r.press('Voltar'); assert.deepEqual(r.routes, ['back']);
   const none = await render('signup');
   assert.ok(!none.controls.some(c => c.accessibilityRole === 'switch'), 'nothing to accept before publication');
 });
 test('Recovery checks the email in place, normalizes it and says the request on the same screen (D2)', async () => {
   for (const value of ['', 'invalid']) {
-    const r = await render('forgot-password', { states: { 0: value } });
+    const r = await render('forgot-password', { states: { email: value } });
     await r.press('Enviar ligação para recuperar a palavra-passe');
-    assert.ok(!r.calls.some(x => x[0] === 'forgotPassword')); assert.ok(r.updates.some(x => x[0] === 2 && x[1]));
+    assert.ok(!r.calls.some(x => x[0] === 'forgotPassword')); assert.ok(r.updates.some(x => x[0] === 'fieldError' && x[1]));
   }
-  const r = await render('forgot-password', { states: { 0: ' TEST@example.org ' }, services: { forgotPassword: { success: true } } });
+  const r = await render('forgot-password', { states: { email: ' TEST@example.org ' }, services: { forgotPassword: { success: true } } });
   await r.press('Enviar ligação para recuperar a palavra-passe');
   assert.deepEqual(r.calls.find(x => x[0] === 'forgotPassword'), ['forgotPassword', 'test@example.org']);
-  assert.ok(r.updates.some(x => x[0] === 4 && x[1] === 'test@example.org')); assert.deepEqual(r.routes, [], 'stays on the screen');
-  const sent = await render('forgot-password', { states: { 0: 'test@example.org', 4: 'test@example.org', 5: 30 } });
+  assert.ok(r.updates.some(x => x[0] === 'sentTo' && x[1] === 'test@example.org')); assert.deepEqual(r.routes, [], 'stays on the screen');
+  const sent = await render('forgot-password', { states: { email: 'test@example.org', sentTo: 'test@example.org', cooldown: 30 } });
   assert.match(sent.html, /Se test@example.org tiver uma conta confirmada/);
-  const failed = await render('forgot-password', { states: { 0: 'test@example.org' }, services: { forgotPassword: { success: false, code: 'too_many_requests', message: 'Já fizeste vários pedidos para este email.' } } });
+  const failed = await render('forgot-password', { states: { email: 'test@example.org' }, services: { forgotPassword: { success: false, code: 'too_many_requests', message: 'Já fizeste vários pedidos para este email.' } } });
   await failed.press('Enviar ligação para recuperar a palavra-passe');
-  assert.ok(failed.updates.some(x => x[0] === 3 && x[1] === 'Já fizeste vários pedidos para este email.'));
+  assert.ok(failed.updates.some(x => x[0] === 'message' && x[1] === 'Já fizeste vários pedidos para este email.'));
 });
 test('Reset retains first array params and token handling, sends the password as typed (A01) and goes to sign in', async () => {
   const r = await render('reset-password', { params: { token: [linkParams.token, 'unused'], email: [linkParams.email, 'unused'] },
-    states: { 0: ' Example1! ', 1: ' Example1! ' }, services: { resetPassword: { success: true }, takeDeletionResume: false, getAccessToken: 'token' } });
+    states: { newPassword: ' Example1! ', confirmPassword: ' Example1! ' }, services: { resetPassword: { success: true }, takeDeletionResume: false, getAccessToken: 'token' } });
   await r.press('Submeter nova palavra-passe');
   assert.deepEqual(r.calls.find(x => x[0] === 'resetPassword'), ['resetPassword', {
     email: 'test@example.org', token: 'test+value', password: ' Example1! ', confirmPassword: ' Example1! ',
@@ -162,14 +162,14 @@ test('Reset retains first array params and token handling, sends the password as
 });
 test('Reset asked from «Eliminar conta» while signed in returns to that screen; otherwise to sign in', async () => {
   const resume = async (takeDeletionResume, getAccessToken) => {
-    const r = await render('reset-password', { params: linkParams, states: { 0: password, 1: password }, services: { resetPassword: { success: true }, takeDeletionResume, getAccessToken } });
+    const r = await render('reset-password', { params: linkParams, states: { newPassword: password, confirmPassword: password }, services: { resetPassword: { success: true }, takeDeletionResume, getAccessToken } });
     await r.press('Submeter nova palavra-passe'); return r.routes;
   };
   assert.deepEqual(await resume(true, 'token'), [['replace', '/settings/delete-account']]);
   assert.deepEqual(await resume(true, null), [['replace', '/signin']], 'signed out: sign in as usual');
 });
 test('Reset keeps missing, mismatch and strength validation and expired-link recovery by code', async () => {
-  for (const states of [{}, { 0: password, 1: 'Different1!' }, { 0: 'weak', 1: 'weak' }]) {
+  for (const states of [{}, { newPassword: password, confirmPassword: 'Different1!' }, { newPassword: 'weak', confirmPassword: 'weak' }]) {
     const r = await render('reset-password', { params: linkParams, states }); await r.press('Submeter nova palavra-passe');
     assert.ok(!r.calls.some(x => x[0] === 'resetPassword')); assert.ok(r.calls.some(x => x[0] === 'toast'));
   }
@@ -185,23 +185,23 @@ test('Confirmation keeps email/token normalization and response handling', async
   const r = await render('confirm-email', { params: linkParams, captureEffects: true, services: { confirmEmail: { success: true } } });
   await flushEffects(r);
   assert.deepEqual(r.calls.find(x => x[0] === 'confirmEmail'), ['confirmEmail', 'test+value', 'test@example.org']);
-  assert.ok(r.updates.some(x => x[0] === 1 && x[1] === true));
+  assert.ok(r.updates.some(x => x[0] === 'success' && x[1] === true));
   const missing = await render('confirm-email', { params: {}, captureEffects: true }); await flushEffects(missing);
   assert.ok(!missing.calls.some(x => x[0] === 'confirmEmail'));
-  assert.ok(missing.updates.some(x => x[0] === 1 && x[1] === false));
+  assert.ok(missing.updates.some(x => x[0] === 'success' && x[1] === false));
 });
 test('Confirmation success and failure keep their destinations and truthful button labels', async () => {
-  const success = await render('confirm-email', { states: { 0: false, 1: true, 2: 'Email confirmado' } });
+  const success = await render('confirm-email', { states: { loading: false, success: true, message: 'Email confirmado' } });
   await success.press('Entrar agora'); assert.deepEqual(success.routes, [['replace', '/(auth)/signin']]);
-  const failed = await render('confirm-email', { language: 'en', states: { 0: false, 1: false, 2: 'Server response' } });
+  const failed = await render('confirm-email', { language: 'en', states: { loading: false, success: false, message: 'Server response' } });
   assert.match(failed.html, /Server response/); await failed.press('Back to welcome');
   assert.deepEqual(failed.routes, [['replace', '/welcome']]);
 });
 test('Registration, recovery and reset prevent duplicate button presses while busy', async () => {
   for (const [name, states, label] of [
-    ['signup', { 5: true }, 'Criar conta'],
-    ['forgot-password', { 1: true }, 'Enviar ligação para recuperar a palavra-passe'],
-    ['reset-password', { 2: true }, 'Submeter nova palavra-passe'],
+    ['signup', { loading: true }, 'Criar conta'],
+    ['forgot-password', { loading: true }, 'Enviar ligação para recuperar a palavra-passe'],
+    ['reset-password', { loading: true }, 'Submeter nova palavra-passe'],
   ]) {
     const r = await render(name, { states }); await assert.rejects(r.press(label), /Disabled button/);
     assert.equal(r.controls.find(x => x.accessibilityLabel === label).accessibilityState.busy, true);
@@ -219,7 +219,7 @@ test('Club layout collapses decoration for keyboard, small screens and larger te
   assert.ok(!normal.calls.some(c => c[0] === 'lottie'));
   assert.equal(normal.images[0].accessibilityLabel, 'MeepleBoard');
   assert.match(normal.html, /A tua próxima jogada/); assert.match(normal.html, /Entra na MeepleBoard/); assert.match(normal.html, /FORM_CONTENT/);
-  for (const options of [{ states: { 0: true } }, { height: 568, width: 320 }, { fontScale: 2 }]) {
+  for (const options of [{ states: { keyboardOpen: true } }, { height: 568, width: 320 }, { fontScale: 2 }]) {
     const view = await renderNative(source, 'default', { title: 'Criar conta', subtitle: 'HELP', children: 'FORM_CONTENT' }, { ...options, captureIllustrations: true });
     assert.match(view.html, /Criar conta/); assert.match(view.html, /FORM_CONTENT/);
     assert.ok(!view.calls.some(c => c[0] === 'lottie'));
@@ -234,8 +234,8 @@ test('Keyboard listeners compact the hero, follow focus and clean up on exit', a
   const cleanup = await flushEffects(view);
   const listeners = view.calls.filter(c => c[0] === 'keyboardListener');
   assert.deepEqual(listeners.map(c => c[1]), ['keyboardWillShow', 'keyboardDidShow', 'keyboardWillHide']);
-  listeners[0][2](); assert.deepEqual(view.updates.at(-1), [0, true]);
-  listeners[2][2](); assert.deepEqual(view.updates.at(-1), [0, false]);
+  listeners[0][2](); assert.deepEqual(view.updates.at(-1), ['keyboardOpen', true]);
+  listeners[2][2](); assert.deepEqual(view.updates.at(-1), ['keyboardOpen', false]);
   cleanup(); assert.equal(view.calls.filter(c => c[0] === 'removeKeyboardListener').length, 3);
 });
 test('Auth field keeps caller focus and blur handlers while updating its focus state', async () => {
@@ -244,8 +244,8 @@ test('Auth field keeps caller focus and blur handlers while updating its focus s
     label: 'Email', value: 'draft@example.org', keyboardType: 'email-address', onFocus: e => events.push(e), onBlur: e => events.push(e),
   }, { stateModules: ['src/ui/components.tsx'] });
   const event = { target: { measureLayout() {} } };
-  view.inputs[0].onFocus(event); assert.deepEqual(view.updates.at(-1), [0, true]);
-  view.inputs[0].onBlur(event); assert.deepEqual(view.updates.at(-1), [0, false]);
+  view.inputs[0].onFocus(event); assert.deepEqual(view.updates.at(-1), ['focused', true]);
+  view.inputs[0].onBlur(event); assert.deepEqual(view.updates.at(-1), ['focused', false]);
   assert.deepEqual(events, [event, event]); assert.equal(view.inputs[0].value, 'draft@example.org');
   assert.equal(view.inputs[0].accessibilityLabel, 'Email');
 });
@@ -262,14 +262,14 @@ test('Authentication uses the app palette, with normal text and control contrast
 test('Back is truthful; Entrar and recovery leave without asking (D3); registration and reset keep the guard when changed', async () => {
   for (const language of ['pt', 'en']) {
     for (const name of ['signin', 'forgot-password']) {
-      const dirty = await render(name, { language, states: { 0: 'draft' } });
+      const dirty = await render(name, { language, states: { email: 'draft' } });
       await dirty.press(language === 'pt' ? 'Voltar' : 'Back');
       assert.deepEqual(dirty.routes, ['back'], name);
     }
     for (const name of ['signup', 'reset-password']) {
       const empty = await render(name, { language, params: linkParams });
       await empty.press(language === 'pt' ? 'Voltar' : 'Back'); assert.deepEqual(empty.routes, ['back']);
-      const dirty = await render(name, { language, params: linkParams, states: { 0: 'draft' } });
+      const dirty = await render(name, { language, params: linkParams, states: { [name === 'signup' ? 'username' : 'newPassword']: 'draft' } });
       await dirty.press(language === 'pt' ? 'Cancelar' : 'Cancel'); assert.ok(dirty.guards.some(guard => guard.enabled));
     }
   }
@@ -283,7 +283,7 @@ test('Sign-in offers registration as a row, without submitting', async () => {
 });
 test('Switch rows expose their checked state and the whole row is the target', async () => {
   for (const value of [false, true]) {
-    const r = await render('signin', { states: { 2: value } });
+    const r = await render('signin', { states: { rememberMe: value } });
     const row = r.controls.find(c => c.accessibilityRole === 'switch');
     assert.equal(row.accessibilityLabel, 'Manter sessão iniciada'); assert.equal(row.accessibilityState.checked, value);
   }
@@ -310,7 +310,7 @@ test('Brand header: no decorations or curve; the symbol on the welcome page, the
   assert.equal(welcome.images[0].style.height, 56); assert.equal(welcome.images[0].style.width, 56);
   const form = await renderNative(source, 'default', { title: 'Entrar', children: 'FIELDS', onBack() {} });
   assert.equal(form.images[0].style.height, 40); assert.ok(form.images[0].style.width > 150, 'horizontal logo');
-  const typing = await renderNative(source, 'default', { title: 'Entrar', children: 'FIELDS', onBack() {} }, { states: { 0: true } });
+  const typing = await renderNative(source, 'default', { title: 'Entrar', children: 'FIELDS', onBack() {} }, { states: { keyboardOpen: true } });
   assert.equal(typing.images.length, 0); assert.match(typing.html, /FIELDS/);
 });
 
@@ -333,6 +333,6 @@ test('«Confirma o teu email» says where the link went, resends it with a 60 s 
   assert.match(r.html, /Enviámos uma ligação para test@example.org/);
   await r.press('Reenviar email');
   assert.deepEqual(r.calls.find(x => x[0] === 'resendConfirmationEmail'), ['resendConfirmationEmail', 'test@example.org']);
-  assert.ok(r.updates.some(x => x[0] === 1 && x[1] === 60));
+  assert.ok(r.updates.some(x => x[0] === 'cooldown' && x[1] === 60));
   await r.press('Já confirmei. Entrar'); assert.deepEqual(r.routes.at(-1), ['replace', '/signin']);
 });

@@ -18,7 +18,7 @@ const publication = (o = {}) => ({ rated: true, rating: 6.5, showRating: false, 
 const published = (n, o = {}) => ({ id: 'p' + n, key: key(n), diaryPath: diary(n), hidden: false, hiddenReason: null, removed: false, ...o });
 // PublishExperienceScreen state: 0 publication · 1 match · 2 loading · 3 showRating · 4 publishComment · 5 comment · 6 saving · 7 loadError · 8 diary photos · 9 selected · 10 consent
 const screen = (states, options = {}) => renderNative(publish, 'default', {}, { params: { id: 'm' }, user: { id: 'me', userName: 'Teste-ana' },
-  states: { 0: publication(), 1: match, 2: false, 8: [diary(1), diary(2), diary(3), diary(4)], ...states }, ...options });
+  states: { publication: publication(), match: match, loading: false, diaryPhotos: [diary(1), diary(2), diary(3), diary(4)], ...states }, ...options });
 
 test('choosing photos: only my diary photos of this match, at most 3, with «1 de 3 no máximo»; none chosen by default', async () => {
   const view = await screen({});
@@ -26,19 +26,19 @@ test('choosing photos: only my diary photos of this match, at most 3, with «1 d
   assert.match(view.html, /Só as tuas fotografias desta partida\. Tocar escolhe ou retira\./);
   const boxes = view.controls.filter(c => c.accessibilityLabel === 'Publicar esta fotografia');
   assert.equal(boxes.length, 4); assert.ok(boxes.every(b => !b.accessibilityState.checked), 'nothing moves to the community by itself');
-  const full = await screen({ 9: [key(1), key(2), key(3)] });
+  const full = await screen({ selected: [key(1), key(2), key(3)] });
   const fourth = full.controls.filter(c => c.accessibilityLabel === 'Publicar esta fotografia')[3];
   assert.ok(fourth.disabled && fourth.accessibilityState.disabled, 'a fourth cannot be chosen');
   const nothing = view.controls.find(c => c.accessibilityLabel === 'Publicar na comunidade');
   assert.equal(nothing.disabled, true, 'nothing chosen yet: «Publicar na comunidade», inactive');
-  const draft = await screen({ 5: 'Só um rascunho' });
+  const draft = await screen({ comment: 'Só um rascunho' });
   assert.ok(draft.controls.some(c => c.accessibilityLabel === 'Guardar sem publicar' && !c.disabled), 'a comment kept without publishing');
-  const none = await screen({ 8: [] });
+  const none = await screen({ diaryPhotos: [] });
   assert.match(none.html, /Ainda não juntaste fotografias a esta partida/);
 });
 
 test('a new photo needs the warning and the checkbox: without it nothing is sent; with it, keys and the confirmation go', async () => {
-  const view = await screen({ 9: [key(2)] });
+  const view = await screen({ selected: [key(2)] });
   for (const text of ['Antes de publicar fotografias', 'autorização para partilhar, incluindo de outras pessoas', 'não mostram dados pessoais',
     'O servidor retira do ficheiro a localização e outros metadados, mas não consegue avaliar o que a própria imagem mostra.',
     'Tenho autorização e confirmo que não expõe dados pessoais.', 'Confirma a autorização para publicar as fotografias.']) assert.ok(view.html.includes(text), text);
@@ -46,15 +46,15 @@ test('a new photo needs the warning and the checkbox: without it nothing is sent
   assert.equal(send.disabled, true, 'the checkbox is mandatory');
   const box = view.controls.find(c => c.accessibilityLabel === 'Tenho autorização e confirmo que não expõe dados pessoais.');
   assert.equal(box.accessibilityRole, 'checkbox'); assert.equal(box.accessibilityState.checked, false);
-  const ready = await screen({ 9: [key(2)], 10: true }, { services: { set: publication({ photos: [published(2)] }), getMine: publication(), getJournalEntries: [] } });
+  const ready = await screen({ selected: [key(2)], consent: true }, { services: { set: publication({ photos: [published(2)] }), getMine: publication(), getJournalEntries: [] } });
   await ready.press('Publicar na comunidade');
   assert.deepEqual(ready.calls.find(c => c[0] === 'set')[2], { showRating: false, comment: null, publishComment: false, photoKeys: [key(2)], photoConsent: true });
-  const already = await screen({ 0: publication({ photos: [published(2)] }), 9: [key(2)] });
+  const already = await screen({ publication: publication({ photos: [published(2)] }), selected: [key(2)] });
   assert.doesNotMatch(already.html, /Antes de publicar fotografias/, 'no warning when nothing new is added');
 });
 
 test('preview: exactly what others see — name, rating, comment, photos and «Competitivo · 3 jogadores · out. 2026»; never the match', async () => {
-  const view = await screen({ 3: true, 4: true, 5: 'Partida apertada até ao fim.', 9: [key(1)] });
+  const view = await screen({ showRating: true, publishComment: true, comment: 'Partida apertada até ao fim.', selected: [key(1)] });
   assert.match(view.html, /Como os outros veem/); assert.doesNotMatch(view.html, /A tua</, 'no personal marker in the preview');
   assert.match(view.html, /Teste-ana/); assert.match(view.html, /6,5/); assert.match(view.html, /Partida apertada até ao fim\./);
   assert.match(view.html, /Competitivo · 3 jogadores · out\. 2026/);
@@ -65,7 +65,7 @@ test('preview: exactly what others see — name, rating, comment, photos and «C
 test('already published: «Guardar alterações», inactive until something changes; moderation notices show the reason and stay blocked', async () => {
   const pub = publication({ showRating: true, publishedAt: '2026-10-18T10:00:00Z', photos: [published(1), published(2, { hidden: true, hiddenReason: 'AutoReports' }),
     published(3, { hidden: true, hiddenReason: 'PersonalData' }), published(4, { hidden: true, hiddenReason: 'Inappropriate', removed: true, diaryPath: null })] });
-  const view = await screen({ 0: pub, 3: true, 9: [key(1), key(2)] });
+  const view = await screen({ publication: pub, showRating: true, selected: [key(1), key(2)] });
   assert.match(view.html, /Publicação/); assert.match(view.html, /Publicada · 18 out\. 2026/);
   const save = view.controls.find(c => c.accessibilityLabel === 'Guardar alterações');
   assert.equal(save.disabled, true); assert.match(view.html, /Sem alterações por guardar\./);
@@ -81,7 +81,7 @@ test('already published: «Guardar alterações», inactive until something chan
 
 test('withdrawing a part is a draft: the badge, the count and the preview say so, nothing is sent until saving', async () => {
   const pub = publication({ showRating: true, publishedAt: '2026-10-18T10:00:00Z', photos: [published(1)] });
-  const view = await screen({ 0: pub, 3: true, 9: [] }, { services: { set: publication({ showRating: true }) } });
+  const view = await screen({ publication: pub, showRating: true, selected: [] }, { services: { set: publication({ showRating: true }) } });
   assert.match(view.html, /1 alteração por guardar/); assert.match(view.html, />Sai ao guardar</);
   assert.match(view.html, /Depois de guardar, os outros verão/);
   assert.match(view.html, /Ao guardar: a fotografia sai da comunidade e continua partilhada com os jogadores\./);
@@ -89,12 +89,12 @@ test('withdrawing a part is a draft: the badge, the count and the preview say so
   assert.deepEqual(view.guards.map(g => g.enabled), [true], 'leaving asks first (the existing «Descartar alterações?»)');
   await view.press('Guardar alterações');
   assert.deepEqual(view.calls.find(c => c[0] === 'set')[2], { showRating: true, comment: null, publishComment: false, photoKeys: [], photoConsent: false });
-  const ratingOff = await screen({ 0: pub, 3: false, 9: [key(1)] });
+  const ratingOff = await screen({ publication: pub, showRating: false, selected: [key(1)] });
   assert.match(ratingOff.html, /Ao guardar: a avaliação deixa de aparecer com o teu nome\./);
 });
 
 test('«Retirar tudo da comunidade» keeps its own confirmation; withdrawn photos stay with the players', async () => {
-  const view = await screen({ 0: publication({ showRating: true, publishedAt: '2026-10-18T10:00:00Z', photos: [published(1)] }), 3: true, 9: [key(1)] }, { services: { change: publication() } });
+  const view = await screen({ publication: publication({ showRating: true, publishedAt: '2026-10-18T10:00:00Z', photos: [published(1)] }), showRating: true, selected: [key(1)] }, { services: { change: publication() } });
   await view.press('Retirar tudo da comunidade');
   const [, title, text, buttons] = view.calls.find(c => c[0] === 'alert');
   assert.equal(title, 'Retirar tudo da comunidade?');
@@ -108,7 +108,7 @@ test('leaving the screen: back with unsaved changes uses the existing «Descarta
   const clean = await screen({});
   await clean.press('Voltar');
   assert.deepEqual(clean.routes, ['back']); assert.equal(clean.calls.some(c => c[0] === 'alert'), false);
-  const dirty = await screen({ 9: [key(1)] }, { canGoBack: false });
+  const dirty = await screen({ selected: [key(1)] }, { canGoBack: false });
   await dirty.press('Voltar');
   const [, title, message, buttons] = dirty.calls.find(c => c[0] === 'alert');
   assert.equal(title, 'Descartar alterações?'); assert.match(message, /Existem alterações por guardar/);
@@ -131,16 +131,16 @@ test('game page: photos on an experience open larger; someone else\'s can be rep
 test('moderation of a public photo: «Manter», «Retirar da comunidade» and «Remover da partida…», each needing a reason before deciding', async () => {
   const photo = { journalEntryId: 'e', matchId: 'm', photoKey: 'k', imagePath: '/MeepleBoard/admin/moderation/photos/e/k', ownerName: 'Teste-ana', reasons: { PersonalData: 3 }, details: [],
     lastReportAt: '2026-10-18T09:00:00Z', present: true, published: true, autoHidden: true };
-  const view = await renderNative(panels, 'ModerationPhotosPanel', {}, { states: { 0: [photo], 1: false, 2: false }, services: { moderatePhoto: undefined } });
+  const view = await renderNative(panels, 'ModerationPhotosPanel', {}, { states: { items: [photo], loading: false, error: false }, services: { moderatePhoto: undefined } });
   for (const text of ['Pública', 'Dados pessoais · 3', 'Oculta da comunidade até revisão', 'Manter', 'Retirar da comunidade', 'Remover da partida…',
     '«Retirar da comunidade» deixa-a partilhada com os jogadores. «Remover da partida» apaga-a do diário (pede confirmação).']) assert.ok(view.html.includes(text), text);
   await view.press('Manter');
   assert.deepEqual(view.calls.find(c => c[0] === 'moderatePhoto').slice(2), ['keep', undefined]);
   await view.press('Retirar da comunidade');
-  assert.deepEqual(view.updates.slice(-2), [[4, null], [3, { photo, decision: 'withdraw' }]], 'the reason sheet opens with no reason chosen');
+  assert.deepEqual(view.updates.slice(-2), [['reason', null], ['deciding', { photo, decision: 'withdraw' }]], 'the reason sheet opens with no reason chosen');
   assert.equal(view.calls.filter(c => c[0] === 'moderatePhoto').length, 1, 'nothing withdrawn before a reason');
   // useList: 0 items · 1 loading · 2 error; panel: 3 deciding · 4 reason
-  const sheet = await renderNative(panels, 'ModerationPhotosPanel', {}, { states: { 0: [photo], 1: false, 2: false, 3: { photo, decision: 'remove' }, 4: 'PersonalData' }, services: { moderatePhoto: undefined } });
+  const sheet = await renderNative(panels, 'ModerationPhotosPanel', {}, { states: { items: [photo], loading: false, error: false, deciding: { photo, decision: 'remove' }, reason: 'PersonalData' }, services: { moderatePhoto: undefined } });
   assert.match(sheet.html, /Escolhe o motivo\. Quem a publicou vê-o\./);
   await sheet.press('Confirmar');
   const [, title, , buttons] = sheet.calls.find(c => c[0] === 'alert');

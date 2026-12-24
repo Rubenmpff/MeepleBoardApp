@@ -39,7 +39,7 @@ test('shared rules: result, participants and request are the same for quick and 
 test('quick registration shows your games, the people you play with most first, and saves in one tap', async () => {
   expanded = [];
   const library = [{ gameId: 'game-a', gameName: 'Wingspan', status: 0, lastPlayedAt: '2026-11-01' }, { gameId: 'game-b', gameName: 'Azul', status: 0, lastPlayedAt: '2026-12-01' }];
-  const r = await render({ 0: draft({ players: [{ id: 'me', username: 'Author', isWinner: true }, { id: 'f1', username: 'Carla', isWinner: false }] }) },
+  const r = await render({ draft: draft({ players: [{ id: 'me', username: 'Author', isWinner: true }, { id: 'f1', username: 'Carla', isWinner: false }] }) },
     { library, createdMatch: { id: 'match-1' } });
   assert.ok(r.html.indexOf('Azul') < r.html.indexOf('Wingspan'), 'most recently played first');
   assert.ok(r.html.indexOf('Miguel') < r.html.indexOf('Carla'), 'friends you play with most first');
@@ -53,45 +53,45 @@ test('quick registration shows your games, the people you play with most first, 
 });
 
 test('nothing is sent until the rules are met; the reason is said and the draft stays', async () => {
-  const r = await render({ 0: draft() });
+  const r = await render({ draft: draft() });
   await r.press('Guardar partida');
   assert.equal(submitted(r).length, 0);
-  assert.deepEqual(r.updates.find(u => u[0] === 5), [5, 'selectWinner']);
-  assert.ok(!r.updates.some(u => u[0] === 0), 'the draft is not touched');
+  assert.deepEqual(r.updates.find(u => u[0] === 'problem'), ['problem', 'selectWinner']);
+  assert.ok(!r.updates.some(u => u[0] === 'draft'), 'the draft is not touched');
 });
 
 test('several taps on Guardar send one request', async () => {
-  const r = await render({ 0: draft({ competitiveResult: 'Undefined' }) }, { createdMatch: { id: 'm' } });
+  const r = await render({ draft: draft({ competitiveResult: 'Undefined' }) }, { createdMatch: { id: 'm' } });
   await Promise.all([r.press('Guardar partida'), r.press('Guardar partida'), r.press('Guardar partida')]);
   assert.equal(submitted(r).length, 1);
 });
 
 test('a communication error is shown and everything chosen stays', async () => {
-  const r = await render({ 0: draft({ competitiveResult: 'Undefined' }) }, { error: 'Sem ligação à Internet.' });
+  const r = await render({ draft: draft({ competitiveResult: 'Undefined' }) }, { error: 'Sem ligação à Internet.' });
   assert.match(r.html, /Sem ligação à Internet\./);
   await r.press('Guardar partida');
   assert.equal(submitted(r).length, 1);
-  assert.ok(!r.updates.some(u => u[0] === 0) && !r.routes.length, 'no reset, no navigation');
+  assert.ok(!r.updates.some(u => u[0] === 'draft') && !r.routes.length, 'no reset, no navigation');
 });
 
 test('cooperative, solo and tie results follow the mode', async () => {
-  let r = await render({ 0: draft({ game: coop, mode: 'cooperative', teamResult: 'loss' }) });
+  let r = await render({ draft: draft({ game: coop, mode: 'cooperative', teamResult: 'loss' }) });
   assert.match(r.html, /Como correu\?/); assert.match(r.html, /Ganhámos/); assert.doesNotMatch(r.html, /Quem venceu\?/);
   await r.press('Guardar partida');
   assert.equal(submitted(r)[0].gameMode, 'COOPERATIVE'); assert.equal(submitted(r)[0].result, 'Loss');
-  r = await render({ 0: draft({ mode: 'solo', soloResult: 'player_win' }) });
+  r = await render({ draft: draft({ mode: 'solo', soloResult: 'player_win' }) });
   assert.match(r.html, /Solo: jogaste só tu\./);
   await r.press('Guardar partida');
   const solo = submitted(r)[0];
   assert.equal(solo.isSoloGame, true); assert.deepEqual(solo.players.map(p => p.userId), ['me'], 'the friends chosen before stay out of a solo match');
-  r = await render({ 0: draft({ competitiveResult: 'Draw', players: [{ id: 'me', username: 'Author', isWinner: true }, { id: 'f1', username: 'Carla', isWinner: true }] }) });
+  r = await render({ draft: draft({ competitiveResult: 'Draw', players: [{ id: 'me', username: 'Author', isWinner: true }, { id: 'f1', username: 'Carla', isWinner: true }] }) });
   await r.press('Guardar partida');
   assert.equal(submitted(r)[0].result, 'Draw'); assert.deepEqual(submitted(r)[0].resultPlayerIds, ['me', 'f1']);
 });
 
 test('«Pontos, duração e avaliação» and «Outro modo» continue in the full registration with the same draft', async () => {
   expanded = [];
-  const r = await render({ 0: draft({ mode: 'solo', soloResult: 'draw' }) });
+  const r = await render({ draft: draft({ mode: 'solo', soloResult: 'draw' }) });
   await r.press('Pontos, duração e avaliação');
   await r.press('Outro modo');
   assert.equal(expanded.length, 2);
@@ -99,7 +99,7 @@ test('«Pontos, duração e avaliação» and «Outro modo» continue in the ful
   assert.equal(expanded[0].soloResult, 'draw'); assert.deepEqual(expanded[0].players.map(p => p.id), ['me', 'f1']);
   const full = await renderNative('src/features/games/matches/components/RegisterMatchForm.tsx', 'default', { currentUser: me, initialDraft: expanded[0] }, { friends, captureEffects: true });
   for (const effect of full.effects) try { effect(); } catch { /* services not needed here */ }
-  const solo = full.updates.filter(u => u[0] === 8).map(u => typeof u[1] === 'function' ? u[1](expanded[0].players) : u[1]).at(-1);
+  const solo = full.updates.filter(u => u[0] === 'playerState').map(u => typeof u[1] === 'function' ? u[1](expanded[0].players) : u[1]).at(-1);
   assert.deepEqual(solo.map(p => p.id), ['me'], 'in solo only you take part; the others wait for a change of mode');
 });
 
@@ -124,25 +124,25 @@ test('one idempotency key per draft: the same in every attempt, kept into the fu
   const a = rules.emptyDraft(), b = rules.emptyDraft();
   assert.match(a.requestId, /^[0-9a-f-]{36}$/); assert.notEqual(a.requestId, b.requestId, 'each draft has its own key');
   const key = a.requestId;
-  const failed = await render({ 0: draft({ competitiveResult: 'Undefined', requestId: key }) }, { error: 'Sem ligação à Internet.' });
+  const failed = await render({ draft: draft({ competitiveResult: 'Undefined', requestId: key }) }, { error: 'Sem ligação à Internet.' });
   await failed.press('Guardar partida'); await failed.press('Guardar partida');
   assert.deepEqual(submitted(failed).map(p => p.clientRequestId), [key, key], 'a retry after a lost response sends the same key');
   assert.equal(failed.load('src/features/games/matches/utils/mapMatchFormToRequest.ts').mapMatchFormToRequest(submitted(failed)[0]).clientRequestId, key);
   const d = draft({ players: [{ id: 'me', username: 'Author', isWinner: true }, { id: 'f1', username: 'Carla', isWinner: false }], requestId: key });
-  const full = await renderNative(full_, 'default', { currentUser: me, initialDraft: d }, { friends, states: { 2: 2, 10: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, 12: 7 } });
+  const full = await renderNative(full_, 'default', { currentUser: me, initialDraft: d }, { friends, states: { step: 2, duration: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, personalRating: 7 } });
   await full.press('Guardar partida');
   assert.equal(full.calls.find(c => c[0] === 'submitMatch')[1].clientRequestId, key, 'the full registration keeps the quick draft key');
 });
 
 test('the same key with other data: the saved match is offered instead of a second one', async () => {
-  const r = await render({ 0: draft({ competitiveResult: 'Undefined' }) }, { error: 'x', registerHook: { savedMatchId: 'saved-1' } });
+  const r = await render({ draft: draft({ competitiveResult: 'Undefined' }) }, { error: 'x', registerHook: { savedMatchId: 'saved-1' } });
   assert.match(r.html, /já ficou guardada antes, com outros dados/);
   await r.press('Abrir a partida guardada');
   assert.deepEqual(r.routes.at(-1), ['replace', { pathname: '/games/matches/[id]', params: { id: 'saved-1' } }]);
 });
 
 test('expansions: quick offers only yours of this game, keeps them into the full registration and sends their ids', async () => {
-  const r = await render({ 0: draft({ competitiveResult: 'Undefined' }) }, { states2: {} });
+  const r = await render({ draft: draft({ competitiveResult: 'Undefined' }) }, { states2: {} });
   const chips = await renderNative('src/features/games/matches/components/ExpansionChips.tsx', 'default',
     { options: [{ id: 'e2', name: 'Oceania' }, { id: 'e1', name: 'Europa', bggId: 1 }], selected: [], owned: e => e.id === 'e1', onChange: n => picked.push(n) });
   const picked = [];
@@ -152,11 +152,11 @@ test('expansions: quick offers only yours of this game, keeps them into the full
   const d = draft({ competitiveResult: 'Undefined', expansions: [{ id: 'e1', name: 'Europa' }] });
   assert.deepEqual(rules.quickForm(d).expansionIds, ['e1']);
   expanded = [];
-  const q = await render({ 0: d });
+  const q = await render({ draft: d });
   await q.press('Pontos, duração e avaliação');
   assert.deepEqual(expanded[0].expansions, [{ id: 'e1', name: 'Europa' }]);
   const full = await renderNative(full_, 'default', { currentUser: me, initialDraft: { ...expanded[0], players: [{ id: 'me', username: 'Author', isWinner: false }, { id: 'f1', username: 'Carla', isWinner: false }] } },
-    { friends, states: { 2: 2, 10: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, 12: 7 } });
+    { friends, states: { step: 2, duration: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, personalRating: 7 } });
   assert.match(full.html, /com Europa/);
   await full.press('Guardar partida');
   assert.deepEqual(full.calls.find(c => c[0] === 'submitMatch')[1].expansionIds, ['e1']);

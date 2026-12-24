@@ -12,12 +12,12 @@ const data = (patch = {}) => ({ gameName: 'Wingspan', matchDate: '2026-10-17T12:
 const options = patch => ({ ...model.DEFAULT_CARD_OPTIONS, ...patch });
 const flush = async () => { await new Promise(setImmediate); await new Promise(setImmediate); };
 async function context(patch = {}, overrides = {}) {
-  const d = data(patch); const first = await renderNative(screen, 'default', {}, { states: { 0: d, 1: false }, params: { id: 'm' } });
+  const d = data(patch); const first = await renderNative(screen, 'default', {}, { states: { data: d, loading: false }, params: { id: 'm' } });
   const opts = overrides.options || options();
   const display = model.cardDisplay(d, opts, (k, v) => first.i18n.t(k, { ns: 'matches', ...v }), 'pt');
   const key = JSON.stringify({ display, photo: overrides.photo?.uri ?? null });
-  const states = { 0: d, 1: false, 3: opts, 15: key, 16: { key, height: 600 }, ...(overrides.states || {}) };
-  if (overrides.photo) Object.assign(states, { 4: overrides.photo, 6: overrides.photo.uri, 8: true });
+  const states = { data: d, loading: false, options: opts, logoReady: key, measurement: { key, height: 600 }, ...(overrides.states || {}) };
+  if (overrides.photo) Object.assign(states, { photo: overrides.photo, photoReady: overrides.photo.uri, reviewed: true });
   Object.assign(states, overrides.states || {});
   const view = await renderNative(screen, 'default', {}, { states, params: { id: 'm' }, refs: { 0: { current: {} }, 1: { current: false }, 2: { current: true }, 3: { current: 0 } }, ...overrides.harness });
   return { view, display, key };
@@ -52,8 +52,8 @@ test('chronological number is requested separately and failure never enables it 
   const { view } = await context({}, { harness: { services: { getShareCard: new Error('offline') } } });
   await view.press('Número da partida'); await flush();
   assert.deepEqual(view.calls.filter(c => c[0] === 'getShareCard'), [['getShareCard', 'm', true]]);
-  assert.ok(view.updates.some(([index, value]) => index === 11 && value === true));
-  assert.equal(view.updates.some(([index, value]) => index === 3 && value.ordinal), false);
+  assert.ok(view.updates.some(([index, value]) => index === 'ordinalError' && value === true));
+  assert.equal(view.updates.some(([index, value]) => index === 'options' && value.ordinal), false);
 });
 
 test('a long full title reaches the image without truncation, and overflow prevents export', async () => {
@@ -61,7 +61,7 @@ test('a long full title reaches the image without truncation, and overflow preve
   const { display } = await context({ gameName: title });
   const rendered = await renderNative(card, 'default', { display, photo: null, crop: model.INITIAL_CROP, resultLabel: 'O meu resultado' });
   assert.ok(rendered.html.includes(title));
-  const { view } = await context({}, { states: { 16: { key: 'old-layout', height: 800 } } });
+  const { view } = await context({}, { states: { measurement: { key: 'old-layout', height: 800 } } });
   assert.ok(view.controls.find(c => c.accessibilityLabel === 'Partilhar imagem').disabled);
 });
 
@@ -69,10 +69,10 @@ test('photo picker cancellation preserves the previous photo; reframing resets e
   const photo = { uri: 'file:///my-photo.jpg', width: 1600, height: 900 };
   const { view } = await context({}, { photo });
   await view.press('Trocar fotografia'); await flush();
-  assert.equal(view.updates.some(([index]) => index === 4), false);
+  assert.equal(view.updates.some(([index]) => index === 'photo'), false);
   await view.press('Ampliar');
-  assert.ok(view.updates.some(([index, value]) => index === 8 && value === false));
-  const blocked = await context({}, { photo, states: { 8: false } });
+  assert.ok(view.updates.some(([index, value]) => index === 'reviewed' && value === false));
+  const blocked = await context({}, { photo, states: { reviewed: false } });
   assert.ok(blocked.view.controls.find(c => c.accessibilityLabel === 'Partilhar imagem').disabled);
 });
 
@@ -114,9 +114,9 @@ test('cancelling the mocked system sheet preserves choices, clears busy state an
     frames.shift()(0); frames.shift()(0); await flush();
     assert.equal(view.calls.filter(c => c[0] === 'shareImage').length, 1);
     assert.equal(view.calls.filter(c => c[0] === 'releaseCapture').length, 1);
-    assert.ok(view.updates.some(([index, value]) => index === 12 && value === false));
-    assert.equal(view.updates.some(([index]) => index === 3), false, 'the selected options do not change');
-    assert.equal(view.updates.some(([index, value]) => index === 13 && value === true), false, 'cancel is not an export error');
+    assert.ok(view.updates.some(([index, value]) => index === 'busy' && value === false));
+    assert.equal(view.updates.some(([index]) => index === 'options'), false, 'the selected options do not change');
+    assert.equal(view.updates.some(([index, value]) => index === 'shareError' && value === true), false, 'cancel is not an export error');
   } finally { if (previous) global.requestAnimationFrame = previous; else delete global.requestAnimationFrame; }
 });
 
@@ -133,9 +133,9 @@ test('pixel dimensions account for the installed iOS renderer scale, with fixed 
 test('the detail entry requires participation, and opens the dedicated editor without publishing', async () => {
   const match = { id: 'm', gameId: 'g', gameName: 'Wingspan', matchDate: '2026-10-17T12:00:00Z', players: [{ userId: 'me' }, { userId: 'friend' }] };
   const path = 'src/features/games/matches/screens/MatchDetailScreen.tsx';
-  const own = await renderNative(path, 'default', {}, { states: { 0: match, 1: false, 13: true }, params: { id: 'm' } });
+  const own = await renderNative(path, 'default', {}, { states: { match: match, loading: false, friendRankingsAvailable: true }, params: { id: 'm' } });
   await own.press('Partilhar'); assert.deepEqual(own.routes.at(-1), { pathname: '/games/matches/[id]/share', params: { id: 'm' } });
-  const outsider = await renderNative(path, 'default', {}, { states: { 0: match, 1: false, 13: true }, user: { id: 'other' }, params: { id: 'm' } });
+  const outsider = await renderNative(path, 'default', {}, { states: { match: match, loading: false, friendRankingsAvailable: true }, user: { id: 'other' }, params: { id: 'm' } });
   assert.equal(outsider.controls.some(c => c.accessibilityLabel === 'Partilhar'), false);
 });
 
@@ -144,10 +144,10 @@ test('selecting a new local photo keeps only URI and dimensions, resets framing/
   const selected = { uri: 'file:///board.jpg', width: 1600, height: 900, fileName: 'PRIVATE NAME.jpg', exif: { GPSLatitude: 38, Artist: 'PRIVATE OWNER' } };
   const { view } = await context({}, { photo: old, harness: { photoResult: { canceled: false, assets: [selected] } } });
   await view.press('Trocar fotografia'); await flush();
-  assert.deepEqual(view.updates.find(([index]) => index === 4), [4, { uri: selected.uri, width: 1600, height: 900 }]);
-  assert.ok(view.updates.some(([index, value]) => index === 8 && value === false));
+  assert.deepEqual(view.updates.find(([index]) => index === 'photo'), ['photo', { uri: selected.uri, width: 1600, height: 900 }]);
+  assert.ok(view.updates.some(([index, value]) => index === 'reviewed' && value === false));
   assert.equal(view.calls.some(([name]) => /upload|publish|upsert/i.test(name)), false);
-  assert.equal(view.updates.some(([index, value]) => index === 4 && ('exif' in value || 'fileName' in value)), false);
+  assert.equal(view.updates.some(([index, value]) => index === 'photo' && ('exif' in value || 'fileName' in value)), false);
 });
 
 test('expansions used appear under the game name, can be left out, and the option exists only when there are some', async () => {
@@ -184,10 +184,10 @@ test('D6: the card reads the result source and shared victory from the match det
   const view = await renderNative(screen, 'default', {}, { params: { id: 'm' }, captureEffects: true, services: { getShareCard: card, getById: detail } });
   for (const effect of view.effects) effect();
   await flush();
-  const loaded = view.updates.filter(u => u[0] === 0 && u[1]).at(-1)[1];
+  const loaded = view.updates.filter(u => u[0] === 'data' && u[1]).at(-1)[1];
   assert.equal(loaded.resultSource, 'Explicit'); assert.equal(loaded.sharedVictory, true);
   const missing = await renderNative(screen, 'default', {}, { params: { id: 'm' }, captureEffects: true, services: { getShareCard: card, getById: null } });
   for (const effect of missing.effects) effect();
   await flush();
-  assert.ok(missing.updates.some(u => u[0] === 2 && u[1] === true), 'a load error, never a guessed result');
+  assert.ok(missing.updates.some(u => u[0] === 'loadError' && u[1] === true), 'a load error, never a guessed result');
 });
