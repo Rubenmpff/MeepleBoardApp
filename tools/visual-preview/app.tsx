@@ -8,6 +8,10 @@ import { RouteChild } from './mocks';
 const W = window as any;
 const sc = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));
 W.__fontScale = sc.fontScale || 1;
+// "width": 375 renders a smaller phone (e.g. iPhone SE); the capture keeps 402 pt, with the rest left blank.
+W.__width = sc.width || 402;
+W.__offline = !!sc.offline;
+for (const id of ['app', 'modal-root']) document.getElementById(id)!.style.width = W.__width + 'px';
 // "dev": true renders development-only routes (the component catalogue), as in Expo Go.
 W.__DEV__ = !!sc.dev;
 // The app's bundled fonts (declared in harness.html), as after loading on the phone.
@@ -102,7 +106,7 @@ function metrics() {
   const hits = [...document.querySelectorAll<HTMLElement>('[data-hit]')].map(h => { const r = h.getBoundingClientRect(); return { label: (h.dataset.label || h.textContent || '').trim().slice(0, 60), x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), input: !!h.dataset.input }; })
     .filter(r => r.y + r.h > 0 && r.y < 874 && r.w > 0 && r.h > 0);
   const small = hits.filter(r => r.h < 43.5 || r.w < 43.5);
-  const overflow = [...document.querySelectorAll<HTMLElement>('[data-text]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (e.scrollWidth > e.clientWidth + 1 || r.right > 402.5); }).map(e => (e.textContent || '').slice(0, 50));
+  const overflow = [...document.querySelectorAll<HTMLElement>('[data-text]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (e.scrollWidth > e.clientWidth + 1 || r.right > W.__width + 0.5); }).map(e => (e.textContent || '').slice(0, 50));
   const scroll = mainScroll();
   return { small, overflow, missingIcons: [...new Set(W.__missingIcons || [])], scrollHeight: scroll?.scrollHeight, requests: W.__requests, blockedWrites: W.__blockedWrites, routes: W.__routes, unresolved: W.__unresolved, toasts: W.__toasts, pathname: W.__pathname, external: W.__external };
 }

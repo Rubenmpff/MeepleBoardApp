@@ -33,6 +33,7 @@ function makeClient(defaults: any = {}): any {
     for (const [k, v] of Object.entries(config.params || {})) { if (v == null) continue; if (Array.isArray(v)) v.forEach(x => params.append(k, String(x))); else params.append(k, String(v)); }
     const qs = params.toString();
     W.__requests.push(url + (qs ? '?' + qs : ''));
+    if (W.__offline) throw new AxiosError('Network Error', undefined, 'ERR_NETWORK'); // "offline": true — no response, as without network
     const res = await fetch(full + (qs ? '?' + qs : ''), { headers: { Accept: 'application/json', ...(session.token ? { Authorization: `Bearer ${session.token}` } : {}) }, signal: config.signal });
     const text = await res.text(); let body: any = text; try { body = text ? JSON.parse(text) : null; } catch { }
     if (!res.ok) throw new AxiosError(`HTTP ${res.status}`, { status: res.status, data: body });
