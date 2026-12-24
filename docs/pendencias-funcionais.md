@@ -8,7 +8,7 @@ Inventário único do que falta. Os identificadores antigos mantêm-se. Estados 
 
 | ID | Pendência | Etapa |
 | --- | --- | --- |
-| MIG-QA01 | Regenerar o script SQL idempotente: o atual não inclui `20261019161601_AddFriendRankings`, `20261019181810_AddPublicRankingConsent` nem `20261206091710_AddMatchExpansionsAndDeferredRating` nem `20261206194708_AddMatchClientRequest` nem `20261208104341_AddNotificationPreferences` (ver `MeepleBoardApi/docs/publicacao.md`) | Antes do QA |
+| MIG-QA01 | Regenerar o script SQL idempotente: o atual não inclui `20261019161601_AddFriendRankings`, `20261019181810_AddPublicRankingConsent` nem `20261206091710_AddMatchExpansionsAndDeferredRating` nem `20261206194708_AddMatchClientRequest` nem `20261208104341_AddNotificationPreferences` nem `20261211091805_AddLegalDocuments` nem `20261224083945_AddPersonalTags` (ver `MeepleBoardApi/docs/publicacao.md`) | Antes do QA |
 | QA01 | Definir as contas de teste do QA e onde ficam as credenciais, fora do Git | Antes do QA |
 | BRAND01 | Validar num build nativo (iOS e Android) o ícone da app (claro, escuro, tingido; adaptativo e temático), o splash claro e escuro e o ícone de notificação. O Expo Go não mostra estes recursos | Antes da publicação |
 | NOT-NAT01 | Validar num build nativo (iOS e Android) as notificações remotas: permissão em contexto, receção por tipo (convites, pedidos de amizade, partidas e diário), respeito das preferências e abertura do ecrã certo. O Expo Go não recebe notificações remotas; depende de APNs e FCM (V9, F13 em `lancamento-lojas.md`) | Antes da publicação (obrigatório) |
@@ -103,7 +103,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 - **Sessão agendada que passou da hora sem confirmações:** mostrar «Sem confirmações · será cancelada».
 - **Cartão com todas as pontuações** («Jogador A, B…», folhas de continuação): fase futura.
 - **Duas confirmações nos rankings:** alternativa futura, não implementada.
-- **Etiquetas pessoais (7.4):** segunda fase; só com aprovação.
+- **Etiquetas pessoais (7.4):** feito a 2026-12-24: etiquetas privadas da coleção (até 30 por pessoa, 10 por jogo), filtro com «qualquer uma» (por omissão) ou «todas» quando há mais de uma, gerir na mesma folha; migração aditiva `20261224083945_AddPersonalTags`; nunca chegam a amigos, coleções partilhadas, estatísticas ou rankings; apagadas com a conta (`verify-personal-tags.cjs`). Falta ver no iPhone.
 - **«O que podemos jogar» para uma sessão em grupo:** ideia futura.
 - **AutoMapper (obrigatório antes da publicação):** mantém-se a versão 14 com a mitigação (decisão de 2026-12-05). Antes de publicar: avaliar a substituição por mapeamentos explícitos (estimativa em `MeepleBoardApi/docs/arquitetura.md`) e confirmar a segurança e a licença da versão que for publicada.
 

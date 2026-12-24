@@ -16,7 +16,7 @@ export function durationLabel(d: DurationFilter, t: T): string {
 }
 
 /** Every active filter; `except` leaves out the ones already shown (and removable) as quick filters. */
-export function activeFilterItems(filters: CollectionFilters, onChange: (filters: CollectionFilters) => void, t: T, except: string[] = []): ActiveFilter[] {
+export function activeFilterItems(filters: CollectionFilters, onChange: (filters: CollectionFilters) => void, t: T, except: string[] = [], tagNames: Record<string, string> = {}): ActiveFilter[] {
   const items: ActiveFilter[] = [];
   if (filters.playerCount != null) items.push({ key: "players", label: t("ui.playersCount", { range: filters.playerCount === 5 ? "5+" : filters.playerCount }), onRemove: () => onChange({ ...filters, playerCount: undefined }) });
   if (filters.duration && (filters.duration.min != null || filters.duration.max != null)) items.push({ key: "duration", label: durationLabel(filters.duration, t), onRemove: () => onChange({ ...filters, duration: undefined }) });
@@ -25,11 +25,14 @@ export function activeFilterItems(filters: CollectionFilters, onChange: (filters
     const modes = (filters.modes ?? []).filter(m => m !== mode); onChange({ ...filters, modes: modes.length ? modes : undefined });
   } });
   if (filters.history) items.push({ key: filters.history === "never" ? "history-never" : "history", label: t(`ui.${HISTORY_LABELS[filters.history]}`), onRemove: () => onChange({ ...filters, history: undefined }) });
+  // 7.4: the personal tags as one chip, «A ou B» (any) or «A e B» (all); removing it clears them.
+  const names = (filters.tagIds ?? []).map(id => tagNames[id]).filter(Boolean);
+  if (names.length) items.push({ key: "tags", label: names.join(t(filters.tagMatch === "all" ? "ui.tagsAnd" : "ui.tagsOr")), onRemove: () => onChange({ ...filters, tagIds: undefined, tagMatch: undefined }) });
   return items.filter(i => !except.includes(i.key));
 }
 
-export function ActiveFilterChips({ filters, onChange, onClearAll, except }: { filters: CollectionFilters; onChange: (filters: CollectionFilters) => void; onClearAll: () => void; except?: string[] }) {
+export function ActiveFilterChips({ filters, onChange, onClearAll, except, tagNames }: { filters: CollectionFilters; onChange: (filters: CollectionFilters) => void; onClearAll: () => void; except?: string[]; tagNames?: Record<string, string> }) {
   useThemeScheme();
   const { t } = useTranslation("library");
-  return <ActiveFilters items={activeFilterItems(filters, onChange, t, except)} onClearAll={onClearAll} />;
+  return <ActiveFilters items={activeFilterItems(filters, onChange, t, except, tagNames)} onClearAll={onClearAll} />;
 }

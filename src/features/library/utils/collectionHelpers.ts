@@ -24,6 +24,8 @@ export interface CollectionEntry {
   addedAt?: string;
   /** ID da entrada na biblioteca — só existe se o jogo ainda estiver lá (Tenho/Quero) */
   libraryEntryId?: string;
+  /** 7.4: the owner's personal tags on this game (own collection only). */
+  tagIds?: string[];
 }
 
 /**
@@ -130,7 +132,11 @@ export interface CollectionFilters {
   modes?: ModeFilter[];
   history?: HistoryFilter;
   duration?: DurationFilter;
+  /** 7.4: personal tags (own collection only), matching any (default) or all of them. */
+  tagIds?: string[];
+  tagMatch?: TagMatch;
 }
+export type TagMatch = "any" | "all";
 
 /** The game's usual length: the catalogue maximum, or its minimum when only that is known. */
 export const typicalMinutes = (e: Pick<CollectionEntry, "minPlayTime" | "maxPlayTime">): number | null => {
@@ -149,6 +155,7 @@ export function countActiveFilters(filters: CollectionFilters): number {
   count += filters.modes?.length ?? 0;
   if (filters.history != null) count++;
   if (filters.duration && (filters.duration.min != null || filters.duration.max != null)) count++;
+  if (filters.tagIds?.length) count++;
   return count;
 }
 
@@ -181,7 +188,20 @@ function matches(e: CollectionEntry, filters: CollectionFilters): boolean {
     if (filters.duration.min != null && minutes < filters.duration.min) return false;
     if (filters.duration.max != null && minutes > filters.duration.max) return false;
   }
+  if (filters.tagIds?.length) {
+    const own = e.tagIds ?? [];
+    const has = (id: string) => own.includes(id);
+    if (!(filters.tagMatch === "all" ? filters.tagIds.every(has) : filters.tagIds.some(has))) return false;
+  }
   return true;
+}
+
+/** Drops tags that no longer exist (deleted elsewhere) from remembered filters; the same object when nothing changes. */
+export function withKnownTags(filters: CollectionFilters, known: string[]): CollectionFilters {
+  if (!filters.tagIds?.length) return filters;
+  const kept = filters.tagIds.filter(id => known.includes(id));
+  if (kept.length === filters.tagIds.length) return filters;
+  return { ...filters, tagIds: kept.length ? kept : undefined, tagMatch: kept.length > 1 ? filters.tagMatch : undefined };
 }
 
 export function applyFilters(entries: CollectionEntry[], filters: CollectionFilters): CollectionEntry[] {

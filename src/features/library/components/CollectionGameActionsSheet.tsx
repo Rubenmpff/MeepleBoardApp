@@ -18,6 +18,8 @@ type Props = {
   entry: CollectionEntry | null;
   onClose: () => void;
   onEdit: (entry: CollectionEntry) => void; // abre o ManageLibraryEntryModal (já existe)
+  /** 7.4: personal tags, for games in the collection (Tenho or Quero). */
+  onTags?: (entry: CollectionEntry) => void;
 };
 
 type ActionItem = {
@@ -28,7 +30,7 @@ type ActionItem = {
   onPress: () => void | Promise<void>;
 };
 
-export function CollectionGameActionsSheet({ visible, entry, onClose, onEdit }: Props) {
+export function CollectionGameActionsSheet({ visible, entry, onClose, onEdit, onTags }: Props) {
   useThemeScheme();
   const { t: uiT } = useTranslation("library");
   const { t: tc } = useTranslation("common");
@@ -79,6 +81,7 @@ export function CollectionGameActionsSheet({ visible, entry, onClose, onEdit }: 
     },
   });
 
+  if (inLibrary && onTags) actions.push({ key: "tags", label: uiT("ui.tagsAction"), icon: "tag-outline", onPress: () => { onTags(entry); onClose(); } });
   if (isOwned) {
     actions.push({
       key: "edit",
