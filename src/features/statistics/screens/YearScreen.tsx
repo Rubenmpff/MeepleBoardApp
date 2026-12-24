@@ -28,7 +28,7 @@ export default function YearScreen(){
  const {query,setQuery,value}=useRouteQuery();const insets=useSafeAreaInsets();const {t,i18n}=useTranslation('statistics');const router=useRouter();
  const [year,setYear]=useState(Number(value('year')||query.start.slice(0,4))),[index,setIndex]=useState(0),[preview,setPreview]=useState(false),[sharing,setSharing]=useState(false),[shareError,setShareError]=useState(false),[filters,setFilters]=useState(false);
  const capture=useRef<ViewInstance|null>(null);const scroll=useRef<ScrollViewInstance|null>(null);
- const report=useReport<YearReport>(JSON.stringify({kind:'year',year,gameId:query.gameId,mode:query.mode,timeZone:query.timeZone}),signal=>service.year(year,query,signal));const data=report.data;const id=YEAR_CARDS[index];
+ const report=useReport<YearReport>(JSON.stringify({kind:'year',year,gameId:query.gameId,mode:query.mode,origin:query.origin,timeZone:query.timeZone}),signal=>service.year(year,query,signal));const data=report.data;const id=YEAR_CARDS[index];
  const fullQuery={...query,start:`${year}-01-01`,endExclusive:`${year+1}-01-01`};
  const thisYear=Number(new Intl.DateTimeFormat('en',{year:'numeric',timeZone:query.timeZone}).format(new Date()));
  const change=(next:number)=>{setIndex(next);scroll.current?.scrollTo({y:0,animated:false});};
@@ -51,7 +51,7 @@ export default function YearScreen(){
    <AreaHeader area="year" query={query} period={(value('period')||'year') as Period}/>
    <PeriodBar label={String(year)} caption={year===thisYear?t('toDate'):t('fullYear')} accessibilityLabel={`${year} · ${year===thisYear?t('toDate'):t('fullYear')}`}
     previous={{label:t('previousYear'),disabled:year<=1900,onPress:()=>goYear(year-1)}} next={{label:t('nextYear'),disabled:year>=thisYear,onPress:()=>goYear(year+1)}}/>
-   <FilterLine query={query} games={data?.summary.gameOptions??[]} onChange={next=>setQuery({...query,gameId:next.gameId,mode:next.mode})} onOpen={()=>setFilters(true)}/>
+   <FilterLine query={query} games={data?.summary.gameOptions??[]} onChange={next=>setQuery({...query,gameId:next.gameId,mode:next.mode,origin:next.origin})} onOpen={()=>setFilters(true)}/>
   </View>
   {report.busy&&<ActivityIndicator color={colors.primary}/>}
   {report.error&&<ScreenState error message={t('error')} onRetry={report.refresh} retryLabel={t('retry')}/>}
@@ -76,7 +76,7 @@ export default function YearScreen(){
    <Note>{t('historyScope')}</Note><Note>{t('firstHistoryNote')}</Note><Note>{t('timeZone',{zone:query.timeZone})}</Note><Note>{t('yearFilters')}</Note>
   </Disclosure></List></Section>
  </ScreenScroll>
- <FiltersSheet visible={filters} periodEditable={false} query={query} period="year" games={data?.summary.gameOptions??[]} onClose={()=>setFilters(false)} onApply={next=>{setQuery({...query,gameId:next.gameId,mode:next.mode});setFilters(false);}}/>
+ <FiltersSheet visible={filters} periodEditable={false} query={query} period="year" games={data?.summary.gameOptions??[]} onClose={()=>setFilters(false)} onApply={next=>{setQuery({...query,gameId:next.gameId,mode:next.mode,origin:next.origin});setFilters(false);}}/>
  <Modal visible={preview&&!!data} animationType="slide" onRequestClose={()=>{if(!sharing)setPreview(false);}}>
   <SafeAreaView style={s.screen} edges={['left','right']}>
    <View style={{paddingTop:insets.top}}><ScreenHeader title={t('previewShare')} leftAccessibilityLabel={t('back')} onLeftPress={()=>{if(!sharing)setPreview(false);}}/></View>

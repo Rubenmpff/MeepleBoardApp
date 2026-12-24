@@ -1,7 +1,9 @@
 export type Mode = "COMPETITIVE" | "SOLO" | "COOPERATIVE" | "UNKNOWN";
 export type Period = "week" | "month" | "year" | "custom";
 export type Metric = "all" | "games" | "duration" | "missing-duration" | "ratings" | "known" | "wins" | "losses" | "draws" | "undefined" | "legacy" | "scores" | PairMetric;
-export type Query = { start: string; endExclusive: string; timeZone: string; gameId?: string; mode?: Mode };
+/** FILT-MATCH01: where the matches were played; a campaign match in a session is in both, «free» is in neither. */
+export type Origin = "session" | "campaign" | "free";
+export type Query = { start: string; endExclusive: string; timeZone: string; gameId?: string; mode?: Mode; origin?: Origin };
 export type Results = { wins: number; losses: number; draws: number; known: number; withoutResult: number; legacy: number; winRate: number | null };
 export type GameSummary = { gameId: string; name: string; imageUrl: string | null; matches: number };
 export type Summary = Query & { matches: number; distinctGames: number; recordedMinutes: number | null; matchesWithDuration: number; matchesWithoutDuration: number;

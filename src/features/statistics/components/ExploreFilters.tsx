@@ -5,7 +5,7 @@ import { Text } from '@/src/ui/Text';
 import {useTranslation} from 'react-i18next';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import GameCover from '@/src/ui/GameCover';
-import {GameSummary,Mode,Period,Query} from '../types/Statistics';
+import {GameSummary,Mode,Origin,Period,Query} from '../types/Statistics';
 import {customQuery,inclusiveEnd,localISO,periodQuery,shiftAnchor} from '../utils/period';
 import {formatPeriodLabel} from '../utils/presentation';
 import Sheet from '@/src/ui/Sheet';
@@ -13,12 +13,13 @@ import { Glyph, Row, Segmented, List } from '@/src/ui/components';
 import { ActiveFilter, ActiveFilters, ListToolbar } from '@/src/ui/Filters';
 import {colors,currentScheme,space,strong,touch,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 const MODES:Mode[]=['COMPETITIVE','SOLO','COOPERATIVE','UNKNOWN'];
+const ORIGINS:Origin[]=['session','campaign','free'];
 const currentYear=(query:Query)=>new Intl.DateTimeFormat('en',{year:'numeric',timeZone:query.timeZone}).format(new Date());
 export const isCurrentYear=(period:Period,query:Query)=>period==='year'&&query.start.slice(0,4)===currentYear(query);
-export const activeFilterCount=(query:Query)=>(query.gameId?1:0)+(query.mode?1:0);
+export const activeFilterCount=(query:Query)=>(query.gameId?1:0)+(query.mode?1:0)+(query.origin?1:0);
 export function useFilterLabels(query:Query,games:GameSummary[]){
  const {t}=useTranslation('statistics');
- return {game:query.gameId?games.find(g=>g.gameId===query.gameId)?.name??t('selectedGame'):t('allGames'),mode:query.mode?t(`modes.${query.mode}`):t('allModes')};
+ return {game:query.gameId?games.find(g=>g.gameId===query.gameId)?.name??t('selectedGame'):t('allGames'),mode:query.mode?t(`modes.${query.mode}`):t('allModes'),origin:query.origin?t(`origins.${query.origin}`):t('allOrigins')};
 }
 
 // Scope: the period with its own arrows (tap the label for every period choice), then the kit's Filtros and the active
@@ -62,7 +63,7 @@ export function PeriodBar({label,caption,accessibilityLabel,previous,next,onPres
  </View>;
 }
 
-// The kit's Filtros with what is applied as removable chips (game, mode); with none, what the figures cover.
+// The kit's Filtros with what is applied as removable chips (game, mode, origin); with none, what the figures cover.
 export function FilterLine({query,games,onChange,onOpen}:{query:Query;games:GameSummary[];onChange:(q:Query)=>void;onOpen:()=>void}){
  useThemeScheme();
  const {t}=useTranslation('statistics');
@@ -70,14 +71,15 @@ export function FilterLine({query,games,onChange,onOpen}:{query:Query;games:Game
  const chips:ActiveFilter[]=[
   ...(query.gameId?[{key:'game',label:`${t('game')}: ${labels.game}`,onRemove:()=>onChange({...query,gameId:undefined})}]:[]),
   ...(query.mode?[{key:'mode',label:`${t('modeShort')}: ${labels.mode}`,onRemove:()=>onChange({...query,mode:undefined})}]:[]),
+  ...(query.origin?[{key:'origin',label:labels.origin,onRemove:()=>onChange({...query,origin:undefined})}]:[]),
  ];
  return <>
   <ListToolbar filterCount={active} onFilters={onOpen} count={active?undefined:`${labels.game} · ${labels.mode}`}/>
-  <ActiveFilters items={chips} onClearAll={()=>onChange({...query,gameId:undefined,mode:undefined})}/>
+  <ActiveFilters items={chips} onClearAll={()=>onChange({...query,gameId:undefined,mode:undefined,origin:undefined})}/>
  </>;
 }
 
-type Page='main'|'game'|'mode';
+type Page='main'|'game'|'mode'|'origin';
 // Choices stay in a draft until Apply; Cancel or the scrim keep the current query.
 export function FiltersSheet({visible,query,period,games,onClose,onApply,periodEditable=true}:{visible:boolean;query:Query;period:Period;games:GameSummary[];onClose:()=>void;onApply:(q:Query,p:Period)=>void;periodEditable?:boolean}){
  useThemeScheme();
@@ -101,7 +103,7 @@ export function FiltersSheet({visible,query,period,games,onClose,onApply,periodE
  };
  const choose=(change:Partial<Query>)=>{setDraft(q=>({...q,...change}));setPage('main');};
  const sub=page!=='main';
- return <Sheet visible={visible} title={page==='game'?t('game'):page==='mode'?t('mode'):t('filters')} onClose={onClose} closeLabel={t('closeFilters')}
+ return <Sheet visible={visible} title={page==='game'?t('game'):page==='mode'?t('mode'):page==='origin'?t('origin'):t('filters')} onClose={onClose} closeLabel={t('closeFilters')}
   left={sub?{label:t('filters'),back:true,accessibilityLabel:t('backToFilters'),onPress:()=>setPage('main')}:{label:t('cancel'),accessibilityLabel:t('closeFilters'),onPress:onClose}}
   right={sub?undefined:{label:t('applyShort'),accessibilityLabel:t('applyFilters'),bold:true,onPress:apply}}>
   {page==='main'&&<>
@@ -127,6 +129,7 @@ export function FiltersSheet({visible,query,period,games,onClose,onApply,periodE
    <List>
     <Row first title={t('game')} value={labels.game} accessibilityLabel={`${t('game')}: ${labels.game}`} onPress={()=>setPage('game')}/>
     <Row title={t('modeShort')} value={labels.mode} accessibilityLabel={`${t('mode')}: ${labels.mode}`} onPress={()=>setPage('mode')}/>
+    <Row title={t('origin')} value={labels.origin} accessibilityLabel={`${t('origin')}: ${labels.origin}`} onPress={()=>setPage('origin')}/>
    </List>
    <View style={s.notes}><Text style={type.caption}>{t('sharedFilters')}</Text><Text style={type.caption}>{t('timeZone',{zone:query.timeZone})}</Text></View>
   </>}
@@ -140,6 +143,11 @@ export function FiltersSheet({visible,query,period,games,onClose,onApply,periodE
   </>}
   {page==='mode'&&<>
    <List>{([undefined,...MODES] as (Mode|undefined)[]).map((mode,index)=><Row key={mode??'all'} first={index===0} title={mode?t(`modes.${mode}`):t('allModes')} end="check" selected={draft.mode===mode} onPress={()=>choose({mode})}/>)}</List>
+   <Text style={[type.caption,s.pad]}>{t('draftNote')}</Text>
+  </>}
+  {page==='origin'&&<>
+   <List>{([undefined,...ORIGINS] as (Origin|undefined)[]).map((origin,index)=><Row key={origin??'all'} first={index===0} title={origin?t(`origins.${origin}`):t('allOrigins')} end="check" selected={draft.origin===origin} onPress={()=>choose({origin})}/>)}</List>
+   <Text style={[type.caption,s.pad]}>{t('originNote')}</Text>
    <Text style={[type.caption,s.pad]}>{t('draftNote')}</Text>
   </>}
  </Sheet>;

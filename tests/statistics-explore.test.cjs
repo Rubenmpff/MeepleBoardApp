@@ -137,6 +137,15 @@ test('Company and Explore reuse the Summary filter toolbar and one apply sheet',
  }
 });
 
+test('Session and campaign origin is one more shared filter: counted, removable and chosen in the same sheet',async()=>{
+ const file='src/features/statistics/screens/ExploreScreen.tsx',params={...query,origin:'session'};
+ const closed=await renderNative(file,'default',{}, {params,statisticsReport:{...company,friendId:null},statisticsSummary:summary});
+ assert.equal(closed.controls.filter(c=>c.accessibilityLabel==='Filtros, 3 ativos').length,1);
+ assert.ok(closed.controls.some(c=>c.accessibilityLabel==='Retirar filtro: Em sessões'),'the origin chip names only the value');
+ const open=await renderNative(file,'default',{}, {params,statisticsReport:{...company,friendId:null},statisticsSummary:summary,stateModules:['src/features/statistics/components/ExploreFilters.tsx'],states:{6:true}});
+ assert.ok(open.controls.some(c=>c.accessibilityLabel==='Sessões e campanhas: Em sessões'),'the sheet lists the origin next to game and mode');
+});
+
 test('Company replaces the zero grid with a confirmation message and filtered pending matches',async()=>{
  const zero=Object.fromEntries(Object.keys(results).map(k=>[k,k==='unknown'?76:0]));
  const r=await renderNative('src/features/statistics/screens/CompanyScreen.tsx','default',{}, {params:{...query,mode:undefined,friendId:'friend-id',groupContext:'only-two'},statisticsSummary:summary,statisticsReport:{...company,friendName:'Um nome de amigo muito longo que permanece completo',matches:76,results:zero},width:320,fontScale:2});

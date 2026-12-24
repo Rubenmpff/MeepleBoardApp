@@ -353,5 +353,13 @@
   "withoutResultShort": "No known result",
   "historyLimited": "Your first {{game}} match was on {{first}}. Statistics cover at most 10 years: matches before {{from}} are not included.",
   "withoutKnownExplanation": "Includes matches saved as «Not set», which is a valid choice, and older records with an incomplete result.",
-  "consultDays": "Browse days"
+  "consultDays": "Browse days",
+  "origin": "Sessions and campaigns",
+  "allOrigins": "All matches",
+  "origins": {
+    "session": "In sessions",
+    "campaign": "In campaigns",
+    "free": "Outside sessions and campaigns"
+  },
+  "originNote": "A campaign match played in a session counts in both."
 }

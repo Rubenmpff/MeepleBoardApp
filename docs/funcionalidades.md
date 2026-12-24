@@ -21,7 +21,7 @@ Tudo foi desenvolvido e verificado no DeviceTests. Nada está em QA nem em produ
 ## Jogos
 
 - **Biblioteca:** separadores Todos, Tenho, Quero, Já joguei (este derivado das partidas); pesquisa local na coleção; filtros («Vamos ser N», nota BGG, modo, histórico) numa folha com rascunho e «Ver N resultados»; ordenação; grelha ou lista; jogos sem a informação filtrada contados à parte; preço por entrada (vazio, zero ou valor) e total do estado Tenho; adicionar com «Tenho» ou «Quero»; remover sem apagar partidas.
-- **Descobrir:** pesquisa no catálogo com filtros no servidor; destaques; jogos mais bem avaliados (Geral e Minha).
+- **Descobrir:** pesquisa no catálogo com filtros no servidor e o total real de resultados contado pela API; destaques; jogos mais bem avaliados (Geral e Minha).
 - **Página do jogo:** capa, ano, tipo, modos; avaliação BGG e MeepleBoard lado a lado; ficha BGG com «Powered by BGG»; «Registar partida», estado na biblioteca e «Combinar sessão»; separadores Sobre, Como jogar e Recursos.
   - Sobre: descrição original do BGG; «A tua experiência» (partidas, vitórias, a tua avaliação média, por avaliar, últimas partidas, Companhia neste jogo, campanhas); rankings de jogadores; duração (a tua, a da comunidade e a do BGG, com detalhe); experiências publicadas; amigos que têm o jogo; expansões com o teu estado.
   - Como jogar e Recursos: filtro de idioma, jogo base e expansões em grupos, vídeos e modelos 3D, sugerir e reportar recursos; gestão só para administradores.
@@ -52,7 +52,7 @@ Tudo foi desenvolvido e verificado no DeviceTests. Nada está em QA nem em produ
 
 ## Estatísticas
 
-Quatro áreas com o cabeçalho da app e filtros comuns: o período entre setas (semana, mês, ano ou intervalo, sem avançar para lá de hoje), «Filtros» do kit com jogo e modo em rascunho até aplicar, e o que está aplicado em chips removíveis. Meses e dias usam o mesmo gráfico; as partidas por trás de cada número usam as linhas do histórico:
+Quatro áreas com o cabeçalho da app e filtros comuns: o período entre setas (semana, mês, ano ou intervalo, sem avançar para lá de hoje), «Filtros» do kit com jogo, modo e «Sessões e campanhas» (em sessões, em campanhas ou fora de ambas) em rascunho até aplicar, e o que está aplicado em chips removíveis. Meses e dias usam o mesmo gráfico; as partidas por trás de cada número usam as linhas do histórico:
 
 - **Resumo:** partidas, jogos, tempo com cobertura, evolução mensal com lista de meses, vitórias, derrotas, empates, taxa com amostra, sem resultado conhecido, jogos mais jogados. Cada número abre as partidas que o sustentam.
 - **Companhia:** escolher um amigo, contextos Todas, Só vocês e Em grupo, vitórias de cada um (incluindo partilhadas), empates, cooperativo em separado, jogos, evolução e pontuações.

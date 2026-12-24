@@ -355,5 +355,13 @@
   "withoutResultShort": "Sem resultado conhecido",
   "historyLimited": "A tua 1.ª partida de {{game}} é de {{first}}. As estatísticas cobrem no máximo 10 anos: as partidas anteriores a {{from}} não estão incluídas.",
   "withoutKnownExplanation": "Inclui as partidas guardadas como «Não definido», que é uma escolha válida, e os registos antigos com resultado incompleto.",
-  "consultDays": "Consultar dias"
+  "consultDays": "Consultar dias",
+  "origin": "Sessões e campanhas",
+  "allOrigins": "Todas as partidas",
+  "origins": {
+    "session": "Em sessões",
+    "campaign": "Em campanhas",
+    "free": "Fora de sessões e campanhas"
+  },
+  "originNote": "Uma partida de campanha jogada numa sessão conta nas duas."
 }

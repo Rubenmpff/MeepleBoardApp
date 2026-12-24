@@ -296,6 +296,8 @@
     "rankingsHint": "Top rated on MeepleBoard and by you",
     "sortPrefix": "Sort:",
     "resultsFor": "For «{{query}}»",
+    "resultsTotal_one": "{{total}} result for «{{query}}»",
+    "resultsTotal_other": "{{total}} results for «{{query}}»",
     "recentRemoveHint": "Long press to remove"
   },
   "rankings": {

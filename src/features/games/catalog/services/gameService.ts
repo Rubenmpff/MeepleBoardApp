@@ -239,6 +239,17 @@ const gameService = {
       options
     ),
 
+  /** FILT-TOTAL01: the real total of /game/suggestions for the same query and filters, counted by the API. */
+  getSuggestionsTotal: async (
+    query: string,
+    options: SearchSuggestionOptions = {},
+    config: AxiosRequestConfig = {}
+  ): Promise<number> => {
+    const params: Record<string, unknown> = { query: query.trim(), isExpansion: options.isExpansion, playerCount: options.playerCount, minBggRating: options.minBggRating, sort: options.sort ?? "relevance" };
+    const res = await api.get("/game/suggestions/count", { ...config, params });
+    return typeof res.data?.total === "number" ? res.data.total : 0;
+  },
+
   /**
    * Pesquisa apenas jogos base.
    */

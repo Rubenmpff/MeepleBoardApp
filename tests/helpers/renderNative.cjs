@@ -97,6 +97,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
     useGameSuggestions: () => ({ suggestions: options.suggestions || [], loading: !!options.loading, error: options.error, hasMore: true, fetchSuggestions: async (...args) => calls.push(['fetchSuggestions', ...args]), resetSuggestions() {} }),
     useRecentSearches: () => ({ recentSearches: [], addSearch() {}, removeSearch() {}, clearSearches() {} }),
     useHotGames: () => ({ hotGames: [] }), useIsOnline: () => options.online !== false,
+    useSuggestionTotal: (query, filters, enabled) => enabled ? (options.suggestionTotal ?? null) : null,
     useFriends: () => ({ friends: options.friends || [], loading: !!options.friendsLoading, error: options.friendsError,
       refetch: async force => calls.push(['refetchFriends', force]) }),
     useGameSearch: () => ({ searchGame: async name => { calls.push(['searchGame', name]); return options.searchResult ?? null; }, loading: false }),

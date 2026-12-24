@@ -44,7 +44,7 @@ export default function StatisticsMatchesScreen() {
  // The period in words; a month or day of the evolution chart is named the same way.
  const range=query.start?`${day(query.start)} – ${day(inclusiveEnd(query.endExclusive))}`:"";
  const bucketLabel=!bucket?null:bucket.length===7?new Intl.DateTimeFormat(locale(i18n.language),{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(`${bucket}-15T12:00:00Z`)):day(bucket);
- const scope2=[bucketLabel??range,query.mode?t(`modes.${query.mode}`):null,friendId&&groupContext?t(`groupContexts.${groupContext}`):null].filter(Boolean).join(" · ");
+ const scope2=[bucketLabel??range,query.mode?t(`modes.${query.mode}`):null,query.origin?t(`origins.${query.origin}`):null,friendId&&groupContext?t(`groupContexts.${groupContext}`):null].filter(Boolean).join(" · ");
  const extra=(match:MatchPage["items"][number])=>[
   match.durationInMinutes!=null?`${t("recordedTime")}: ${formatDuration(match.durationInMinutes,i18n.language)}`:null,
   match.score!=null?`${t("myScore")}: ${num(match.score)}`:null,

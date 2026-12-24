@@ -115,6 +115,17 @@ test('Search preserves game detail navigation, refresh and guarded pagination', 
   assert.deepEqual(r.calls.filter(c => c[0] === 'fetchSuggestions'), [['fetchSuggestions', 'test'], ['fetchSuggestions', 'test', true]]);
 });
 
+test('Search shows the real total counted by the API, and only the query while it is unknown (FILT-TOTAL01)', async () => {
+  const counted = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Test' }, suggestions: [game], suggestionTotal: 1234, language: 'en' });
+  assert.ok(counted.html.includes('1,234 results for «test»'));
+  const one = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Test' }, suggestions: [game], suggestionTotal: 1, language: 'pt' });
+  assert.ok(one.html.includes('1 resultado para «test»'));
+  const unknown = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Test' }, suggestions: [game], language: 'en' });
+  assert.ok(unknown.html.includes('For «test»') && !/\d+ results? for/.test(unknown.html), 'no estimate while the total is unknown');
+  const offline = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Test' }, suggestionTotal: 5, online: false, language: 'en' });
+  assert.ok(!offline.html.includes('5 results'), 'offline never shows a total');
+});
+
 test('Search translates offline and empty states; failed requests have a working retry', async () => {
   const offline = await renderNative(searchScreen, 'default', {}, { states: { 0: 'Test' }, online: false, language: 'en' });
   assert.ok(offline.html.includes('No internet connection'));

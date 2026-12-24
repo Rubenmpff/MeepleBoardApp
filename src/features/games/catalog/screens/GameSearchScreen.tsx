@@ -27,6 +27,8 @@ import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 import { UI_STYLES } from "@/src/styles/uiStyles";
 import { ROUTES } from "@/src/constants/routes";
 import { useGameSuggestions } from "../hooks/useGameSuggestions";
+import { useSuggestionTotal } from "../hooks/useSuggestionTotal";
+import { locale } from "@/src/ui/format";
 import { useRecentSearches } from "../hooks/useRecentSearches";
 import { useHotGames } from "../hooks/useHotGames";
 import { useIsOnline } from "../hooks/useIsOnline";
@@ -106,7 +108,7 @@ export default function GameSearchScreen() {
   useThemeScheme();
   // Inside Jogos the hub owns the header; standalone (/games/search) keeps its own.
   const embedded = React.useContext(EmbeddedScreen);
-  const { t } =
+  const { t, i18n } =
     useTranslation("games");
   // Search, type, filters and position are kept per account while the app is open; sort is saved on the device.
   const account = useAccountId();
@@ -292,6 +294,14 @@ export default function GameSearchScreen() {
     query
       .trim()
       .toLowerCase();
+
+  const total =
+    useSuggestionTotal(
+      normalizedQuery,
+      { isExpansion, playerCount: filters.playerCount, minBggRating: filters.minBggRating, sort },
+      isOnline && normalizedQuery.length >= MIN_NETWORK_SEARCH_LENGTH,
+      SEARCH_DEBOUNCE_MS
+    );
 
   const searchConfigurationKey =
     useMemo(
@@ -1211,7 +1221,7 @@ export default function GameSearchScreen() {
         <FilterChips items={([{ key: "all", label: t("ui.all") }, { key: "base", label: t("ui.baseGames") }, { key: "expansion", label: t("ui.expansions") }] as { key: TypeFilter; label: string }[])}
           value={typeFilter} onChange={setTypeFilter} />
 
-        <ListToolbar count={normalizedQuery ? t("ui.resultsFor", { query: normalizedQuery }) : undefined} filterCount={activeFilterCount} onFilters={() => setFiltersVisible(true)}
+        <ListToolbar count={normalizedQuery ? (total === null ? t("ui.resultsFor", { query: normalizedQuery }) : t("ui.resultsTotal", { count: total, total: total.toLocaleString(locale(i18n.language)), query: normalizedQuery })) : undefined} filterCount={activeFilterCount} onFilters={() => setFiltersVisible(true)}
 
           sortLabel={t(`ui.sort.${sort}`)} onSort={() => setSortVisible(true)} />
 
