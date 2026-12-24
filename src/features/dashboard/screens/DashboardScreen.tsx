@@ -19,7 +19,7 @@ import { formatDate, formatDateTime, locale } from "@/src/ui/format";
 import { ROUTES } from "@/src/constants/routes";
 import { RootState } from "@/src/store/store";
 import { useGameSessions } from "@/src/features/games/sessions/hooks/useGameSessions";
-import { GameSession } from "@/src/features/games/sessions/types/GameSession";
+import { GameSession, sessionMatchCount } from "@/src/features/games/sessions/types/GameSession";
 import { normalizeInviteStatus } from "@/src/features/games/sessions/types/GameSessionPlayer";
 import sessionService from "@/src/features/games/sessions/services/sessionService";
 import { usePendingJournal } from "@/src/features/games/matches/hooks/usePendingJournal";
@@ -130,7 +130,7 @@ export default function DashboardScreen() {
           </View>
           <Text style={type.title}>{active.name}</Text>
           <Text style={type.caption}>{[t("now.confirmed", { count: active.players?.filter(p => normalizeInviteStatus(p.status) === "Accepted").length ?? 0 }),
-            active.matches?.length ? t("now.matches", { count: active.matches.length }) : null, active.location || null].filter(Boolean).join(" · ")}</Text>
+            sessionMatchCount(active) ? t("now.matches", { count: sessionMatchCount(active) }) : null, active.location || null].filter(Boolean).join(" · ")}</Text>
           <View style={[styles.buttons, large && styles.stack]}>
             <Button variant="primary" icon="plus" title={t("now.registerHere")} style={!large && styles.flex}
               onPress={() => router.push({ pathname: "/games/sessions/register", params: { sessionId: active.id } } as never)} />

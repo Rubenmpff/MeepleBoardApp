@@ -117,6 +117,11 @@ test('the response deadline row is one touch target: tapping anywhere on it turn
   assert.ok(view.updates.some(([i, v]) => i === 6 && v === true), 'the deadline is on');
 });
 
+test('S-LIST02: the session list says the real number of matches from the API, zero included', async () => {
+  const list = await render(S + 'SessionsListScreen.tsx', { states: { 0: [{ ...session, matchCount: 3 }, { ...session, id: 's2', name: 'Outra', matchCount: 0 }], 1: false, 2: 'Closed' } });
+  assert.match(list.html, /3 partidas/); assert.match(list.html, /0 partidas/);
+});
+
 test('C-LIST01: the campaign list says the real number of matches, zero included', async () => {
   const view = await render(C + 'CampaignListScreen.tsx', { states: { 0: [{ ...campaign, matchCount: 3 }, { ...campaign, id: 'c2', name: 'Outra', matchCount: 0 }], 1: false } });
   assert.match(view.html, /3 partidas/); assert.match(view.html, /0 partidas/);

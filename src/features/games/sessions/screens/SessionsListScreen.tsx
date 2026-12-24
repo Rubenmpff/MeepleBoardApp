@@ -21,7 +21,7 @@ import { Text } from "@/src/ui/Text";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import sessionService from "@/src/features/games/sessions/services/sessionService";
-import { GameSession } from "@/src/features/games/sessions/types/GameSession";
+import { GameSession, sessionMatchCount } from "@/src/features/games/sessions/types/GameSession";
 import { sessionPlayerGuards } from "@/src/features/games/sessions/types/GameSessionPlayer";
 import { UI_COLORS as COLORS } from "@/src/styles/appTheme";
 import SessionAttendance from "../components/SessionAttendance";
@@ -100,8 +100,8 @@ export default function SessionsListScreen() {
     const deadline = item.effectiveDeadline ? formatDateTime(item.effectiveDeadline, i18n.language) : null;
     const myLink = item.players?.find((p) => p.userId === currentUser?.id);
     const isPending = myLink ? sessionPlayerGuards.isPending(myLink) : false;
-    // The list endpoint does not include matches (S-LIST02): show the count only when it is known.
-    const matchCount = item.matches?.length ?? 0;
+    // S-LIST02: the real count from the API, zero included.
+    const matchCount = sessionMatchCount(item);
     const planned = item.plannedGameName || t("sessions.plannedUndecided");
     return <List><Row first={index === 0} inset={72} strongTitle title={item.name}
       lead={<GameThumb game={item.plannedGameId ? { id: item.plannedGameId, name: item.plannedGameName ?? "", imageUrl: item.plannedGameImageUrl } : null} size={44} />}
@@ -112,7 +112,7 @@ export default function SessionsListScreen() {
         <View style={styles.footer}>
           <Badge label={t("sessions.status." + item.status)} tone={SESSION_STATUS_TONES[item.status]} />
           {tab === "Invites" && isPending && <Badge label={t("sessions.awaiting")} tone="pending" />}
-          {matchCount > 0 && <Text style={styles.meta}>{t("sessions.matches", { count: matchCount })}</Text>}
+          <Text style={styles.meta}>{t("sessions.matches", { count: matchCount })}</Text>
         </View>
         <SessionAttendance players={item.players ?? []} compact />
       </View>}

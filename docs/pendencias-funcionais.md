@@ -130,9 +130,9 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 
 | ID | Descrição | Estado |
 | --- | --- | --- |
-| S-LIST02 | A lista de sessões não carrega as partidas: o contador vem a zero (a app esconde-o) | Aberto (código reverificado a 2026-12-04) |
+| S-LIST02 | A lista de sessões não carregava as partidas: o contador vinha a zero (a app escondia-o) | Resolvido a 2026-12-24 (7.3): a API conta em SQL as partidas da sessão em que o leitor participou (as mesmas do detalhe) e a lista mostra sempre o número, zero incluído; o Início usa a mesma contagem (`verify-session-list.cjs`). Falta ver no iPhone |
 | C-LIST01 | Contador de partidas na lista de campanhas | Resolvido a 2026-12-08: as listas trazem o número real de encontros, zero incluído (`verify-sessions-campaigns.cjs`) |
-| S-LIST03 | A lista de sessões pode mostrar «Jogador Desconhecido» (participantes sem utilizador); o detalhe está correto | Aberto |
+| S-LIST03 | A lista de sessões mostrava «Jogador Desconhecido»: a consulta da lista não carregava a conta dos participantes | Resolvido a 2026-12-24 (7.3): a lista carrega as sessões do leitor filtradas em SQL com a conta de cada participante; uma conta eliminada mostra «Conta eliminada» (marcador anonimizado), como no detalhe (`verify-session-list.cjs`). Falta ver no iPhone |
 | H-LIST01 | Histórico limitado a 10 anos (3660 dias) | Aberto (reverificado) |
 | C02 | Rascunhos dos encontros | Resolvido com P2 (5.5): o encontro é o registo, com o rascunho e a chave do registo; reverificado a 2026-12-08 |
 | C03 | Modo e resultado nos encontros | Resolvido (o ecrã envia modo e resultado explícitos; reverificado) |

@@ -49,7 +49,10 @@ export interface GameSession {
   inviteAvailable?: boolean;
 
   players: GameSessionPlayer[];
+  /** Only in the detail; the list leaves it empty. */
   matches: MatchDto[];
+  /** S-LIST02: matches the reader played in this session, counted by the API (zero included), in the list and the detail. */
+  matchCount?: number;
 
   /** legado — não usar em código novo */
   isActive?: boolean;
@@ -57,6 +60,9 @@ export interface GameSession {
 }
 
 /* ── Helpers ────────────────────────────────────────────────────────────── */
+
+/** The reader's matches in the session: the API count, or the loaded matches for an older answer. */
+export const sessionMatchCount = (s: Pick<GameSession, "matchCount" | "matches">): number => s.matchCount ?? s.matches?.length ?? 0;
 
 export const gameSessionGuards = {
   isActive:    (s: GameSession) => s.status === "Active",
