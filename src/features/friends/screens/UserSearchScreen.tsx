@@ -46,7 +46,6 @@ export default function UserSearchScreen() {
     if (normalized.length < 2) { latest.current++; setResults([]); setLoading(false); setSearchError(false); return; }
     const timer = setTimeout(() => search(normalized), 350);
     return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
   const update = (id: string, change: Partial<UserSearchResult>) => setResults(current => current.map(item => item.id === id ? { ...item, ...change } : item));

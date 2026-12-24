@@ -18,7 +18,7 @@ export default function AreasLayout(){
  // The app's standard header («Voltar» and the title), then the four areas; scenes add the bottom inset to their own scroll content.
  return <SafeAreaView style={{flex:1,backgroundColor:colors.background}} edges={['top','left','right']}>
   <View>
-   <ScreenHeader title={t('title')} leftAccessibilityLabel={t('back')} onLeftPress={()=>{if(area==='company'&&workspace.companyBack.current){workspace.companyBack.current();return;}router.canGoBack()?router.back():router.replace('/dashboard');}}/>
+   <ScreenHeader title={t('title')} leftAccessibilityLabel={t('back')} onLeftPress={()=>{if(area==='company'&&workspace.companyBack.current){workspace.companyBack.current();return;}if(router.canGoBack())router.back();else router.replace('/dashboard');}}/>
    <AreaNavigation area={area} query={workspace.query} period={workspace.period}/>
   </View>
   <Tabs tabBar={()=>null} detachInactiveScreens={false} screenOptions={{headerShown:false,animation:'none',lazy:true,freezeOnBlur:true,sceneStyle:{backgroundColor:colors.background}}}>

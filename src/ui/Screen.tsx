@@ -1,8 +1,7 @@
-import { themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { themedStyles, useThemeScheme, space } from "@/src/ui/theme";
 import {forwardRef} from 'react';
 import { ScrollView, ScrollViewInstance, ScrollViewProps } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {space} from './theme';
 // Page content: 16 pt margins, 24 pt between sections, scrolls under the home indicator.
 const ScreenScroll=forwardRef<ScrollViewInstance,ScrollViewProps>(function ScreenScroll({contentContainerStyle,children,...props},ref){
  useThemeScheme();

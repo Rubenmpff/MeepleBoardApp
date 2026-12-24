@@ -6,6 +6,9 @@ import axios, { AxiosError } from "axios";
 import { tokenService } from "@/src/services/tokenService";
 import { pushTokenState } from "@/src/services/pushTokenState";
 import { refreshTokenHash } from "@/src/services/tokenHash";
+import { store } from "@/src/store/store";
+import { setToken, setUser } from "@/src/features/auth/store/authSlice";
+import type { User } from "@/src/features/users/types/User";
 
 // Terminar sessão feito sem Internet, por enviar: só o hash do refresh token
 // (não serve para renovar) e o token de push deste dispositivo.
@@ -28,9 +31,6 @@ async function writePendingLogouts(list: PendingLogout[]): Promise<void> {
   if (list.length === 0) await SecureStore.deleteItemAsync(PENDING_LOGOUTS_KEY);
   else await SecureStore.setItemAsync(PENDING_LOGOUTS_KEY, JSON.stringify(list.slice(-MAX_PENDING_LOGOUTS)));
 }
-import { store } from "@/src/store/store";
-import { setToken, setUser } from "@/src/features/auth/store/authSlice";
-import type { User } from "@/src/features/users/types/User";
 
 // ======================================================
 // TYPES

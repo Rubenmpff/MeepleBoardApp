@@ -17,5 +17,8 @@ export function TextInput({ style, ...props }: ComponentProps<typeof NativeTextI
   return <NativeTextInput {...props} style={typeface(style)} />;
 }
 
+// Same name as the component, as in react-native, so `useRef<Text>` keeps working with this module.
+// eslint-disable-next-line @typescript-eslint/no-redeclare
 export type Text = ComponentRef<typeof NativeText>;
+// eslint-disable-next-line @typescript-eslint/no-redeclare
 export type TextInput = ComponentRef<typeof NativeTextInput>;

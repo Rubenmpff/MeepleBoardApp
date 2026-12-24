@@ -1,5 +1,5 @@
 import { themedStyles, useThemeScheme } from "@/src/ui/theme";
-import "@/src/i18n";
+import { initializeLanguage } from "@/src/i18n";
 
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
@@ -22,7 +22,6 @@ import { loadThemePreference } from "@/src/ui/themePreference";
 import { authService } from "@/src/features/auth/services/authService";
 import { parseLinkParams } from "@/src/features/auth/utils/linkParams";
 import { setToken } from "@/src/features/auth/store/authSlice";
-import { initializeLanguage } from "@/src/i18n";
 import { store } from "@/src/store/store";
 
 // The launch screen stays until the bundled fonts are ready, so no text is ever drawn in another font first.

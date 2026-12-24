@@ -36,7 +36,7 @@ export default function NativeTheme({ children }: { children: ReactNode }) {
 }
 
 // Toasts as in direction C: a short dark note (light in the dark theme) above the tab bar; the side mark keeps each kind.
-const toast = (mark: "primary" | "info" | "danger") => (props: BaseToastProps) => {
+const toast = (mark: "primary" | "info" | "danger") => function Toast(props: BaseToastProps) {
   const palette = palettes[currentScheme()];
   return (
     <BaseToast {...props} text1NumberOfLines={2} text2NumberOfLines={3}

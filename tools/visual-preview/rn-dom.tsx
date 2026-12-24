@@ -10,7 +10,6 @@ export function flatten(style: any): any {
   if (Array.isArray(style)) return style.reduce((a, s) => Object.assign(a, flatten(s)), {});
   return { ...style };
 }
-const kebab = (k: string) => k.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
 export function css(input: any, text = false, fontScale?: number): React.CSSProperties {
   const s = flatten(input), o: any = {};
   const fs = fontScale ?? (W.__fontScale || 1);
@@ -115,7 +114,8 @@ export const Platform = { OS: 'ios', select: (o: any) => o.ios ?? o.default };
 export const Keyboard = { dismiss() { }, addListener: () => ({ remove() { } }) };
 export const useWindowDimensions = () => ({ width: 402, height: 874, scale: 3, fontScale: W.__fontScale || 1 });
 export const Dimensions = { get: () => ({ width: 402, height: 874, scale: 3, fontScale: W.__fontScale || 1 }), addEventListener: () => ({ remove() { } }) };
-export const PixelRatio = { get: () => 3, getFontScale: () => W.__fontScale || 1, roundToNearestPixel: (n: number) => n };
+// Preview density is separate from the fixed logical canvas, as on native iOS.
+export const PixelRatio = { get: () => W.devicePixelRatio || 2, getFontScale: () => W.__fontScale || 1, roundToNearestPixel: (n: number) => n };
 export const useColorScheme = () => (window as any).__scheme || 'light';
 export const Appearance = { getColorScheme: () => (window as any).__scheme || 'light', setColorScheme() { }, addChangeListener: () => ({ remove() { } }) };
 export const Alert = { alert() { } }, Linking = { openURL: async (url: string) => { const w = window as any; w.__external = [...(w.__external || []), url]; } }, BackHandler = { addEventListener: () => ({ remove() { } }) };
@@ -127,5 +127,3 @@ export const Animated = { Value: AnimatedValue, timing: anim, spring: anim, loop
 export const Easing = new Proxy({}, { get: () => () => (t: number) => t });
 export const RefreshControl = () => null;
 
-// Preview density is separate from the fixed logical canvas, as on native iOS.
-export const PixelRatio = { get: () => W.devicePixelRatio || 2 };

@@ -22,7 +22,7 @@ export function useUser() {
           setUser(data);
           await SecureStore.setItemAsync("current_user", JSON.stringify(data));
         }
-      } catch (err) {
+      } catch {
         console.warn("❌ Invalid user or expired token → logging out");
         await SecureStore.deleteItemAsync("current_user");
         setUser(null);

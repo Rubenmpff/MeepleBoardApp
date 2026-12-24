@@ -1,5 +1,5 @@
-import { useThemeScheme } from "@/src/ui/theme";
-import { formatDate, formatDuration } from '@/src/ui/format';
+import { useThemeScheme, colors, space, themedStyles } from "@/src/ui/theme";
+import { formatDate, formatDuration, locale } from '@/src/ui/format';
 import { useEffect, useState } from "react";
 import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,8 +11,6 @@ import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import { Button, EmptyState, List, Note } from "@/src/ui/components";
 import { ListToolbar } from "@/src/ui/Filters";
-import { locale } from "@/src/ui/format";
-import { colors, space, themedStyles } from "@/src/ui/theme";
 import MatchHistoryRow from "@/src/features/games/matches/components/MatchHistoryRow";
 import { MatchPage, Metric, Mode, Query, GroupContext } from "../types/Statistics";
 import service from "../services/statisticsService";

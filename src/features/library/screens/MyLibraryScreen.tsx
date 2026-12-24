@@ -51,7 +51,7 @@ export default function MyLibraryScreen() {
   const { width, fontScale } = useWindowDimensions();
   const { library = [], loading, error, refetch } = useUserLibrary();
   const { playedGames, loading: playedLoading, error: playedError, refetch: refetchPlayed } = usePlayedGames();
-  const { removeGame, updateGame } = useLibraryActions();
+  const { updateGame } = useLibraryActions();
   const { viewMode, setViewMode } = useViewModePreference();
 
   // Tab, search and filters are kept per account while the app is open (back from a game, or from Descobrir).

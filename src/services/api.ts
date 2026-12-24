@@ -75,9 +75,7 @@ function isPublicAuthEndpoint(
 
 let isRefreshing = false;
 
-let refreshQueue: Array<
-  (token: string | null) => void
-> = [];
+let refreshQueue: ((token: string | null) => void)[] = [];
 
 // ======================================================
 // HELPERS

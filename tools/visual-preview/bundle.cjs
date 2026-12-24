@@ -78,7 +78,7 @@ function build(file) {
   }
   src = src.replace(/\brequire\((['"])([^'"]+)\1\)/g, (m, q, req) => {
     if (/\.(png|jpe?g|gif|webp|svg)$/.test(req)) { const f = req.startsWith('@/') ? path.join(app, req.slice(2)) : path.resolve(path.dirname(file), req); return JSON.stringify('file://' + f); }
-    let r; try { r = resolve(file, req); } catch (e) { console.warn('missing', req, 'from', path.relative(app, file)); return `__missing(${JSON.stringify(req)})`; }
+    let r; try { r = resolve(file, req); } catch { console.warn('missing', req, 'from', path.relative(app, file)); return `__missing(${JSON.stringify(req)})`; }
     const id = add(r.file);
     return `__req(${id}${r.part ? ',' + JSON.stringify(r.part) : ''})`;
   });

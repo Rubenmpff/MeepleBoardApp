@@ -1,4 +1,4 @@
-import { fonts, themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { fonts, themedStyles, useThemeScheme, colors } from "@/src/ui/theme";
 import { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { Glyph } from "@/src/ui/components";
 import { FocusEvent, Keyboard, KeyboardAvoidingView, Platform, ScrollView, ScrollViewInstance, TouchableOpacity, useWindowDimensions, View } from "react-native";
@@ -7,7 +7,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useTranslation } from "react-i18next";
 import BrandLogo from "@/src/ui/BrandLogo";
-import { colors } from "@/src/ui/theme";
 
 type FocusTarget = FocusEvent["target"];
 const FocusContext = createContext<(target: FocusTarget) => void>(() => {});

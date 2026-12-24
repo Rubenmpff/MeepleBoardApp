@@ -74,6 +74,7 @@ export async function registerForPushNotificationsAsync(ask = false): Promise<st
     if (Platform.OS === "android") {
       await Notifications.setNotificationChannelAsync("default", {
         name: "MeepleBoard",
+        // eslint-disable-next-line import/namespace -- exported through a type re-export the import plugin does not follow; TypeScript checks it
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
         lightColor: "#FF231F7C",

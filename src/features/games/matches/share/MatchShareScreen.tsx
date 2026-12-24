@@ -99,7 +99,7 @@ export default function MatchShareScreen() {
     } catch { if (active.current) setShareError(true); }
     finally { sharing.current = false; if (active.current) setBusy(false); }
   }
-  const back = () => { if (!sharing.current && !picking) router.canGoBack() ? router.back() : router.replace({ pathname: '/games/matches/[id]', params: { id } } as never); };
+  const back = () => { if (sharing.current || picking) return; if (router.canGoBack()) router.back(); else router.replace({ pathname: '/games/matches/[id]', params: { id } } as never); };
   const header = <ScreenHeader title={t('shareCard.title')} onLeftPress={back} />;
   if (loading || !display || !data) return <SafeAreaView style={s.screen} edges={['top', 'left', 'right']}>{header}<ScreenState loading={loading} error={loadError} message={t(loading ? 'ui.loading' : 'shareCard.loadError')} onRetry={load} retryLabel={t('ui.retry')} /></SafeAreaView>;
   const previewWidth = Math.min(width - 64, 248), previewHeight = previewWidth * 16 / 9;

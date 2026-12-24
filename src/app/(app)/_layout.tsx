@@ -4,9 +4,8 @@ import "react-native-get-random-values";
 
 import { useEffect, useRef } from "react";
 import Constants from "expo-constants";
-import { useRouter } from "expo-router";
+import { useRouter, Stack } from "expo-router";
 import LegalGate from "@/src/features/legal/components/LegalGate";
-import { Stack } from "expo-router";
 
 
 type RemovableSubscription = {
