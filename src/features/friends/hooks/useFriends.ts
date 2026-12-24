@@ -17,6 +17,13 @@ let cachedToken: string | null = null;
 // blocking someone or removing a friend must not leave them in a list or its count.
 const mountedLists = new Set<() => void>();
 
+/** On sign-out: drop the cached list without reloading the lists on screen (there is no account to load for). */
+export function forgetFriendsCache() {
+  cachedFriends = null;
+  cachedAt = 0;
+  cachedToken = null;
+}
+
 export function invalidateFriendsCache() {
   cachedFriends = null;
   cachedAt = 0;

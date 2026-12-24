@@ -16,7 +16,7 @@ import { saveThemePreference } from "@/src/ui/themePreference";
 import { ROUTES } from "@/src/constants/routes";
 import { authService } from "@/src/features/auth/services/authService";
 import { AppLanguage, getStoredLanguage } from "@/src/i18n";
-import { forgetAccountMemory } from "@/src/shared/hooks/useAccountMemory";
+import { forgetSessionMemory } from "@/src/features/auth/services/forgetSession";
 import legalService from "@/src/features/legal/services/legalService";
 
 export default function SettingsScreen() {
@@ -39,7 +39,7 @@ export default function SettingsScreen() {
     Alert.alert(t("logout.title"), t("logout.confirmation"), [
       { text: tCommon("cancel"), style: "cancel" },
       { text: t("logout.button"), style: "destructive", onPress: async () => {
-        try { await authService.logout(); forgetAccountMemory(); router.replace("/welcome"); }
+        try { await authService.logout(); forgetSessionMemory(); router.replace("/welcome"); }
         catch { Alert.alert(tCommon("error"), t("logout.error")); }
       } },
     ]);

@@ -4,10 +4,11 @@ const assert = require('node:assert/strict');
 const { renderNative, loadTs } = require('./helpers/renderNative.cjs');
 const revision = loadTs('src/services/dataRevision.ts');
 
-test('only successful writes to matches, sessions and campaigns change the play data', () => {
+test('only successful writes to matches, sessions, campaigns and friend-ranking corrections change the play data', () => {
   const before = revision.currentRevision('play');
   const changes = [['post', '/matches'], ['patch', '/matches/m1/duration'], ['put', '/campaigns/matches/m1/journal'], ['post', '/session/s1/respond'],
-    ['delete', '/campaigns/c1/matches/m1'], ['post', 'http://192.168.1.116:5099/MeepleBoard/matches']];
+    ['delete', '/campaigns/c1/matches/m1'], ['post', 'http://192.168.1.116:5099/MeepleBoard/matches'],
+    ['post', '/friend-rankings/declarations/remove'], ['post', '/friend-rankings/matches/m1/correction']];
   for (const [method, url] of changes) revision.noteWrite(method, url);
   assert.equal(revision.currentRevision('play'), before + changes.length);
   for (const [method, url] of [['get', '/matches/m1'], ['patch', '/users/me/profile'], ['post', '/game/import/1'], ['post', '/friendships/x'], [undefined, '/matches']])

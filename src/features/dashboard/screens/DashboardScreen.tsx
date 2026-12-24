@@ -29,7 +29,6 @@ import { LoadFailedRow } from "@/src/ui/ScreenState";
 import { isOfflineError } from "@/src/services/networkError";
 import useStatistics from "@/src/features/statistics/hooks/useStatistics";
 import { localISO, periodQuery } from "@/src/features/statistics/utils/period";
-import { Summary } from "@/src/features/statistics/types/Statistics";
 import { useRecentMatches } from "../hooks/useRecentMatches";
 
 const SHOWN_UPCOMING = 2;
@@ -51,10 +50,8 @@ export default function DashboardScreen() {
   const recent = useRecentMatches();
   const [query] = useState(() => periodQuery("year", localISO(new Date()), Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"));
   const year = useStatistics(query);
-  // Keep the last numbers on screen while a refresh reloads them.
-  const lastYear = useRef<Summary | null>(null);
-  if (year.data) lastYear.current = year.data;
-  const yearData = year.data ?? lastYear.current;
+  // The last numbers stay on screen while a refresh reloads them (useStatistics keeps them for the same query).
+  const yearData = year.data;
   const [requests, setRequests] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [answering, setAnswering] = useState(false);

@@ -10,7 +10,8 @@ export default function useStatistics(query: Query) {
  const [data,setData]=useState<Summary|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(false),[refresh,setRefresh]=useState(0);
  useEffect(()=>{
   const controller=new AbortController();let active=true;
-  setData(null);setLoading(true);setError(false);
+  // A reload of the same query keeps the last numbers (and keeps them if it fails); another query or account hides them via loadedKey.
+  setLoading(true);setError(false);
   service.summary(JSON.parse(key),controller.signal).then(value=>{if(active){setData(value);setLoadedKey(key+account);}}).catch(()=>{if(active)setError(true);}).finally(()=>{if(active)setLoading(false);});
   return ()=>{active=false;controller.abort();};
  },[key,refresh,account]);

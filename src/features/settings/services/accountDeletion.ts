@@ -2,7 +2,7 @@
 // from the deletion screen, so the password reset comes back to it (docs/proposta-eliminacao-conta.md, D8).
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { tokenService } from "@/src/services/tokenService";
-import { forgetAccountMemory } from "@/src/shared/hooks/useAccountMemory";
+import { forgetSessionMemory } from "@/src/features/auth/services/forgetSession";
 
 const RESUME_KEY = "meepleboard:account-deletion:resume";
 const RESUME_FOR_MS = 60 * 60 * 1000;
@@ -12,7 +12,7 @@ const SHARED_KEYS = ["meepleboard:recent-game-searches:v2"];
 /** Sign-in, preferences, recent searches and in-memory choices of this account; device-wide caches stay. */
 export async function forgetAccountOnDevice(accountId: string | undefined): Promise<void> {
   await tokenService.clearAll();
-  forgetAccountMemory();
+  forgetSessionMemory();
   try {
     const keys = await AsyncStorage.getAllKeys();
     const own = keys.filter(key => (accountId && key.startsWith(`meepleboard:${accountId}:`)) || SHARED_KEYS.includes(key) || key === RESUME_KEY);

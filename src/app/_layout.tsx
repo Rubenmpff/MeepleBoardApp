@@ -208,9 +208,14 @@ const styles = themedStyles(() => ({
 
 async function rememberStoredEmail(remember: (user: { id: string; email?: string }) => void) {
   try {
+    // Sessions from before E8-03 may hold no stored profile, an older one without the email, or another account's.
+    const me = store.getState().auth.user?.id;
     const stored = await SecureStore.getItemAsync("current_user");
-    const user = stored ? JSON.parse(stored) : await getCurrentUser();
-    if (!stored && user) await SecureStore.setItemAsync("current_user", JSON.stringify(user));
+    let user = stored ? JSON.parse(stored) : null;
+    if (!user?.email || String(user.id) !== me) {
+      user = await getCurrentUser();
+      if (user) await SecureStore.setItemAsync("current_user", JSON.stringify(user));
+    }
     if (user?.id) remember({ id: String(user.id), email: user.email });
   } catch {
     // Without it the account screen shows «—» until the next start; nothing else depends on the email.

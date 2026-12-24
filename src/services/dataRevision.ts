@@ -8,7 +8,7 @@
 export type DataTopic = "play";
 
 const revisions: Record<DataTopic, number> = { play: 0 };
-const PLAY_WRITE = /^\/?(matches|session|campaigns)(\/|$|\?)/i;
+const PLAY_WRITE = /^\/?(matches|session|campaigns|friend-rankings)(\/|$|\?)/i;
 
 export const currentRevision = (topic: DataTopic): number => revisions[topic];
 export const bumpRevision = (topic: DataTopic): void => { revisions[topic]++; };

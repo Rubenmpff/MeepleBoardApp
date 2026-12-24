@@ -16,7 +16,7 @@ import { changePassword } from "@/src/features/users/services/userService";
 import { authService } from "@/src/features/auth/services/authService";
 import { tokenService } from "@/src/services/tokenService";
 import { isStrongPassword } from "@/src/features/auth/utils/passwordRules";
-import { forgetAccountMemory } from "@/src/shared/hooks/useAccountMemory";
+import { forgetSessionMemory } from "@/src/features/auth/services/forgetSession";
 
 type Problem = "current" | "rule" | "same" | "confirm";
 export function passwordProblem(current: string, next: string, confirm: string): Problem | null {
@@ -58,7 +58,7 @@ export default function ChangePasswordScreen() {
     const again = email ? await authService.login({ email, password: next }, remember).catch(() => ({ success: false })) : { success: false };
     setSaving(false);
     if (!again.success) {
-      await authService.logout().catch(() => undefined); forgetAccountMemory();
+      await authService.logout().catch(() => undefined); forgetSessionMemory();
       Alert.alert(t("password.changedTitle"), t("password.signInAgain"), [{ text: "OK", onPress: () => router.replace("/welcome") }]);
       return;
     }

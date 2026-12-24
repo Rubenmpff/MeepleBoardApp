@@ -157,6 +157,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
       if (id.includes('/hooks/') && hooks[hook]) return { [hook]: hooks[hook], invalidateFriendsCache: () => calls.push(['invalidateFriendsCache']) };
       // Pure helpers of src/services (no requests) are the real ones.
       if (/\/services\/(dataRevision|networkError)$/.test(id)) return load(path.join(root, 'src/services/' + id.split('/').pop() + '.ts'));
+      if (id.endsWith('/services/forgetSession')) return { forgetSessionMemory: () => { calls.push(['forgetSessionMemory']); } };
       if (id.includes('/services/') || id.includes('/friend-rankings/service') || (id==='./service' && filename.includes('/friend-rankings/'))) {
         const services = Object.fromEntries(Object.entries(options.services || {}).map(([method, result]) => [method, async (...args) => {
           calls.push([method, ...args]);

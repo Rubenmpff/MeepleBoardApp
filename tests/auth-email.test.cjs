@@ -40,3 +40,21 @@ test('a refreshed token keeps the email of the same person, never of another', (
   assert.equal(state.user.email, undefined);
   assert.equal(reducer(state, setToken(null)).user, null);
 });
+
+test('every sign-out path forgets the session memory: Redux account, library, friends cache and per-account memory', () => {
+  const read = file => fs.readFileSync(path.resolve(file), 'utf8');
+  const forget = read('src/features/auth/services/forgetSession.ts');
+  for (const call of ['forgetAccountMemory()', 'forgetFriendsCache()', 'store.dispatch(logout())']) assert.ok(forget.includes(call), call);
+  for (const file of ['src/features/settings/screens/SettingsScreen.tsx', 'src/features/settings/screens/ChangePasswordScreen.tsx', 'src/features/legal/components/LegalGate.tsx', 'src/features/settings/services/accountDeletion.ts']) {
+    const source = read(file);
+    assert.ok(source.includes('forgetSessionMemory()') && !source.includes('forgetAccountMemory()'), file);
+  }
+  const { default: reducer, setToken, rememberEmail, logout } = loadSlice();
+  const state = reducer(reducer(reducer(undefined, setToken(token('a', 'Ana'))), rememberEmail({ id: 'a', email: 'a@example.org' })), logout());
+  assert.deepEqual([state.user, state.token], [null, null]);
+});
+
+test('a session from before E8-03 gets its email: a stored profile of another account or without email is replaced from /users/me', () => {
+  const layout = fs.readFileSync(path.resolve('src/app/_layout.tsx'), 'utf8');
+  assert.match(layout, /if \(!user\?\.email \|\| String\(user\.id\) !== me\)/);
+});

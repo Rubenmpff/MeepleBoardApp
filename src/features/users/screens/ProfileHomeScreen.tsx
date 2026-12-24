@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -31,10 +31,8 @@ export default function ProfileHomeScreen() {
   const { count: pendingRatings, refetch: refetchRatings } = usePendingJournal();
   // E8-02: «O teu ano à mesa» and the ratings to do change with matches registered elsewhere; reloaded on return only then.
   useReloadOnReturn("play", () => { year.refetch(); void refetchRatings(); });
-  // The last numbers stay while they reload (or if the reload fails), as on Início.
-  const lastYear = useRef(year.data);
-  if (year.data) lastYear.current = year.data;
-  const yearData = year.data ?? lastYear.current;
+  // The last numbers stay while they reload (or if the reload fails): useStatistics keeps them for the same query.
+  const yearData = year.data;
   const [requests, setRequests] = useState<number | null>(null);
   const loadRequests = useCallback(() => { getIncomingRequests().then(list => setRequests(list.length)).catch(() => setRequests(null)); }, []);
   useEffect(loadRequests, [loadRequests]);
