@@ -29,6 +29,8 @@ export default function ScreenHeader({ title, subtitle, mode = "back", rightIcon
   const router = useRouter();
   const { width, fontScale } = useWindowDimensions();
   const large = isLarge(width, fontScale);
+  // E8-05: with large text or a narrow screen «‹ Voltar» becomes the arrow alone, so the title keeps its centred line.
+  const compact = large || width < 390;
 
   function handleLeftPress() {
     if (onLeftPress) { onLeftPress(); return; }
@@ -49,28 +51,31 @@ export default function ScreenHeader({ title, subtitle, mode = "back", rightIcon
   </View>;
 
   return <View style={styles.bar}>
-    <View style={[styles.side, large && styles.sideLarge]}>
+    <View style={[styles.side, compact && [styles.sideCompact, mode === "cancel" && styles.sideCancel]]}>
       <TouchableOpacity style={styles.leftAction} onPress={handleLeftPress} accessibilityRole="button" accessibilityLabel={leftAccessibilityLabel ?? t(mode === "cancel" ? "cancel" : "back")}>
         {mode === "back" && <Glyph name={icons.back} size={24} color={colors.primary} />}
-        <Text style={[type.body, styles.leftLabel]} numberOfLines={1}>{t(mode === "cancel" ? "cancel" : "back")}</Text>
+        {!(compact && mode === "back") && <Text style={[type.body, styles.leftLabel]} numberOfLines={1}>{t(mode === "cancel" ? "cancel" : "back")}</Text>}
       </TouchableOpacity>
     </View>
     <View style={styles.center}>
-      <Text style={[type.head, styles.title]} numberOfLines={large ? 3 : 2} accessibilityRole="header">{title}</Text>
+      <Text style={[type.head, styles.title]} numberOfLines={1} ellipsizeMode="tail" accessibilityRole="header">{title}</Text>
       {!!subtitle && <Text style={[type.caption, styles.centerText]} numberOfLines={2}>{subtitle}</Text>}
     </View>
-    <View style={[styles.side, styles.sideRight, large && styles.sideLarge]}>{right}</View>
+    <View style={[styles.side, styles.sideRight, compact && [styles.sideCompact, mode === "cancel" && styles.sideCancel]]}>{right}</View>
   </View>;
 }
 
 const styles = themedStyles(() => ({
   bar: { flexDirection: "row", alignItems: "center", minHeight: 48, marginBottom: space.sm, marginHorizontal: -space.sm },
-  side: { flex: 1, minWidth: 0, alignItems: "flex-start" },
+  // Equal sides keep the title centred whatever the left label or the right action.
+  side: { flex: 1, flexBasis: 0, minWidth: touch, alignItems: "flex-start" },
   sideRight: { alignItems: "flex-end" },
-  sideLarge: { flex: 0, minWidth: 96 },
+  // Compact: both sides one button wide (wide enough for «Cancelar» in that mode); the title takes the rest.
+  sideCompact: { flex: 0, flexBasis: "auto", width: touch },
+  sideCancel: { width: 96 },
   leftAction: { minHeight: touch, minWidth: touch, flexDirection: "row", alignItems: "center", paddingRight: space.sm },
   leftLabel: { color: colors.primary, flexShrink: 1 },
-  center: { flexShrink: 1, maxWidth: "60%", alignItems: "center", paddingVertical: space.xs },
+  center: { flex: 2, flexBasis: 0, minWidth: 0, alignItems: "center", paddingVertical: space.xs },
   title: { textAlign: "center" },
   centerText: { textAlign: "center" },
   root: { flexDirection: "row", alignItems: "flex-end", gap: space.md, minHeight: 48, marginBottom: space.sm },

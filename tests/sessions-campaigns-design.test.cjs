@@ -388,3 +388,13 @@ test('sessions and campaigns: search and game filter narrow the list and its cou
   const none = await render(campaigns, { states: { campaigns: many, loading: false, search: 'zzz' } });
   assert.match(none.html, /Nenhuma campanha com esta pesquisa ou filtro/);
 });
+
+test('E8-06: once loaded, an empty tab gives way to the first tab with sessions; a tab with sessions stays', async () => {
+  const session = { id: 's1', name: 'Noite de jogos', status: 'Upcoming', organizerId: 'me', players: [], scheduledStartDate: '2026-12-30T19:00:00Z' };
+  const empty = await render(list, { states: { sessions: [session], loading: false, loaded: true, tab: 'Active' }, services: { getMine: [session] } });
+  assert.ok(empty.updates.some(u => u[0] === 'tab' && u[1] === 'Upcoming'), JSON.stringify(empty.updates));
+  const kept = await render(list, { states: { sessions: [session], loading: false, loaded: true, tab: 'Upcoming' }, services: { getMine: [session] } });
+  assert.ok(!kept.updates.some(u => u[0] === 'tab'));
+  const before = await render(list, { states: { sessions: [], loading: true, loaded: false, tab: 'Active' } });
+  assert.ok(!before.updates.some(u => u[0] === 'tab'), 'nothing is chosen before the list arrives');
+});

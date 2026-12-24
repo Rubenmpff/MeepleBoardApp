@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { View, FlatList, ActivityIndicator, Modal, Alert, TouchableOpacity, ScrollView } from "react-native";
+import { View, FlatList, ActivityIndicator, Modal, Alert, TouchableOpacity, ScrollView, useWindowDimensions } from "react-native";
 import { Text } from "@/src/ui/Text";
 import { Image } from "expo-image";
 import {
@@ -102,6 +102,9 @@ const isValidLocalId = (
   !!id && id !== EMPTY_GUID;
 
 export default function GameSearchScreen() {
+  // E8-08: with larger text the tiles widen with it, so a title fits in two lines instead of breaking a word.
+  const { fontScale } = useWindowDimensions();
+  const tileWidth = Math.round(76 * Math.min(Math.max(fontScale, 1), 1.6));
   useThemeScheme();
   // Inside Jogos the hub owns the header; standalone (/games/search) keeps its own.
   const embedded = React.useContext(EmbeddedScreen);
@@ -1282,9 +1285,9 @@ export default function GameSearchScreen() {
                 ) => (
                   <TouchableOpacity accessibilityRole="button"
                     key={`hot-${index}-${game.bggId ?? game.id ?? "x"}`}
-                    style={
-                      styles.recentCard
-                    }
+                    style={[
+                      styles.recentCard, { width: tileWidth },
+                    ]}
                     onPress={() =>
                       handleTapRecent(
                         game.name
@@ -1324,9 +1327,8 @@ export default function GameSearchScreen() {
                       style={
                         styles.recentCardText
                       }
-                      numberOfLines={
-                        3
-                      }
+                      numberOfLines={2}
+                      ellipsizeMode="tail"
                     >
                       {
                         game.name
@@ -1730,9 +1732,10 @@ const styles =
         "center",
     },
 
+    // E8-08: the title never goes wider than the tile (2 lines, then «…»).
     recentCardText: {
       ...type.caption, color:
-        ui.text, fontWeight: "600", textAlign: "center"
+        ui.text, fontWeight: "600", textAlign: "center", width: "100%"
     },
 
 

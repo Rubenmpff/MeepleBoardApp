@@ -246,10 +246,10 @@ export default function MyLibraryScreen() {
           )}
           keyExtractor={(item) => item.gameId}
           numColumns={columns}
-          columnWrapperStyle={columns === 2 ? styles.gridColumnWrap : undefined}
-          renderItem={({ item }) =>
+          renderItem={({ item, index }) =>
             viewMode === "grid" ? (
-              <View style={styles.gridItemWrap}>
+              // E8-07: in two columns each card is half the row, so an odd last card keeps the size of the others.
+              <View style={[styles.gridItemWrap, columns === 2 && (index % 2 === 0 ? styles.gridHalfStart : styles.gridHalfEnd)]}>
                 <CollectionGridCard entry={item} showStatus={activeTab === "ALL"}
                   onPress={() => handleCardPress(item)} onLongPress={() => handleLongPress(item)}
                   onPrimaryAction={() => handlePrimaryAction(item)} onMenuPress={() => setActionsEntry(item)} />
@@ -327,7 +327,8 @@ const styles = themedStyles(() => ({
   header: { gap: space.sm, paddingBottom: space.sm },
   choose: { flexDirection: "row" },
   content: { flex: 1, width: "100%", maxWidth: 680, alignSelf: "center" },
-  gridColumnWrap: { gap: space.md },
+  gridHalfStart: { flex: 0, width: "50%", paddingRight: space.md / 2 },
+  gridHalfEnd: { flex: 0, width: "50%", paddingLeft: space.md / 2 },
   gridItemWrap: { flex: 1, marginBottom: space.md },
   listContent: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xl + space.sm },
   spent: { ...type.caption, marginBottom: space.sm },

@@ -50,6 +50,8 @@ export default function SessionsListScreen() {
   // Planned game id, "none" for «Por definir», or undefined for any.
   const [planned, setPlanned] = useState<string | undefined>(() => recall<string | undefined>(account, "sessions:planned", undefined));
   const [filtersVisible, setFiltersVisible] = useState(false);
+  // E8-06: once the list arrives, an empty tab (the default or the remembered one) gives way to the first with sessions.
+  const [tabSettled, setTabSettled] = useState(false);
   useRemember("sessions:tab", tab);
   useRemember("sessions:search", search);
   useRemember("sessions:planned", planned);
@@ -99,6 +101,11 @@ export default function SessionsListScreen() {
   const goDetail = (id: string) => router.push(`/(app)/games/sessions/${id}`);
   if (loading && !sessions.length) return <ScreenLayout title={t("sessions.title")}><ScreenState loading message={t("ui.loading")} /></ScreenLayout>;
   const countFor = (key: TabKey) => key === "Invites" ? inviteCount : narrowed.filter(s => inTab(s, key) && !(key === "Upcoming" && awaitingMe(s))).length;
+  if (loaded && !tabSettled) {
+    setTabSettled(true);
+    const first = countFor(tab) === 0 ? (["Active", "Invites", "Upcoming"] as TabKey[]).find(key => countFor(key) > 0) : undefined;
+    if (first) setTab(first);
+  }
   /* ── Card ── */
   const renderCard = ({ item, index }: { item: GameSession; index: number }) => {
     const when = item.scheduledStartDate ? formatDateTime(item.scheduledStartDate, i18n.language) : "—";

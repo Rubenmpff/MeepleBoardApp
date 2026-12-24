@@ -25,7 +25,9 @@ O cenário aceita as opções `"width": 375`, `"fontScale": 1.35`, `"colorScheme
 
 ## 1. Problemas encontrados
 
-**Estado:** lote 1 (E8-01 a E8-04) corrigido a 2026-12-24 — falta validar no iPhone (R2, R3, R6, R8, R11, R12 e R15). Lotes 2 e 3 por aprovar.
+**Estado:** lote 1 (E8-01 a E8-04) e lote 2 (E8-05 a E8-08) corrigidos a 2026-12-24 — falta validar no iPhone. Lote 3 em curso.
+
+**Lote 2 (2026-12-24):** cabeçalho com zonas laterais iguais e título numa linha; com texto grande ou ecrã estreito, «Voltar» fica só com a seta (E8-05). Sessões: depois de carregar, um separador vazio dá lugar ao primeiro com sessões, pela ordem A decorrer › Convites › Agendadas (E8-06). Grelha da biblioteca com cartões de meia largura, também o último (E8-07). Carrossel «Em destaque no BGG»: título limitado ao mosaico (2 linhas e «…»), mosaicos mais largos com texto grande (E8-08).
 
 **Revisão do lote 1 (2026-12-24):** terminar sessão limpa a conta no Redux, a biblioteca, a cache de amigos e a memória por conta (função única `forgetSessionMemory`); sessões anteriores obtêm o email do perfil guardado da mesma conta ou, se faltar, de `/users/me`; os 14 avisos novos do ESLint foram eliminados na origem (`useStatistics` mantém os números ao recarregar a mesma consulta), total 239 → 205; correções e remoções no ranking entre amigos também atualizam os ecrãs. Validado com escritas reais na DeviceTests (conta descartável `jogador`): criar, editar duração, avaliar, criar campanha, juntar/editar/retirar partida da campanha. Observação para a revisão do registo: uma partida avaliada antes de entrar na campanha aparece no detalhe da campanha como «Avaliar» (a lista de avaliações da partida vem vazia, embora o cabeçalho mostre a média).
 
