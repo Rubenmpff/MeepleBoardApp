@@ -32,7 +32,7 @@ test('my card: the note row says only «Só tu vês» and opens the diary on the
 
 test('«Avaliações: 2 de 3 ↓» scrolls this page to «Experiências» at its latest position, and opens nothing', async () => {
   const calls = [];
-  const view = await renderNative(detail, 'default', {}, { states: { match: match(), loading: false, entries: entries() }, params: { id: 'm' }, refs: { 0: scroller(calls) } });
+  const view = await renderNative(detail, 'default', {}, { states: { match: match(), loading: false, entries: entries() }, params: { id: 'm' }, refs: { scrollRef: scroller(calls) } });
   assert.match(view.html, /Avaliações: 2 de 3</);
   layout(view, 'others-section', 980);
   layout(view, 'others-section', 1240); // the rating card and the photos arrived above: the section moved down
@@ -45,7 +45,7 @@ test('«Avaliações: 2 de 3 ↓» scrolls this page to «Experiências» at its
 
 test('the shortcut pressed before the section is measured scrolls as soon as it is laid out', async () => {
   const calls = [];
-  const view = await renderNative(detail, 'default', {}, { states: { match: match(), loading: false, entries: entries() }, params: { id: 'm' }, refs: { 0: scroller(calls) } });
+  const view = await renderNative(detail, 'default', {}, { states: { match: match(), loading: false, entries: entries() }, params: { id: 'm' }, refs: { scrollRef: scroller(calls) } });
   await view.press('Avaliações: 2 de 3');
   assert.deepEqual(calls, []);
   layout(view, 'others-section', 1100);
@@ -112,7 +112,7 @@ test('diary: only my content — no «O que os outros acharam», no other person
 
 test('diary opened from the note: scrolls to the private note and opens the keyboard, once; leaving unchanged asks nothing', async () => {
   const calls = [], focused = [];
-  const refs = { 0: { current: JSON.stringify([6.5, 'A MINHA NOTA', '']) }, 1: scroller(calls), 2: { current: { focus: () => focused.push('note') } } };
+  const refs = { savedDraft: { current: JSON.stringify([6.5, 'A MINHA NOTA', '']) }, scrollRef: scroller(calls), noteRef: { current: { focus: () => focused.push('note') } } };
   const view = await renderNative(journal, 'default', {}, { states: { match: match(), entries: entries(), loading: false, personalRating: 6.5, notes: 'A MINHA NOTA' }, params: { id: 'm', focus: 'note' }, refs });
   assert.ok(view.nativeViews.some(([kind, p]) => kind === 'keyboard' && p.behavior === 'padding'), 'the content moves above the keyboard');
   layout(view, 'diary-note', 260);
@@ -123,9 +123,9 @@ test('diary opened from the note: scrolls to the private note and opens the keyb
   await view.press('Cancelar');
   assert.deepEqual(view.routes, ['back']); assert.equal(view.calls.some(c => c[0] === 'alert'), false, 'no «discard changes?» question');
   const typed = await renderNative(journal, 'default', {}, { states: { match: match(), entries: entries(), loading: false, personalRating: 6.5, notes: 'A MINHA NOTA e mais' }, params: { id: 'm', focus: 'note' },
-    refs: { 0: { current: JSON.stringify([6.5, 'A MINHA NOTA', '']) } } });
+    refs: { savedDraft: { current: JSON.stringify([6.5, 'A MINHA NOTA', '']) } } });
   assert.deepEqual(typed.guards.map(g => g.enabled), [true], 'a typed note is protected');
-  const plain = await renderNative(journal, 'default', {}, { states: { match: match(), entries: entries(), loading: false, personalRating: 6.5 }, params: { id: 'm' }, refs: { 1: scroller(calls), 2: { current: { focus: () => focused.push('plain') } } } });
+  const plain = await renderNative(journal, 'default', {}, { states: { match: match(), entries: entries(), loading: false, personalRating: 6.5 }, params: { id: 'm' }, refs: { scrollRef: scroller(calls), noteRef: { current: { focus: () => focused.push('plain') } } } });
   layout(plain, 'diary-note', 260);
   assert.equal(focused.includes('plain'), false, 'opened normally: no keyboard');
 });
@@ -157,7 +157,7 @@ test('diary photos: «Fotografias · 1 de 5» and a camera tile that says «Adic
 
 test('coming back to the match page refreshes the note, ratings and publication (no stale «Nota pessoal» after editing in the diary)', async () => {
   const calls = [];
-  const view = await renderNative(detail, 'default', {}, { states: { match: match(), loading: false, entries: entries() }, params: { id: 'm' }, captureFocusEffects: true, refs: { 0: scroller(calls) },
+  const view = await renderNative(detail, 'default', {}, { states: { match: match(), loading: false, entries: entries() }, params: { id: 'm' }, captureFocusEffects: true, refs: { scrollRef: scroller(calls) },
     services: { getById: match(), getJournalEntries: [entry('me', 'Teste-ana', 6.5, { notes: null })], getMine: { rated: true, rating: 6.5, showRating: true, photos: [] } } });
   assert.equal(view.effects.length, 1);
   view.effects[0]();
@@ -171,7 +171,7 @@ test('coming back to the match page refreshes the note, ratings and publication 
 // Requested 18/10/2026: the private note through the diary and back to the match page (the server side, with disposable
 // people and real SQL: tools/DeviceTestApi/verify-journal-note.cjs in the API).
 test('note: save → back on the match page it shows; erase → save → the page shows none; cancel without saving keeps the previous note', async () => {
-  const draft = note => ({ 0: { current: JSON.stringify([6.5, note, '']) } });
+  const draft = note => ({ savedDraft: { current: JSON.stringify([6.5, note, '']) } });
   // 1. Write and save in the diary: the note goes, as typed (trimmed).
   const write = await renderNative(journal, 'default', {}, { states: { match: match(), entries: [entry('me', 'Teste-ana', 6.5)], loading: false, personalRating: 6.5, notes: ' Nova nota ' }, refs: draft(''), params: { id: 'm' },
     services: { upsertJournalEntry: undefined, getById: match(), getJournalEntries: [entry('me', 'Teste-ana', 6.5, { notes: 'Nova nota' })] } });

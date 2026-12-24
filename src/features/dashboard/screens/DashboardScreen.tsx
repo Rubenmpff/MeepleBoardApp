@@ -111,7 +111,7 @@ export default function DashboardScreen() {
   const forYou: ReactElement<{ first?: boolean }>[] = [
     ...otherInvites.slice(0, 2).map(s => <Row key={s.id} inset={68} strongTitle lead={<LeadIcon name="email-outline" tone="pending" />} title={t("todo.invite", { name: s.name })}
       subtitle={[t("todo.from", { name: s.organizerUserName }), when(s)].join(" · ")} onPress={() => openSession(s.id)} />),
-    ...(otherInvites.length > 2 ? [<Row key="all-invites" inset={68} title={t("todo.allInvites", { count: invites.length })} tone="link" onPress={() => router.push(ROUTES.SESSIONS as never)} />] : []),
+    ...(otherInvites.length > 2 ? [<Row key="all-invites" inset={68} title={t("todo.allInvites", { count: invites.length })} tone="link" onPress={() => router.push({ pathname: ROUTES.PLAY, params: { area: "sessions", sessionsTab: "Invites" } } as never)} />] : []),
     ...(pendingRatings > 0 && highlight !== "ratings" ? [<Row key="ratings" inset={68} strongTitle lead={<LeadIcon name={icons.journal} tone="pending" />} title={t("todo.ratings", { count: pendingRatings })}
       value={n(pendingRatings)} onPress={() => router.push(ROUTES.PENDING_JOURNAL as never)} />] : []),
     ...(requests > 0 ? [<Row key="requests" inset={68} strongTitle lead={<LeadIcon name="account-plus-outline" tone="pending" />} title={t("todo.requests", { count: requests })}
@@ -183,7 +183,7 @@ export default function DashboardScreen() {
             {upcoming.slice(0, SHOWN_UPCOMING).map((s, i) => <Row key={s.id} first={i === 0} inset={64} strongTitle title={s.name} lead={<DateToken iso={s.scheduledStartDate} language={language} />}
               subtitle={[s.scheduledStartDate ? timeOf(s.scheduledStartDate, language) : t("upcoming.noDate"), s.location || null,
                 t("upcoming.confirmed", { count: s.acceptedGuestCount ?? 0 })].filter(Boolean).join(" · ")} onPress={() => openSession(s.id)} />)}
-            {upcoming.length > SHOWN_UPCOMING && <Row title={t("upcoming.allCount", { count: upcoming.length })} tone="link" onPress={() => router.push(ROUTES.SESSIONS as never)} />}
+            {upcoming.length > SHOWN_UPCOMING && <Row title={t("upcoming.allCount", { count: upcoming.length })} tone="link" onPress={() => router.push({ pathname: ROUTES.PLAY, params: { area: "sessions", sessionsTab: "Upcoming" } } as never)} />}
             {upcoming.length === 0 && <Row first title={t("upcoming.create")} subtitle={t("upcoming.createHint")} tone="link" onPress={() => router.push(ROUTES.SESSION_CREATE as never)} />}
           </List>
         </Section>}

@@ -126,6 +126,7 @@
       "matchActivityHint": "Matches recorded with you and ratings"
     },
     "always": "Notices about your participation (a session cancelled, leaving a campaign) always arrive.",
+    "deniedNote": "While they are off in the iPhone Settings, no notice reaches you; the choices below are kept for when you turn them back on. Tap «Notifications on this phone» to open Settings.",
     "changeError": "Your notification choice could not be saved.",
     "ask": {
       "notNow": "Not now",

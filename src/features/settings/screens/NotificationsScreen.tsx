@@ -44,6 +44,8 @@ export default function NotificationsScreen() {
     <ScrollView contentContainerStyle={styles.content}>
       <Section>
         <List><Row first title={t("notifications.phone")} value={permission ? t(`notifications.permission.${permission}`) : undefined} end={actionable ? "chevron" : "none"} onPress={actionable ? askPhone : undefined} /></List>
+        {/* E8-16: the switches below keep the choice, but nothing arrives while the phone blocks notifications. */}
+        {permission === "denied" && <Note>{t("notifications.deniedNote")}</Note>}
       </Section>
       <Section title={t("notifications.kindsTitle")}>
         <List>{(["invitations", "friendRequests", "matchActivity"] as const).map((key, i) => <SwitchRow key={key} first={i === 0} title={t(`notifications.kinds.${key}`)} subtitle={t(`notifications.kinds.${key}Hint`)}

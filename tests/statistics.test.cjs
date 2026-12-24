@@ -88,12 +88,13 @@ test('A cancelled statistics request cannot publish a late response or another a
  const before=r.updates.length;cleanup.forEach(fn=>fn());assert.equal(request[2].aborted,true);
  resolve(summary);await new Promise(r=>setImmediate(r));assert.equal(r.updates.length,before);
 });
-test('Statistics use the app header: Back and the title; with large text the four areas wrap two by two',async()=>{
+test('Statistics use the app header: Back and the title; with large text the four areas scroll sideways in one line (E8-15)',async()=>{
  const header=await renderNative('src/features/statistics/components/AreaHeader.tsx','default',{area:'summary',query,period:'year'},{width:320,fontScale:2});
  assert.equal(header.images.length,0,'no logo band');assert.match(header.html,/Estatísticas/);
  await header.press('Voltar');assert.ok(header.routes.length>0);
  const tabs=header.controls.filter(c=>c.accessibilityRole==='tab');assert.equal(tabs.length,4);
- assert.ok(tabs.every(c=>flat(c.style).flexBasis==='50%'),'two by two, never off screen');
+ assert.ok(tabs.every(c=>flat(c.style).flexBasis!=='50%'&&flat(c.style).flex===0),'one line, no 2×2 grid');
+ assert.ok(header.nativeViews.some(([kind,p])=>kind==='scroll'&&p.horizontal),'a horizontal scroller');
 });
 test('Selectors and calculation notes stay collapsed until requested, while filters and coverage remain available',async()=>{
  const r=await renderNative(source,'default',{}, {statisticsSummary:summary,states:{timeZone:'Europe/Lisbon',localQuery:query}});

@@ -31,5 +31,5 @@ export function usePlayedGames({ refresh = false }: { refresh?: boolean } = {}) 
     if (refresh || !ready) void refetch();
   }, [me, refresh, refetch, store]);
 
-  return { playedGames, loading, error, offline, refetch };
+  return { playedGames, loaded: mine, loading, error, offline, refetch };
 }

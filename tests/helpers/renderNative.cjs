@@ -27,7 +27,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
   const controls = [], lists = [], routes = [], calls = [], inputs = [], updates = [], datePickers = [], effects = [], nativeViews = [], switches = [], images = [], guards = [], redirects = [], reloadsOnReturn = [], cache = new Map();
   // States are named after their variable (`const [busy, setBusy] = useState` → "busy"; a second "busy" in the same
   // render is "busy#2"), so tests set and read behaviour by name, not by the order of hooks inside the component.
-  let stateIndex = 0, refIndex = 0, pendingStateName;
+  let stateIndex = 0, refIndex = 0, pendingStateName, pendingRefName;
   const stateNames = new Map(), namedStates = [];
   const stateFiles = [source, ...(options.stateModules || [])].map(file => path.join(root, file));
   const host = ({ children }) => React.createElement('div', null, children);
@@ -134,7 +134,10 @@ async function renderNative(source, exportName, props = {}, options = {}) {
     module.require = id => {
       if (id.endsWith('.png') || id.endsWith('.webp') || id.endsWith('.svg')) return 1;
       if (id === 'react' && [source, ...(options.stateModules || [])].some(file => filename === path.join(root, file))) return { ...React,
-        useRef: options.refs ? (initial => { const index=refIndex++; return options.refs[index]??(options.refs[index]={current:initial}); }) : React.useRef,
+        // Refs are given by variable name (refs: { capture: … }), like states; a position still works for unnamed ones.
+        useRef: options.refs ? (initial => { const index=refIndex++, name=pendingRefName; pendingRefName=undefined; const key=name??index;
+          if (name && Object.hasOwn(options.refs, index)) throw new Error(`Ref ${index} is named: use refs["${name}"]`);
+          return options.refs[key]??(options.refs[key]={current:initial}); }) : React.useRef,
         useEffect: options.captureEffects ? (callback => { effects.push(callback); }) : React.useEffect,
         useState: initial => {
         const index = stateIndex++, name = pendingStateName; pendingStateName = undefined;
@@ -183,7 +186,9 @@ async function renderNative(source, exportName, props = {}, options = {}) {
     };
     let code = fs.readFileSync(filename, 'utf8');
     if (stateFiles.includes(filename)) code = code.replace(/(\[\s*(\w+)\s*(?:,\s*\w+\s*)?,?\s*\]\s*=\s*)((?:React\.)?useState\b)/g, '$1__stateNamed("$2") || $3');
+    if (stateFiles.includes(filename)) code = code.replace(/(\b(\w+)\s*=\s*)((?:React\.)?useRef\b)/g, '$1__refNamed("$2") || $3');
     globalThis.__stateNamed = name => { pendingStateName = name; };
+    globalThis.__refNamed = name => { pendingRefName = name; };
     module._compile('const __DEV__ = false;\n' + ts.transpileModule(code, {
       compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
     }).outputText, filename);

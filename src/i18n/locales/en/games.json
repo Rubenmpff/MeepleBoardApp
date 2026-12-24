@@ -210,6 +210,7 @@
       "loadError": "The duration could not be loaded.",
       "retry": "Try again",
       "screenTitle": "Duration · {{game}}",
+      "screenTitleShort": "Duration",
       "yours": "Yours",
       "meepleBoard": "MeepleBoard",
       "mean": "Average",

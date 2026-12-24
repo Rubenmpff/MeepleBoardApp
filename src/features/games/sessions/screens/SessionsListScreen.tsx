@@ -19,7 +19,7 @@ import { isOfflineError } from "@/src/services/networkError";
 import { useCallback, useContext, useMemo, useState } from "react";
 import { View, FlatList, RefreshControl } from "react-native";
 import { Text } from "@/src/ui/Text";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import sessionService from "@/src/features/games/sessions/services/sessionService";
 import { GameSession, sessionMatchCount } from "@/src/features/games/sessions/types/GameSession";
@@ -52,6 +52,11 @@ export default function SessionsListScreen() {
   const [filtersVisible, setFiltersVisible] = useState(false);
   // E8-06: once the list arrives, an empty tab (the default or the remembered one) gives way to the first with sessions.
   const [tabSettled, setTabSettled] = useState(false);
+  // E8-14: Início's «Ver todos» opens Jogar › Sessões on the tab it lists (invitations or upcoming).
+  const { sessionsTab } = useLocalSearchParams<{ sessionsTab?: string }>();
+  const askedTab = TABS.includes(sessionsTab as TabKey) ? sessionsTab as TabKey : undefined;
+  const [askedSeen, setAskedSeen] = useState<TabKey | undefined>(undefined);
+  if (askedTab && askedTab !== askedSeen) { setAskedSeen(askedTab); setTab(askedTab); setTabSettled(true); }
   useRemember("sessions:tab", tab);
   useRemember("sessions:search", search);
   useRemember("sessions:planned", planned);

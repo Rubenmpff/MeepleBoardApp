@@ -53,7 +53,7 @@ export default function GameDurationsScreen() {
   };
 
   const groups = data?.personal.byPlayers.map((b, i) => ({ players: b.players, mine: b.stats, community: data.community.byPlayers[i]?.stats })) ?? [];
-  return <ScreenLayout title={d("screenTitle", { game: name ?? "" })}>
+  return <ScreenLayout title={name ? d("screenTitle", { game: name }) : d("screenTitleShort")}>
     <ScrollView contentContainerStyle={styles.content}>
       <Segmented role="button" items={[{ key: "multiplayer", label: d("multiplayer") }, { key: "solo", label: d("solo") }]} value={mode} onChange={setMode} />
       {loading && !data ? <ActivityIndicator color={colors.primary} /> : error && !data

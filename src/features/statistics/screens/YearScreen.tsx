@@ -10,6 +10,7 @@ import {captureRef,releaseCapture} from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 import ScreenHeader from '@/src/ui/ScreenHeader';
 import AreaHeader from '../components/AreaHeader';
+import NeverPlayed, { useNeverPlayed } from '../components/NeverPlayed';
 import {FilterLine,FiltersSheet,PeriodBar} from '../components/ExploreFilters';
 import useRouteQuery from '../hooks/useRouteQuery';
 import useReport from '../hooks/useReport';
@@ -25,7 +26,7 @@ import {colors,space,type, themedStyles, useThemeScheme } from '@/src/ui/theme';
 export default function YearScreen(){
  useThemeScheme();
  const workspace=useStatisticsWorkspace();
- const {query,setQuery,value}=useRouteQuery();const insets=useSafeAreaInsets();const {t,i18n}=useTranslation('statistics');const router=useRouter();
+ const {query,setQuery,value}=useRouteQuery();const insets=useSafeAreaInsets();const {t,i18n}=useTranslation('statistics');const router=useRouter();const neverPlayed=useNeverPlayed();
  const [year,setYear]=useState(Number(value('year')||query.start.slice(0,4))),[index,setIndex]=useState(0),[preview,setPreview]=useState(false),[sharing,setSharing]=useState(false),[shareError,setShareError]=useState(false),[filters,setFilters]=useState(false);
  const capture=useRef<ViewInstance|null>(null);const scroll=useRef<ScrollViewInstance|null>(null);
  const report=useReport<YearReport>(JSON.stringify({kind:'year',year,gameId:query.gameId,mode:query.mode,origin:query.origin,timeZone:query.timeZone}),signal=>service.year(year,query,signal));const data=report.data;const id=YEAR_CARDS[index];
@@ -55,7 +56,7 @@ export default function YearScreen(){
   </View>
   {report.busy&&<ActivityIndicator color={colors.primary}/>}
   {report.error&&<ScreenState error message={t('error')} onRetry={report.refresh} retryLabel={t('retry')}/>}
-  {data&&(data.summary.matches===0?<EmptyState title={t('emptyTitle',{period:String(year)})} message={t('emptyYear')} action={year>1900?<Button icon="chevron-left" title={t('viewYear',{year:year-1})} onPress={()=>goYear(year-1)}/>:undefined}/>:<>
+  {data&&(data.summary.matches===0?neverPlayed?<NeverPlayed/>:<EmptyState title={t('emptyTitle',{period:String(year)})} message={t('emptyYear')} action={year>1900?<Button icon="chevron-left" title={t('viewYear',{year:year-1})} onPress={()=>goYear(year-1)}/>:undefined}/>:<>
    <View style={s.group}>
     <View style={s.progress}><View style={s.dots} accessible={false}>{YEAR_CARDS.map((card,i)=><View key={card} style={[s.dot,i<=index&&s.dotOn]}/>)}</View><Text style={type.caption}>{t('cardProgress',{current:index+1,total:YEAR_CARDS.length})}</Text></View>
     <YearCard report={data} id={id}/>

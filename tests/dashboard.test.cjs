@@ -154,7 +154,7 @@ test('«A seguir»: my sessions from today on, soonest first, undated last, with
   const order = ['Session a', 'Session c'].map(x => r.html.indexOf(x));
   assert.ok(order[0] > 0 && order[0] < order[1]);
   assert.ok(!r.html.includes('Session past') && !r.html.includes('Session notmine') && !r.html.includes('Session n<'), 'two shown; undated after');
-  r.press('Todas (3)'); assert.equal(r.routes.at(-1), '/games/sessions');
+  r.press('Todas (3)'); assert.deepEqual(r.routes.at(-1), { pathname: '/(app)/(tabs)/(play)/play', params: { area: 'sessions', sessionsTab: 'Upcoming' } });
 });
 
 test('«Recente» shows matches as the history does, opens them; the year is one line to Estatísticas', async () => {

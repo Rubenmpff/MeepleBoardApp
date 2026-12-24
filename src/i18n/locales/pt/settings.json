@@ -126,6 +126,7 @@
       "matchActivityHint": "Partidas registadas contigo e avaliações"
     },
     "always": "Avisos sobre a tua participação (uma sessão cancelada, saíres de uma campanha) chegam sempre.",
+    "deniedNote": "Enquanto estiverem desligadas nos Ajustes do iPhone, não recebes nenhum aviso; as escolhas abaixo ficam guardadas para quando as voltares a ligar. Toca em «Notificações neste telemóvel» para abrir os Ajustes.",
     "changeError": "Não foi possível guardar a escolha das notificações.",
     "ask": {
       "notNow": "Agora não",

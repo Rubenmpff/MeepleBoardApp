@@ -35,7 +35,6 @@ export default function ProfileHomeScreen() {
   const yearData = year.data;
   const [requests, setRequests] = useState<number | null>(null);
   const loadRequests = useCallback(() => { getIncomingRequests().then(list => setRequests(list.length)).catch(() => setRequests(null)); }, []);
-  useEffect(loadRequests, [loadRequests]);
   // Administrators (the role that already manages resources) also moderate reported experience comments.
   const [canModerate, setCanModerate] = useState(false);
   useEffect(() => { Promise.resolve(resourceService.canManage?.()).then(v => setCanModerate(!!v)).catch(() => setCanModerate(false)); }, []);
@@ -50,7 +49,7 @@ export default function ProfileHomeScreen() {
         <ScreenHeader mode="root" title={t("me.title")} />
         <View style={styles.identity}>
           <Avatar name={name} size={64} tint={tint(user?.id)} />
-          <View style={styles.flex}><Text style={type.title}>{name}</Text>{!!user?.email && <Text style={type.caption}>{user.email}</Text>}</View>
+          <View style={styles.flex}><Text style={type.title}>{name}</Text>{!!user?.email && <Text style={type.caption} numberOfLines={1} ellipsizeMode="middle">{user.email}</Text>}</View>
           <IconButton icon="pencil-outline" accessibilityLabel={t("me.editProfile")} onPress={() => router.push("/settings/account" as never)} />
         </View>
       </View>

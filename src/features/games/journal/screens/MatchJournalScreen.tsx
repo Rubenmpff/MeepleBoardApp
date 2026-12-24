@@ -184,7 +184,7 @@ export default function MatchJournalScreen() {
           <Row first lead={<LeadIcon name={icons.private} />} strongTitle title={t("diary.savedRating", { value: number(savedRating!) })}
             subtitle={savedOn ? t("diary.lockedHint", { date: savedOn }) : t("diary.lockedLegacy")} accessibilityLabel={t("rating.spoken", { value: number(savedRating!) })}
             detail={<View style={styles.lockedRow}><Badge label={t("diary.locked")} /></View>} />
-        </List> : <RatingControl value={personalRating} onChange={setPersonalRating} note={t("diary.ruleNote")} />}
+        </List> : <RatingControl untitled value={personalRating} onChange={setPersonalRating} />}
         <Note>{t("diary.visibleToPlayers")}</Note>
       </Section>
 
@@ -231,7 +231,8 @@ export default function MatchJournalScreen() {
 
     </ScrollView>
     <View style={styles.footer}>
-      {!alreadySubmitted && <Text style={type.caption}>{t("diary.closesOnSave")}</Text>}
+      {/* E8-11: the one closed-rating notice, next to the button that closes it. */}
+      {!alreadySubmitted && <Text style={type.caption}>{t("diary.ruleNote")}</Text>}
       <Button variant="primary" title={!alreadySubmitted && personalRating !== undefined ? t("diary.confirmRating") : t("diary.save")} onPress={handleSave} loading={saving} disabled={!dirty} />
     </View>
     </KeyboardAvoidingView>

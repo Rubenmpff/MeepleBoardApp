@@ -1,6 +1,6 @@
-# Etapa 8 — Revisão funcional e visual (fase 1: identificação)
+# Etapa 8 — Revisão funcional e visual
 
-Data: 2026-12-24. Nada foi corrigido. Ambiente: DeviceTests (API 5099, Metro 8082). As contas do roteiro não foram alteradas (comparação com a fotografia de referência: 0 diferenças).
+Data: 2026-12-24. Identificação na fase 1; correções no estado abaixo. Ambiente: DeviceTests (API 5099, Metro 8082). As contas do roteiro não foram alteradas (comparação com a fotografia de referência: 0 diferenças).
 
 **Método**
 - Capturas da app real (ferramenta `tools/visual-preview`, dados em direto da DeviceTests) de 48 ecrãs:
@@ -25,7 +25,21 @@ O cenário aceita as opções `"width": 375`, `"fontScale": 1.35`, `"colorScheme
 
 ## 1. Problemas encontrados
 
-**Estado:** lote 1 (E8-01 a E8-04) e lote 2 (E8-05 a E8-08) corrigidos a 2026-12-24 — falta validar no iPhone. Lote 3 em curso.
+**Estado:** os três lotes (E8-01 a E8-17) e a correção E8-18 estão corrigidos a 2026-12-24 — falta a validação no iPhone (roteiro R1 a R21). Antes de publicar continuam obrigatórias as pendências da secção 4.
+
+**Lote 3 (2026-12-24):**
+- **E8-09:** os pedidos de amizade carregam uma só vez (ao ganhar foco); o estado legal é pedido uma vez quando a verificação e o ecrã abrem juntos; as expansões do registo rápido já não são pedidas de novo quando a biblioteca chega.
+- **E8-10:** «Procurar» na linha do título «Jogo». O `Section` do kit aceita uma ação.
+- **E8-11:** no Diário há um só título «A tua avaliação» e um só aviso de bloqueio, junto a «Guardar».
+- **E8-12:** «1 com 0 min»; sem o nome do jogo, o título é só «Duração».
+- **E8-13:** a conta sem partidas vê «Ainda sem partidas» e «Registar partida» no Resumo e no Ano.
+- **E8-14:** «Ver todos» no Início abre Jogar › Sessões no separador certo (Convites ou Agendadas).
+- **E8-15:** com texto grande, os separadores das Estatísticas deslizam numa linha; os rótulos quebram dentro da coluna; a nota de uma secção passa para baixo do título quando não cabe.
+- **E8-16:** com as notificações desligadas no iPhone, uma nota explica que nada chega e onde as ligar.
+- **E8-17:** exemplos da Nova sessão sem nomes próprios.
+- **Melhorias técnicas:** o registo rápido usa o rascunho atual quando a sessão responde tarde; os testes passam a indicar as referências (`useRef`) pelo nome.
+- **E8-18 (novo, Alta):** no detalhe da campanha, todas as partidas mostravam «Avaliar» até serem abertas, incluindo as já avaliadas (por exemplo, avaliadas antes de entrar na campanha). A API passa a indicar `viewerRated` em cada partida (avaliação de quem vê, independentemente de quando foi feita) e a app usa-o.
+- No Perfil, o email passa a caber numa linha (encurtado a meio com texto grande). No modo normal, o título do cabeçalho volta a poder ocupar duas linhas; só no modo compacto fica numa linha.
 
 **Lote 2 (2026-12-24):** cabeçalho com zonas laterais iguais e título numa linha; com texto grande ou ecrã estreito, «Voltar» fica só com a seta (E8-05). Sessões: depois de carregar, um separador vazio dá lugar ao primeiro com sessões, pela ordem A decorrer › Convites › Agendadas (E8-06). Grelha da biblioteca com cartões de meia largura, também o último (E8-07). Carrossel «Em destaque no BGG»: título limitado ao mosaico (2 linhas e «…»), mosaicos mais largos com texto grande (E8-08).
 
@@ -103,12 +117,12 @@ As palavras-passe estão em `MeepleBoardApi/.device-tests/accounts.json` (autor)
 | # | Conta | Passos | Resultado esperado (o que hoje falha está indicado) |
 |---|---|---|---|
 | R1 | autor | Percorre Início, Jogos, Jogar, Perfil e Estatísticas em modo claro e depois escuro (Definições › Aparência). | Texto legível, nada cortado, barra de estado visível nos dois modos. |
-| R2 | autor | Ativa o Modo de avião e abre Jogos, Início, o botão + (Nova partida), Perfil › Amigos e Jogar. | Cada ecrã mostra um erro com «Tentar novamente». Nenhum diz «vazia», «Tudo em dia» ou «0». *(E8-01, hoje falha)* |
+| R2 | autor | Ativa o Modo de avião e abre Jogos, Início, o botão + (Nova partida), Perfil › Amigos e Jogar. | Cada ecrã mostra um erro com «Tentar novamente». Nenhum diz «vazia», «Tudo em dia» ou «0». *(E8-01)* |
 | R3 | autor | Desativa o Modo de avião e toca em «Tentar novamente» em cada um dos ecrãs do R2. | Os dados voltam sem sair do ecrã. |
 | R4 | autor | Ajustes › Acessibilidade › Tamanho do texto no máximo (sem «Tamanhos maiores»). Abre Detalhes de uma partida, Diário, Sessão e Amigos. | Título do cabeçalho numa linha, centrado, com os botões nos cantos. *(E8-05)* |
 | R5 | autor | Com o texto ainda no máximo, abre Jogos › Descobrir e as Estatísticas. | Títulos do carrossel dentro do mosaico; separadores e números sem encostar à margem. *(E8-08, E8-15)* |
-| R6 | autor | Definições › Conta. | Aparece o email da conta. *(E8-03, hoje «—»)* |
-| R7 | autor | Jogar › Sessões numa instalação nova (ou depois de terminar a sessão e voltar a entrar). | Abre num separador com sessões. *(E8-06)* |
+| R6 | autor | Definições › Conta. | Aparece o email da conta. *(E8-03)* |
+| R7 | autor | Jogar › Sessões numa instalação nova (ou depois de terminar a sessão e voltar a entrar). Depois, no Início, «Ver todos» dos convites e das próximas. | Abre num separador com sessões; «Ver todos» abre Jogar › Sessões em Convites ou Agendadas. *(E8-06, E8-14)* |
 | R8 | nova | Entrar. Ver Início, Jogos, Perfil › Amigos e Estatísticas. | «Começa aqui» com 3 ações; «0 amigos» (plural); as Estatísticas sugerem registar uma partida. *(E8-04, E8-13)* |
 | R9 | nova | Adicionar 1 jogo (Descobrir › Wingspan › Tenho) e voltar a Jogos. | O jogo aparece logo, num cartão de meia largura. *(E8-07)* |
 | R10 | nova | Definições › Privacidade. | Anotar o valor inicial da coleção (decisão LEGAL01). |
@@ -116,12 +130,15 @@ As palavras-passe estão em `MeepleBoardApi/.device-tests/accounts.json` (autor)
 | R12 | jogador | Ir a Jogos (biblioteca) e a Perfil, sem puxar para atualizar. | O Wingspan aparece como jogado («1×»); «O teu ano à mesa» conta 1 partida. *(E8-02)* |
 | R13 | jogador | Sair do registo a meio, com alterações (gesto de voltar). | Pede confirmação antes de descartar. |
 | R14 | jogador | Combinar sessão com Teste-amigo para amanhã. Voltar ao Início e a Jogar › Sessões. | A sessão aparece nos dois sítios sem atualizar à mão. «Ver todos» no Início leva à mesma lista de Jogar. *(E8-14)* |
-| R15 | jogador | Criar uma campanha do Wingspan, Novo encontro, registar a partida, Voltar. | O detalhe da campanha mostra 1 partida. *(E8-02, por confirmar)* |
+| R15 | jogador | Criar uma campanha do Wingspan, Novo encontro, registar a partida, Voltar. | O detalhe da campanha mostra a partida nova sem atualizar à mão. *(E8-02)* |
 | R16 | jogador | Abrir a partida do R11 › Diário. Avaliar com 7,5, escrever uma nota e Guardar. | Um só título «A tua avaliação», um só aviso de bloqueio; a partida sai de «Avaliações pendentes». *(E8-11)* |
 | R17 | jogador | Jogos › filtros: escolher «Já joguei» e «Solo», depois limpar. | Os chips cabem e as contagens batem certo com a lista. |
 | R18 | jogador | Nova partida: tocar em «Procurar» e escolher um jogo por pesquisa. | «Jogo» e «Procurar» alinhados. Funciona com o teclado aberto. *(E8-10)* |
 | R19 | jogador | Definições › Notificações com as notificações desligadas nos Ajustes do iPhone. | O ecrã explica que os avisos não chegam e leva aos Ajustes. *(E8-16)* |
+| R21 | jogador | Abrir a campanha «Validação lote 1» (já existe) sem abrir as partidas. Depois avaliar «Por avaliar» no Diário e voltar. | «Primeira sessão» (avaliada antes de entrar na campanha) sem «Avaliar»; «Por avaliar» com «Avaliar», que desaparece depois de avaliada. *(E8-18)* |
 | R20 | qualquer | VoiceOver ligado: Início, Nova partida e Diário. | Cada controlo é anunciado com nome e função; a ordem de leitura segue o ecrã. |
+
+**Problemas do registo de partidas para a revisão final:** os que forem encontrados no iPhone no registo rápido e no registo completo ficam registados aqui, para uma revisão funcional e visual completa no fim. Até agora, apenas o E8-18 (corrigido).
 
 Regista cada resultado como OK ou como falha com uma captura, indicando o ID. Os resultados das tarefas 7.1 a 7.6 que estão em `pendencias-funcionais.md` §2 continuam também por validar.
 

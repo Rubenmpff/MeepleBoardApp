@@ -19,7 +19,7 @@ async function context(patch = {}, overrides = {}) {
   const states = { data: d, loading: false, options: opts, logoReady: key, measurement: { key, height: 600 }, ...(overrides.states || {}) };
   if (overrides.photo) Object.assign(states, { photo: overrides.photo, photoReady: overrides.photo.uri, reviewed: true });
   Object.assign(states, overrides.states || {});
-  const view = await renderNative(screen, 'default', {}, { states, params: { id: 'm' }, refs: { 0: { current: {} }, 1: { current: false }, 2: { current: true }, 3: { current: 0 } }, ...overrides.harness });
+  const view = await renderNative(screen, 'default', {}, { states, params: { id: 'm' }, refs: { capture: { current: {} }, sharing: { current: false }, active: { current: true }, ordinalRequest: { current: 0 } }, ...overrides.harness });
   return { view, display, key };
 }
 

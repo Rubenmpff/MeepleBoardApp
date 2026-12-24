@@ -21,13 +21,14 @@ export const Expander = ({ open }: { open: boolean }) => { useThemeScheme(); ret
 const OnPage = createContext(false);
 const InCard = createContext(false);
 
-// Section title on the page margin; optional trailing note on the same baseline.
-export function Section({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
+// Section title on the page margin; optional trailing note or action (a small plain button) on the same line.
+export function Section({ title, note, action, children }: { title?: string; note?: string; action?: ReactNode; children: ReactNode }) {
  useThemeScheme();
  return <View style={s.section}>
-  {!!title && <View style={s.sectionHead}>
-   <Text style={[type.head, s.flex]} accessibilityRole="header">{title}</Text>
+  {!!title && <View style={[s.sectionHead, !!action && s.sectionHeadAction]}>
+   <Text style={[type.head, s.sectionTitle]} accessibilityRole="header">{title}</Text>
    {!!note && <Text style={[type.caption, s.sectionNote]}>{note}</Text>}
+   {action}
   </View>}
   {children}
  </View>;
@@ -330,7 +331,10 @@ export const s = themedStyles(() => ({
  center: { textAlign: "center" },
  disabled: { opacity: 0.4 },
  section: { gap: space.sm },
- sectionHead: { flexDirection: "row", alignItems: "flex-end", gap: space.md },
+ // E8-15: when the title and its note do not fit on one line, the note goes below instead of squeezing the title.
+ sectionHead: { flexDirection: "row", alignItems: "flex-end", columnGap: space.md, rowGap: 2, flexWrap: "wrap" },
+ sectionTitle: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
+ sectionHeadAction: { alignItems: "center" },
  sectionNote: { flexShrink: 1, textAlign: "right" },
  card: { backgroundColor: colors.card, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" },
  padded: { padding: space.lg },

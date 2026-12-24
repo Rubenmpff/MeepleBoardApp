@@ -13,20 +13,21 @@ import { colors, radius, space, strong, touch, type, themedStyles, useThemeSchem
 /**
  * note: the closed-rating rule, shown above the hint (the registration and the diary word it differently).
  * deferred/onDefer: «Avaliar depois» (registration only): no rating now; it waits in the pending ratings.
+ * untitled: the page section already says «A tua avaliação» (the diary), so the card does not repeat it (E8-11).
  */
-type Props = { value?: number; onChange: (value: number | undefined) => void; showError?: boolean; note?: string; deferred?: boolean; onDefer?: (deferred: boolean) => void };
+type Props = { value?: number; onChange: (value: number | undefined) => void; showError?: boolean; note?: string; deferred?: boolean; onDefer?: (deferred: boolean) => void; untitled?: boolean };
 
 const clamp = (v: number) => Math.min(10, Math.max(0, Math.round(v * 2) / 2));
 
-export default function RatingControl({ value, onChange, showError = false, note, deferred = false, onDefer }: Props) {
+export default function RatingControl({ value, onChange, showError = false, note, deferred = false, onDefer, untitled = false }: Props) {
   useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const [width, setWidth] = useState(0);
   const format = (v: number) => new Intl.NumberFormat(i18n.language, { minimumFractionDigits: v % 1 ? 1 : 0, maximumFractionDigits: 1 }).format(v);
   const step = (delta: number) => onChange(clamp(value === undefined ? (delta > 0 ? 0.5 : 0) : value + delta));
   const pct = value === undefined ? 0 : value * 10;
-  const head = <View style={styles.head}>
-    <View style={styles.titleRow}><Text style={type.head}>{t("rating.title")}</Text>{!deferred && <Badge label={t("rating.required")} />}</View>
+  const head = untitled && (deferred || value === undefined) ? null : <View style={styles.head}>
+    {untitled ? <View style={styles.flex} /> : <View style={styles.titleRow}><Text style={type.head}>{t("rating.title")}</Text>{!deferred && <Badge label={t("rating.required")} />}</View>}
     {!deferred && value !== undefined && <Button size="sm" variant="plain" title={t("rating.clear")} accessibilityLabel={t("rating.clearLabel")} onPress={() => onChange(undefined)} />}
   </View>;
   const later = onDefer && <View style={styles.later}><Chip label={t("rating.later")} selected={deferred} accessibilityRole="checkbox" accessibilityState={{ checked: deferred }} onPress={() => onDefer(!deferred)} /></View>;
@@ -69,6 +70,7 @@ export default function RatingControl({ value, onChange, showError = false, note
 const KNOB = 26;
 const styles = themedStyles(() => ({
   card: { gap: space.sm },
+  flex: { flex: 1 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
   titleRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.sm, flexShrink: 1 },
   later: { flexDirection: "row" },

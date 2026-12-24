@@ -58,7 +58,7 @@ export default function ScreenHeader({ title, subtitle, mode = "back", rightIcon
       </TouchableOpacity>
     </View>
     <View style={styles.center}>
-      <Text style={[type.head, styles.title]} numberOfLines={1} ellipsizeMode="tail" accessibilityRole="header">{title}</Text>
+      <Text style={[type.head, styles.title]} numberOfLines={compact ? 1 : 2} ellipsizeMode="tail" accessibilityRole="header">{title}</Text>
       {!!subtitle && <Text style={[type.caption, styles.centerText]} numberOfLines={2}>{subtitle}</Text>}
     </View>
     <View style={[styles.side, styles.sideRight, compact && [styles.sideCompact, mode === "cancel" && styles.sideCancel]]}>{right}</View>

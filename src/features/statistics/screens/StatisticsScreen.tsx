@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import AreaHeader from "../components/AreaHeader";
+import NeverPlayed, { useNeverPlayed } from "../components/NeverPlayed";
 import ExploreFilters from "../components/ExploreFilters";
 import StatisticsEvolution from "../components/StatisticsEvolution";
 import GameCover from "@/src/ui/GameCover";
@@ -23,6 +24,7 @@ export default function StatisticsScreen() {
  const { t, i18n } = useTranslation("statistics");
  const workspace = useStatisticsWorkspace();
  const router = useRouter();
+ const neverPlayed = useNeverPlayed();
  const params = useLocalSearchParams();
  const routeValue = (key: string) => { const value = params[key]; return Array.isArray(value) ? value[0] : value; };
  const [timeZone] = useState(() => routeValue("timeZone") || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
@@ -64,16 +66,16 @@ export default function StatisticsScreen() {
     </View>
     {loading ? <ScreenState loading message={t("loading")} />
      : error ? <ScreenState error message={t("error")} onRetry={refetch} retryLabel={t("retry")} />
-     : data && (data.matches === 0 ? <EmptyState title={t("emptyTitle", { period: formatPeriodLabel(period, query, i18n.language) })} message={t("emptyHint")}
+     : data && (data.matches === 0 ? neverPlayed ? <NeverPlayed /> : <EmptyState title={t("emptyTitle", { period: formatPeriodLabel(period, query, i18n.language) })} message={t("emptyHint")}
        action={<Button title={t("changeFilters")} icon="tune-variant" onPress={() => setFiltersOpen(true)} />} /> : <>
       <Hero>
        <View style={s.pair}>
         <TouchableOpacity style={s.stat} accessibilityRole="button" accessibilityLabel={`${t("matches")}: ${number(data.matches)}`} accessibilityHint={t("viewSupporting")} onPress={() => show("all")}>
-         <View style={s.label}><Glyph name="dice-multiple-outline" size={16} color={colors.icon} /><Text style={type.caption}>{t("matches")}</Text></View>
+         <View style={s.label}><Glyph name="dice-multiple-outline" size={16} color={colors.icon} /><Text style={[type.caption, s.flex]}>{t("matches")}</Text></View>
          <Text style={type.display}>{number(data.matches)}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={s.stat} accessibilityRole="button" accessibilityLabel={`${t("gamesLabel", { count: data.distinctGames })}: ${number(data.distinctGames)}`} accessibilityHint={t("viewSupporting")} onPress={() => show("games")}>
-         <View style={s.label}><Glyph name="package-variant-closed" size={16} color={colors.icon} /><Text style={type.caption}>{t("gamesLabel", { count: data.distinctGames })}</Text></View>
+         <View style={s.label}><Glyph name="package-variant-closed" size={16} color={colors.icon} /><Text style={[type.caption, s.flex]}>{t("gamesLabel", { count: data.distinctGames })}</Text></View>
          <Text style={type.display}>{number(data.distinctGames)}</Text>
         </TouchableOpacity>
        </View>

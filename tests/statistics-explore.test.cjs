@@ -158,7 +158,7 @@ test('Company replaces the zero grid with a confirmation message and filtered pe
 });
 
 test('Company list → friend → back restores search, filters and saved list scroll',async()=>{
- const refs=[{current:{scrollTo:args=>scrolls.push(args)}},{current:0},{current:false}],scrolls=[];
+ const refs={scroll:{current:{scrollTo:args=>scrolls.push(args)}},listScroll:{current:0},restoreListScroll:{current:false}},scrolls=[];
  const options={params:query,statisticsSummary:summary,statisticsReport:{...company,friendId:null},refs};
  const file='src/features/statistics/screens/CompanyScreen.tsx';
  const list=await renderNative(file,'default',{},options);

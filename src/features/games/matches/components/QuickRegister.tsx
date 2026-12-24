@@ -89,17 +89,20 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, ini
     .sort((a, b) => (b.lastPlayedAt ?? "").localeCompare(a.lastPlayedAt ?? "") || a.gameName.localeCompare(b.gameName))
     .slice(0, SHOWN_GAMES).map(fromLibrary), [library]);
   // Your expansions of this game (only compatible ones are offered by the API).
-  const [yourExpansions, setYourExpansions] = useState<ExpansionOption[]>([]);
+  // E8-09: fetched once per game; the library arriving later only filters them again, without asking the API.
+  const [gameExpansions, setGameExpansions] = useState<{ gameId: string; list: ExpansionOption[] } | null>(null);
+  const expansionsFor = draft.game?.isExpansion ? undefined : draft.game?.id;
   useEffect(() => {
     let on = true;
-    setYourExpansions([]);
-    const id = draft.game?.id;
-    if (!id || draft.game?.isExpansion) return;
-    Promise.resolve().then(() => gameService.getMatchExpansions(id))
-      .then(list => { if (on) setYourExpansions(toExpansionOptions(list).filter(e => (library ?? []).some(l => l.status === GameLibraryStatus.Owned && (l.gameId === e.id || (!!e.bggId && l.bggId === e.bggId))))); })
-      .catch(() => { if (on) setYourExpansions([]); });
+    if (!expansionsFor) return;
+    Promise.resolve().then(() => gameService.getMatchExpansions(expansionsFor))
+      .then(list => { if (on) setGameExpansions({ gameId: expansionsFor, list: toExpansionOptions(list) }); })
+      .catch(() => { if (on) setGameExpansions({ gameId: expansionsFor, list: [] }); });
     return () => { on = false; };
-  }, [draft.game?.id, library]);
+  }, [expansionsFor]);
+  const yourExpansions = useMemo(() => !expansionsFor || gameExpansions?.gameId !== expansionsFor ? [] : gameExpansions.list
+    .filter(e => (library ?? []).some(l => l.status === GameLibraryStatus.Owned && (l.gameId === e.id || (!!e.bggId && l.bggId === e.bggId)))),
+  [expansionsFor, gameExpansions, library]);
   const strip = draft.game && !owned.some(g => g.id === draft.game!.id) ? [draft.game, ...owned] : owned;
   const confirmPick = async () => {
     if (!picked || resolving) return;
@@ -109,6 +112,9 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, ini
   };
 
   /* ── Session: its accepted players and day; an inactive session is explained by the full registration ── */
+  // The draft as it is now: the session may answer after the person has already changed it (E8, QuickRegister:122).
+  const currentDraft = useRef(draft);
+  useEffect(() => { currentDraft.current = draft; }, [draft]);
   useEffect(() => {
     if (!sessionId) return;
     let on = true;
@@ -116,9 +122,9 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, ini
       if (!on) return;
       setSession(data);
       const accepted = (data?.players ?? []).filter(sessionPlayerGuards.isAccepted);
-      if (!data || !gameSessionGuards.acceptsMatches(data) || !accepted.some(p => p.userId === me?.id)) { onExpand(draft); return; }
+      if (!data || !gameSessionGuards.acceptsMatches(data) || !accepted.some(p => p.userId === me?.id)) { onExpand(currentDraft.current); return; }
       setDraft(d => ({ ...d, matchDate: initialSessionMatchDate(data, d.matchDate) }));
-    }).catch(() => { if (on) onExpand(draft); });
+    }).catch(() => { if (on) onExpand(currentDraft.current); });
     return () => { on = false; };
   }, [sessionId]);
 
@@ -165,11 +171,9 @@ export default function QuickRegister({ sessionId, currentUser, initialGame, ini
   return <View style={styles.screen}>
     <View style={styles.header}><ScreenHeader mode="cancel" title={t("quick.title")} subtitle={session?.name} onLeftPress={guard.cancel} /></View>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Section title={t("quick.game")}>
-        <View style={styles.headRow}>
-          <Text style={[type.caption, styles.flex]}>{draft.game && modes ? (officialModes.length === 1 ? t("quick.modeCatalog", { mode: modeLabel(officialModes[0]) }) : "") : ""}</Text>
-          <Button size="sm" variant="plain" icon="magnify" title={t("quick.search")} onPress={() => setSheet(true)} />
-        </View>
+      {/* E8-10: «Procurar» on the title line, like the other section actions. */}
+      <Section title={t("quick.game")} action={<Button size="sm" variant="plain" icon="magnify" title={t("quick.search")} onPress={() => setSheet(true)} />}>
+        {!!draft.game && !!modes && officialModes.length === 1 && <Text style={type.caption}>{t("quick.modeCatalog", { mode: modeLabel(officialModes[0]) })}</Text>}
         {strip.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
           {strip.map(game => {
             const on = draft.game?.id === game.id;
