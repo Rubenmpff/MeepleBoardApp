@@ -35,20 +35,19 @@ test('game choice: the library as a grid, then library and catalogue in groups; 
   assert.match(none.html, /Nenhum jogo encontrado para «wingspn»/); assert.match(none.html, /nome original em inglês/);
 });
 
-test('a catalogue game is chosen without owning it: «Escolhido» bar, resolved on Continuar, library unchanged', async () => {
+test('a catalogue game is chosen without owning it: «Procurar», resolved on Escolher, library unchanged', async () => {
   const picked = { key: 'cat-366161', game: asia, owned: false };
-  const view = await renderNative(form, 'default', { currentUser: me }, { library, states: { picked: picked }, searchResult: { id: 'asia', name: 'Wingspan Asia', minPlayers: 1, maxPlayers: 2 } });
-  assert.match(view.html, /Escolhido:.*Wingspan Asia.*não está na tua biblioteca/s);
-  await view.press('Continuar');
+  const view = await renderNative(form, 'default', { currentUser: me }, { library, states: { searching: true, picked: picked }, searchResult: { id: 'asia', name: 'Wingspan Asia', minPlayers: 1, maxPlayers: 2 } });
+  await view.press('Escolher');
   assert.deepEqual(view.calls.find(c => c[0] === 'searchGame'), ['searchGame', 'Wingspan Asia']);
   assert.equal(view.updates.find(([i]) => i === 'selectedGame')[1].id, 'asia');
   assert.equal(view.calls.some(c => c[0] === 'dispatch'), false, 'the library is not touched');
-  const owned = await renderNative(form, 'default', { currentUser: me }, { library, states: { picked: { key: 'lib-wing', game: { id: 'wing', name: 'Wingspan' }, owned: true } } });
-  await owned.press('Continuar');
+  const owned = await renderNative(form, 'default', { currentUser: me }, { library, states: { searching: true, picked: { key: 'lib-wing', game: { id: 'wing', name: 'Wingspan' }, owned: true } } });
+  await owned.press('Escolher');
   assert.equal(owned.calls.some(c => c[0] === 'searchGame'), false); assert.equal(owned.updates.find(([i]) => i === 'selectedGame')[1].id, 'wing');
-  const summary = await renderNative(form, 'default', { currentUser: me }, { library, states: { selectedGame: { id: 'asia', name: 'Wingspan Asia', yearPublished: 2022, minPlayers: 1, maxPlayers: 2 }, editingGame: false } });
+  const summary = await renderNative(form, 'default', { currentUser: me }, { library, states: { selectedGame: { id: 'asia', name: 'Wingspan Asia', yearPublished: 2022, minPlayers: 1, maxPlayers: 2 }, searching: false } });
   assert.match(summary.html, /Não está na tua biblioteca\. Podes registar a partida na mesma/);
-  assert.match(summary.html, /2022 · Jogo base/); assert.match(summary.html, /Quem jogou\?/); assert.match(summary.html, /Mudar/);
+  assert.match(summary.html, /Wingspan Asia/); assert.match(summary.html, /Quem jogou\?/); assert.match(summary.html, /Procurar/);
 });
 
 test('a game chosen beforehand opens at Partida: game, mode, expansions and players on one page', async () => {
@@ -66,29 +65,29 @@ test('a game chosen beforehand opens at Partida: game, mode, expansions and play
 test('changing mode clears the result choices at once with a notice; «Desfazer» puts them back', async () => {
   const game = { id: 'c', name: 'Coop', minPlayers: 1, maxPlayers: 4, isCooperative: true };
   const winners = [{ ...players[0], isWinner: true }, players[1]];
-  const view = await renderNative(form, 'default', { currentUser: me }, { states: { selectedGame: game, editingGame: false, playerState: winners } });
+  const view = await renderNative(form, 'default', { currentUser: me }, { states: { selectedGame: game, searching: false, playerState: winners } });
   await view.press('Cooperativo');
   const notice = view.updates.find(([i]) => i === 'notice')[1];
   assert.equal(notice.kind, 'mode'); assert.deepEqual(notice.snapshot.winners, ['me']);
   assert.deepEqual(view.updates.find(([i]) => i === 'playerState')[1].map(p => p.isWinner), [false, false], 'winners cleared now, not kept hidden');
   assert.deepEqual(view.updates.find(([i]) => i === 'gameMode'), ['gameMode', 'cooperative']);
-  const shown = await renderNative(form, 'default', { currentUser: me }, { states: { step: 1, selectedGame: game, editingGame: false, gameMode: 'cooperative', playerState: players, notice: notice } });
+  const shown = await renderNative(form, 'default', { currentUser: me }, { states: { step: 1, selectedGame: game, searching: false, gameMode: 'cooperative', playerState: players, notice: notice } });
   assert.match(shown.html, /Mudaste para Cooperativo/);
   await shown.press('Desfazer');
   assert.deepEqual(shown.updates.find(([i]) => i === 'gameMode'), ['gameMode', 'multiplayer']); assert.deepEqual(shown.updates.find(([i]) => i === 'playerState')[1].map(p => p.isWinner), [true, false]);
   assert.deepEqual(shown.updates.find(([i]) => i === 'notice'), ['notice', null]);
-  const answer = await renderNative(form, 'default', { currentUser: me }, { states: { step: 1, selectedGame: game, editingGame: false, playerState: winners } });
+  const answer = await renderNative(form, 'default', { currentUser: me }, { states: { step: 1, selectedGame: game, searching: false, playerState: winners } });
   await answer.press('Empate no 1.º');
   assert.equal(answer.updates.find(([i]) => i === 'notice')[1].kind, 'result');
 });
 
 test('result by mode: solo «Ganhei / Perdi / Empate / Não definido», team result, one explanation', async () => {
-  const solo = await renderNative(form, 'default', { currentUser: me }, { states: { step: 1, selectedGame: { id: 's', name: 'Solo game' }, editingGame: false, gameMode: 'solo', playerState: [players[0]] } });
+  const solo = await renderNative(form, 'default', { currentUser: me }, { states: { step: 1, selectedGame: { id: 's', name: 'Solo game' }, searching: false, gameMode: 'solo', playerState: [players[0]] } });
   for (const label of ['Ganhei', 'Perdi', 'Empate', 'Não definido']) assert.ok(solo.controls.some(c => c.accessibilityLabel === label), label);
   assert.match(solo.html, /O teu resultado contra o jogo/);
-  const coop = await renderNative(form, 'default', { currentUser: me }, { states: { step: 1, selectedGame: { id: 'c', name: 'Coop' }, editingGame: false, gameMode: 'cooperative', playerState: players } });
+  const coop = await renderNative(form, 'default', { currentUser: me }, { states: { step: 1, selectedGame: { id: 'c', name: 'Coop' }, searching: false, gameMode: 'cooperative', playerState: players } });
   for (const label of ['Ganhámos', 'Perdemos']) assert.ok(coop.controls.some(c => c.accessibilityLabel === label), label);
-  const comp = await renderNative(form, 'default', { currentUser: me }, { states: { step: 1, selectedGame: { id: 'g', name: 'G' }, editingGame: false, playerState: [{ ...players[0], isWinner: true }, { ...players[1], isWinner: true }] } });
+  const comp = await renderNative(form, 'default', { currentUser: me }, { states: { step: 1, selectedGame: { id: 'g', name: 'G' }, searching: false, playerState: [{ ...players[0], isWinner: true }, { ...players[1], isWinner: true }] } });
   assert.match(comp.html, /Vitória partilhada/); assert.ok(comp.controls.some(c => c.accessibilityLabel === 'Confirmo que as regras permitem vitória partilhada' && c.accessibilityRole === 'checkbox'));
   assert.equal((comp.html.match(/não decidem quem ganha/g) || []).length, 1, 'the explanation appears once');
 });
@@ -132,7 +131,7 @@ test('duration field: never prefilled, estimate by default, «Medida» on reques
 });
 
 test('Detalhes needs a duration answer before saving; «Não sei» and estimates are saved as such', async () => {
-  const base = { selectedGame: { id: 'g', name: 'G' }, editingGame: false, playerState: [{ ...players[0], isWinner: true }, players[1]], personalRating: 7 };
+  const base = { selectedGame: { id: 'g', name: 'G' }, searching: false, playerState: [{ ...players[0], isWinner: true }, players[1]], personalRating: 7 };
   const saved = r => r.calls.some(c => c[0] === 'submitMatch');
   const missing = await renderNative(form, 'default', { currentUser: me }, { states: { ...base, step: 2 } });
   await missing.press('Guardar partida');

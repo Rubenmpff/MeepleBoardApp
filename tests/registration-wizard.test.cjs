@@ -9,7 +9,7 @@ const players = [{ id: 'me', username: 'Author', score: '-17', isWinner: true },
 const session = { id: 'session', name: 'Private context', status: 'Active', players: [{ userId: 'me', userName: 'Author', status: 'Accepted' }, { userId: 'peer', userName: 'Peer', status: 'Accepted' }, { userId: 'declined', userName: 'Declined', status: 'Declined' }, { userId: 'pending', userName: 'Pending', status: 'Pending' }] };
 // Steps: 0 Partida (jogo, modo, jogadores), 1 Resultado, 2 Detalhes. State 10 is the duration answer; 26 opens the notes; 36 opens «Quando».
 const answered = { hours: '', minutes: '', method: 'Unknown', confirmed: false };
-const states = { session: session, step: 1, selectedGame: game, editingGame: false, playerState: players, personalRating: 7.5, scoresEnabled: true, matchDate: new Date('2026-10-01T14:30:00Z') };
+const states = { session: session, step: 1, selectedGame: game, searching: false, playerState: players, personalRating: 7.5, scoresEnabled: true, matchDate: new Date('2026-10-01T14:30:00Z') };
 const render = (overrides = {}, options = {}, props = {}) => renderNative(form, 'default', { currentUser: me, sessionId: session.id, ...props }, { ...options, states: { ...states, ...overrides } });
 
 test('three steps keep cover and mode accessible; Detalhes shows what was chosen with correction links', async () => {

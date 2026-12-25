@@ -9,7 +9,7 @@ const me = { id: 'me', userName: 'Author' };
 const players = [{ id: 'me', username: 'Author', score: '-17', isWinner: true }, { id: 'peer', username: 'Peer', score: '0', isWinner: false }];
 const session = { id: 'session', name: 'Test context', scheduledStartDate: '2026-09-01T23:30:00Z', status: 'Active', players: [{ userId: 'me', userName: 'Author', status: 'Accepted' }, { userId: 'peer', userName: 'Peer', status: 'Accepted' }] };
 // Date and time live in «Quando e onde» on step 2, Detalhes (state 36 opens it); state 10 is the duration answer.
-const formStates = { session: session, step: 2, selectedGame: { id: 'game', name: 'Fixture game' }, editingGame: false, playerState: players, duration: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, personalRating: 7.5, scoresEnabled: true, matchDate: value, editingWhen: true };
+const formStates = { session: session, step: 2, selectedGame: { id: 'game', name: 'Fixture game' }, searching: false, playerState: players, duration: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, personalRating: 7.5, scoresEnabled: true, matchDate: value, editingWhen: true };
 
 function contrast(a, b) {
   const luminance = hex => {
@@ -92,15 +92,15 @@ test('late session response cannot overwrite an explicitly confirmed draft date'
   assert.deepEqual(view.updates.filter(([i]) => i === 'matchDate'), [['matchDate', value]]);
 });
 
-test('quick registration starts at current date, never at a stale session day', async () => {
+test('registration starts at current date, never at a stale session day', async () => {
   const before = Date.now();
   // Use the real initializer rather than override it with an undefined fixture.
-  const quick = await renderNative(form, 'default', { currentUser: me }, { states: { step: 2, selectedGame: formStates.selectedGame, editingGame: false, playerState: players, personalRating: 7.5, editingWhen: true }, captureEffects: true });
+  const quick = await renderNative(form, 'default', { currentUser: me }, { states: { step: 2, selectedGame: formStates.selectedGame, searching: false, playerState: players, personalRating: 7.5, editingWhen: true }, captureEffects: true });
   await quick.press('Alterar data');
   assert.equal(quick.datePickers.length, 0);
   assert.deepEqual(quick.updates.find(([i]) => i === 'datePicker'), ['datePicker', 'date']);
   assert.ok(quick.html.includes(new Date().toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' })));
-  const review = await renderNative(form, 'default', { currentUser: me }, { states: { step: 2, selectedGame: formStates.selectedGame, editingGame: false, playerState: players, duration: formStates.duration, personalRating: 7.5 } });
+  const review = await renderNative(form, 'default', { currentUser: me }, { states: { step: 2, selectedGame: formStates.selectedGame, searching: false, playerState: players, duration: formStates.duration, personalRating: 7.5 } });
   await review.press('Guardar partida');
   const savedDate = new Date(review.calls.find(c => c[0] === 'submitMatch')[1].matchDate);
   assert.ok(savedDate.getTime() >= before && savedDate.getTime() <= Date.now());

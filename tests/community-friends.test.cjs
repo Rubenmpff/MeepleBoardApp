@@ -107,8 +107,10 @@ test('NOT01: notification kinds in Definições change one at a time; the phone 
   assert.match(r.html, /chegam sempre/);
 });
 
-test('The friend chosen on a profile starts the quick registration and the session invitation', async () => {
-  const quick = await renderNative('src/features/games/matches/components/QuickRegister.tsx', 'default', { currentUser: { id: 'me', userName: 'Eu' }, initialPlayers: [{ id: 'friend-a', userName: 'Carla' }], onExpand() {} });
+test('The friend chosen on a profile starts the registration and the session invitation', async () => {
+  const quick = await renderNative('src/features/games/matches/components/RegisterMatchForm.tsx', 'default', { currentUser: { id: 'me', userName: 'Eu' }, initialPlayers: [{ id: 'friend-a', userName: 'Carla' }] },
+    { states: { selectedGame: { id: 'g', name: 'Jogo', minPlayers: 2, maxPlayers: 4 } }, friends: [{ id: 'friend-a', userName: 'Carla' }] });
+  assert.match(quick.html, /Carla/, 'the friend is already among the players');
   const { startingPlayers } = quick.load('src/features/games/matches/utils/matchDraft.ts');
   assert.deepEqual(startingPlayers({ id: 'me', userName: 'Eu' }, [{ id: 'friend-a', userName: 'Carla' }, { id: 'me', userName: 'Eu' }]).map(p => p.id), ['me', 'friend-a'], 'you first, the friend, never twice');
   const session = await renderNative('src/features/games/sessions/screens/CreateSessionScreen.tsx', 'default', {}, { params: { inviteId: 'friend-a' }, friends: [{ id: 'friend-a', userName: 'Carla' }] });

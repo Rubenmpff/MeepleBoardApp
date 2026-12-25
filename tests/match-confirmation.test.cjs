@@ -75,7 +75,7 @@ test('whole session match row opens detail and detail back preserves origin or f
 });
 
 test('double save during in-flight request sends once; failed creation allows retry with unchanged draft', async () => {
-  const states = { session: session, step: 4, selectedGame: { id: 'game', name: 'Fixture game', minPlayers: 1, maxPlayers: 4 }, editingGame: false, duration: { hours: '1', minutes: '05', method: 'Estimated', confirmed: false }, playerState: [{ id: 'me', username: 'Author', score: '0', isWinner: true }, { id: 'peer', username: 'Peer', score: '0', isWinner: false }], personalRating: 7.5 };
+  const states = { session: session, step: 4, selectedGame: { id: 'game', name: 'Fixture game', minPlayers: 1, maxPlayers: 4 }, searching: false, duration: { hours: '1', minutes: '05', method: 'Estimated', confirmed: false }, playerState: [{ id: 'me', username: 'Author', score: '0', isWinner: true }, { id: 'peer', username: 'Peer', score: '0', isWinner: false }], personalRating: 7.5 };
   let resolve;
   const response = new Promise(r => { resolve = r; });
   const view = await renderNative(form, 'default', { sessionId: session.id, currentUser: me }, { states, createdMatch: response });
@@ -92,7 +92,7 @@ test('double save during in-flight request sends once; failed creation allows re
 
 test('initial partial photo failure retains saved response and only failed URIs without recreating match', async () => {
   const view = await renderNative(form, 'default', { sessionId: session.id, currentUser: me }, {
-    states: { session: session, step: 4, selectedGame: { id: 'game', name: 'Fixture game', minPlayers: 1, maxPlayers: 4 }, editingGame: false, duration: { hours: '1', minutes: '05', method: 'Estimated', confirmed: false }, playerState: [{ id: 'me', username: 'Author', score: '0', isWinner: true }, { id: 'peer', username: 'Peer', score: '0', isWinner: false }], personalRating: 7.5, pendingPhotos: ['ok://photo', 'failed://photo'] }, createdMatch: match,
+    states: { session: session, step: 4, selectedGame: { id: 'game', name: 'Fixture game', minPlayers: 1, maxPlayers: 4 }, searching: false, duration: { hours: '1', minutes: '05', method: 'Estimated', confirmed: false }, playerState: [{ id: 'me', username: 'Author', score: '0', isWinner: true }, { id: 'peer', username: 'Peer', score: '0', isWinner: false }], personalRating: 7.5, pendingPhotos: ['ok://photo', 'failed://photo'] }, createdMatch: match,
     services: { uploadJournalPhoto: (_, uri) => { if (uri.startsWith('failed')) throw new Error('fixture failure'); } },
   });
   await view.press('Guardar partida'); await view.press('Guardar partida');

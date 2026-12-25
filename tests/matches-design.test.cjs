@@ -12,7 +12,7 @@ const players = [{ id: 'me', username: 'Test player', score: '0', isWinner: true
 const match = { id: 'match-id', gameId: game.id, gameName: game.name, matchDate: '2026-09-01', players: [{ userId: 'me', userName: me.userName, score: 0, isWinner: true }, { userId: 'other', userName: 'Other player' }], journalStatus: 'Open' };
 // Review is step 4; the duration (state 10) is answered with «Não sei» unless a test sets it.
 const unknownDuration = { hours: '', minutes: '', method: 'Unknown', confirmed: false };
-const formStates = { step: 2, selectedGame: game, editingGame: false, playerState: players, duration: unknownDuration, personalRating: 7.5, scoresEnabled: true };
+const formStates = { step: 2, selectedGame: game, searching: false, playerState: players, duration: unknownDuration, personalRating: 7.5, scoresEnabled: true };
 const submit = async (states = {}, props = {}, options = {}) => renderNative(form, 'default', { currentUser: me, ...props }, { states: { ...formStates, ...states }, ...options });
 
 test('registration preserves zero and negative scores, manual winner, expansion and optional details', async () => {

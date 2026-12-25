@@ -6,7 +6,7 @@ const me = { id: 'me', userName: 'Author' };
 const players = [{ id: 'me', username: 'Author', score: '-17', isWinner: true }, { id: 'peer', username: 'Peer', score: '0', isWinner: false }];
 const session = { id: 'session', status: 'Active', name: 'Test', players: players.map(p => ({ userId: p.id, userName: p.username, status: 'Accepted' })) };
 // Detalhes is step 2 (the last); the duration (state 10) is answered.
-const baseline = { session: session, step: 2, duration: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, selectedGame: { id: 'game', name: 'Test', minPlayers: 2, maxPlayers: 4 }, editingGame: false, playerState: players, personalRating: 7.5, scoresEnabled: true };
+const baseline = { session: session, step: 2, duration: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, selectedGame: { id: 'game', name: 'Test', minPlayers: 2, maxPlayers: 4 }, searching: false, playerState: players, personalRating: 7.5, scoresEnabled: true };
 const render = (states = {}, props = {}, options = {}) => renderNative(form, 'default', { currentUser: me, ...props }, { ...options, states: { ...baseline, ...states } });
 test('competitive one player or repeated ID cannot save in quick or session; mode stays unchanged', async () => {
   for (const props of [{}, { sessionId: session.id }]) for (const selected of [[players[0]], [players[0], players[0]]]) {

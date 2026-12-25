@@ -1,0 +1,306 @@
+{
+ "name": "registo-unificado",
+ "screens": [
+  {
+   "id": "01-partida-vazia-claro",
+   "route": "/games/register-match",
+   "steps": []
+  },
+  {
+   "id": "02-procurar-claro",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Procurar",
+     "wait": 900
+    }
+   ]
+  },
+  {
+   "id": "03-partida-claro",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    }
+   ],
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "04-partida-fim-claro",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "scroll": "end"
+    }
+   ],
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "05-resultado-claro",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    }
+   ],
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "06-detalhes-claro",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    }
+   ],
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "07-detalhes-fim-claro",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Detalhes opcionais",
+     "wait": 400
+    },
+    {
+     "scroll": "end"
+    }
+   ],
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "01-partida-vazia-escuro",
+   "route": "/games/register-match",
+   "steps": [],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "02-procurar-escuro",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Procurar",
+     "wait": 900
+    }
+   ],
+   "colorScheme": "dark"
+  },
+  {
+   "id": "03-partida-escuro",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    }
+   ],
+   "colorScheme": "dark",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "04-partida-fim-escuro",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "scroll": "end"
+    }
+   ],
+   "colorScheme": "dark",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "05-resultado-escuro",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    }
+   ],
+   "colorScheme": "dark",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "06-detalhes-escuro",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    }
+   ],
+   "colorScheme": "dark",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "07-detalhes-fim-escuro",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Detalhes opcionais",
+     "wait": 400
+    },
+    {
+     "scroll": "end"
+    }
+   ],
+   "colorScheme": "dark",
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "03-partida-grande",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    }
+   ],
+   "fontScale": 1.6,
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "05-resultado-grande",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    }
+   ],
+   "fontScale": 1.6,
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  },
+  {
+   "id": "06-detalhes-grande",
+   "route": "/games/register-match",
+   "steps": [
+    {
+     "click": "Teste-participante",
+     "wait": 400
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    },
+    {
+     "click": "Marcar Teste-autor como vencedor",
+     "wait": 300
+    },
+    {
+     "click": "Continuar",
+     "wait": 900
+    }
+   ],
+   "fontScale": 1.6,
+   "params": {
+    "gameId": "{{game:Meeple Teste Competitivo}}"
+   }
+  }
+ ]
+}

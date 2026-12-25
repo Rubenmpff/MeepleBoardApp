@@ -5,7 +5,7 @@ const form = 'src/features/games/matches/components/RegisterMatchForm.tsx';
 const me = { id: 'me', userName: 'Author' };
 const players = [{ id: 'me', username: 'Author', score: '-17', isWinner: true }, { id: 'peer', username: 'Peer', score: '0', isWinner: true }, { id: 'third', username: 'Third', score: '100', isWinner: false }];
 // Detalhes is step 2 (the last); the duration (state 10) needs an answer: «Não sei» here.
-const base = { step: 2, selectedGame: { id: 'game', name: 'Game' }, editingGame: false, playerState: players, duration: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, personalRating: 0, scoresEnabled: true };
+const base = { step: 2, selectedGame: { id: 'game', name: 'Game' }, searching: false, playerState: players, duration: { hours: '', minutes: '', method: 'Unknown', confirmed: false }, personalRating: 0, scoresEnabled: true };
 const render = (overrides = {}) => renderNative(form, 'default', { currentUser: me }, { states: { ...base, ...overrides } });
 const submit = async overrides => { const view = await render(overrides); await view.press('Guardar partida'); return view; };
 test('shared win requires rules confirmation, and sends every selected winner without picking the first', async () => {

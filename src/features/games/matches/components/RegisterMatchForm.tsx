@@ -39,6 +39,8 @@ import MatchResultFields from "./MatchResultFields";
 import ResultChoices from "./ResultChoices";
 import GamePicker, { PickedGame, resolvePicked } from "./GamePicker";
 import GameSummaryCard from "./GameSummaryCard";
+import GameStrip from "./GameStrip";
+import Sheet from "@/src/ui/Sheet";
 import PlayerTokens, { Person, peoplePool, usePersonTints } from "./PlayerTokens";
 import RatingControl from "./RatingControl";
 import DurationField from "./DurationField";
@@ -48,7 +50,7 @@ import MatchDateFields from "./MatchDateFields";
 import { initialSessionMatchDate } from "../utils/registrationDate";
 import { checkDuration, durationComplete, durationPayload, DurationDraft, emptyDuration } from "../utils/matchDuration";
 import { formatDateTime, formatDuration } from "@/src/ui/format";
-import { draftResult, draftToForm, newRequestId, participantsProblem, resultProblem, MatchDraft, SoloResult } from "../utils/matchDraft";
+import { draftResult, draftToForm, newRequestId, participantsProblem, resultProblem, startingPlayers, MatchDraft, SoloResult } from "../utils/matchDraft";
 import { MatchDto, MatchFormData } from "../types/MatchForm";
 import { PlayerState } from "../../../users/types/PlayerState";
 import { useFriends } from "../../../friends/hooks/useFriends";
@@ -65,8 +67,8 @@ type Props = {
   onRegistered?: () => void;
   /** Game chosen before opening the form (e.g. from a game page); the user can still change it. */
   initialGame?: Game | null;
-  /** What the quick registration already has («Pontos, duração e avaliação»): continues at Resultado, nothing lost. */
-  initialDraft?: MatchDraft;
+  /** People already chosen (from a friend's profile); you are always added first. */
+  initialPlayers?: { id: string; userName: string }[];
   /** P2: register a campaign encounter (game fixed, members as players, «Título do encontro», one atomic request). */
   campaign?: { id: string; name: string; game: Game; members: { userId: string; userName: string }[] };
 };
@@ -84,7 +86,7 @@ type Snapshot = { gameMode: GameMode; unofficialMode: GameMode | null; soloResul
   competitiveResult: "Win" | "Draw" | "Undefined"; sharedVictoryAllowed: boolean; winners: string[] };
 type Notice = { kind: "mode" | "result"; mode?: GameMode; snapshot: Snapshot } | null;
 
-export default function RegisterMatchForm({ sessionId, currentUser, onRegistered, initialGame, initialDraft, campaign }: Props) {
+export default function RegisterMatchForm({ sessionId, currentUser, onRegistered, initialGame, initialPlayers = [], campaign }: Props) {
   useThemeScheme();
   const { t, i18n } = useTranslation("matches");
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -97,23 +99,24 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   const { submitMatch, loading, error, savedMatchId: existingMatchId } = useRegisterMatch();
   const { friends, loading: friendsLoading } = useFriends();
   const { searchGame } = useGameSearch();
-  const { library } = useUserLibrary();
+  const { library, loading: libraryLoading, error: libraryError, offline: libraryOffline, refetch: reloadLibrary } = useUserLibrary();
 
   const [session, setSession] = useState<GameSession | null>(null);
   const [sessionLoading, setSessionLoading] = useState(false);
-  const [step, setStep] = useState<Step>(initialDraft ? 1 : 0);
+  const [step, setStep] = useState<Step>(0);
   useEffect(() => {
     Keyboard.dismiss();
     setDatePicker(null);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [step]);
 
-  const [selectedGame, setSelectedGame] = useState<Game | null>(initialDraft?.game ?? campaign?.game ?? initialGame ?? null);
-  const [editingGame, setEditingGame] = useState(!(initialDraft?.game ?? campaign?.game ?? initialGame));
-  const [selectedExpansions, setSelectedExpansions] = useState<ExpansionOption[]>(initialDraft?.expansions ?? []);
-  const [gameMode, setGameMode] = useState<GameMode>(initialDraft?.mode ?? "multiplayer");
-  const [soloResult, setSoloResult] = useState<SoloResult>(initialDraft?.soloResult ?? "none");
-  const [playerState, setPlayerState] = useState<PlayerState[]>(initialDraft?.players ?? []);
+  const [selectedGame, setSelectedGame] = useState<Game | null>(campaign?.game ?? initialGame ?? null);
+  // «Procurar»: the catalogue picker in a sheet; the library strip covers the usual games in one tap.
+  const [searching, setSearching] = useState(false);
+  const [selectedExpansions, setSelectedExpansions] = useState<ExpansionOption[]>([]);
+  const [gameMode, setGameMode] = useState<GameMode>("multiplayer");
+  const [soloResult, setSoloResult] = useState<SoloResult>("none");
+  const [playerState, setPlayerState] = useState<PlayerState[]>(() => initialPlayers.length ? startingPlayers(currentUser, initialPlayers).map(p => ({ ...p, score: "" })) : []);
   const multiplayerDraft = useRef<PlayerState[]>([]);
   const [location, setLocation] = useState("");
   const [duration, setDuration] = useState<DurationDraft>(emptyDuration);
@@ -137,13 +140,13 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   const [showUnofficialModal, setShowUnofficialModal] = useState(false);
   const [pendingUnofficialMode, setPendingUnofficialMode] = useState<GameMode | null>(null);
   const [scoresEnabled, setScoresEnabled] = useState(false);
-  const [matchDate, setMatchDate] = useState(() => initialDraft?.matchDate ?? new Date());
+  const [matchDate, setMatchDate] = useState(() => new Date());
   const [datePicker, setDatePicker] = useState<"date" | "time" | null>(null);
   const [showDetails, setShowDetails] = useState(false);
   const [showResultErrors, setShowResultErrors] = useState(false);
-  const [teamResult, setTeamResult] = useState<"win" | "loss" | "draw" | null>(initialDraft?.teamResult ?? null);
-  const [competitiveResult, setCompetitiveResult] = useState<"Win" | "Draw" | "Undefined">(initialDraft?.competitiveResult ?? "Win");
-  const [sharedVictoryAllowed, setSharedVictoryAllowed] = useState(initialDraft?.sharedVictoryAllowed ?? false);
+  const [teamResult, setTeamResult] = useState<"win" | "loss" | "draw" | null>(null);
+  const [competitiveResult, setCompetitiveResult] = useState<"Win" | "Draw" | "Undefined">("Win");
+  const [sharedVictoryAllowed, setSharedVictoryAllowed] = useState(false);
   // New state goes after the existing state, in this order.
   const [picked, setPicked] = useState<PickedGame | null>(null);
   const [resolvingGame, setResolvingGame] = useState(false);
@@ -155,13 +158,11 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   const [expansionOptions, setExpansionOptions] = useState<ExpansionOption[] | null>(null);
   const [ratingDeferred, setRatingDeferred] = useState(false);
   // The draft's idempotency key (utils/matchDraft): kept across attempts; a new one only for a new match.
-  const [requestId, setRequestId] = useState(() => initialDraft?.requestId ?? newRequestId());
+  const [requestId, setRequestId] = useState(() => newRequestId());
   const [encounterTitle, setEncounterTitle] = useState("");
   const initializedSessionDate = useRef<string | null>(null);
-  const matchDateEdited = useRef(!!initialDraft);
+  const matchDateEdited = useRef(false);
   const restoreWinners = useRef<string[] | null>(null);
-  // A draft from the quick registration keeps its mode and result: the catalogue default is not applied over it.
-  const keepDraftMode = useRef(!!initialDraft);
   // Leaving: «Cancelar» (any step) asks when something would be lost; the back gesture, Android's back button and the
   // header's «‹ step» go to the previous step. After saving, only photos still uploading make leaving ask; a save in
   // flight makes it wait (the request times out), and the match is never sent twice (submittedMatch, clientRequestId).
@@ -219,7 +220,6 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
 
   useEffect(() => {
     if (!selectedGame) return;
-    if (keepDraftMode.current) { keepDraftMode.current = false; return; }
     const best = getDefaultMode(selectedGame, null);
     setGameMode(isSessionMatch && best === "solo" ? "multiplayer" : best);
     setUnofficialMode(null);
@@ -275,7 +275,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   }, [isSolo, currentUserForSelector?.id, playerState.length]);
   // A game chosen before opening (e.g. from a game page) arrives asynchronously.
   useEffect(() => {
-    if (initialGame && !selectedGame) { setSelectedGame(initialGame); setEditingGame(false); }
+    if (initialGame && !selectedGame) setSelectedGame(initialGame);
   }, [initialGame?.id]);
 
   /* ── Mode and answer changes: keep what stays valid, clear the rest now, offer «Desfazer» ── */
@@ -324,7 +324,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   /* ── Game and people ── */
   const chooseGame = (game: Game) => {
     if (game.id !== selectedGame?.id) { setSelectedGame(game); setSelectedExpansions([]); }
-    setEditingGame(false); setPickError(false);
+    setSearching(false); setPicked(null); setPickError(false);
   };
   const confirmPick = async () => {
     if (!picked || resolvingGame) return;
@@ -336,7 +336,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
       chooseGame(game);
     } finally { setResolvingGame(false); }
   };
-  const changeGame = () => { setStep(0); setEditingGame(true); setPicked(null); };
+  const openSearch = () => { setPicked(null); setPickError(false); setSearching(true); };
   const togglePerson = (person: Person) => setPlayerState(prev => prev.some(p => p.id === person.id)
     ? prev.filter(p => p.id !== person.id) : [...prev, { id: person.id, username: person.name, score: "", isWinner: false }]);
 
@@ -370,9 +370,8 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
     }
     return true;
   };
-  const canGoNext = (): boolean => step === 0 ? (editingGame ? !!picked && !resolvingGame : !!selectedGame) : playerState.length > 0;
+  const canGoNext = (): boolean => step === 0 ? !!selectedGame : playerState.length > 0;
   const goNext = () => {
-    if (step === 0 && editingGame) return confirmPick();
     if (step === 0 && !validateParticipants()) return;
     if (step === 1 && !validateResult()) return;
     if (step === 1) setNotice(null);
@@ -405,7 +404,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
     setCompetitiveResult("Win"); setSharedVictoryAllowed(false);
     setShowDetails(false); setShowResultErrors(false); setShowRatingErrors(false); setDatePicker(null); setTeamResult(null);
     setPicked(null); setNotice(null); setEditingWhen(false);
-    setEditingGame(true); setGameMode("multiplayer"); setSoloResult("none"); setStep(0); setRequestId(newRequestId());
+    setSearching(false); setGameMode("multiplayer"); setSoloResult("none"); setStep(0); setRequestId(newRequestId());
   };
 
   const handleSubmit = async () => {
@@ -539,11 +538,6 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   const resultKind = isSolo ? "solo" : isCooperative ? "cooperative" : "competitive";
 
   const footer = <View style={styles.footer}>
-    {step === 0 && editingGame && picked && <View style={styles.pickbar} accessibilityLiveRegion="polite">
-      <Glyph name="check-circle" size={20} color={colors.primary} />
-      <Text style={[type.caption, styles.flex, { color: colors.text }]}><Text style={strong}>{t("picker.chosen")}:</Text> {picked.game.name}{picked.owned ? "" : <Text style={{ color: colors.muted }}>{` · ${t("picker.notOwned")}`}</Text>}</Text>
-    </View>}
-    {step === 0 && pickError && <Text style={[type.caption, { color: colors.danger }]}>{t("picker.notFound")}</Text>}
     {step === LAST && !!error && <Text style={[type.caption, { color: colors.danger }]} accessibilityRole="alert">{existingMatchId ? t("form.savedWithOtherData") : error}</Text>}
     {step === LAST && !!existingMatchId && <Button size="sm" variant="plain" title={t("form.openSavedMatch")} iconEnd="chevron-right"
       onPress={() => { navigationGuard.allowExit(); router.replace({ pathname: "/games/matches/[id]", params: { id: existingMatchId } } as never); }} />}
@@ -572,14 +566,16 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
           {context}
 
           {/* ══ 1 · Partida: jogo, modo, expansões, quem jogou ══ */}
-          {step === 0 && (editingGame ? <GamePicker value={picked} onPick={p => { setPicked(p); setPickError(false); }} /> : selectedGame && <>
-            <Section title={t("quick.game")}>
-              <GameSummaryCard game={selectedGame} onChange={campaign ? undefined : changeGame} />
-              {campaign ? <Note>{t("campaignEncounter.gameFixed")}</Note> : !selectedOwned && <Note>{t("picker.notOwnedNote")}</Note>}
+          {step === 0 && <>
+            <Section title={t("quick.game")} action={campaign ? undefined : <Button size="sm" variant="plain" icon="magnify" title={t("quick.search")} onPress={openSearch} />}>
+              {campaign && selectedGame ? <GameSummaryCard game={selectedGame} />
+                : <GameStrip library={library} loading={libraryLoading} failed={!!libraryError} offline={libraryOffline} onRetry={() => { void reloadLibrary(); }} selected={selectedGame} onPick={chooseGame} />}
+              {campaign ? <Note>{t("campaignEncounter.gameFixed")}</Note> : !!selectedGame && !selectedOwned && <Note>{t("picker.notOwnedNote")}</Note>}
               {campaign && <Field label={t("campaignEncounter.titleLabel")} placeholder={t("campaignEncounter.titlePlaceholder")} value={encounterTitle}
                 onChangeText={setEncounterTitle} maxLength={200} help={t("campaignEncounter.titleHelp")} />}
             </Section>
 
+            {selectedGame && <>
             {!selectedGame.isExpansion && !!expansionOptions?.length && <Section title={t("picker.expansionsUsed")}>
               <ExpansionChips options={expansionOptions} selected={selectedExpansions} onChange={setSelectedExpansions} owned={ownedExpansion} />
               {!selectedExpansions.length && ownedExpansions.length > 0 &&
@@ -623,7 +619,8 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
                   disabled={!pendingUnofficialMode || unofficialJustification.trim().length < 5} /></View>
               </View>
             </DialogSurface>
-          </>)}
+            </>}
+          </>}
 
           {/* ══ 2 · Resultado ══ */}
           {step === 1 && <>
@@ -661,14 +658,13 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
                 accessibilityLabel={t("review.fixLabel", { section: t("review.result") })} />
             </List>
 
-            <Section title={t("when.whereTitle")}>
+            <Section title={t("when.title")}>
               <View style={styles.rowButton}>
-                <View style={styles.flex}><Text style={type.caption}>{t("when.title")}</Text><Text style={[type.body, strong]}>{whenText}</Text></View>
+                <View style={styles.flex}><Text style={[type.body, strong]}>{whenText}</Text></View>
                 <Button size="sm" variant="plain" title={editingWhen ? t("when.done") : t("when.edit")} accessibilityLabel={t("when.editLabel")} onPress={() => setEditingWhen(v => !v)} />
               </View>
               {editingWhen && <MatchDateFields value={matchDate} locale={locale} picker={datePicker} onPickerChange={setDatePicker}
                 onChange={date => { matchDateEdited.current = true; setMatchDate(date); }} />}
-              <Field label={t("details.locationLabel")} placeholder={t("details.locationPlaceholder")} value={location} onChangeText={setLocation} />
             </Section>
 
             <DurationField value={duration} onChange={setDuration} showError={showRatingErrors} />
@@ -680,6 +676,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
                 end={showDetails ? "collapse" : "expand"} onPress={() => setShowDetails(v => !v)} />
             </List>
             {showDetails && <View style={styles.stack}>
+              <Field label={t("details.locationLabel")} placeholder={t("details.locationPlaceholder")} value={location} onChangeText={setLocation} />
               <Field label={t("details.commentsLabel")} placeholder={t("details.commentsPlaceholder")} value={comments} onChangeText={setComments} multiline style={styles.multiline} textAlignVertical="top" />
               <Field label={t("details.notesLabel")} placeholder={t("details.notesPlaceholder")} value={notes} onChangeText={setNotes} multiline style={styles.multiline} textAlignVertical="top" />
               <Field label={t("details.tagsLabel")} placeholder={t("details.tagsPlaceholder")} value={tags} onChangeText={setTags} />
@@ -703,6 +700,12 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
         </View>
       </ScrollView>
       {footer}
+      <Sheet visible={searching} title={t("quick.searchTitle")} onClose={() => setSearching(false)} closeLabel={t("navigation.back")} minHeight={520}
+        left={{ label: i18n.t("navigation:cancel"), onPress: () => setSearching(false) }}
+        right={{ label: t("quick.choose"), bold: true, disabled: !picked || resolvingGame, onPress: () => { void confirmPick(); } }}>
+        <GamePicker value={picked} onPick={p => { setPicked(p); setPickError(false); }} />
+        {pickError && <Text style={[type.caption, { color: colors.danger }]}>{t("picker.notFound")}</Text>}
+      </Sheet>
     </KeyboardAvoidingView>
   );
 }

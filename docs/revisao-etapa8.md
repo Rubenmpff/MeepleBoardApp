@@ -25,7 +25,11 @@ O cenário aceita as opções `"width": 375`, `"fontScale": 1.35`, `"colorScheme
 
 ## 1. Problemas encontrados
 
-**Estado:** os três lotes (E8-01 a E8-17) e a correção E8-18 estão corrigidos a 2026-12-24 — falta a validação no iPhone (roteiro R1 a R21). Antes de publicar continuam obrigatórias as pendências da secção 4.
+**Estado:** os três lotes (E8-01 a E8-17) e a correção E8-18 estão corrigidos a 2026-12-24; o registo unificado e a correção do bloqueio ao sair a 2026-12-25 — falta a validação no iPhone (roteiro R1 a R23). Antes de publicar continuam obrigatórias as pendências da secção 4.
+
+**Registo de partidas unificado (2026-12-25):** o registo rápido deixa de ser um percurso próprio. Todas as entradas (botão +, página do jogo, perfil de um amigo, sessão, campanha) abrem o mesmo registo em três passos: **Partida** (jogo, modo, expansões, jogadores), **Resultado** (vencedor, empate, vitória partilhada, pontuação opcional) e **Detalhes** (data e hora preenchidas e editáveis, duração obrigatória com «Não sei», avaliação obrigatória com «Avaliar depois»; local, comentários, notas, etiquetas e fotografias em «Detalhes opcionais», recolhido). No passo Partida, os jogos da biblioteca aparecem numa faixa (os jogados mais recentemente primeiro); «Procurar» abre a pesquisa no catálogo numa folha.
+
+**Correção do bloqueio ao sair (2026-12-25):** depois de avançar um passo, voltar atrás pedia confirmação para sair e podia ficar preso. Causa: um trinco interno da confirmação podia ficar ativo quando o aviso não chegava a aparecer (gesto do iPhone); todos os caminhos de «voltar» tentavam sair do registo; e, durante o envio das fotografias, o aviso só tinha «OK». Agora: «‹ Partida» / «‹ Resultado» (cabeçalho), o gesto do iPhone e o botão de voltar do Android recuam um passo sem perguntar nada; o «✕» (Cancelar registo) e o «Cancelar» do primeiro passo saem do registo e só pedem confirmação se houver alterações; uma partida já guardada nunca volta a ser enviada (mesmo se as fotografias falharem). Os outros ecrãs que usam a mesma proteção (recurso, publicar experiência, convidar amigos para a sessão) mantêm o comportamento.
 
 **Lote 3 (2026-12-24):**
 - **E8-09:** os pedidos de amizade carregam uma só vez (ao ganhar foco); o estado legal é pedido uma vez quando a verificação e o ecrã abrem juntos; as expansões do registo rápido já não são pedidas de novo quando a biblioteca chega.
@@ -128,17 +132,19 @@ As palavras-passe estão em `MeepleBoardApi/.device-tests/accounts.json` (autor)
 | R10 | nova | Definições › Privacidade. | Anotar o valor inicial da coleção (decisão LEGAL01). |
 | R11 | jogador | Adicionar o Wingspan (Tenho). Na página do jogo, Registar partida com Teste-amigo; vencedor Tu; Guardar. Depois Voltar. | A página do jogo mostra a partida no histórico. *(E8-02)* |
 | R12 | jogador | Ir a Jogos (biblioteca) e a Perfil, sem puxar para atualizar. | O Wingspan aparece como jogado («1×»); «O teu ano à mesa» conta 1 partida. *(E8-02)* |
-| R13 | jogador | Sair do registo a meio, com alterações (gesto de voltar). | Pede confirmação antes de descartar. |
+| R13 | jogador | Nova partida: escolher um jogo e um jogador, Continuar até Detalhes. Recuar com «‹ Resultado», depois com o gesto de voltar do iPhone. Avançar de novo. | Recua um passo de cada vez, sem perguntar nada; tudo o que escolheste continua lá. |
+| R22 | jogador | No passo Detalhes, tocar em «✕». Escolher «Continuar a editar»; depois «✕» outra vez e «Descartar e sair». | Pede confirmação uma só vez; «Continuar a editar» mantém tudo; «Descartar e sair» sai do registo. No passo Partida sem nada escolhido, «Cancelar» sai sem perguntar. |
+| R23 | jogador | Registar uma partida até ao fim: duração «Não sei», «Avaliar depois», abrir «Detalhes opcionais» e escrever um local com o teclado aberto. Guardar e tocar duas vezes rápido. | Guardar só fica ativo com a duração e a avaliação respondidas; o teclado não tapa o campo nem «Guardar partida»; fica uma só partida, que aparece em «Avaliações pendentes». |
 | R14 | jogador | Combinar sessão com Teste-amigo para amanhã. Voltar ao Início e a Jogar › Sessões. | A sessão aparece nos dois sítios sem atualizar à mão. «Ver todos» no Início leva à mesma lista de Jogar. *(E8-14)* |
 | R15 | jogador | Criar uma campanha do Wingspan, Novo encontro, registar a partida, Voltar. | O detalhe da campanha mostra a partida nova sem atualizar à mão. *(E8-02)* |
 | R16 | jogador | Abrir a partida do R11 › Diário. Avaliar com 7,5, escrever uma nota e Guardar. | Um só título «A tua avaliação», um só aviso de bloqueio; a partida sai de «Avaliações pendentes». *(E8-11)* |
 | R17 | jogador | Jogos › filtros: escolher «Já joguei» e «Solo», depois limpar. | Os chips cabem e as contagens batem certo com a lista. |
-| R18 | jogador | Nova partida: tocar em «Procurar» e escolher um jogo por pesquisa. | «Jogo» e «Procurar» alinhados. Funciona com o teclado aberto. *(E8-10)* |
+| R18 | jogador | Nova partida: tocar em «Procurar», pesquisar um jogo que não tens e «Escolher». | «Jogo» e «Procurar» alinhados; a pesquisa abre numa folha e funciona com o teclado aberto; o jogo escolhido aparece primeiro na faixa. *(E8-10)* |
 | R19 | jogador | Definições › Notificações com as notificações desligadas nos Ajustes do iPhone. | O ecrã explica que os avisos não chegam e leva aos Ajustes. *(E8-16)* |
 | R21 | jogador | Abrir a campanha «Validação lote 1» (já existe) sem abrir as partidas. Depois avaliar «Por avaliar» no Diário e voltar. | «Primeira sessão» (avaliada antes de entrar na campanha) sem «Avaliar»; «Por avaliar» com «Avaliar», que desaparece depois de avaliada. *(E8-18)* |
 | R20 | qualquer | VoiceOver ligado: Início, Nova partida e Diário. | Cada controlo é anunciado com nome e função; a ordem de leitura segue o ecrã. |
 
-**Problemas do registo de partidas para a revisão final:** os que forem encontrados no iPhone no registo rápido e no registo completo ficam registados aqui, para uma revisão funcional e visual completa no fim. Até agora, apenas o E8-18 (corrigido).
+**Problemas do registo de partidas para a revisão final:** os que forem encontrados no iPhone no registo (agora único, em três passos) ficam registados aqui, para uma revisão funcional e visual completa no fim. Até agora: E8-18 e o bloqueio ao sair depois de avançar (ambos corrigidos).
 
 Regista cada resultado como OK ou como falha com uma captura, indicando o ID. Os resultados das tarefas 7.1 a 7.6 que estão em `pendencias-funcionais.md` §2 continuam também por validar.
 

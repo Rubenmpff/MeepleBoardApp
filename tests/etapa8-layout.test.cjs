@@ -37,18 +37,13 @@ test('E8-09: the legal status is asked once when the gate and the screen open to
   assert.equal(gets, 2);
 });
 
-test('E8-09/QuickRegister: expansions are fetched per game, not again when the library arrives; a late session answer uses the current draft', () => {
-  const quick = read('src/features/games/matches/components/QuickRegister.tsx');
-  assert.match(quick, /\}, \[expansionsFor\]\);/);
-  assert.doesNotMatch(quick, /\}, \[draft\.game\?\.id, library\]\);/);
-  assert.match(quick, /onExpand\(currentDraft\.current\)/);
-  assert.doesNotMatch(quick, /if \(on\) onExpand\(draft\)/);
+test('E8-09: ProfileHomeScreen does not reload requests on every render', () => {
   const profile = read('src/features/users/screens/ProfileHomeScreen.tsx');
   assert.doesNotMatch(profile, /useEffect\(loadRequests/);
 });
 
 test('E8-10 to E8-17: section action on the title line, one journal notice, duration texts, first match, Ver todos, notifications note, short example', () => {
-  assert.match(read('src/features/games/matches/components/QuickRegister.tsx'), /<Section title=\{t\("quick\.game"\)\} action=/);
+  assert.match(read('src/features/games/matches/components/RegisterMatchForm.tsx'), /<Section title=\{t\("quick\.game"\)\} action=/);
   const journal = read('src/features/games/journal/screens/MatchJournalScreen.tsx');
   assert.match(journal, /<RatingControl untitled /);
   assert.equal((journal.match(/diary\.(ruleNote|closesOnSave)/g) || []).length, 1);

@@ -92,7 +92,7 @@ test('Successful creation permits its existing replacement without a discard pro
 
 test('Register separates previous step from cancelling and preserves zero while going back', async () => {
   const ui = await renderNative('src/features/games/matches/components/RegisterMatchForm.tsx', 'default', { currentUser: { id: 'me', userName: 'Me' } }, {
-    states: { step: 2, selectedGame: { id: 'game', name: 'Fixture', minPlayers: 1, maxPlayers: 4 }, editingGame: false, playerState: [{ id: 'me', username: 'Me', score: '0', isWinner: true }] },
+    states: { step: 2, selectedGame: { id: 'game', name: 'Fixture', minPlayers: 1, maxPlayers: 4 }, searching: false, playerState: [{ id: 'me', username: 'Me', score: '0', isWinner: true }] },
   });
   await ui.press('Voltar a Resultado');
   assert.deepEqual(ui.updates.find(update => update[0] === 'step'), ['step', 1]);
@@ -111,7 +111,7 @@ test('Register separates previous step from cancelling and preserves zero while 
 
 test('Register: the iPhone back gesture (POP) and Android back (GO_BACK) go to the previous step without asking; step 1 asks only with changes', async () => {
   const later = await renderNative('src/features/games/matches/components/RegisterMatchForm.tsx', 'default', { currentUser: { id: 'me', userName: 'Me' } }, {
-    states: { step: 1, selectedGame: { id: 'game', name: 'Fixture', minPlayers: 1, maxPlayers: 4 }, editingGame: false, playerState: [{ id: 'me', username: 'Me', isWinner: false }] },
+    states: { step: 1, selectedGame: { id: 'game', name: 'Fixture', minPlayers: 1, maxPlayers: 4 }, searching: false, playerState: [{ id: 'me', username: 'Me', isWinner: false }] },
   });
   assert.equal(later.guards[0].enabled, true, 'a later step always intercepts going back');
   for (const type of ['POP', 'GO_BACK']) later.guards[0].callback({ data: { action: { type } } });
