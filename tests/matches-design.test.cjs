@@ -71,7 +71,7 @@ test('step continuation retains game and player requirements', async () => {
   const result = await submit({ step: 1 });
   await result.press('Continuar');
   assert.deepEqual(result.updates.find(c => c[0] === 'step'), ['step', 2]);
-  await result.press('Anterior');
+  await result.press('Voltar a Partida');
   assert.deepEqual(result.updates.filter(c => c[0] === 'step').at(-1), ['step', 0], 'going back keeps everything: only the step changes');
   assert.deepEqual(result.updates.filter(c => !['step', 'notice', 'datePicker', 'showResultErrors'].includes(c[0])), []);
 });
@@ -209,12 +209,14 @@ test('session registration preserves draft on save failure and stores successful
 test('session draft cancel uses its session as fallback and keeps editing until discard is confirmed', async () => {
   const session = { id: 'session-id', status: 'Active', players: [{ userId: 'me', userName: me.userName, status: 'Accepted' }] };
   const draft = await submit({ session: session }, { sessionId: session.id }, { canGoBack: false });
-  await draft.press('Cancelar');
+  const cancel = draft.controls.some(c => c.accessibilityLabel === 'Cancelar registo') ? 'Cancelar registo' : 'Cancelar';
+  await draft.press(cancel);
   assert.equal(draft.routes.length, 0);
   const buttons = draft.calls.find(c => c[0] === 'alert')[3];
-  buttons.find(b => b.style === 'cancel').onPress();
+  buttons.find(b => b.style === 'cancel').onPress?.();
   assert.equal(draft.routes.length, 0);
-  await draft.press('Cancelar');
+  const now = Date.now; Date.now = () => now() + 1000; // a new attempt, not the same tap
+  try { await draft.press(cancel); } finally { Date.now = now; }
   draft.calls.filter(c => c[0] === 'alert').at(-1)[3].find(b => b.style === 'destructive').onPress();
   assert.deepEqual(draft.routes, [['replace', '/games/sessions/session-id']]);
 });

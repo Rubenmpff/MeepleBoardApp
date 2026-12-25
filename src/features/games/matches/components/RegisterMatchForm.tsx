@@ -162,9 +162,14 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
   const restoreWinners = useRef<string[] | null>(null);
   // A draft from the quick registration keeps its mode and result: the catalogue default is not applied over it.
   const keepDraftMode = useRef(!!initialDraft);
-  const navigationGuard = useUnsavedChanges(!savedMatch && ((!!selectedGame && selectedGame.id !== initialGame?.id) || !!location || durationTouched || !!comments
-    || personalRating !== undefined || ratingDeferred || !!notes || !!tags || !!encounterTitle || pendingPhotos.length > 0), loading || uploadingPhotos,
-    sessionId ? `/games/sessions/${sessionId}` : campaign ? `/games/campaigns/${campaign.id}` : undefined);
+  // Leaving: «Cancelar» (any step) asks when something would be lost; the back gesture, Android's back button and the
+  // header's «‹ step» go to the previous step. After saving, only photos still uploading make leaving ask; a save in
+  // flight makes it wait (the request times out), and the match is never sent twice (submittedMatch, clientRequestId).
+  const formDirty = (!!selectedGame && selectedGame.id !== initialGame?.id) || !!location || durationTouched || !!comments
+    || personalRating !== undefined || ratingDeferred || !!notes || !!tags || !!encounterTitle || pendingPhotos.length > 0;
+  const navigationGuard = useUnsavedChanges((!savedMatch && formDirty) || uploadingPhotos, loading,
+    sessionId ? `/games/sessions/${sessionId}` : campaign ? `/games/campaigns/${campaign.id}` : undefined,
+    step > 0 && !savedMatch ? () => setStep(s => (s - 1) as Step) : null);
 
   useEffect(() => {
     let mounted = true;
@@ -451,14 +456,12 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
         }
       } finally { setUploadingPhotos(false); }
       setFailedPhotos(failed);
-      navigationGuard.allowExit();
     } finally { submitting.current = false; }
   };
 
   const retryPhotos = async () => {
     if (!submittedMatch.current || photoBusy.current || uploadingPhotos) return;
     photoBusy.current = true;
-    navigationGuard.markUnsaved();
     setUploadingPhotos(true);
     const remaining: string[] = [];
     try {
@@ -467,7 +470,7 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
         catch { remaining.push(uri); }
       }
       setFailedPhotos(remaining);
-    } finally { photoBusy.current = false; setUploadingPhotos(false); navigationGuard.allowExit(); }
+    } finally { photoBusy.current = false; setUploadingPhotos(false); }
   };
 
   const returnToSession = () => {
@@ -545,7 +548,6 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
     {step === LAST && !!existingMatchId && <Button size="sm" variant="plain" title={t("form.openSavedMatch")} iconEnd="chevron-right"
       onPress={() => { navigationGuard.allowExit(); router.replace({ pathname: "/games/matches/[id]", params: { id: existingMatchId } } as never); }} />}
     <View style={styles.navRow}>
-      {step > 0 && <View style={styles.back}><Button title={t("navigation.back")} variant="secondary" onPress={goPrev} /></View>}
       <View style={styles.next}>
         {step < LAST
           ? <Button variant="primary" title={t("navigation.continue")} onPress={goNext} disabled={!canGoNext()} loading={resolvingGame} />
@@ -560,7 +562,12 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView ref={scrollRef} keyboardDismissMode="on-drag" contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
         <View style={styles.page}>
-          <ScreenHeader mode="cancel" title={t(campaign ? "campaignEncounter.title" : "header.registerMatch")} subtitle={session?.name ?? campaign?.name} onLeftPress={navigationGuard.cancel} />
+          {/* Step 1: «Cancelar». Later steps: «‹ previous step» on the left, ✕ «Cancelar registo» on the right. */}
+          {step === 0
+            ? <ScreenHeader mode="cancel" title={t(campaign ? "campaignEncounter.title" : "header.registerMatch")} subtitle={session?.name ?? campaign?.name} onLeftPress={navigationGuard.cancel} />
+            : <ScreenHeader title={t(campaign ? "campaignEncounter.title" : "header.registerMatch")} subtitle={session?.name ?? campaign?.name}
+              leftLabel={steps[step - 1]} leftAccessibilityLabel={t("navigation.backTo", { step: steps[step - 1] })} onLeftPress={goPrev}
+              rightIcon="close" rightAccessibilityLabel={t("navigation.cancelRegistration")} onRightPress={navigationGuard.cancel} />}
           <ProgressBar current={step} labels={steps} />
           {context}
 

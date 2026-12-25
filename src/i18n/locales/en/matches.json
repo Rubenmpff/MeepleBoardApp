@@ -132,6 +132,8 @@
   },
   "navigation": {
     "back": "Previous",
+    "backTo": "Back to {{step}}",
+    "cancelRegistration": "Cancel registration",
     "continue": "Continue",
     "save": "Save match",
     "review": "Review match"

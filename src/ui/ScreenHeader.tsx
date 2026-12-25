@@ -19,11 +19,13 @@ type Props = {
   appearance?: "default" | "refresh";
   leftAccessibilityLabel?: string;
   rightAccessibilityLabel?: string;
+  /** Text after the ‹ arrow instead of «Voltar» (a multi-step form names the previous step). */
+  leftLabel?: string;
 };
 
 // Page header shared by every screen: ‹ Voltar or Cancelar on the left, centred title, optional action.
 // "root" is for top-level pages: large title on the left and the action on the right.
-export default function ScreenHeader({ title, subtitle, mode = "back", rightIcon, onRightPress, onLeftPress, leftAccessibilityLabel, rightAccessibilityLabel }: Props) {
+export default function ScreenHeader({ title, subtitle, mode = "back", rightIcon, onRightPress, onLeftPress, leftAccessibilityLabel, rightAccessibilityLabel, leftLabel }: Props) {
   useThemeScheme();
   const { t } = useTranslation("navigation");
   const router = useRouter();
@@ -52,9 +54,9 @@ export default function ScreenHeader({ title, subtitle, mode = "back", rightIcon
 
   return <View style={styles.bar}>
     <View style={[styles.side, compact && [styles.sideCompact, mode === "cancel" && styles.sideCancel]]}>
-      <TouchableOpacity style={styles.leftAction} onPress={handleLeftPress} accessibilityRole="button" accessibilityLabel={leftAccessibilityLabel ?? t(mode === "cancel" ? "cancel" : "back")}>
+      <TouchableOpacity style={styles.leftAction} onPress={handleLeftPress} accessibilityRole="button" accessibilityLabel={leftAccessibilityLabel ?? leftLabel ?? t(mode === "cancel" ? "cancel" : "back")}>
         {mode === "back" && <Glyph name={icons.back} size={24} color={colors.primary} />}
-        {!(compact && mode === "back") && <Text style={[type.body, styles.leftLabel]} numberOfLines={1}>{t(mode === "cancel" ? "cancel" : "back")}</Text>}
+        {!(compact && mode === "back") && <Text style={[type.body, styles.leftLabel]} numberOfLines={1}>{mode === "back" && leftLabel ? leftLabel : t(mode === "cancel" ? "cancel" : "back")}</Text>}
       </TouchableOpacity>
     </View>
     <View style={styles.center}>

@@ -54,9 +54,11 @@ for (const language of ['pt', 'en']) test(`Unsaved exits keep editing or continu
   assert.equal(ui.calls.filter(c => c[0] === 'navigationDispatch').length, 0);
   const prompt = ui.calls.find(c => c[0] === 'alert');
   assert.equal(prompt[3][0].style, 'cancel'); assert.equal(prompt[3][1].style, 'destructive');
-  prompt[3][0].onPress();
+  prompt[3][0].onPress?.();
   assert.equal(ui.calls.filter(c => c[0] === 'navigationDispatch').length, 0);
-  ui.guards[0].callback({ data: { action } });
+  const now = Date.now; Date.now = () => now() + 1000; // a later attempt asks again (no state can stay stuck)
+  try { ui.guards[0].callback({ data: { action } }); } finally { Date.now = now; }
+  assert.equal(ui.calls.filter(c => c[0] === 'alert').length, 2);
   ui.calls.filter(c => c[0] === 'alert').at(-1)[3][1].onPress();
   assert.deepEqual(ui.calls.at(-1), ['navigationDispatch', action]);
 });
@@ -90,14 +92,14 @@ test('Successful creation permits its existing replacement without a discard pro
 
 test('Register separates previous step from cancelling and preserves zero while going back', async () => {
   const ui = await renderNative('src/features/games/matches/components/RegisterMatchForm.tsx', 'default', { currentUser: { id: 'me', userName: 'Me' } }, {
-    states: { step: 3, selectedGame: { id: 'game', name: 'Fixture', minPlayers: 1, maxPlayers: 4 }, editingGame: false, playerState: [{ id: 'me', username: 'Me', score: '0', isWinner: true }] },
+    states: { step: 2, selectedGame: { id: 'game', name: 'Fixture', minPlayers: 1, maxPlayers: 4 }, editingGame: false, playerState: [{ id: 'me', username: 'Me', score: '0', isWinner: true }] },
   });
-  await ui.press('Anterior');
-  assert.deepEqual(ui.updates.find(update => update[0] === 'step'), ['step', 2]);
+  await ui.press('Voltar a Resultado');
+  assert.deepEqual(ui.updates.find(update => update[0] === 'step'), ['step', 1]);
   assert.equal(ui.routes.length, 0);
   assert.equal(ui.calls.some(call => call[0] === 'alert'), false);
   assert.equal(ui.updates.some(update => update[0] === 'playerState'), false);
-  await ui.press('Cancelar');
+  await ui.press('Cancelar registo');
   assert.deepEqual(ui.routes, ['back']);
   assert.equal(ui.guards[0].enabled, true);
   const action = { type: 'GO_BACK', target: 'origin-stack' };
@@ -105,5 +107,17 @@ test('Register separates previous step from cancelling and preserves zero while 
   ui.calls.find(call => call[0] === 'alert')[3][1].onPress();
   assert.deepEqual(ui.calls.at(-1), ['navigationDispatch', action]);
   assert.equal(ui.calls.some(call => call[0] === 'submitMatch'), false);
+});
+
+test('Register: the iPhone back gesture (POP) and Android back (GO_BACK) go to the previous step without asking; step 1 asks only with changes', async () => {
+  const later = await renderNative('src/features/games/matches/components/RegisterMatchForm.tsx', 'default', { currentUser: { id: 'me', userName: 'Me' } }, {
+    states: { step: 1, selectedGame: { id: 'game', name: 'Fixture', minPlayers: 1, maxPlayers: 4 }, editingGame: false, playerState: [{ id: 'me', username: 'Me', isWinner: false }] },
+  });
+  assert.equal(later.guards[0].enabled, true, 'a later step always intercepts going back');
+  for (const type of ['POP', 'GO_BACK']) later.guards[0].callback({ data: { action: { type } } });
+  assert.equal(later.calls.some(call => call[0] === 'alert' || call[0] === 'navigationDispatch'), false);
+  assert.ok(later.updates.filter(update => update[0] === 'step').length >= 1);
+  const first = await renderNative('src/features/games/matches/components/RegisterMatchForm.tsx', 'default', { currentUser: { id: 'me', userName: 'Me' } }, { states: { step: 0 } });
+  assert.equal(first.guards[0].enabled, false, 'nothing to lose on a blank first step: leaving is free');
 });
 

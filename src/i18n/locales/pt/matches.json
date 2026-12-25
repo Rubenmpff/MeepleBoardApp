@@ -132,6 +132,8 @@
   },
   "navigation": {
     "back": "Anterior",
+    "backTo": "Voltar a {{step}}",
+    "cancelRegistration": "Cancelar registo",
     "continue": "Continuar",
     "save": "Guardar partida",
     "review": "Rever partida"
