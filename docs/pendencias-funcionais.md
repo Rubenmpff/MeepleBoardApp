@@ -106,7 +106,7 @@ Os conjuntos de validação e as contas estão em `MeepleBoardApi/docs/devicetes
 - **Duas confirmações nos rankings:** alternativa futura, não implementada.
 - **Etiquetas pessoais (7.4):** feito a 2026-12-24: etiquetas privadas da coleção (até 30 por pessoa, 10 por jogo), filtro com «qualquer uma» (por omissão) ou «todas» quando há mais de uma, gerir na mesma folha; migração aditiva `20261224083945_AddPersonalTags`; nunca chegam a amigos, coleções partilhadas, estatísticas ou rankings; apagadas com a conta (`verify-personal-tags.cjs`). Falta ver no iPhone.
 - **«O que podemos jogar» para uma sessão em grupo:** ideia futura.
-- **AutoMapper (obrigatório antes da publicação):** mantém-se a versão 14 com a mitigação (decisão de 2026-12-05). Antes de publicar: avaliar a substituição por mapeamentos explícitos (estimativa em `MeepleBoardApi/docs/arquitetura.md`) e confirmar a segurança e a licença da versão que for publicada.
+- **AutoMapper (prioridade antes da disponibilização pública):** decisão de 2026-12-26: substituir o AutoMapper 14 por mapeamentos manuais (11 mapas em `MeepleBoard.Services`) antes de qualquer disponibilização pública. A 14.x tem três avisos altos sem correção (GHSA-rvv3-g6hj-g44x, GHSA-gpwp-5797-mjff, GHSA-6vhm-j9h7-f9gh); as versões corrigidas (15.1.4, 16.3.0) exigem licença. Até lá mantém-se a versão 14 com `MaxDepth(3)` em `Game → GameDto`, risco aceite só para QA com dados de teste.
 
 ## 5. Decisões por tomar
 

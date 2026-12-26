@@ -53,7 +53,7 @@ Pendentes: P2 (encontros de campanha), P3 (retenção das aceitações). P1 reso
 
 ## Técnica
 
-- **AutoMapper 14** mantido com mitigação (2026-10-17); substituição adiada.
+- **AutoMapper 14** mantido com mitigação (2026-10-17). A 2026-12-26: substituição por mapeamentos manuais é prioridade antes da disponibilização pública; até lá, risco aceite só para QA.
 - **Organização dos repositórios** (2026-10-17): convenções em `arquitetura.md` de cada repositório.
 - **SQL de testes no Mac** (2026-10-06): SQL Server x86-64 em Docker por emulação, aceitando a falta de suporte oficial.
 - **Verificadores** (2026-10-18): importar não executa; só pessoas descartáveis; nunca as contas do roteiro.
