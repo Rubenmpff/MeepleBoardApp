@@ -76,9 +76,12 @@ export const haptics = { impactAsync: anoop, ImpactFeedbackStyle: {}, notificati
 
 // ---------- Safe area of an iPhone 16 Pro (402 × 874 pt)
 const insets = { top: 62, bottom: 34, left: 0, right: 0 };
+// The insets come from a context, as in the library, so a parent can take the top one (the server-availability band).
+const SafeAreaInsetsContext = React.createContext(insets);
 export const safeArea = {
-  SafeAreaView: (p: any) => { const e: string[] = p.edges || ['top', 'bottom', 'left', 'right']; return <View style={[p.style, { paddingTop: e.includes('top') ? insets.top : 0, paddingBottom: e.includes('bottom') ? insets.bottom : 0 }]}>{p.children}</View>; },
-  useSafeAreaInsets: () => insets, SafeAreaProvider: (p: any) => p.children, initialWindowMetrics: { insets, frame: { x: 0, y: 0, width: 402, height: 874 } },
+  SafeAreaInsetsContext,
+  SafeAreaView: (p: any) => { const i = React.useContext(SafeAreaInsetsContext); const e: string[] = p.edges || ['top', 'bottom', 'left', 'right']; return <View style={[p.style, { paddingTop: e.includes('top') ? i.top : 0, paddingBottom: e.includes('bottom') ? i.bottom : 0 }]}>{p.children}</View>; },
+  useSafeAreaInsets: () => React.useContext(SafeAreaInsetsContext), SafeAreaProvider: (p: any) => p.children, initialWindowMetrics: { insets, frame: { x: 0, y: 0, width: 402, height: 874 } },
 };
 
 // ---------- Icons from the real vector-icons glyph maps and fonts

@@ -77,6 +77,12 @@ function Root() {
   const Screen = table.find(([r]) => r === current.rel)![3]();
   let tree: React.ReactNode = <Screen key={stack.length + current.rel} />;
   for (const [, , , load] of [...current.layouts].reverse()) { const Layout = load(); tree = <RouteChild.Provider value={tree}><Layout /></RouteChild.Provider>; }
+  // "serverStatus": "starting" frames the screen with the server-availability line (root layout), past its grace period.
+  if (sc.serverStatus) {
+    const ServerStatus = require('@/src/ui/ServerStatus').default;
+    const phase = sc.serverStatus;
+    tree = <ServerStatus availability={{ getPhase: () => phase, subscribe: () => () => {} }} graceMs={0}>{tree}</ServerStatus>;
+  }
   return <Provider store={store}>{tree}</Provider>;
 }
 function StatusBar() {

@@ -73,7 +73,7 @@ export const ScrollView = React.forwardRef((p: any, ref: any) => {
   </div>;
 });
 export const KeyboardAvoidingView = View;
-export const ActivityIndicator = (p: any) => <div style={{ width: 20, height: 20, margin: '10px auto', borderRadius: 10, border: `2px solid ${p.color || '#888'}`, borderRightColor: 'transparent' }} />;
+export const ActivityIndicator = (p: any) => <div style={{ width: 20, height: 20, margin: p.style?.margin ?? '10px auto', flexShrink: 0, borderRadius: 10, border: `2px solid ${p.color || '#888'}`, borderRightColor: 'transparent' }} />;
 export const Image = (p: any) => {
   const src = typeof p.source === 'string' ? p.source : p.source?.uri;
   const st = css(p.style);

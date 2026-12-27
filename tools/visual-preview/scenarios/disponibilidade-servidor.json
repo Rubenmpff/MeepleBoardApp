@@ -1,0 +1,9 @@
+{"name":"disponibilidade-servidor","screens":[
+ {"id":"01-entrar-a-preparar-claro","route":"/signin","serverStatus":"starting","steps":[]},
+ {"id":"02-entrar-a-preparar-escuro","route":"/signin","serverStatus":"starting","colorScheme":"dark","steps":[]},
+ {"id":"03-entrar-a-preparar-ampliado","route":"/signin","serverStatus":"starting","fontScale":1.35,"steps":[]},
+ {"id":"04-entrada-a-preparar-claro","route":"/welcome","serverStatus":"starting","steps":[]},
+ {"id":"05-entrar-pronto-claro","route":"/signin","serverStatus":"ready","steps":[]},
+ {"id":"06-inicio-a-preparar-claro","route":"/dashboard","serverStatus":"starting","steps":[]},
+ {"id":"07-entrar-a-preparar-en","route":"/signin","serverStatus":"starting","lang":"en","steps":[]}
+]}
