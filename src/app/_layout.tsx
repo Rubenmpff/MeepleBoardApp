@@ -18,6 +18,8 @@ import NativeTheme, { toastConfig } from "@/src/ui/NativeTheme";
 import { fontFiles } from "@/src/ui/fontFiles";
 import { setFontsState } from "@/src/ui/fonts";
 import StartupState from "@/src/ui/StartupState";
+import ServerStatus from "@/src/ui/ServerStatus";
+import { serverAvailability, startServerAvailability } from "@/src/services/server";
 import { loadThemePreference } from "@/src/ui/themePreference";
 import { authService } from "@/src/features/auth/services/authService";
 import { parseLinkParams } from "@/src/features/auth/utils/linkParams";
@@ -177,6 +179,8 @@ export default function RootLayout() {
     if (fontsSettled) SplashScreen.hideAsync().catch(() => undefined);
   }, [fontsSettled]);
 
+  // Asks whether the server is up as soon as the app opens (one shared check; see services/server.ts).
+  useEffect(() => startServerAvailability(), []);
   const handleAppReady = useCallback(() => {
     setIsAppReady(true);
   }, []);
@@ -190,11 +194,13 @@ export default function RootLayout() {
       <NativeTheme>
         <AppBootstrapper onReady={handleAppReady} />
 
-        {isAppReady ? (
-          <AppContent />
-        ) : (
-          <StartupState />
-        )}
+        <ServerStatus availability={serverAvailability}>
+          {isAppReady ? (
+            <AppContent />
+          ) : (
+            <StartupState />
+          )}
+        </ServerStatus>
       </NativeTheme>
     </Provider>
   );
