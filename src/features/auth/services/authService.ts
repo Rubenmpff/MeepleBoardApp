@@ -4,6 +4,7 @@ import * as SecureStore from "expo-secure-store";
 import axios, { AxiosError } from "axios";
 
 import { tokenService } from "@/src/services/tokenService";
+import { serverAvailability } from "@/src/services/server";
 import { pushTokenState } from "@/src/services/pushTokenState";
 import { refreshTokenHash } from "@/src/services/tokenHash";
 import { store } from "@/src/store/store";
@@ -170,6 +171,9 @@ export const authService = {
     data: RegisterData
   ): Promise<AuthResponse> => {
     try {
+      // Waits for the server first (one shared check), then sends once: a write is never re-sent blindly.
+      const notReady = await waitForServer();
+      if (notReady) return notReady;
       const response =
         await api.post(
           "/auth/register",
@@ -208,6 +212,9 @@ export const authService = {
     rememberMe: boolean
   ): Promise<AuthResponse> => {
     try {
+      // Waits for the server first (one shared check), then sends once: a write is never re-sent blindly.
+      const notReady = await waitForServer();
+      if (notReady) return notReady;
       /*
        * O backend espera:
        *
@@ -305,6 +312,9 @@ export const authService = {
     email: string
   ): Promise<AuthResponse> => {
     try {
+      // Waits for the server first (one shared check), then sends once: a write is never re-sent blindly.
+      const notReady = await waitForServer();
+      if (notReady) return notReady;
       const cleanedToken =
         normalizeToken(token);
 
@@ -348,6 +358,9 @@ export const authService = {
       email: string
     ): Promise<AuthResponse> => {
       try {
+        // Waits for the server first (one shared check), then sends once: a write is never re-sent blindly.
+        const notReady = await waitForServer();
+        if (notReady) return notReady;
         const response =
           await api.post(
             "/auth/resend-confirmation",
@@ -385,6 +398,9 @@ export const authService = {
       email: string
     ): Promise<AuthResponse> => {
       try {
+        // Waits for the server first (one shared check), then sends once: a write is never re-sent blindly.
+        const notReady = await waitForServer();
+        if (notReady) return notReady;
         const response =
           await api.post(
             "/auth/forgot-password",
@@ -422,6 +438,9 @@ export const authService = {
       data: ResetPasswordData
     ): Promise<AuthResponse> => {
       try {
+        // Waits for the server first (one shared check), then sends once: a write is never re-sent blindly.
+        const notReady = await waitForServer();
+        if (notReady) return notReady;
         const response =
           await api.post(
             "/auth/reset-password",
@@ -572,6 +591,19 @@ export const authService = {
 };
 
 // ======================================================
+// SERVIDOR DISPONÍVEL
+// ======================================================
+
+/** null when the server can take the request; otherwise the answer to give without sending anything. */
+async function waitForServer(): Promise<AuthResponse | null> {
+  const outcome = await serverAvailability.ensureReady();
+  if (outcome === "ready") return null;
+  return outcome === "offline"
+    ? { success: false, code: "offline", message: i18n.t("common:errors.offline") }
+    : { success: false, code: "server_unavailable", message: i18n.t("common:errors.unavailable") };
+}
+
+// ======================================================
 // ERROR HANDLING
 // ======================================================
 
@@ -610,6 +642,15 @@ function handleError(
       );
     }
 
+    // The shared checker knows whether the device is offline or the server is still not answering.
+    const phase = serverAvailability.getPhase();
+    if (phase === "offline") {
+      return { success: false, code: "offline", message: i18n.t("common:errors.offline") };
+    }
+    if (phase === "unavailable") {
+      return { success: false, code: "server_unavailable", message: i18n.t("common:errors.unavailable") };
+    }
+
     if (
       axiosError.code ===
       "ECONNABORTED"
@@ -639,6 +680,14 @@ function handleError(
     extractErrors(
       responseData?.errors
     );
+
+  // Server starting or briefly without its database: nothing was done, say so without technical detail.
+  if (
+    axiosError.response.status === 503 &&
+    (responseData?.code === "server_starting" || responseData?.code === "server_unavailable")
+  ) {
+    return { success: false, code: "server_unavailable", message: i18n.t("common:errors.unavailable") };
+  }
 
   // Recovery and resend limits: a stable code, the same whether or not the address has an account.
   if (responseData?.code === "too_many_requests") {

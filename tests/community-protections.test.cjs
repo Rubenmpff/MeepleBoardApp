@@ -87,6 +87,7 @@ test('sign-in of a suspended account: a stable code with the end date (or until 
       if (id === 'i18next') return { __esModule: true, default: { language: 'pt', t: key => key } };
       if (id === 'axios') return axios;
       if (id === 'expo-secure-store') return {};
+      if (id === '@/src/services/server') return { serverAvailability: { ensureReady: async () => 'ready', getPhase: () => 'ready', noteUnavailable() {} } };
       if (id === '@/src/services/tokenService') return { tokenService: {} };
       if (id === '@/src/services/pushTokenState') return { pushTokenState: { get: () => null, set() {} } };
       if (id === '@/src/services/tokenHash') return { refreshTokenHash: async () => '' };

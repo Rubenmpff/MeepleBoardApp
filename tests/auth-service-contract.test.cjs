@@ -28,6 +28,7 @@ function loadAuthService(responseData, refusal, pushToken = 'ExponentPushToken[f
       getItemAsync: async key => stored[key] ?? null,
       deleteItemAsync: async key => { calls.push(['secureStoreDelete', key]); delete stored[key]; },
     };
+    if (id === '@/src/services/server') return { serverAvailability: { ensureReady: async () => 'ready', getPhase: () => 'ready', noteUnavailable() {} } };
     if (id === '@/src/services/tokenHash') return { refreshTokenHash: async token => 'sha256:' + token.length };
     if (id === '@/src/services/tokenService') return { tokenService: {
       storeTokens: async (...args) => calls.push(['storeTokens', ...args]),

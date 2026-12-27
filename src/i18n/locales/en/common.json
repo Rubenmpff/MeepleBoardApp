@@ -42,7 +42,9 @@
     "tooMany": "Too many requests. Wait a moment and try again.",
     "server": "The server ran into a problem. Try again in a moment.",
     "invalid": "The information sent isn't valid.",
-    "generic": "Something went wrong. Try again."
+    "generic": "Something went wrong. Try again.",
+    "offline": "No internet connection. Check your network and try again.",
+    "unavailable": "The server is unavailable right now. Try again in a moment."
   },
   "deletedAccount": "Deleted account",
   "deletedSession": "Session on {{date}}",
@@ -50,5 +52,8 @@
   "stale": {
     "offline": "No connection: showing the last data loaded.",
     "failed": "Couldn't update: showing the last data loaded."
+  },
+  "server": {
+    "preparing": "Getting things ready…"
   }
 }

@@ -12,6 +12,7 @@ import getEnvVars from "../constants/env";
 import { signalLegalRequired } from "@/src/features/legal/legalSignal";
 import { tokenService } from "./tokenService";
 import { noteWrite } from "./dataRevision";
+import { serverAvailability } from "./server";
 export { isOfflineError } from "./networkError";
 
 const { API_URL, API_MODE } = getEnvVars();
@@ -259,6 +260,48 @@ api.interceptors.response.use(
 );
 
 // ======================================================
+// DISPONIBILIDADE DO SERVIDOR
+// ======================================================
+//
+// One controlled retry, after the central checker (server.ts) says the server is ready:
+// - reads (GET/HEAD) after no answer or a 503 «starting/unavailable»;
+// - any request after 503 server_starting, which the API sends before doing anything with it.
+// Writes (login, register, saves…) are never re-sent after no answer or a timeout: the server may have done them.
+
+type AvailabilityConfig = AxiosRequestConfig & { _availabilityRetried?: boolean };
+
+export function availabilityRetryReason(error: AxiosError): "notProcessed" | "read" | null {
+  const config = error.config as AvailabilityConfig | undefined;
+  if (!config || config._availabilityRetried || axios.isCancel(error)) return null;
+  const status = error.response?.status;
+  const code = (error.response?.data as any)?.code;
+  if (status === 503 && code === "server_starting") return "notProcessed";
+  const method = (config.method ?? "get").toLowerCase();
+  const unavailable = !error.response || (status === 503 && code === "server_unavailable");
+  return unavailable && (method === "get" || method === "head") ? "read" : null;
+}
+
+/** True when the request failed because the server could not take it (not because of what was sent). */
+export function isServerUnavailable(error: unknown): boolean {
+  const e = error as AxiosError;
+  if (!e?.isAxiosError || axios.isCancel(e)) return false;
+  const code = (e.response?.data as any)?.code;
+  return !e.response || (e.response.status === 503 && (code === "server_starting" || code === "server_unavailable"));
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error: AxiosError) => {
+    if (isServerUnavailable(error)) serverAvailability.noteUnavailable();
+    if (!availabilityRetryReason(error)) return Promise.reject(error);
+    const config = error.config as AvailabilityConfig;
+    config._availabilityRetried = true;
+    const outcome = await serverAvailability.ensureReady(config.signal as AbortSignal | undefined);
+    return outcome === "ready" ? api(config) : Promise.reject(error);
+  }
+);
+
+// ======================================================
 // MENSAGENS DE ERRO PARA PESSOAS
 // ======================================================
 
@@ -287,8 +330,9 @@ export function friendlyErrorMessage(error: unknown, fallback?: string): string 
   const e = error as any;
   const t = (key: string) => i18n.t(`common:errors.${key}`);
   if (!e?.isAxiosError) return typeof e?.message === "string" && e.message.trim() && !TECHNICAL.test(e.message) ? e.message : fallback ?? t("generic");
-  if (!e.response) return e.code === "ECONNABORTED" ? t("timeout") : t("network");
+  if (!e.response) return serverAvailability.getPhase() === "offline" ? t("offline") : e.code === "ECONNABORTED" ? t("timeout") : t("network");
   const status: number = e.response.status;
+  if (isServerUnavailable(e)) return t("unavailable");
   // Server failures always get the app's own text: the server only sends a generic line there.
   if (status >= 500) return t("server");
   const own = serverText(e.response.data);

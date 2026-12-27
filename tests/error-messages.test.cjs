@@ -11,6 +11,7 @@ const locales = Object.fromEntries(['pt', 'en'].map(lang => [lang, Object.fromEn
   [ns, JSON.parse(fs.readFileSync(`src/i18n/locales/${lang}/${ns}.json`, 'utf8'))]))]));
 const i18n = { language: 'pt', t(key, options = {}) { const [ns, rest] = key.split(':'); const text = rest.split('.').reduce((o, k) => o?.[k], locales[this.language][ns]) ?? key; return typeof text === 'string' ? text.replace(/\{\{(\w+)\}\}/g, (_, name) => options[name] ?? '') : text; } };
 
+const server = { phase: 'ready', getPhase() { return this.phase; }, noteUnavailable() {}, ensureReady: async () => 'ready' };
 function loadApi() {
   const filename = path.resolve('src/services/api.ts');
   const module = new Module(filename);
@@ -19,6 +20,7 @@ function loadApi() {
     if (id === 'i18next') return { __esModule: true, default: i18n };
     if (id === '../constants/env') return { __esModule: true, default: () => ({ API_URL: 'http://localhost.invalid', API_MODE: 'test' }) };
     if (id === './tokenService') return { tokenService: {} };
+    if (id === './server') return { serverAvailability: server };
     if (id === '@/src/features/legal/legalSignal') return { signalLegalRequired: () => {} };
     if (id === '../ui/format') { const format = new Module(path.resolve('src/ui/format.ts')); format._compile(ts.transpileModule(fs.readFileSync('src/ui/format.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, format.id); return format.exports; }
     if (id === './dataRevision' || id === './networkError') { const file = path.resolve(`src/services/${id.slice(2)}.ts`), m = new Module(file); m.require = require; m._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText, file); return m.exports; }

@@ -42,7 +42,9 @@
     "tooMany": "Demasiados pedidos. Aguarda um momento e tenta novamente.",
     "server": "O servidor encontrou um problema. Tenta novamente dentro de momentos.",
     "invalid": "Os dados enviados não são válidos.",
-    "generic": "Ocorreu um erro inesperado. Tenta novamente."
+    "generic": "Ocorreu um erro inesperado. Tenta novamente.",
+    "offline": "Sem ligação à internet. Verifica a rede e tenta novamente.",
+    "unavailable": "O servidor está indisponível de momento. Tenta novamente dentro de momentos."
   },
   "deletedAccount": "Conta eliminada",
   "deletedSession": "Sessão de {{date}}",
@@ -50,5 +52,8 @@
   "stale": {
     "offline": "Sem ligação: estás a ver os últimos dados carregados.",
     "failed": "Não foi possível atualizar: estás a ver os últimos dados carregados."
+  },
+  "server": {
+    "preparing": "A preparar a ligação…"
   }
 }
