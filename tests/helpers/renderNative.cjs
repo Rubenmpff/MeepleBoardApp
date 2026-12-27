@@ -74,7 +74,7 @@ async function renderNative(source, exportName, props = {}, options = {}) {
     'react-native': native,
     'react-native-view-shot': {captureRef:async()=>'/tmp/test.png',releaseCapture:uri=>calls.push(['releaseCapture',uri])},
     'expo-sharing': {isAvailableAsync:async()=>true,shareAsync:async(...args)=>calls.push(['shareImage',...args])},
-    'react-native-safe-area-context': { SafeAreaView: p => { nativeViews.push(['safeArea', p]); return React.createElement(host, p); }, useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }) },
+    'react-native-safe-area-context': { SafeAreaView: p => { nativeViews.push(['safeArea', p]); return React.createElement(host, p); }, useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }), SafeAreaInsetsContext: { Provider: p => { calls.push(['safeAreaInsets', p.value]); return React.createElement(host, null, p.children); } } },
     '@expo/vector-icons': { MaterialIcons: () => null, MaterialCommunityIcons: () => null, Ionicons: () => null, AntDesign: () => null, Feather: () => null },
     'expo-image': { Image: p => { images.push(p); return null; } },
     'expo-constants': { __esModule: true, default: { expoConfig: { version: '1.0.0' } } },
