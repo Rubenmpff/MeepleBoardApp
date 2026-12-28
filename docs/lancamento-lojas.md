@@ -113,7 +113,7 @@ Quando houver domínio próprio, basta apontá-lo para o mesmo alojamento e atua
 **Dúvidas concretas, só para confirmares no e-mail:**
 
 1. A aprovação cobre uso com monetização? Está registada a intenção de monetizar.
-2. Cobre também a importação do catálogo a partir do ficheiro de rankings (`Bgg:CatalogLocalFilePath` e `Bgg:CatalogPageUrl`), além da XML API?
+2. Cobre também a importação do catálogo a partir do ficheiro de rankings (enviado por um administrador em `POST /MeepleBoard/admin/bgg/catalog/imports`), além da XML API? E a pesquisa no BGG quando o catálogo não tem o jogo? Restantes questões (retenção, «modificação», atribuição nos resultados, token de QA) em `MeepleBoardApi/docs/arquitetura.md`, secção «Catálogo BGG e pesquisa».
 3. Onde fica guardada uma cópia do e-mail? Recomenda-se fora do repositório.
 4. O `Bgg__Token` de produção está definido no Azure? Não verificado.
 
