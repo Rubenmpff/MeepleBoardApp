@@ -12,6 +12,7 @@ import type { Game } from "../../catalog/types/Game";
 import type { GameMode as UiMode } from "../../catalog/types/GameSuggestion";
 import type { PlayerState } from "../../../users/types/PlayerState";
 import type { GameMode, MatchFormData, MatchOutcome } from "../types/MatchForm";
+import { expansionRequest } from "./expansionKeys";
 
 export type SoloResult = "player_win" | "game_win" | "draw" | "none";
 export type TeamResult = "win" | "loss" | "draw" | null;
@@ -98,7 +99,7 @@ export function draftToForm(d: MatchDraft, extra: Partial<MatchFormData> = {}): 
     sharedVictoryAllowed: competitive && result === "Win" && d.sharedVictoryAllowed,
     players: d.players.map(p => ({ userId: p.id, userName: p.username, isWinner: outcomeFor(p.id) === "Win", outcome: outcomeFor(p.id) })),
     sessionId: d.sessionId || undefined,
-    expansionIds: (d.expansions ?? []).map(e => e.id),
+    ...expansionRequest(d.expansions ?? []),
     clientRequestId: d.requestId,
     ...extra,
   };

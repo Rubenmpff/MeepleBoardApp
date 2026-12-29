@@ -963,7 +963,7 @@
   "expansionsEdit": {
     "edit": "Correct expansions",
     "none": "MeepleBoard does not know any expansion of this game yet.",
-    "hint": "Only expansions of this game are shown. Every player sees the correction.",
+    "hint": "Only expansions of this game appear, from MeepleBoard and BoardGameGeek. Every player sees the correction.",
     "saveError": "The expansions could not be saved."
   },
   "campaignEncounter": {
@@ -977,6 +977,13 @@
     "loading": "Loading the campaign…",
     "loadError": "The campaign could not be loaded.",
     "notMember": "Only campaign members can register encounters.",
+    "retry": "Try again"
+  },
+  "expansionsField": {
+    "loading": "Loading the expansions",
+    "none": "No known expansions for this game.",
+    "unavailable": "BoardGameGeek's expansions could not be checked. Try again in a moment.",
+    "partial": "BoardGameGeek could not be reached: there may be more expansions.",
     "retry": "Try again"
   }
 }

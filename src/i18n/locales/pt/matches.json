@@ -963,7 +963,7 @@
   "expansionsEdit": {
     "edit": "Corrigir expansões",
     "none": "O MeepleBoard ainda não conhece expansões deste jogo.",
-    "hint": "Só aparecem expansões deste jogo. Todos os jogadores veem a correção.",
+    "hint": "Só aparecem expansões deste jogo, do MeepleBoard e do BoardGameGeek. Todos os jogadores veem a correção.",
     "saveError": "Não foi possível guardar as expansões."
   },
   "campaignEncounter": {
@@ -978,5 +978,12 @@
     "loadError": "Não foi possível carregar a campanha.",
     "notMember": "Só membros da campanha podem registar encontros.",
     "retry": "Tentar novamente"
+  },
+  "expansionsField": {
+    "loading": "A carregar as expansões",
+    "none": "Sem expansões conhecidas para este jogo.",
+    "unavailable": "Não foi possível consultar as expansões no BoardGameGeek. Tenta de novo daqui a pouco.",
+    "partial": "Não foi possível consultar o BoardGameGeek: podem existir mais expansões.",
+    "retry": "Tentar de novo"
   }
 }
