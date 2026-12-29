@@ -22,7 +22,7 @@ Tudo foi desenvolvido e verificado no DeviceTests. Nada está em QA nem em produ
 
 - **Etiquetas pessoais:** no menu ⋯ de um jogo da coleção, escolher ou criar etiquetas privadas; mudar o nome ou apagar em «Gerir etiquetas». Só tu as vês.
 - **Biblioteca:** separadores Todos, Tenho, Quero, Já joguei (este derivado das partidas); pesquisa local na coleção; filtros («Vamos ser N», nota BGG, modo, histórico e etiquetas pessoais, com «qualquer uma» ou «todas» quando há mais de uma) numa folha com rascunho e «Ver N resultados»; ordenação; grelha ou lista; jogos sem a informação filtrada contados à parte; preço por entrada (vazio, zero ou valor) e total do estado Tenho; adicionar com «Tenho» ou «Quero»; remover sem apagar partidas.
-- **Descobrir:** pesquisa no catálogo com filtros no servidor e o total real de resultados contado pela API; destaques; jogos mais bem avaliados (Geral e Minha).
+- **Descobrir:** pesquisa combinada (catálogo, jogos do MeepleBoard e BGG, sem duplicados) com filtros no servidor e o total real contado pela API; 10 resultados de cada vez com «Carregar mais jogos»; avisos quando o BGG não respondeu, quando um filtro ou uma ordenação não se aplica a jogos do BGG e quando a lista foi cortada; destaques; jogos mais bem avaliados (Geral e Minha).
 - **Página do jogo:** capa, ano, tipo, modos; avaliação BGG e MeepleBoard lado a lado; ficha BGG com «Powered by BGG»; «Registar partida», estado na biblioteca e «Combinar sessão»; separadores Sobre, Como jogar e Recursos.
   - Sobre: descrição original do BGG; «A tua experiência» (partidas, vitórias, a tua avaliação média, por avaliar, últimas partidas, Companhia neste jogo, campanhas); rankings de jogadores; duração (a tua, a da comunidade e a do BGG, com detalhe); experiências publicadas; amigos que têm o jogo; expansões com o teu estado.
   - Como jogar e Recursos: filtro de idioma, jogo base e expansões em grupos, vídeos e modelos 3D, sugerir e reportar recursos; gestão só para administradores.
@@ -31,7 +31,7 @@ Tudo foi desenvolvido e verificado no DeviceTests. Nada está em QA nem em produ
 ## Registar partida
 
 - Cinco passos: Jogo, Jogadores, Resultado, Avaliação e data, Rever.
-- Jogo: biblioteca em grelha e pesquisa simultânea no catálogo; modo do catálogo ou não oficial com justificação; expansões usadas (enviadas mas ainda não guardadas pela API). Entrada direta em Jogadores quando o jogo já vem escolhido e não há escolhas a fazer.
+- Jogo: biblioteca em grelha e pesquisa simultânea no catálogo; modo do catálogo ou não oficial com justificação; expansões usadas, várias de cada vez, incluindo as que o BGG lista e ainda não estão no MeepleBoard (importadas ao gravar); «sem expansões» distinto de «BGG indisponível», com «Tentar de novo». Entrada direta em Jogadores quando o jogo já vem escolhido e não há escolhas a fazer.
 - Jogadores: amigos (ou participantes aceites da sessão); quem regista é obrigatório.
 - Resultado por modo, escolhido à mão: competitivo (vencedor(es) com confirmação de vitória partilhada, empate no 1.º lugar, não definido), equipa (ganhámos, perdemos, empate, não definido) e solo (ganhei, perdi, empate, não definido). Pontuações opcionais, inteiros com sinal, com «±» no teclado do iPhone. Mudar de modo limpa o resultado, com «Desfazer».
 - Avaliação obrigatória (0–10 em meios pontos, zero válido) e duração obrigatória (horas e minutos, estimada ou medida, ou «Não sei»; confirmação abaixo de 5 minutos e acima de 6 horas).
