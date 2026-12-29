@@ -226,14 +226,14 @@ test('match detail: the expansions used are shown to everyone and corrected only
   const reader = await renderNative(detail, 'default', {}, { states: { match: { ...withExp, creatorId: 'other' }, loading: false, notFound: false } });
   assert.match(reader.html, /Expansões usadas/); assert.match(reader.html, /Europa/); assert.doesNotMatch(reader.html, /Corrigir expansões/);
   const creator = await renderNative(detail, 'default', {}, { states: { match: withExp, loading: false, notFound: false },
-    services: { getMatchExpansions: [{ id: 'e1', name: 'Europa', bggId: 1 }, { id: 'e2', name: 'Oceania', bggId: 2 }], updateExpansions: undefined } });
+    services: { getMatchExpansionOptions: { expansions: [{ id: 'e1', name: 'Europa', bggId: 1 }, { id: 'e2', name: 'Oceania', bggId: 2 }], external: 'ok' }, updateExpansions: undefined } });
   await creator.press('Europa');
-  assert.deepEqual(creator.calls.find(c => c[0] === 'getMatchExpansions'), ['getMatchExpansions', 'game-id']);
+  assert.deepEqual(creator.calls.find(c => c[0] === 'getMatchExpansionOptions'), ['getMatchExpansionOptions', 'game-id']);
   assert.deepEqual(creator.updates.find(u => u[1]?.[0]?.id === 'e1')?.[1].map(e => e.id), ['e1'], 'the sheet opens with what is stored');
   const editing = await renderNative(detail, 'default', {}, { states: { match: withExp, loading: false, notFound: false, expansionOptions: [{ id: 'e1', name: 'Europa' }, { id: 'e2', name: 'Oceania' }], expansionDraft: [{ id: 'e1', name: 'Europa' }, { id: 'e2', name: 'Oceania' }] },
     services: { updateExpansions: undefined } });
   await editing.press('Guardar');
-  assert.deepEqual(editing.calls.find(c => c[0] === 'updateExpansions'), ['updateExpansions', 'match-id', ['e1', 'e2']]);
+  assert.deepEqual(editing.calls.find(c => c[0] === 'updateExpansions')?.[2].map(e => e.id), ['e1', 'e2']);
   const none = await renderNative(detail, 'default', {}, { states: { match: { ...match, creatorId: 'other' }, loading: false, notFound: false } });
   assert.doesNotMatch(none.html, /Expansões usadas/, 'nothing to show to others when none were indicated');
 });

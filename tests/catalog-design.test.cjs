@@ -102,17 +102,30 @@ test('Game campaigns retain create and detail destinations', async () => {
   assert.deepEqual(r.routes, ['/(app)/games/campaigns/create?gameId=game-id&gameName=Test-only%20game', '/(app)/games/campaigns/campaign-id']);
 });
 
-test('Search preserves game detail navigation, refresh and guarded pagination', async () => {
-  const r = await renderNative(searchScreen, 'default', {}, { states: { query: 'Test' }, suggestions: [game], language: 'en' });
+test('Search preserves game detail navigation and refresh; the next 10 games load only from «Load more games»', async () => {
+  const r = await renderNative(searchScreen, 'default', {}, { states: { query: 'Test' }, suggestions: [game], language: 'en', suggestionTotal: 37 });
   assert.ok(r.html.includes('Test-only game'));
   await r.press(r.i18n.t('listItem.viewDetailsAccessibility', { ns: 'games', name: game.name }));
   assert.deepEqual(r.routes, [{ pathname: '/games/details/[id]', params: { id: 'game-id' } }]);
   const list = r.lists[0];
-  await list.onEndReached();
+  assert.equal(list.onEndReached, undefined, 'no automatic page on scroll');
   assert.equal(r.calls.filter(c => c[0] === 'fetchSuggestions').length, 0);
-  list.onScrollBeginDrag(); await list.onEndReached();
+  assert.match(r.html, /1 of 37/);
+  await r.press('Load more games');
   await list.onRefresh();
   assert.deepEqual(r.calls.filter(c => c[0] === 'fetchSuggestions'), [['fetchSuggestions', 'test'], ['fetchSuggestions', 'test', true]]);
+  assert.match(r.html, /Game data from BoardGameGeek/, 'BGG credit under the results');
+});
+
+test('Search says what it could not do: BoardGameGeek not reached, games a filter or an order cannot use, too many results', async () => {
+  const r = await renderNative(searchScreen, 'default', {}, { states: { query: 'Test' }, suggestions: [game],
+    suggestionTotal: 1, suggestionSummary: { external: 'unavailable', excludedByFilters: 4, withoutSortData: 2, truncated: true } });
+  assert.match(r.html, /Não foi possível consultar o BoardGameGeek agora/);
+  assert.match(r.html, /4 jogos do BoardGameGeek não aparecem com este filtro/);
+  assert.match(r.html, /2 jogos do BoardGameGeek aparecem no fim/);
+  assert.match(r.html, /demasiados jogos/);
+  const plain = await renderNative(searchScreen, 'default', {}, { states: { query: 'Test' }, suggestions: [game], suggestionTotal: 1 });
+  assert.doesNotMatch(plain.html, /Não foi possível consultar|não aparecem|aparecem no fim|demasiados/, 'nothing said when nothing is missing');
 });
 
 test('Search shows the real total counted by the API, and only the query while it is unknown (FILT-TOTAL01)', async () => {
