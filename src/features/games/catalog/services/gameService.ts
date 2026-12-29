@@ -141,6 +141,33 @@ async function getSuggestionsSingleFlight(
   return request;
 }
 
+/** Whether live BoardGameGeek results are included: «unavailable» means there may be more games. */
+export type ExternalReach = "ok" | "unavailable" | "off";
+
+export type SuggestionSummary = {
+  total: number;
+  external: ExternalReach;
+  /** BGG games left out because BGG's search gives no players or rating. */
+  excludedByFilters: number;
+  /** BGG games shown last because BGG's search gives no popularity or rating. */
+  withoutSortData: number;
+  /** BGG found more games than one search keeps. */
+  truncated: boolean;
+};
+
+export type MatchExpansionOptions = { expansions: GameSuggestion[]; external: ExternalReach };
+
+const count = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0);
+
+/** The API's answer, read defensively (an older API sends only the total). */
+export const toSuggestionSummary = (data: any): SuggestionSummary => ({
+  total: count(data?.total),
+  external: data?.external === "ok" || data?.external === "unavailable" ? data.external : "off",
+  excludedByFilters: count(data?.excludedByFilters),
+  withoutSortData: count(data?.withoutSortData),
+  truncated: data?.truncated === true,
+});
+
 const gameService = {
   /**
    * Amigos aceites com o jogo no estado «Tenho» cuja biblioteca o utilizador pode ver (regras aplicadas na API).
@@ -244,10 +271,17 @@ const gameService = {
     query: string,
     options: SearchSuggestionOptions = {},
     config: AxiosRequestConfig = {}
-  ): Promise<number> => {
+  ): Promise<number> => (await gameService.getSuggestionsSummary(query, options, config)).total,
+
+  /** The total and what the search could not do (BGG not reached, filters or orders BGG's search cannot answer). */
+  getSuggestionsSummary: async (
+    query: string,
+    options: SearchSuggestionOptions = {},
+    config: AxiosRequestConfig = {}
+  ): Promise<SuggestionSummary> => {
     const params: Record<string, unknown> = { query: query.trim(), isExpansion: options.isExpansion, playerCount: options.playerCount, minBggRating: options.minBggRating, sort: options.sort ?? "relevance" };
     const res = await api.get("/game/suggestions/count", { ...config, params });
-    return typeof res.data?.total === "number" ? res.data.total : 0;
+    return toSuggestionSummary(res.data);
   },
 
   /**
@@ -300,10 +334,15 @@ const gameService = {
       }
     ),
 
-  /** Expansions that can be indicated in a match of this game: only compatible ones, already in MeepleBoard (EXP01). */
-  getMatchExpansions: async (baseGameId: string): Promise<GameSuggestion[]> => {
+  /** Expansions that can be indicated in a match of this game (EXP01): the ones in MeepleBoard (with id) and the ones BGG lists (bggId only). */
+  getMatchExpansions: async (baseGameId: string): Promise<GameSuggestion[]> =>
+    (await gameService.getMatchExpansionOptions(baseGameId)).expansions,
+
+  /** Same list, saying whether BoardGameGeek was reached: «it has none» is not «it could not be asked». */
+  getMatchExpansionOptions: async (baseGameId: string): Promise<MatchExpansionOptions> => {
     const res = await api.get(`/game/${baseGameId}/expansions`);
-    return Array.isArray(res.data) ? res.data : [];
+    const header = String(res.headers?.["x-expansions-external"] ?? "off");
+    return { expansions: Array.isArray(res.data) ? res.data : [], external: header === "ok" || header === "unavailable" ? header : "off" };
   },
 
   getExpansionsOfBase: async (

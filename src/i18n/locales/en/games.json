@@ -627,5 +627,15 @@
     "winsCount_zero": "0 wins",
     "ofMatches_one": "of {{count}}",
     "ofMatches_other": "of {{count}}"
+  },
+  "searchMore": {
+    "button": "Load more games",
+    "progress": "{{shown}} of {{total}}",
+    "external_unavailable": "BoardGameGeek could not be reached right now. There may be more games: try again in a moment.",
+    "excluded_one": "{{count}} BoardGameGeek game is not shown with this filter, as BoardGameGeek's search does not give players or rating. Remove the filter to see it.",
+    "excluded_other": "{{count}} BoardGameGeek games are not shown with this filter, as BoardGameGeek's search does not give players or rating. Remove the filter to see them.",
+    "unsorted_one": "{{count}} BoardGameGeek game is shown last, as BoardGameGeek's search does not give popularity or rating.",
+    "unsorted_other": "{{count}} BoardGameGeek games are shown last, as BoardGameGeek's search does not give popularity or rating.",
+    "truncated": "BoardGameGeek found too many games. Type a fuller name to see the rest."
   }
 }

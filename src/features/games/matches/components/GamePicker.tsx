@@ -10,12 +10,14 @@ import { Text } from "@/src/ui/Text";
 import { useTranslation } from "react-i18next";
 import debounce from "lodash.debounce";
 import GameCover from "@/src/ui/GameCover";
-import { Badge, Glyph, SearchField } from "@/src/ui/components";
+import { Badge, Button, Glyph, SearchField } from "@/src/ui/components";
+import BggAttribution from "@/src/ui/BggAttribution";
 import { colors, radius, space, strong, type, themedStyles, useThemeScheme } from "@/src/ui/theme";
 import { useUserLibrary } from "@/src/features/library/hooks/useUserLibrary";
 import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
 import { UserGameLibrary } from "@/src/features/library/types/UserGameLibrary";
 import { useGameSuggestions } from "../../catalog/hooks/useGameSuggestions";
+import { useSuggestionSummary } from "../../catalog/hooks/useSuggestionTotal";
 import { Game } from "../../catalog/types/Game";
 
 /** A choice: library games are ready to use; catalogue games are resolved by name when continuing. */
@@ -41,7 +43,7 @@ export default function GamePicker({ value, onPick }: Props) {
   const { t } = useTranslation("matches");
   const [query, setQuery] = useState("");
   const { library } = useUserLibrary();
-  const { suggestions, loading, fetchSuggestions, resetSuggestions } = useGameSuggestions("all");
+  const { suggestions, loading, hasMore, error, fetchSuggestions, resetSuggestions } = useGameSuggestions("all");
   const owned = useMemo(() => (library ?? []).filter(e => e.status === GameLibraryStatus.Owned)
     .map(e => ({ key: `lib-${e.gameId}`, game: fromLibrary(e), owned: true }) as PickedGame)
     .sort((a, b) => a.game.name.localeCompare(b.game.name)), [library]);
@@ -52,6 +54,9 @@ export default function GamePicker({ value, onPick }: Props) {
   const q = norm(query.trim());
   const libraryHits = q ? owned.filter(o => norm(o.game.name).includes(q)) : owned;
   const catalog = q.length >= 3 ? suggestions.filter(s => !ownedBgg.has(s.bggId)).map(s => ({ key: `cat-${s.bggId ?? s.name}`, game: s, owned: false }) as PickedGame) : [];
+  const summary = useSuggestionSummary(query.trim(), {}, q.length >= 3, 400);
+  // «Carregar mais jogos»: the next 10 only when asked (never while typing or scrolling).
+  const loadMore = () => { if (!loading && hasMore) void fetchSuggestions(query.trim(), false); };
   const picked = (p: PickedGame) => value?.key === p.key;
   const tag = (g: Game) => <Badge label={t(g.isExpansion ? "picker.expansion" : "picker.baseGame")} tone={g.isExpansion ? "neutral" : "primary"} />;
   const label = (p: PickedGame) => [p.game.name, t(p.game.isExpansion ? "picker.expansion" : "picker.baseGame"), p.game.yearPublished, p.owned ? t("picker.owned") : null].filter(Boolean).join(", ");
@@ -91,6 +96,10 @@ export default function GamePicker({ value, onPick }: Props) {
       {(catalog.length > 0 || loading) && <View style={styles.group}>
         <View style={styles.groupHead}><Text style={type.head}>{t("picker.catalog")}</Text>{loading ? <ActivityIndicator color={colors.primary} /> : <Text style={type.caption}>{catalog.length}</Text>}</View>
         {catalog.length > 0 && <View style={styles.card}>{catalog.map(row)}</View>}
+        {catalog.length > 0 && hasMore && !error && !loading && <Button title={t("games:searchMore.button")} onPress={loadMore} icon="chevron-down" />}
+        {summary?.external === "unavailable" && <Text style={type.caption}>{t("games:searchMore.external_unavailable")}</Text>}
+        {summary?.truncated && <Text style={type.caption}>{t("games:searchMore.truncated")}</Text>}
+        {catalog.length > 0 && <BggAttribution />}
       </View>}
       {!loading && libraryHits.length === 0 && catalog.length === 0 && (q.length >= 3
         ? <View style={styles.empty}><Glyph name="magnify" size={30} color={colors.icon} /><Text style={[type.body, strong, styles.center]}>{t("picker.none", { query: query.trim() })}</Text><Text style={[type.caption, styles.center]}>{t("picker.noneHint")}</Text></View>

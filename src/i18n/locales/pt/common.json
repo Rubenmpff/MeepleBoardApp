@@ -55,5 +55,10 @@
   },
   "server": {
     "preparing": "A preparar a ligação…"
+  },
+  "bgg": {
+    "attribution": "Dados dos jogos do BoardGameGeek",
+    "logo": "Powered by BGG. Abrir BoardGameGeek",
+    "openHint": "Abre boardgamegeek.com no navegador"
   }
 }

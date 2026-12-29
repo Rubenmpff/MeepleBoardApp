@@ -627,5 +627,15 @@
     "winsCount_zero": "0 vitórias",
     "ofMatches_one": "de {{count}}",
     "ofMatches_other": "de {{count}}"
+  },
+  "searchMore": {
+    "button": "Carregar mais jogos",
+    "progress": "{{shown}} de {{total}}",
+    "external_unavailable": "Não foi possível consultar o BoardGameGeek agora. Podem existir mais jogos: tenta de novo daqui a pouco.",
+    "excluded_one": "{{count}} jogo do BoardGameGeek não aparece com este filtro, porque a pesquisa do BoardGameGeek não indica jogadores nem nota. Retira o filtro para o veres.",
+    "excluded_other": "{{count}} jogos do BoardGameGeek não aparecem com este filtro, porque a pesquisa do BoardGameGeek não indica jogadores nem nota. Retira o filtro para os veres.",
+    "unsorted_one": "{{count}} jogo do BoardGameGeek aparece no fim, porque a pesquisa do BoardGameGeek não indica a popularidade nem a nota.",
+    "unsorted_other": "{{count}} jogos do BoardGameGeek aparecem no fim, porque a pesquisa do BoardGameGeek não indica a popularidade nem a nota.",
+    "truncated": "O BoardGameGeek encontrou demasiados jogos. Escreve um nome mais completo para veres os restantes."
   }
 }
