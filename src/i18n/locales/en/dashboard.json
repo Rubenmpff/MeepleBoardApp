@@ -91,7 +91,16 @@
     "register": "Record your first match",
     "registerHint": "Pick the game and who played; the rest can wait.",
     "friends": "Find friends",
-    "friendsHint": "To record matches and plan sessions together."
+    "friendsHint": "To record matches and plan sessions together.",
+    "progress": "{{done}} of {{total}} done.",
+    "games": "Add games to your collection",
+    "gamesHint": "The ones you own or want",
+    "gamesDone_one": "Done · 1 game",
+    "gamesDone_other": "Done · {{count}} games",
+    "friendsDone_one": "Done · 1 friend",
+    "friendsDone_other": "Done · {{count}} friends",
+    "step": "Step {{n}}",
+    "done": "Done"
   },
   "recent": {
     "title": "Recent",
@@ -101,5 +110,13 @@
   "checkFailed": {
     "offline": "No connection: couldn't check your invitations and ratings.",
     "other": "Couldn't check your invitations and ratings."
+  },
+  "toPlay": {
+    "title": "To play",
+    "choose": "Choose a game",
+    "never": "Never played",
+    "last": "Last played {{when}}",
+    "played_one": "Played once",
+    "played_other": "Played {{count}} times"
   }
 }

@@ -3,6 +3,10 @@
  * invitation to answer (the nearest deadline first), else the matches to rate, else a quiet «Tudo em dia» — then the
  * other things waiting («Para ti»), what is coming («A seguir»), the latest matches («Recente») and one line for the
  * year. Registering in general stays on the tab bar's «Novo»; someone new gets three ways to start.
+ *
+ * Phase 7: someone new sees «Começa aqui» as steps that are marked done (games in the collection, a friend, the first
+ * match); «Para jogar» shows games you have that wait for you; on a wide screen the page has two columns. No section is
+ * ever shown empty.
  */
 import { cloneElement, ReactElement, useCallback, useRef, useState } from "react";
 import { Alert, RefreshControl, TouchableOpacity, View, useWindowDimensions } from "react-native";
@@ -30,8 +34,18 @@ import { isOfflineError } from "@/src/services/networkError";
 import useStatistics from "@/src/features/statistics/hooks/useStatistics";
 import { localISO, periodQuery } from "@/src/features/statistics/utils/period";
 import { useRecentMatches } from "../hooks/useRecentMatches";
+import { WaitingGames } from "../components/WaitingGames";
+import { useUserLibrary } from "@/src/features/library/hooks/useUserLibrary";
+import { usePlayedGames } from "@/src/features/library/hooks/usePlayedGames";
+import { buildCollectionEntries } from "@/src/features/library/utils/collectionHelpers";
+import { waitingGames } from "@/src/features/library/utils/recommend";
+import { GameLibraryStatus } from "@/src/features/library/types/GameLibraryStatus";
+import { useFriends } from "@/src/features/friends/hooks/useFriends";
+import { useContentWidth } from "@/src/ui/layout";
 
 const SHOWN_UPCOMING = 2;
+/** Two columns from this content width (a tablet in landscape, a large tablet in portrait). */
+export const HOME_TWO_COLUMNS = 900;
 type Highlight = "active" | "invite" | "ratings" | "failed" | "clear" | "start";
 
 export default function DashboardScreen() {
@@ -55,6 +69,16 @@ export default function DashboardScreen() {
   const [requests, setRequests] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [answering, setAnswering] = useState(false);
+  // Phase 7: the collection (already loaded for the account, or loaded once) and friends (cached) for the steps and «Para jogar».
+  const { library = [] } = useUserLibrary();
+  const { playedGames = [] } = usePlayedGames();
+  const { friends = [] } = useFriends();
+  const wide = useContentWidth() >= HOME_TWO_COLUMNS;
+  const collection = buildCollectionEntries(library, playedGames);
+  // A game already under «Recente» is not repeated under «Para jogar».
+  const inRecent = new Set((recent.items ?? []).map(m => m.gameId));
+  const waiting = waitingGames(collection.filter(g => !inRecent.has(g.gameId)), wide ? 3 : 2);
+  const hasGames = library.some(entry => entry.status === GameLibraryStatus.Owned);
 
   const loadRequests = useCallback(() => getIncomingRequests().then(list => setRequests(list.length)).catch(() => setRequests(0)), []);
   const refetchYear = useRef(year.refetch);
@@ -118,13 +142,7 @@ export default function DashboardScreen() {
       subtitle={t("todo.requestsHint")} onPress={() => router.push(ROUTES.FRIEND_REQUESTS as never)} />] : []),
   ];
 
-  return (
-    // The tab bar already owns the bottom safe inset.
-    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
-      <ScreenScroll refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} tintColor={colors.primary}
-        onRefresh={() => { setRefreshing(true); void refresh().finally(() => setRefreshing(false)); }} />}>
-        <ScreenHeader mode="root" title={`${greeting}, ${user?.userName?.trim() || t("player")}`} subtitle={capitalize(today)} />
-
+  const left = <>
         {highlight === "active" && active && <Hero>
           <View style={styles.head}>
             <View style={styles.pill}><Glyph name="play" size={14} color={colors.onPrimary} /><Text style={styles.pillText}>{t("now.label")}</Text></View>
@@ -169,9 +187,13 @@ export default function DashboardScreen() {
         </View>}
 
         {highlight === "start" && <Section title={t("start.title")}>
+          <Text style={type.caption}>{t("start.progress", { done: (hasGames ? 1 : 0) + (friends.length ? 1 : 0), total: 3 })}</Text>
           <List>
-            <Row first inset={68} strongTitle lead={<LeadIcon name={icons.add} tone="primary" />} title={t("start.register")} subtitle={t("start.registerHint")} onPress={() => router.push(ROUTES.REGISTER_MATCH as never)} />
-            <Row inset={68} lead={<LeadIcon name="account-plus-outline" tone="info" />} title={t("start.friends")} subtitle={t("start.friendsHint")} onPress={() => router.push(ROUTES.FRIEND_SEARCH as never)} />
+            <StepRow first n={1} done={hasGames} title={t("start.games")} subtitle={hasGames ? t("start.gamesDone", { count: library.filter(e => e.status === GameLibraryStatus.Owned).length }) : t("start.gamesHint")}
+              onPress={() => router.push(ROUTES.SEARCH_GAMES as never)} />
+            <StepRow n={2} done={friends.length > 0} title={t("start.friends")} subtitle={friends.length ? t("start.friendsDone", { count: friends.length }) : t("start.friendsHint")}
+              onPress={() => router.push(ROUTES.FRIEND_SEARCH as never)} />
+            <StepRow n={3} done={false} title={t("start.register")} subtitle={t("start.registerHint")} onPress={() => router.push(ROUTES.REGISTER_MATCH as never)} />
             <Row inset={68} lead={<LeadIcon name="calendar-plus" tone="info" />} title={t("upcoming.create")} subtitle={t("upcoming.createHint")} onPress={() => router.push(ROUTES.SESSION_CREATE as never)} />
           </List>
         </Section>}
@@ -188,6 +210,12 @@ export default function DashboardScreen() {
           </List>
         </Section>}
 
+  </>;
+  const right = <>
+        {waiting.length > 0 && <Section title={t("toPlay.title")}>
+          <WaitingGames games={waiting} slots={wide ? 3 : 2} onOpen={g => router.push({ pathname: ROUTES.GAME_DETAILS, params: { id: g.gameId } } as never)} />
+          <List><Row first title={t("toPlay.choose")} tone="link" onPress={() => router.push({ pathname: ROUTES.LIBRARY, params: { area: "library", choose: "1" } } as never)} /></List>
+        </Section>}
         {!!recent.items?.length && <Section title={t("recent.title")}>
           <List>
             {recent.items.map((m, i) => <MatchHistoryRow key={m.id} item={m} first={i === 0} onPress={() => router.push({ pathname: ROUTES.MATCH_DETAILS, params: { id: m.id } } as never)} />)}
@@ -200,9 +228,33 @@ export default function DashboardScreen() {
           <Row first title={t("year.line", { year: query.start.slice(0, 4), matches: t("year.matchesCount", { count: yearData.matches }), wins: t("year.winsCount", { count: yearData.results.wins }) })}
             value={t("year.statisticsShort")} onPress={() => router.push(ROUTES.STATISTICS as never)} accessibilityHint={t("year.statistics")} />
         </List>}
+  </>;
+
+  return (
+    // The tab bar already owns the bottom safe inset.
+    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+      <ScreenScroll contentContainerStyle={wide ? styles.wide : undefined} refreshControl={<RefreshControl refreshing={refreshing} colors={[colors.primary]} tintColor={colors.primary}
+        onRefresh={() => { setRefreshing(true); void refresh().finally(() => setRefreshing(false)); }} />}>
+        <ScreenHeader mode="root" title={`${greeting}, ${user?.userName?.trim() || t("player")}`} subtitle={capitalize(today)} />
+
+        {wide
+          ? <View style={styles.columns}>
+            <View style={styles.column}>{left}</View>
+            <View style={styles.column}>{right}</View>
+          </View>
+          : <>{left}{right}</>}
       </ScreenScroll>
     </SafeAreaView>
   );
+}
+
+/** A step of «Começa aqui»: its number, or a check once done (still open, to do it again or see it). */
+function StepRow({ n, done, first, title, subtitle, onPress }: { n: number; done: boolean; first?: boolean; title: string; subtitle: string; onPress: () => void }) {
+  useThemeScheme();
+  const { t } = useTranslation("dashboard");
+  return <Row first={first} inset={68} strongTitle={!done} title={title} subtitle={subtitle} onPress={onPress}
+    accessibilityLabel={`${t("start.step", { n })}: ${title}. ${done ? t("start.done") : subtitle}`}
+    lead={<View style={[styles.step, done && styles.stepDone]}>{done ? <Glyph name="check" size={18} color={colors.onPrimary} /> : <Text style={styles.stepText}>{n}</Text>}</View>} />;
 }
 
 /** The day of a session at a glance: weekday and day of the month. */
@@ -234,5 +286,11 @@ const styles = themedStyles(() => ({
   clear: { flexDirection: "row", alignItems: "flex-start", gap: space.sm, paddingVertical: space.sm },
   token: { width: 44, alignItems: "center" },
   tokenDay: { ...type.micro, color: colors.primaryText, fontWeight: "700" },
+  wide: { maxWidth: 1240 },
+  columns: { flexDirection: "row", alignItems: "flex-start", gap: space.xl },
+  column: { flex: 1, minWidth: 0, gap: space.xl },
+  step: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
+  stepDone: { backgroundColor: colors.online },
+  stepText: { ...type.body, fontWeight: "800", color: colors.primaryText },
   tokenNumber: { ...type.head, fontVariant: ["tabular-nums"] },
 }));
