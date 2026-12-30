@@ -20,6 +20,12 @@ type RawLibraryEntry = {
   isExpansion?: boolean;
   isCooperative?: boolean;
   supportsSoloMode?: boolean;
+  averageWeight?: number | null;
+  bestPlayers?: string[];
+  recommendedPlayers?: string[];
+  playerPollVotes?: number | null;
+  categories?: string[];
+  mechanics?: string[];
   status: number;
   addedAt: string;
   lastPlayedAt?: string;
@@ -55,6 +61,12 @@ export function adapt(raw: RawLibraryEntry): UserGameLibrary {
       isExpansion: raw.isExpansion,
       isCooperative: raw.isCooperative,
       supportsSoloMode: raw.supportsSoloMode,
+      averageWeight: raw.averageWeight ?? null,
+      bestPlayers: raw.bestPlayers ?? [],
+      recommendedPlayers: raw.recommendedPlayers ?? [],
+      playerPollVotes: raw.playerPollVotes ?? null,
+      categories: raw.categories ?? [],
+      mechanics: raw.mechanics ?? [],
     },
   };
 }
@@ -136,6 +148,12 @@ export const fetchPlayedGames = createAsyncThunk<PlayedGame[], string>(
       isExpansion: r.isExpansion,
       isCooperative: r.isCooperative,
       supportsSoloMode: r.supportsSoloMode,
+      averageWeight: r.averageWeight ?? null,
+      bestPlayers: r.bestPlayers ?? [],
+      recommendedPlayers: r.recommendedPlayers ?? [],
+      playerPollVotes: r.playerPollVotes ?? null,
+      categories: r.categories ?? [],
+      mechanics: r.mechanics ?? [],
       timesPlayed: r.timesPlayed,
       lastPlayedAt: r.lastPlayedAt,
       inLibrary: r.inLibrary,

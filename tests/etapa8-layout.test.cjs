@@ -11,7 +11,8 @@ test('E8-05/E8-07/E8-08: header sides are symmetric and compact with large text;
   assert.match(header, /compact && mode === "back"/);
   assert.doesNotMatch(header, /sideLarge/);
   const library = read('src/features/library/screens/MyLibraryScreen.tsx');
-  assert.match(library, /gridHalfStart: \{ flex: 0, width: "50%"/);
+  // Phase 5: each card takes its share of the row (columns as many as fit), so a short last row keeps the card size.
+  assert.match(library, /columns > 1 && \{ flex: 0, width: `\$\{100 \/ columns\}%`/);
   const search = read('src/features/games/catalog/screens/GameSearchScreen.tsx');
   assert.match(search, /numberOfLines=\{2\}\s*ellipsizeMode="tail"/);
   assert.match(search, /width: "100%"/);

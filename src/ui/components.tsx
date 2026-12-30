@@ -392,7 +392,7 @@ export const s = themedStyles(() => ({
  emptyAction: { marginTop: space.sm, alignSelf: "stretch", alignItems: "center" },
  chips: { flexDirection: "row", flexWrap: "wrap", columnGap: space.sm },
  chipTouch: { minHeight: touch, justifyContent: "center" },
- chip: { minHeight: 40, minWidth: 40, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.track },
+ chip: { minHeight: 40, minWidth: touch, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.track },
  chipOn: { backgroundColor: colors.text },
  chipText: { fontSize: 14, lineHeight: 19, fontWeight: "700" },
  avatar: { backgroundColor: colors.track, alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden" },

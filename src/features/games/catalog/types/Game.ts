@@ -46,6 +46,19 @@ export interface Game {
   /** Só vem preenchido na resposta do ranking pessoal — a tua própria média para este jogo. */
   personalAverageRating?: number | null;
 
+  // ─── BGG community (phase 3), original English names; translation is suspended ───
+  /** Raw answers to BGG's «suggested_numplayers» poll, one row per count ("N+" included). */
+  playerVotes?: { players: string; best: number; recommended: number; notRecommended: number }[];
+  /** Conclusions with the October rules (computed by the API); empty = no conclusion. */
+  bestPlayers?: string[];
+  recommendedPlayers?: string[];
+  /** Votes in the player-count poll; null when the game was not read from BGG since these data exist. */
+  playerPollVotes?: number | null;
+  /** BGG mechanics, designers and publishers (categories: below). */
+  mechanics?: string[];
+  designers?: string[];
+  publishers?: string[];
+
   /** Complexity (weight) from BGG, 1–5. */
   averageWeight?: number | null;
 
@@ -75,7 +88,7 @@ export interface Game {
 
   // ─────────────────────────────────────────────────────────────────────────
 
-  /** Optional list of categories (e.g. strategy, party) */
+  /** BGG categories, original English names (e.g. "Negotiation"). */
   categories?: string[];
 
   /** ID of the base game (if this is an expansion) */

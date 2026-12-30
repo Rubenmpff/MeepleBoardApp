@@ -9,7 +9,7 @@ import { colors, radius, touch, themedStyles, useThemeScheme } from "@/src/ui/th
 
 type Props = {
   viewMode: ViewMode; onChangeViewMode: (mode: ViewMode) => void;
-  activeFilterCount: number; onFiltersPress: () => void;
+  activeFilterCount: number; /** Absent when the filters are already on screen (the panel beside the games). */ onFiltersPress?: () => void;
   sort: SortOption; onSortPress: () => void;
   /** «2 de 4 jogos» when search or filters narrow the list. */
   count?: string;
