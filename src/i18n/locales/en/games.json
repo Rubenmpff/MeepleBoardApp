@@ -244,7 +244,36 @@
       "contributesOff": "Off · Change in Settings → Privacy",
       "bggNote": "The BGG duration ({{value}}) comes from the BoardGameGeek entry and is not used in these calculations."
     },
-    "inThisGame": "In this game"
+    "inThisGame": "In this game",
+    "community": {
+      "title": "Number of players",
+      "box": "On the box",
+      "best": "Best with",
+      "recommended": "Recommended with",
+      "notEnough": "The BGG community does not have enough votes yet to recommend a number of players.",
+      "votes_one": "{{count}} vote in the BGG community",
+      "votes_other": "{{count}} votes in the BGG community",
+      "seeVotes": "See votes",
+      "votesTitle": "BGG community votes",
+      "close": "Close",
+      "answerBest": "Best",
+      "answerRecommended": "Recommended",
+      "answerNot": "Not recommended",
+      "players": "{{n}} players",
+      "rowA11y": "{{players}}: {{best}} best, {{recommended}} recommended, {{not}} not recommended",
+      "few": "few votes",
+      "rules": "«Best with N»: Best has more votes than each other answer. «Recommended with N»: Best and Recommended together have more votes than Not recommended. A tie does not count, and a player count only counts with at least {{min}} votes (a MeepleBoard criterion). «N+» means more than N."
+    },
+    "terms": {
+      "title": "On BGG",
+      "note": "BGG's original names, in English.",
+      "categories": "Categories",
+      "mechanics": "Mechanics",
+      "designers": "Designers",
+      "publishers": "Publishers",
+      "all": "See all ({{count}})",
+      "fewer": "See fewer"
+    }
   },
   "ui": {
     "searchTitle": "Search games",
