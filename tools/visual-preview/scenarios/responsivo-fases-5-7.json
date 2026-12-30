@@ -1,0 +1,265 @@
+{
+ "name": "responsivo-fases-5-7",
+ "screens": [
+  {
+   "id": "inicio-telemovel-vertical",
+   "route": "/dashboard",
+   "width": 402,
+   "height": 874,
+   "insets": {
+    "top": 62,
+    "bottom": 34,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "biblioteca-telemovel-vertical",
+   "route": "/library",
+   "width": 402,
+   "height": 874,
+   "insets": {
+    "top": 62,
+    "bottom": 34,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "escolher-telemovel-vertical",
+   "route": "/library",
+   "params": {
+    "choose": "1"
+   },
+   "width": 402,
+   "height": 874,
+   "insets": {
+    "top": 62,
+    "bottom": 34,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "inicio-telemovel-horizontal",
+   "route": "/dashboard",
+   "width": 874,
+   "height": 402,
+   "insets": {
+    "top": 0,
+    "bottom": 21,
+    "left": 62,
+    "right": 62
+   }
+  },
+  {
+   "id": "biblioteca-telemovel-horizontal",
+   "route": "/library",
+   "width": 874,
+   "height": 402,
+   "insets": {
+    "top": 0,
+    "bottom": 21,
+    "left": 62,
+    "right": 62
+   }
+  },
+  {
+   "id": "escolher-telemovel-horizontal",
+   "route": "/library",
+   "params": {
+    "choose": "1"
+   },
+   "width": 874,
+   "height": 402,
+   "insets": {
+    "top": 0,
+    "bottom": 21,
+    "left": 62,
+    "right": 62
+   }
+  },
+  {
+   "id": "inicio-telemovel-pequeno",
+   "route": "/dashboard",
+   "width": 375,
+   "height": 667,
+   "insets": {
+    "top": 20,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "biblioteca-telemovel-pequeno",
+   "route": "/library",
+   "width": 375,
+   "height": 667,
+   "insets": {
+    "top": 20,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "escolher-telemovel-pequeno",
+   "route": "/library",
+   "params": {
+    "choose": "1"
+   },
+   "width": 375,
+   "height": 667,
+   "insets": {
+    "top": 20,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "inicio-tablet-vertical",
+   "route": "/dashboard",
+   "width": 820,
+   "height": 1180,
+   "insets": {
+    "top": 24,
+    "bottom": 20,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "biblioteca-tablet-vertical",
+   "route": "/library",
+   "width": 820,
+   "height": 1180,
+   "insets": {
+    "top": 24,
+    "bottom": 20,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "escolher-tablet-vertical",
+   "route": "/library",
+   "params": {
+    "choose": "1"
+   },
+   "width": 820,
+   "height": 1180,
+   "insets": {
+    "top": 24,
+    "bottom": 20,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "inicio-tablet-horizontal",
+   "route": "/dashboard",
+   "width": 1180,
+   "height": 820,
+   "insets": {
+    "top": 24,
+    "bottom": 20,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "biblioteca-tablet-horizontal",
+   "route": "/library",
+   "width": 1180,
+   "height": 820,
+   "insets": {
+    "top": 24,
+    "bottom": 20,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "escolher-tablet-horizontal",
+   "route": "/library",
+   "params": {
+    "choose": "1"
+   },
+   "width": 1180,
+   "height": 820,
+   "insets": {
+    "top": 24,
+    "bottom": 20,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "inicio-tablet-grande-horizontal",
+   "route": "/dashboard",
+   "width": 1366,
+   "height": 1024,
+   "insets": {
+    "top": 24,
+    "bottom": 20,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "biblioteca-tablet-grande-horizontal",
+   "route": "/library",
+   "width": 1366,
+   "height": 1024,
+   "insets": {
+    "top": 24,
+    "bottom": 20,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "escolher-tablet-grande-horizontal",
+   "route": "/library",
+   "params": {
+    "choose": "1"
+   },
+   "width": 1366,
+   "height": 1024,
+   "insets": {
+    "top": 24,
+    "bottom": 20,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "biblioteca-texto-grande-telemovel",
+   "route": "/library",
+   "fontScale": 1.4,
+   "width": 402,
+   "height": 874,
+   "insets": {
+    "top": 62,
+    "bottom": 34,
+    "left": 0,
+    "right": 0
+   }
+  },
+  {
+   "id": "biblioteca-escuro-tablet-horizontal",
+   "route": "/library",
+   "colorScheme": "dark",
+   "width": 1180,
+   "height": 820,
+   "insets": {
+    "top": 24,
+    "bottom": 20,
+    "left": 0,
+    "right": 0
+   }
+  }
+ ]
+}

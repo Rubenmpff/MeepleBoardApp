@@ -112,8 +112,8 @@ export const FlatList = (p: any) => {
 export const StyleSheet = { create: (v: any) => v, hairlineWidth: 1 / 3, absoluteFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, absoluteFillObject: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, flatten };
 export const Platform = { OS: 'ios', select: (o: any) => o.ios ?? o.default };
 export const Keyboard = { dismiss() { }, addListener: () => ({ remove() { } }) };
-export const useWindowDimensions = () => ({ width: W.__width || 402, height: 874, scale: 3, fontScale: W.__fontScale || 1 });
-export const Dimensions = { get: () => ({ width: W.__width || 402, height: 874, scale: 3, fontScale: W.__fontScale || 1 }), addEventListener: () => ({ remove() { } }) };
+export const useWindowDimensions = () => ({ width: W.__width || 402, height: W.__height || 874, scale: 3, fontScale: W.__fontScale || 1 });
+export const Dimensions = { get: () => ({ width: W.__width || 402, height: W.__height || 874, scale: 3, fontScale: W.__fontScale || 1 }), addEventListener: () => ({ remove() { } }) };
 // Preview density is separate from the fixed logical canvas, as on native iOS.
 export const PixelRatio = { get: () => W.devicePixelRatio || 2, getFontScale: () => W.__fontScale || 1, roundToNearestPixel: (n: number) => n };
 export const useColorScheme = () => (window as any).__scheme || 'light';

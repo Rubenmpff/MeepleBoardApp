@@ -1,0 +1,10 @@
+{"name":"bgg-fases-3-4","screens":[
+ {"id":"1-jogadores-telemovel","route":"/games/details/{{game:Wingspan}}","steps":[{"scrollTo":"Número de jogadores","offset":120}]},
+ {"id":"2-votos-folha","route":"/games/details/{{game:Wingspan}}","steps":[{"scrollTo":"Número de jogadores","offset":120},{"click":"Ver votos","wait":500}]},
+ {"id":"3-no-bgg","route":"/games/details/{{game:Wingspan}}","steps":[{"scrollTo":"No BGG","offset":120}]},
+ {"id":"4-jogadores-texto-grande","route":"/games/details/{{game:Wingspan}}","fontScale":1.4,"steps":[{"scrollTo":"Número de jogadores","offset":120}]},
+ {"id":"5-jogadores-escuro","route":"/games/details/{{game:Wingspan}}","theme":"dark","steps":[{"scrollTo":"Número de jogadores","offset":120}]},
+ {"id":"6-tablet-horizontal","route":"/games/details/{{game:Wingspan}}","width":1180,"height":820,"insets":{"top":24,"bottom":20,"left":0,"right":0},"steps":[{"scrollTo":"Número de jogadores","offset":120}]},
+ {"id":"7-votos-tablet","route":"/games/details/{{game:Wingspan}}","width":1180,"height":820,"insets":{"top":24,"bottom":20,"left":0,"right":0},"steps":[{"scrollTo":"Número de jogadores","offset":120},{"click":"Ver votos","wait":500}]},
+ {"id":"8-sem-dados","route":"/games/details/{{game:Meeple Teste Solo}}","scroll":"end"}
+]}

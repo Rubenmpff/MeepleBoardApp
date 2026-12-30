@@ -74,13 +74,28 @@ export const sharing = { isAvailableAsync: async () => true, shareAsync: anoop }
 export const viewShot = { captureRef: async () => '/tmp/x.png', releaseCapture: noop };
 export const haptics = { impactAsync: anoop, ImpactFeedbackStyle: {}, notificationAsync: anoop, NotificationFeedbackType: {}, selectionAsync: anoop };
 
-// ---------- Safe area of an iPhone 16 Pro (402 × 874 pt)
-const insets = { top: 62, bottom: 34, left: 0, right: 0 };
+// ---------- Safe area: the scenario's (W.__insets, set before rendering), else an iPhone 16 Pro in portrait (402 × 874 pt)
+// Read when used (this module loads before the scenario is applied), so each side follows the scenario.
+const portrait = { top: 62, bottom: 34, left: 0, right: 0 };
+const side = (k: 'top' | 'bottom' | 'left' | 'right') => (W.__insets || portrait)[k];
+const insets = { get top() { return side('top'); }, get bottom() { return side('bottom'); }, get left() { return side('left'); }, get right() { return side('right'); } };
 // The insets come from a context, as in the library, so a parent can take the top one (the server-availability band).
 const SafeAreaInsetsContext = React.createContext(insets);
 export const safeArea = {
   SafeAreaInsetsContext,
-  SafeAreaView: (p: any) => { const i = React.useContext(SafeAreaInsetsContext); const e: string[] = p.edges || ['top', 'bottom', 'left', 'right']; return <View style={[p.style, { paddingTop: e.includes('top') ? i.top : 0, paddingBottom: e.includes('bottom') ? i.bottom : 0 }]}>{p.children}</View>; },
+  // As the native view: each side's inset applies only as far as the view reaches into it (a screen beside the rail gets no
+  // left inset; one touching the right edge of a landscape phone gets the right one).
+  SafeAreaView: (p: any) => {
+    const i = React.useContext(SafeAreaInsetsContext); const e: string[] = p.edges || ['top', 'bottom', 'left', 'right'];
+    const ref = React.useRef<HTMLDivElement>(null); const [side, setSide] = React.useState({ left: 0, right: 0 });
+    React.useLayoutEffect(() => {
+      const r = ref.current?.getBoundingClientRect(); if (!r) return;
+      const next = { left: Math.max(0, i.left - r.left), right: Math.max(0, i.right - ((W.__width || 402) - r.right)) };
+      if (next.left !== side.left || next.right !== side.right) setSide(next);
+    });
+    return <View ref={ref} style={[p.style, { paddingTop: e.includes('top') ? i.top : 0, paddingBottom: e.includes('bottom') ? i.bottom : 0,
+      paddingLeft: e.includes('left') ? side.left : 0, paddingRight: e.includes('right') ? side.right : 0 }]}>{p.children}</View>;
+  },
   useSafeAreaInsets: () => React.useContext(SafeAreaInsetsContext), SafeAreaProvider: (p: any) => p.children, initialWindowMetrics: { insets, frame: { x: 0, y: 0, width: 402, height: 874 } },
 };
 
@@ -121,7 +136,10 @@ const Tabs: any = (p: any) => {
   const routes = (W.__tabNames || []).map((name: string) => ({ name, key: name }));
   const index = Math.max(0, routes.findIndex((r: any) => r.name === W.__activeTab));
   const bar = p.tabBar?.({ state: { routes, index }, navigation: { emit: () => ({ defaultPrevented: false }), navigate: (name: string) => W.__switchTab?.(name) }, descriptors: {}, insets });
-  return <View style={{ flex: 1 }}><View style={{ flex: 1 }}><Next /></View>{bar}</View>;
+  // tabBarPosition "left" (the rail in a wide landscape) puts the bar beside the screens, as React Navigation does.
+  const left = p.screenOptions?.tabBarPosition === 'left';
+  return left ? <View style={{ flex: 1, flexDirection: 'row' }}>{bar}<View style={{ flex: 1, minWidth: 0 }}><Next /></View></View>
+    : <View style={{ flex: 1 }}><View style={{ flex: 1 }}><Next /></View>{bar}</View>;
 };
 Tabs.Screen = () => null;
 const Stack: any = () => <Next />; Stack.Screen = () => null;
