@@ -6,8 +6,8 @@
     "empty": "No games found for this search.",
     "openDetailsErrorTitle": "Unable to open game",
     "openDetailsErrorDescription": "The game details could not be opened.",
-    "importErrorTitle": "Unable to import game",
-    "importErrorDescription": "The game could not be imported."
+    "importErrorTitle": "Unable to open the game",
+    "importErrorDescription": "Try again in a moment."
   },
   "selector": {
     "placeholder": "Search for a base game",
@@ -26,8 +26,7 @@
     "manageAccessibility": "Manage {{name}} in your library",
     "addAccessibility": "Add {{name}} to your library",
     "meepleBoardRating": "★ {{value}} MeepleBoard",
-    "bggRating": "★ {{value}} BGG",
-    "fromBgg": "not imported yet"
+    "bggRating": "★ {{value}} BGG"
   },
   "rating": {
     "none": "No rating",

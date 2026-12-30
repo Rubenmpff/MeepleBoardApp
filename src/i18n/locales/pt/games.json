@@ -6,8 +6,8 @@
     "empty": "Não foram encontrados jogos para esta pesquisa.",
     "openDetailsErrorTitle": "Não foi possível abrir o jogo",
     "openDetailsErrorDescription": "Não foi possível abrir os detalhes do jogo.",
-    "importErrorTitle": "Não foi possível importar o jogo",
-    "importErrorDescription": "Não foi possível importar o jogo."
+    "importErrorTitle": "Não foi possível abrir o jogo",
+    "importErrorDescription": "Tenta de novo daqui a pouco."
   },
   "selector": {
     "placeholder": "Pesquisar um jogo base",
@@ -26,8 +26,7 @@
     "manageAccessibility": "Gerir {{name}} na tua biblioteca",
     "addAccessibility": "Adicionar {{name}} à tua biblioteca",
     "meepleBoardRating": "★ {{value}} MeepleBoard",
-    "bggRating": "★ {{value}} BGG",
-    "fromBgg": "ainda não importado"
+    "bggRating": "★ {{value}} BGG"
   },
   "rating": {
     "none": "Sem avaliação",
