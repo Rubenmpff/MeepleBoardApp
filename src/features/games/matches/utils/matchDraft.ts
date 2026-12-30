@@ -83,7 +83,7 @@ export function draftProblem(d: MatchDraft): DraftProblem | null {
   return participantsProblem(d) ?? resultProblem(d) ?? (!Number.isFinite(date) || date > Date.now() + 60000 ? "date" : null);
 }
 
-const apiMode = (mode: UiMode): GameMode => mode === "solo" ? "SOLO" : mode === "cooperative" ? "COOPERATIVE" : "COMPETITIVE";
+export const apiMode = (mode: UiMode): GameMode => mode === "solo" ? "SOLO" : mode === "cooperative" ? "COOPERATIVE" : "COMPETITIVE";
 
 /**
  * The request for a draft. The quick registration leaves the rating for later («Avaliar depois») and the duration

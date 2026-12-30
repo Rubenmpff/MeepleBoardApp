@@ -74,6 +74,10 @@ export interface MatchDto {
   createdAt?: string;
   id: string;
   creatorId?: string | null;
+  /** The session it was registered in, if any: who may be added are its accepted participants. */
+  gameSessionId?: string | null;
+  /** On the detail only: its campaign, if any: who may be added are its members. */
+  campaignId?: string | null;
   matchDate: string;
   gameId: string;
   gameName: string;

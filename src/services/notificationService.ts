@@ -124,7 +124,7 @@ export async function pushPermissionStatus(): Promise<"granted" | "denied" | "un
 // ── Handlers de notificação recebida ─────────────────────────────────────────
 
 export type NotificationData = {
-  type: "match_created" | "journal_entry_added" | "journal_closed" | "campaign_invite" | "friend_request" | "friend_accepted" | "session_invite";
+  type: "match_created" | "journal_entry_added" | "journal_closed" | "campaign_invite" | "friend_request" | "friend_accepted" | "session_invite" | "session_update";
   matchId?: string;
   campaignId?: string;
   userId?: string;
@@ -153,6 +153,7 @@ export function getRouteFromNotification(data: NotificationData): string | null 
       return data.userId ? `/(app)/friends/${data.userId}` : "/(app)/friends";
 
     case "session_invite":
+    case "session_update":
       return data.sessionId ? `/(app)/games/sessions/${data.sessionId}` : "/(app)/games/sessions";
 
     default:

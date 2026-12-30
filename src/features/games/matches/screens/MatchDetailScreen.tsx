@@ -216,6 +216,8 @@ export default function MatchDetailScreen() {
               value={typeof p.score === "number" ? String(p.score) : undefined}
               accessibilityLabel={[isMine(p.userId) ? t("players.you") : p.userName, p.outcome ? t(`outcomes.${p.outcome}`) : t("outcomes.noIndividualResult"), typeof p.score === "number" ? t("ui.points", { score: p.score }) : null].filter(Boolean).join(", ")} />)}
           </List>
+          {isCreator && <Button size="sm" variant="plain" title={t("playersEdit.edit")} iconEnd="chevron-right"
+            onPress={() => router.push({ pathname: "/games/matches/[id]/players", params: { id: match.id } } as never)} />}
         </Section>
 
         {/* «Experiências»: what the players share (ratings, tags, photos), apart from «Jogadores» (results and scores). */}

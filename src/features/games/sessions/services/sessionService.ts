@@ -109,8 +109,17 @@ const sessionService = {
     return res.data;
   },
 
-  async removePlayer(_sessionId: string, _userId: string): Promise<void> {
-    throw new Error("Remover jogador não está disponível.");
+  /** Whoever organises removes an invitation or a participant while the session is open. Matches already registered stay. */
+  async removePlayer(sessionId: string, userId: string): Promise<void> {
+    assertId(sessionId, "sessionId");
+    assertId(userId, "userId");
+    await api.delete(`${BASE_URL}/${sessionId}/players/${userId}`);
+  },
+
+  /** A participant leaves an open session; the last guest leaving a running session ends it. */
+  async leave(sessionId: string): Promise<void> {
+    assertId(sessionId, "sessionId");
+    await api.post(`${BASE_URL}/${sessionId}/leave`, null);
   },
 };
 
