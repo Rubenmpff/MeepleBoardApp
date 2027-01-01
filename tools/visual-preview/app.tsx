@@ -8,10 +8,14 @@ import { RouteChild } from './mocks';
 const W = window as any;
 const sc = JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}'));
 W.__fontScale = sc.fontScale || 1;
-// "width": 375 renders a smaller phone (e.g. iPhone SE); the capture keeps 402 pt, with the rest left blank.
+// "width"/"height" render another phone or a tablet, in either orientation (the capture takes that size); "insets" its safe
+// area (default an iPhone 16 Pro in portrait). Landscape phones have the notch on a side: e.g. { "top": 0, "left": 62, "right": 62, "bottom": 21 }.
 W.__width = sc.width || 402;
+W.__height = sc.height || 874;
+W.__insets = sc.insets || { top: 62, bottom: 34, left: 0, right: 0 };
+for (const el of [document.documentElement, document.body]) { el.style.width = W.__width + 'px'; el.style.height = W.__height + 'px'; }
 W.__offline = !!sc.offline;
-for (const id of ['app', 'modal-root']) document.getElementById(id)!.style.width = W.__width + 'px';
+for (const id of ['app', 'modal-root']) { document.getElementById(id)!.style.width = W.__width + 'px'; document.getElementById(id)!.style.height = W.__height + 'px'; }
 // "dev": true renders development-only routes (the component catalogue), as in Expo Go.
 W.__DEV__ = !!sc.dev;
 // The app's bundled fonts (declared in harness.html), as after loading on the phone.
@@ -95,7 +99,7 @@ class Boundary extends React.Component<{ children: React.ReactNode }, { error?: 
   componentDidCatch(error: any) { W.__error = String(error?.stack || error).slice(0, 1200); }
   render() { return this.state.error ? <pre style={{ padding: 70, font: '11px monospace', whiteSpace: 'pre-wrap' }}>{String(this.state.error?.stack || this.state.error)}</pre> : this.props.children; }
 }
-createRoot(document.getElementById('app')!).render(<><StatusBar /><Boundary><Root /></Boundary></>);
+createRoot(document.getElementById('app')!).render(<>{W.__width <= W.__height && <StatusBar />}<Boundary><Root /></Boundary></>);
 
 // ---------- Scenario steps and measurements
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
@@ -113,11 +117,15 @@ function mainScroll(): HTMLElement | null {
 }
 function metrics() {
   const hits = [...document.querySelectorAll<HTMLElement>('[data-hit]')].map(h => { const r = h.getBoundingClientRect(); return { label: (h.dataset.label || h.textContent || '').trim().slice(0, 60), x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), input: !!h.dataset.input }; })
-    .filter(r => r.y + r.h > 0 && r.y < 874 && r.w > 0 && r.h > 0);
+    .filter(r => r.y + r.h > 0 && r.y < W.__height && r.w > 0 && r.h > 0);
+  // Controls inside the unsafe edges (notch, rounded corners, home indicator): what the safe area must keep clear.
+  const ins = W.__insets;
+  // The bottom edge is left out: scrolled content passes under the home indicator by design.
+  const unsafe = hits.filter(r => r.x < ins.left - 0.5 || r.x + r.w > W.__width - ins.right + 0.5 || r.y < ins.top - 0.5);
   const small = hits.filter(r => r.h < 43.5 || r.w < 43.5);
   const overflow = [...document.querySelectorAll<HTMLElement>('[data-text]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (e.scrollWidth > e.clientWidth + 1 || r.right > W.__width + 0.5); }).map(e => (e.textContent || '').slice(0, 50));
   const scroll = mainScroll();
-  return { small, overflow, missingIcons: [...new Set(W.__missingIcons || [])], scrollHeight: scroll?.scrollHeight, requests: W.__requests, blockedWrites: W.__blockedWrites, routes: W.__routes, unresolved: W.__unresolved, toasts: W.__toasts, pathname: W.__pathname, external: W.__external };
+  return { small, unsafe, overflow, missingIcons: [...new Set(W.__missingIcons || [])], scrollHeight: scroll?.scrollHeight, requests: W.__requests, blockedWrites: W.__blockedWrites, routes: W.__routes, unresolved: W.__unresolved, toasts: W.__toasts, pathname: W.__pathname, external: W.__external };
 }
 (async () => {
   await sleep(sc.wait ?? 900);

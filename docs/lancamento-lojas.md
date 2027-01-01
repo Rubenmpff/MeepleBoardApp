@@ -108,12 +108,12 @@ Quando houver domínio próprio, basta apontá-lo para o mesmo alojamento e atua
 
 ## 5. Autorização BGG
 
-**Já obtida** (informação fornecida pelo utilizador): aprovação do uso da XML API por e-mail de 11/02/2026. A condição é mostrar o logótipo «Powered by BGG», ligado ao BoardGameGeek e legível. Está cumprida na página do jogo e em «Sobre e créditos», com o ficheiro oficial sem alterações.
+**Já obtida** (informação fornecida pelo utilizador): aprovação do uso da XML API por e-mail de 11/02/2026. A condição é mostrar o logótipo «Powered by BGG», ligado ao BoardGameGeek e legível. Está cumprida na página do jogo, em «Sobre e créditos», nos resultados da pesquisa e no seletor de jogos da partida, com o ficheiro oficial sem alterações. A aprovação não é tratada como autorização para todas as utilizações dos dados. Os termos oficiais recusam leitura automática (403) e não foram verificados: lê-os com sessão iniciada no BGG antes de publicar. A tradução das descrições fica suspensa até haver resposta.
 
 **Dúvidas concretas, só para confirmares no e-mail:**
 
 1. A aprovação cobre uso com monetização? Está registada a intenção de monetizar.
-2. Cobre também a importação do catálogo a partir do ficheiro de rankings (enviado por um administrador em `POST /MeepleBoard/admin/bgg/catalog/imports`), além da XML API? E a pesquisa no BGG quando o catálogo não tem o jogo? Restantes questões (retenção, «modificação», atribuição nos resultados, token de QA) em `MeepleBoardApi/docs/arquitetura.md`, secção «Catálogo BGG e pesquisa».
+2. Cobre também a importação do catálogo a partir do ficheiro de rankings (enviado por um administrador em `POST /MeepleBoard/admin/bgg/catalog/imports`), além da XML API? E a pesquisa no BGG quando o catálogo não tem o jogo? Restantes questões (licença comercial e anúncios, retenção, capas, «modificação» e tradução, atribuição, token de QA, limites de pedidos) em `MeepleBoardApi/docs/arquitetura.md`, secção «Catálogo BGG e pesquisa».
 3. Onde fica guardada uma cópia do e-mail? Recomenda-se fora do repositório.
 4. O `Bgg__Token` de produção está definido no Azure? Não verificado.
 

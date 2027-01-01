@@ -2,7 +2,7 @@ import { colors, space, themedStyles, type, useThemeScheme } from "@/src/ui/them
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, View, useWindowDimensions } from "react-native";
 import { Text } from "@/src/ui/Text";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import Toast from "react-native-toast-message";
 import { useTranslation } from "react-i18next";
 import { Button, Note, SearchField } from "@/src/ui/components";
@@ -10,7 +10,7 @@ import { Button, Note, SearchField } from "@/src/ui/components";
 
 import { CollectionTabs, CollectionTab } from "../components/CollectionTabs";
 import { CollectionToolbar } from "../components/CollectionToolbar";
-import { CollectionFiltersSheet } from "../components/CollectionFiltersSheet";
+import { CollectionFiltersPanel, CollectionFiltersSheet } from "../components/CollectionFiltersSheet";
 import { CollectionSortSheet } from "../components/CollectionSortSheet";
 import { ActiveFilterChips, activeFilterItems } from "../components/ActiveFilterChips";
 import { CollectionQuickFilters, QUICK_KEYS } from "../components/CollectionQuickFilters";
@@ -37,8 +37,11 @@ import { GameLibraryStatus } from "../types/GameLibraryStatus";
 import { UserGameLibrary } from "../types/UserGameLibrary";
 import {
   buildCollectionEntries, CollectionEntry, CollectionFilters, EMPTY_FILTERS, withKnownTags,
-  countActiveFilters, applyFilters, sortEntries, sortOptionsForTab, SortOption, unknownForFilters, priceSummary, pickToPlay, typicalMinutes,
+  countActiveFilters, applyFilters, sortEntries, sortOptionsForTab, SortOption, unknownForFilters, judgedByBox, priceSummary, typicalMinutes,
 } from "../utils/collectionHelpers";
+import { ChooseCriteria, choosablePool, EMPTY_CRITERIA } from "../utils/recommend";
+import { gridColumns, useFiltersBeside } from "../utils/layout";
+import { useContentWidth } from "@/src/ui/layout";
 import { ROUTES } from "@/src/constants/routes";
 
 /**
@@ -47,10 +50,13 @@ import { ROUTES } from "@/src/constants/routes";
  * data, the registered value of «Tenho» (BL01) and «Escolher o que jogar» from the filtered list (C2). D5: the cards
  * have no registration button.
  */
+const GRID_MAX = 1400, FILTERS_PANEL = 300;
+
 export default function MyLibraryScreen() {
   useThemeScheme();
   const { t, i18n } = useTranslation("library");
-  const { width, fontScale } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
+  const contentWidth = useContentWidth();
   const { library = [], loading, error, offline, refetch } = useUserLibrary({ refresh: true });
   const { playedGames, loading: playedLoading, error: playedError, offline: playedOffline, refetch: refetchPlayed } = usePlayedGames({ refresh: true });
   // E8-02: the play counts change with every match registered elsewhere; reloaded on return only then.
@@ -72,7 +78,14 @@ export default function MyLibraryScreen() {
   useRemember("library:filters", filters);
   const [filtersVisible, setFiltersVisible] = useState(false);
   const [sortVisible, setSortVisible] = useState(false);
-  const [chosen, setChosen] = useState<CollectionEntry | null>(null);
+  // Phase 6: «Escolher um jogo», its criteria kept per account while the app is open; Início can open it (?choose=1).
+  const [choosing, setChoosing] = useState(false);
+  const [criteria, setCriteria] = useState<ChooseCriteria>(() => recall(account, "library:choose", EMPTY_CRITERIA));
+  useRemember("library:choose", criteria);
+  const params = useLocalSearchParams<{ choose?: string }>();
+  const chooserOpen = choosing || params.choose === "1";
+  // Closing also clears the request from Início, so the sheet does not open again on the next visit.
+  const closeChooser = () => { setChoosing(false); if (params.choose) router.setParams?.({ choose: undefined } as never); };
   // 7.4: the personal tags sheet, for one game or for managing them all (a new state after the others: test indices stay).
   const [tagsFor, setTagsFor] = useState<{ game: { id: string; name: string } | null } | null>(null);
   const personalTags = usePersonalTags();
@@ -172,6 +185,7 @@ export default function MyLibraryScreen() {
   const failed = !!(error || playedError), failedOffline = offline || playedOffline, noData = allEntries.length === 0;
   const tabLabel = t(`ui.${activeTab === "ALL" ? "all" : activeTab === "PLAYED" ? "playedTab" : activeTab === GameLibraryStatus.Owned ? "owned" : "wanted"}`);
   const unknown = unknownForFilters(searchFiltered, filters);
+  const byBox = judgedByBox(visibleEntries, filters);
 
   const emptyVariant =
     filterCount > 0 ? "filters" :
@@ -179,12 +193,14 @@ export default function MyLibraryScreen() {
         activeTab === GameLibraryStatus.Wishlist ? "wishlist" :
           activeTab === "PLAYED" ? "played" : "collection";
 
-  const columns = viewMode === "grid" && width >= 360 && fontScale <= 1.25 ? 2 : 1;
+  // Phase 5: the filters stay beside the games on a wide landscape screen; the grid has as many columns as fit.
+  const beside = useFiltersBeside();
+  const gridWidth = Math.min(contentWidth - (beside ? FILTERS_PANEL : 0), GRID_MAX) - space.lg * 2;
+  const columns = viewMode === "grid" ? gridColumns(gridWidth, fontScale) : 1;
   const narrowedBy = search.trim() || filterCount > 0;
   const locale = i18n.resolvedLanguage === "pt" ? "pt-PT" : "en-GB";
-  // C2: from what is shown now — only games you have; the reason repeats what narrows the choice.
-  const choosable = visibleEntries.filter(e => e.status === GameLibraryStatus.Owned && !e.isExpansion);
-  const chooseReason = activeFilterItems(filters, setFilters, t, [], tagNames).map(f => f.label).join(" · ") || null;
+  // Phase 6: chosen among every game you have (its own criteria, not the list's filters); never an expansion.
+  const choosable = choosablePool(allEntries);
   const listHeader = (
     <View style={styles.header}>
       <SearchField value={search} onChangeText={setSearch} placeholder={t("ui.searchPlaceholder")} />
@@ -194,25 +210,26 @@ export default function MyLibraryScreen() {
         : <StaleNotice offline={failedOffline} onRetry={() => { void onRefresh(); }} />)}
 
       <CollectionTabs active={activeTab} onChange={setActiveTab} counts={failed && noData ? undefined : { total: counts.total, owned: counts.owned, wishlist: counts.wishlist, played: counts.played }} />
-      <CollectionQuickFilters filters={filters} onChange={setFilters} showDuration={showDuration} />
-      <ActiveFilterChips filters={filters} onChange={setFilters} onClearAll={() => setFilters(EMPTY_FILTERS)} except={QUICK_KEYS} tagNames={tagNames} />
+      {!beside && <CollectionQuickFilters filters={filters} onChange={setFilters} showDuration={showDuration} />}
+      {!beside && <ActiveFilterChips filters={filters} onChange={setFilters} onClearAll={() => setFilters(EMPTY_FILTERS)} except={QUICK_KEYS} tagNames={tagNames} />}
 
       <CollectionToolbar
         count={failed && noData ? undefined : narrowedBy ? t("ui.resultsOf", { shown: visibleEntries.length, total: tabFiltered.length }) : t("ui.gamesCount", { count: visibleEntries.length })}
         viewMode={viewMode}
         onChangeViewMode={setViewMode}
         activeFilterCount={filterCount}
-        onFiltersPress={() => setFiltersVisible(true)}
+        onFiltersPress={beside ? undefined : () => setFiltersVisible(true)}
         sort={sort}
         onSortPress={() => setSortVisible(true)}
       />
       {filterCount > 0 && unknown > 0 && visibleEntries.length > 0 && <Note>{t("common:filters.unknownLeftOut", { count: unknown })}</Note>}
+      {byBox > 0 && <Note>{t("ui.judgedByBox", { count: byBox })}</Note>}
       {activeTab === GameLibraryStatus.Owned && !narrowedBy && value.owned > 0 && (
         <Text style={styles.spent}>{t("ui.collectionValue")}: <Text style={styles.spentValue}>{new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(value.total)}</Text>
           {[` · ${t("ui.pricedCount", { count: value.priced })}`, value.free ? ` (${t("ui.freeCount", { count: value.free })})` : "", value.unknown ? ` · ${t("ui.unknownPrice", { count: value.unknown })}` : ""].join("")}</Text>
       )}
       {choosable.length > 0 && <View style={styles.choose}>
-        <Button size="sm" variant="secondary" icon="dice-multiple-outline" title={t("ui.chooseButton")} onPress={() => setChosen(pickToPlay(choosable))} />
+        <Button size="sm" variant="secondary" icon="dice-multiple-outline" title={t("ui.chooseButton")} onPress={() => setChoosing(true)} />
       </View>}
 
       {activeTab === GameLibraryStatus.Owned && !narrowedBy && <CollectionHighlight entries={allEntries} onViewGame={handleCardPress} />}
@@ -220,8 +237,10 @@ export default function MyLibraryScreen() {
   );
 
   return (
-    <View style={styles.container}>
-      <KeyboardAvoidingView style={styles.content} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <View style={[styles.container, beside && styles.beside]}>
+      {beside && <CollectionFiltersPanel filters={filters} onChange={setFilters} tags={personalTags.tags ?? undefined} entries={searchFiltered}
+        onManageTags={() => setTagsFor({ game: null })} />}
+      <KeyboardAvoidingView style={[styles.content, viewMode === "grid" && styles.contentGrid]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <FlatList
           key={`${viewMode}-${columns}`}
           data={isLoading ? [] : visibleEntries}
@@ -248,14 +267,15 @@ export default function MyLibraryScreen() {
           numColumns={columns}
           renderItem={({ item, index }) =>
             viewMode === "grid" ? (
-              // E8-07: in two columns each card is half the row, so an odd last card keeps the size of the others.
-              <View style={[styles.gridItemWrap, columns === 2 && (index % 2 === 0 ? styles.gridHalfStart : styles.gridHalfEnd)]}>
-                <CollectionGridCard entry={item} showStatus={activeTab === "ALL"}
+              // E8-07: each card takes its share of the row, so a short last row keeps the size of the others.
+              <View style={[styles.gridItemWrap, columns > 1 && { flex: 0, width: `${100 / columns}%`,
+                paddingLeft: (space.md * (index % columns)) / columns, paddingRight: (space.md * (columns - 1 - (index % columns))) / columns }]}>
+                <CollectionGridCard entry={item} showStatus={activeTab === "ALL"} players={filters.playerCount} playerLevel={filters.playerLevel}
                   onPress={() => handleCardPress(item)} onLongPress={() => handleLongPress(item)}
                   onPrimaryAction={() => handlePrimaryAction(item)} onMenuPress={() => setActionsEntry(item)} />
               </View>
             ) : (
-              <CollectionListItem entry={item} showStatus={activeTab === "ALL"}
+              <CollectionListItem entry={item} showStatus={activeTab === "ALL"} players={filters.playerCount} playerLevel={filters.playerLevel}
                 onPress={() => handleCardPress(item)} onLongPress={() => handleLongPress(item)}
                 onPrimaryAction={() => handlePrimaryAction(item)} onMenuPress={() => setActionsEntry(item)} />
             )
@@ -307,9 +327,8 @@ export default function MyLibraryScreen() {
         onManageTags={() => { setFiltersVisible(false); setTagsFor({ game: null }); }}
       />
 
-      <ChooseToPlaySheet entry={chosen} pool={choosable.length} reason={chooseReason}
-        onAnother={() => setChosen(pickToPlay(choosable, chosen?.gameId))} onClose={() => setChosen(null)}
-        onOpen={entry => { setChosen(null); handleCardPress(entry); }} />
+      <ChooseToPlaySheet visible={chooserOpen} entries={allEntries} criteria={criteria} onChangeCriteria={setCriteria}
+        onClose={closeChooser} onOpen={entry => { closeChooser(); handleCardPress(entry); }} />
 
       <CollectionSortSheet
         visible={sortVisible}
@@ -326,9 +345,9 @@ const styles = themedStyles(() => ({
   container: { flex: 1, backgroundColor: colors.background },
   header: { gap: space.sm, paddingBottom: space.sm },
   choose: { flexDirection: "row" },
+  beside: { flexDirection: "row" },
   content: { flex: 1, width: "100%", maxWidth: 680, alignSelf: "center" },
-  gridHalfStart: { flex: 0, width: "50%", paddingRight: space.md / 2 },
-  gridHalfEnd: { flex: 0, width: "50%", paddingLeft: space.md / 2 },
+  contentGrid: { maxWidth: GRID_MAX },
   gridItemWrap: { flex: 1, marginBottom: space.md },
   listContent: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xl + space.sm },
   spent: { ...type.caption, marginBottom: space.sm },

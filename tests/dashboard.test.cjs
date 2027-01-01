@@ -10,7 +10,7 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const i18next = require('i18next');
 const root = path.resolve(__dirname, '..');
-const resources = Object.fromEntries(['pt', 'en'].map(lang => [lang, Object.fromEntries(['dashboard', 'matches', 'navigation', 'statistics'].map(ns => [ns,
+const resources = Object.fromEntries(['pt', 'en'].map(lang => [lang, Object.fromEntries(['dashboard', 'matches', 'navigation', 'statistics', 'library'].map(ns => [ns,
   JSON.parse(fs.readFileSync(path.join(root, `src/i18n/locales/${lang}/${ns}.json`), 'utf8'))]))]));
 
 async function renderHome(options = {}) {
@@ -48,6 +48,10 @@ async function renderHome(options = {}) {
       if (mocks[id]) return mocks[id];
       if (id.includes('/hooks/useRecentMatches')) return { RECENT: 2, useRecentMatches: () => ({ items: options.recent === undefined ? [] : options.recent, total: (options.recent || []).length, error: !!options.recentError, refetch: async () => calls.push(['recent']) }) };
       if (id.includes('/services/sessionService')) return { __esModule: true, default: { respondInvite: async (...a) => { calls.push(['respondInvite', ...a]); } } };
+      // Phase 7: the collection and friends for «Começa aqui» and «Para jogar».
+      if (id.includes('/hooks/useUserLibrary')) return { useUserLibrary: () => ({ library: options.library || [] }) };
+      if (id.includes('/hooks/usePlayedGames')) return { usePlayedGames: () => ({ playedGames: options.playedGames || [] }) };
+      if (id.includes('/hooks/useFriends')) return { useFriends: () => ({ friends: options.friends || [] }) };
       if (id.includes('/hooks/useGameSessions')) return { useGameSessions: () => ({ sessions: options.sessions || [], failure: options.sessionsFailure ?? null, fetchSessions: async () => calls.push(['sessions']) }) };
       if (id.includes('/hooks/usePendingJournal')) return { usePendingJournal: () => ({ count: options.reviewCount || 0, latest: options.latestToRate || null, error: options.ratingsFailure ?? null, refetch: async () => calls.push(['ratings']) }) };
       if (id.includes('/hooks/useStatistics')) return { __esModule: true, default: () => ({ data: options.year || null, refetch: () => calls.push(['year']) }) };
@@ -83,16 +87,46 @@ const pending = { userId: 'me', status: 0 };
 const played = { id: 'm1', gameId: 'g', gameName: 'Wingspan', gameImageUrl: null, matchDate: '2026-12-05T20:00:00Z', gameMode: 'COMPETITIVE', outcome: 'Win', resultSource: 'Explicit', sharedWin: false, personalRating: 8, ratingPending: false, durationPending: false };
 const year = { matches: 12, distinctGames: 3, results: { wins: 5, losses: 4, draws: 1, known: 10, withoutResult: 2, legacy: 0, winRate: 50 } };
 
-test('someone new: three ways to start (register, friends, a session), no empty sections', async () => {
+test('someone new: «Começa aqui» as steps (games, friends, first match) plus a session, no empty sections', async () => {
   for (const language of ['pt', 'en']) {
     const r = await renderHome({ language });
     const t = resources[language].dashboard;
     assert.equal((r.html.match(/Player with a long name/g) || []).length, 1);
-    r.press(t.start.register); r.press(t.start.friends); r.press(t.upcoming.create);
-    assert.deepEqual(r.routes, ['/games/register-match', '/friends/search', '/games/sessions/create']);
-    for (const absent of [t.todo.title, t.recent.title, t.upcoming.title, t.clear.title]) assert.ok(!r.html.includes(absent), absent);
+    assert.ok(r.html.includes(t.start.progress.replace('{{done}}', '0').replace('{{total}}', '3')));
+    const step = (n, title, hint) => `${t.start.step.replace('{{n}}', n)}: ${title}. ${hint}`;
+    r.press(step(1, t.start.games, t.start.gamesHint)); r.press(step(2, t.start.friends, t.start.friendsHint));
+    r.press(step(3, t.start.register, t.start.registerHint)); r.press(t.upcoming.create);
+    assert.deepEqual(r.routes, ['/games/search', '/friends/search', '/games/register-match', '/games/sessions/create']);
+    for (const absent of [t.todo.title, t.recent.title, t.upcoming.title, t.clear.title, t.toPlay.title]) assert.ok(!r.html.includes(absent), absent);
     for (const shortcut of language === 'pt' ? ['Sessões', 'Biblioteca', 'Campanhas'] : ['Sessions', 'Library', 'Campaigns']) assert.ok(!r.find(shortcut), shortcut);
   }
+});
+
+const owned = (id, name, extra = {}) => ({ id: 'lib-' + id, gameId: id, gameName: name, status: 1, game: { id, name, averageRating: extra.rating, isExpansion: !!extra.expansion }, ...extra.entry });
+test('phase 7: steps done are marked; «Para jogar» shows games that wait (forgotten favourites, then never played) and opens the chooser', async () => {
+  const library = [owned('a', 'Azul', { rating: 7.6 }), owned('b', 'Brass', { rating: 8.6 }), owned('x', 'Expansion', { expansion: true }), owned('c', 'Cascadia')];
+  const old = new Date(Date.now() - 400 * 86400000).toISOString(), recentDay = new Date(Date.now() - 5 * 86400000).toISOString();
+  const playedGames = [{ gameId: 'c', gameName: 'Cascadia', timesPlayed: 9, lastPlayedAt: old }, { gameId: 'a', gameName: 'Azul', timesPlayed: 3, lastPlayedAt: recentDay }];
+  const fresh = await renderHome({ library, playedGames, friends: [{ id: 'f' }] });
+  assert.ok(fresh.html.includes('2 de 3 feitos.'), 'games and a friend are done');
+  assert.ok(fresh.find('Passo 1: Adicionar jogos à coleção. Feito') && fresh.find('Passo 2: Encontrar amigos. Feito'));
+  const r = await renderHome({ library, playedGames, recent: [played] });
+  assert.ok(r.html.includes('Para jogar'));
+  const shown = r.buttons.filter(b => /^(Azul|Brass|Cascadia|Expansion)\./.test(b.accessibilityLabel ?? '')).map(b => b.accessibilityLabel);
+  assert.deepEqual(shown, ['Cascadia. Última vez há 1 ano', 'Brass. Nunca jogado'], 'a forgotten favourite first, then never played; never a recent one or an expansion');
+  r.press('Brass. Nunca jogado');
+  r.press('Escolher um jogo');
+  assert.deepEqual(r.routes, [{ pathname: '/games/details/[id]', params: { id: 'b' } }, { pathname: '/(app)/(tabs)/(library)/library', params: { area: 'library', choose: '1' } }]);
+  const wide = await renderHome({ library, playedGames, recent: [played], width: 1180 });
+  assert.equal(wide.buttons.filter(b => /^(Azul|Brass|Cascadia)\./.test(b.accessibilityLabel ?? '')).length, 2, 'three when wide, but only two wait here');
+  // The whole page together: highlight, «Para ti», «A seguir», «Para jogar», «Recente» and the year line, nothing twice.
+  const oldMatch = { ...played, gameId: 'c', gameName: 'Cascadia' };
+  const full = await renderHome({ library, playedGames, recent: [oldMatch], reviewCount: 2, year, sessions: [session('next', 'Upcoming', { organizerId: 'me', scheduledStartDate: '2099-01-01T20:00:00Z' })] });
+  for (const part of ['2 partidas por avaliar', 'A seguir', 'Para jogar', 'Recente', '12 partidas']) assert.ok(full.html.includes(part), part);
+  assert.equal(full.find('Cascadia. Última vez há 1 ano'), undefined, 'a game under «Recente» is not repeated under «Para jogar»');
+  assert.ok(full.find('Brass. Nunca jogado'));
+  const nothing = await renderHome({ library: [owned('a', 'Azul')], playedGames: [{ gameId: 'a', gameName: 'Azul', timesPlayed: 1, lastPlayedAt: recentDay }], recent: [played] });
+  assert.ok(!nothing.html.includes('Para jogar'), 'no empty section');
 });
 
 test('the highlight: a session happening now first, registering inside it', async () => {

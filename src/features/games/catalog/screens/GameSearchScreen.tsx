@@ -24,7 +24,9 @@ import { ROUTES as APP_ROUTES, ROUTES } from "@/src/constants/routes";
 import ScreenHeader from "@/src/ui/ScreenHeader";
 import ScreenState from "@/src/ui/ScreenState";
 import { useGameSuggestions } from "../hooks/useGameSuggestions";
-import { useSuggestionTotal } from "../hooks/useSuggestionTotal";
+import { useSuggestionSummary } from "../hooks/useSuggestionTotal";
+import type { SuggestionSummary } from "../services/gameService";
+import BggAttribution from "@/src/ui/BggAttribution";
 import { locale } from "@/src/ui/format";
 import { useRecentSearches } from "../hooks/useRecentSearches";
 import { useHotGames } from "../hooks/useHotGames";
@@ -194,20 +196,12 @@ export default function GameSearchScreen() {
   ] = useState<Game[]>([]);
 
   /*
-   * Proteções do infinite scroll.
-   *
-   * hasUserScrolledRef:
-   * - só fica true depois de uma interação real de scroll;
-   * - impede o FlatList de disparar paginação automaticamente só porque
-   *   os primeiros resultados não enchem o ecrã.
+   * Paginação por botão («Carregar mais jogos»): só o utilizador pede a página seguinte, 10 de cada vez.
    *
    * loadMoreInFlightRef:
-   * - impede dois pedidos de paginação em simultâneo;
+   * - impede dois pedidos de paginação em simultâneo (toques repetidos);
    * - complementa a proteção já existente dentro de useGameSuggestions.
    */
-  const hasUserScrolledRef =
-    useRef(false);
-
   const loadMoreInFlightRef =
     useRef(false);
 
@@ -295,13 +289,16 @@ export default function GameSearchScreen() {
       .trim()
       .toLowerCase();
 
-  const total =
-    useSuggestionTotal(
+  const summary =
+    useSuggestionSummary(
       normalizedQuery,
       { isExpansion, playerCount: filters.playerCount, minBggRating: filters.minBggRating, sort },
       isOnline && normalizedQuery.length >= MIN_NETWORK_SEARCH_LENGTH,
       SEARCH_DEBOUNCE_MS
     );
+  const total = summary?.total ?? null;
+  // The list shows the API's pages (not the offline/local fallback): «Carregar mais jogos» and the notes apply.
+  const networkResults = isOnline && normalizedQuery.length >= MIN_NETWORK_SEARCH_LENGTH;
 
   const searchConfigurationKey =
     useMemo(
@@ -344,14 +341,9 @@ export default function GameSearchScreen() {
   }, [searchConfigurationKey]);
 
   /*
-   * Uma nova pesquisa/configuração começa sempre com a paginação desarmada.
-   * Assim, onEndReached não pode carregar a página seguinte antes de o
-   * utilizador fazer scroll nessa nova lista.
+   * Uma nova pesquisa/configuração começa sempre sem paginação pendente.
    */
   useEffect(() => {
-    hasUserScrolledRef.current =
-      false;
-
     loadMoreInFlightRef.current =
       false;
   }, [
@@ -1037,7 +1029,6 @@ export default function GameSearchScreen() {
   const handleLoadMore =
     useCallback(async () => {
       if (
-        !hasUserScrolledRef.current ||
         loadMoreInFlightRef.current ||
         !isOnline ||
         normalizedQuery.length <
@@ -1048,13 +1039,6 @@ export default function GameSearchScreen() {
       ) {
         return;
       }
-
-      /*
-       * Desarma imediatamente esta interação.
-       * Um único gesto de scroll só pode originar uma página nova.
-       */
-      hasUserScrolledRef.current =
-        false;
 
       loadMoreInFlightRef.current =
         true;
@@ -1080,15 +1064,7 @@ export default function GameSearchScreen() {
       fetchSuggestions,
     ]);
 
-  const handleUserScroll =
-    useCallback(() => {
-      if (
-        !loadMoreInFlightRef.current
-      ) {
-        hasUserScrolledRef.current =
-          true;
-      }
-    }, []);
+  
 
   const handleAddToLibrary =
     async (
@@ -1338,6 +1314,7 @@ export default function GameSearchScreen() {
                 )
               )}
           </ScrollView>
+          <BggAttribution />
         </View>
       )}
 
@@ -1500,18 +1477,7 @@ export default function GameSearchScreen() {
         onRefresh={
           handleRefresh
         }
-        onScrollBeginDrag={
-          handleUserScroll
-        }
-        onMomentumScrollBegin={
-          handleUserScroll
-        }
-        onEndReached={
-          handleLoadMore
-        }
-        onEndReachedThreshold={
-          0.25
-        }
+        
         contentContainerStyle={{
           paddingBottom: 32, paddingHorizontal: 16, paddingTop: 12,
           flexGrow: 1,
@@ -1526,20 +1492,14 @@ export default function GameSearchScreen() {
           false
         }
         ListFooterComponent={
-          loadingSuggestions &&
-            !silentCoverRefreshInFlight &&
-            displayedList.length >
-            0 ? (
-            <ActivityIndicator
-              style={{
-                marginVertical:
-                  16,
-              }}
-              color={
-                ui.primary
-              }
-            />
-          ) : undefined
+          <SearchFooter
+            loading={loadingSuggestions && !silentCoverRefreshInFlight && displayedList.length > 0}
+            canLoadMore={networkResults && hasMore && !suggestionsError}
+            onLoadMore={() => { void handleLoadMore(); }}
+            shown={displayedList.length}
+            summary={networkResults ? summary : null}
+            showAttribution={networkResults && displayedList.length > 0}
+          />
         }
         ListEmptyComponent={showFirstPageLoader ? (
           <ScreenState loading message={t("search.searching")} />
@@ -1746,3 +1706,49 @@ const styles =
       alignItems: "center",
     },
   }));
+
+type SearchFooterProps = {
+  loading: boolean;
+  canLoadMore: boolean;
+  onLoadMore: () => void;
+  shown: number;
+  summary: SuggestionSummary | null;
+  showAttribution: boolean;
+};
+
+/**
+ * Under the results: «Carregar mais jogos» (10 at a time, only when asked), what the search could not do — said, never
+ * hidden (BoardGameGeek not reached, games a filter or an order cannot use, too many results) — and the BGG credit.
+ */
+function SearchFooter({ loading, canLoadMore, onLoadMore, shown, summary, showAttribution }: SearchFooterProps) {
+  useThemeScheme();
+  const { t, i18n } = useTranslation("games");
+  const notes = [
+    summary?.external === "unavailable" ? t("searchMore.external_unavailable") : null,
+    summary?.excludedByFilters ? t("searchMore.excluded", { count: summary.excludedByFilters }) : null,
+    summary?.withoutSortData ? t("searchMore.unsorted", { count: summary.withoutSortData }) : null,
+    summary?.truncated ? t("searchMore.truncated") : null,
+  ].filter((note): note is string => !!note);
+  const fmt = (n: number) => n.toLocaleString(locale(i18n.language));
+  return <View style={footerStyles.wrap}>
+    {loading ? <ActivityIndicator style={footerStyles.spinner} color={ui.primary} />
+      : canLoadMore ? <View style={footerStyles.more}>
+        <Button title={t("searchMore.button")} onPress={onLoadMore} icon="chevron-down" />
+        {summary && summary.total > shown && <Text style={[type.caption, footerStyles.center]}>{t("searchMore.progress", { shown: fmt(shown), total: fmt(summary.total) })}</Text>}
+      </View> : null}
+    {notes.map(note => <View key={note} style={footerStyles.note} accessible accessibilityRole="text">
+      <Glyph name="information-outline" size={16} color={ui.muted} />
+      <Text style={[type.caption, footerStyles.flex]}>{note}</Text>
+    </View>)}
+    {showAttribution && <BggAttribution />}
+  </View>;
+}
+
+const footerStyles = themedStyles(() => ({
+  wrap: { gap: 12, paddingTop: 12 },
+  spinner: { marginVertical: 16 },
+  more: { gap: 6, alignItems: "stretch" },
+  center: { textAlign: "center" },
+  note: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
+  flex: { flex: 1, minWidth: 0 },
+}));

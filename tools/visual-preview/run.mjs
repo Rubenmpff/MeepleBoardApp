@@ -49,10 +49,10 @@ const summary = [];
 for (const s of spec.screens.filter(s => !only || only.includes(s.id))) {
   const scenario = { ...(spec.defaults || {}), ...s };
   const png = path.join(dest, s.id + '.png');
-  try { execFileSync(path.join(bin, 'shot'), [path.join(here, 'harness.html'), JSON.stringify(scenario), png], { stdio: 'ignore', timeout: 60000 }); }
+  try { execFileSync(path.join(bin, 'shot'), [path.join(here, 'harness.html'), JSON.stringify(scenario), png, String(scenario.width || 402), String(scenario.height || 874)], { stdio: 'ignore', timeout: 60000 }); }
   catch { console.log(`✗ ${s.id}: capture failed`); continue; }
   const r = JSON.parse(fs.readFileSync(png + '.json', 'utf8')), m = r.m || {};
-  const issues = [r.e && `error: ${r.e.split('\n')[0]}`, m.small?.length && `${m.small.length} toques < 44: ${m.small.slice(0, 4).map(x => `${x.label || '?'} ${x.w}×${x.h}`).join('; ')}`, m.overflow?.length && `transborda: ${m.overflow.slice(0, 3).join('; ')}`, m.missingIcons?.length && `ícones: ${m.missingIcons.join(',')}`, m.blockedWrites?.length && `escritas recusadas: ${m.blockedWrites.join(',')}`, m.unresolved?.length && `rotas sem ecrã: ${JSON.stringify(m.unresolved)}`].filter(Boolean);
+  const issues = [r.e && `error: ${r.e.split('\n')[0]}`, m.small?.length && `${m.small.length} toques < 44: ${m.small.slice(0, 4).map(x => `${x.label || '?'} ${x.w}×${x.h}`).join('; ')}`, m.unsafe?.length && `fora da área segura: ${m.unsafe.slice(0, 4).map(x => `${x.label || '?'} (${x.x},${x.y} ${x.w}×${x.h})`).join('; ')}`, m.overflow?.length && `transborda: ${m.overflow.slice(0, 3).join('; ')}`, m.missingIcons?.length && `ícones: ${m.missingIcons.join(',')}`, m.blockedWrites?.length && `escritas recusadas: ${m.blockedWrites.join(',')}`, m.unresolved?.length && `rotas sem ecrã: ${JSON.stringify(m.unresolved)}`].filter(Boolean);
   summary.push({ id: s.id, pathname: m.pathname, issues, requests: m.requests?.length || 0 });
   console.log(`${issues.length ? '•' : '✓'} ${s.id} (${m.pathname}, ${m.requests?.length || 0} pedidos GET)${m.external?.length ? ` · abriu fora da app: ${m.external.join(', ')}` : ''}${issues.length ? '\n    ' + issues.join('\n    ') : ''}`);
 }

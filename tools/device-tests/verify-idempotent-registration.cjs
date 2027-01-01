@@ -26,8 +26,10 @@ run({ label: 'idempotent-registration', people: [{ role: 'autor' }, { role: 'par
     req.on('error', () => resolve());
     req.end(data);
   });
-  const host = await renderNative('src/features/games/matches/components/QuickRegister.tsx', 'default', { onExpand() {} });
-  const { emptyDraft, quickForm, draftToForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  const host = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
+  const { emptyDraft, draftToForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  // As the 3-step registration sends «Avaliar depois» with «Não sei» for the duration (the quick registration is gone).
+  const registerLater = d => draftToForm(d, { scoresEnabled: false, ratingDeferred: true, durationMethod: 'Unknown' });
   const { mapMatchFormToRequest } = host.load('src/features/games/matches/utils/mapMatchFormToRequest.ts');
   const [A, P] = await Promise.all(['autor', 'participante'].map(r => world.login(r)));
   const g = await (await fetch(`${base}/device-test/disposable/match-records-games`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ author: A.id }) })).json();
@@ -37,7 +39,7 @@ run({ label: 'idempotent-registration', people: [{ role: 'autor' }, { role: 'par
 
   // 1. Communication failure after the server saved, then «Guardar» again: the same match, not a second one.
   const d1 = draft();
-  const request = mapMatchFormToRequest(quickForm(d1));
+  const request = mapMatchFormToRequest(registerLater(d1));
   assert.equal(request.clientRequestId, d1.requestId);
   const before = await history();
   await postAndLoseResponse(A, request);
@@ -52,7 +54,7 @@ run({ label: 'idempotent-registration', people: [{ role: 'autor' }, { role: 'par
 
   // 2. Simultaneous saves of one draft (double tap on two devices or a retry racing the first): one match.
   const d2 = draft();
-  const body2 = mapMatchFormToRequest(quickForm(d2));
+  const body2 = mapMatchFormToRequest(registerLater(d2));
   const n = await history();
   const answers = await Promise.all(Array.from({ length: 5 }, () => post(A, body2)));
   assert.ok(answers.every(a => a.status === 201), answers.map(a => a.status).join(','));
@@ -62,7 +64,7 @@ run({ label: 'idempotent-registration', people: [{ role: 'autor' }, { role: 'par
 
   // 3. The same key with other data: refused (409) with the saved match to open; nothing new stored.
   const changed = mapMatchFormToRequest(draftToForm({ ...d2, competitiveResult: 'Win', players: d2.players.map((p, i) => ({ ...p, isWinner: i === 0 })) },
-    { scoresEnabled: false, ratingDeferred: true, durationMethod: 'Pending' }));
+    { scoresEnabled: false, ratingDeferred: true, durationMethod: 'Unknown' }));
   const conflict = await post(A, changed);
   assert.equal(conflict.status, 409); assert.equal(conflict.body.code, 'requestKeyReused'); assert.equal(conflict.body.matchId, answers[0].body.id);
   assert.equal(await history(), n + 1);

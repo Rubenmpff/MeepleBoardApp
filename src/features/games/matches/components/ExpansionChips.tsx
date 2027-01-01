@@ -1,22 +1,27 @@
 /**
- * «Expansões usadas» (EXP01): the expansions of the chosen game that MeepleBoard knows, as chips — yours first, then by
- * name; tap to include. Beyond a few, «Mais» opens a searchable sheet. Only compatible expansions are ever offered
- * (GET /game/{id}/expansions), so nothing chosen here can be refused when saving.
+ * «Expansões usadas» (EXP01): the expansions of the chosen game, as chips — yours first, then by name; tap to include
+ * several. Beyond a few, «Mais» opens a searchable sheet. Offered: the ones in MeepleBoard and the ones BoardGameGeek
+ * lists for this game (GET /game/{id}/expansions); the latter are sent by BGG id and imported when the match is saved.
  */
 import { useState } from "react";
-import { View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Sheet from "@/src/ui/Sheet";
 import { Button, Chip, List, Row, SearchField } from "@/src/ui/components";
-import { space, themedStyles, useThemeScheme } from "@/src/ui/theme";
+import { Text } from "@/src/ui/Text";
+import { colors, space, themedStyles, type, useThemeScheme } from "@/src/ui/theme";
+import type { ExternalReach } from "../../catalog/services/gameService";
+import { expansionKey, expansionRequest } from "../utils/expansionKeys";
 import { Game } from "../../catalog/types/Game";
 import { GameSuggestion } from "../../catalog/types/GameSuggestion";
 
 export type ExpansionOption = Pick<Game, "id" | "name"> & Partial<Game>;
 
-/** The API's options as games (their mode flags can unlock a mode, as before). */
+/** The API's options as games (their mode flags can unlock a mode, as before); not imported ones keyed by their BGG id. */
 export const toExpansionOptions = (list: GameSuggestion[]): ExpansionOption[] =>
-  list.filter(e => !!e.id).map(e => ({ ...e, id: e.id!, name: e.name, isExpansion: true }) as ExpansionOption);
+  list.flatMap(e => { const id = expansionKey(e); return id ? [{ ...e, id, name: e.name, isExpansion: true } as ExpansionOption] : []; });
+
+export { expansionRequest };
 
 const SHOWN = 6;
 
@@ -49,4 +54,31 @@ export default function ExpansionChips({ options, selected, onChange, owned = ()
 
 const styles = themedStyles(() => ({
   chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.sm },
+  field: { gap: space.xs, alignItems: "flex-start" },
 }));
+
+type FieldProps = Omit<Props, "options"> & {
+  /** Null while loading. */
+  options: ExpansionOption[] | null;
+  /** Whether BoardGameGeek was reached: «unavailable» is not «no expansions». */
+  external: ExternalReach;
+  onRetry: () => void;
+};
+
+/**
+ * The expansions of a match, in every state: loading; the chips; «Sem expansões conhecidas» when MeepleBoard and
+ * BoardGameGeek know none; and, apart from that, a clear note with «Tentar de novo» when BoardGameGeek could not be asked.
+ */
+export function ExpansionsField({ options, external, onRetry, ...chips }: FieldProps) {
+  useThemeScheme();
+  const { t } = useTranslation("matches");
+  if (options === null) return <ActivityIndicator color={colors.primary} accessibilityLabel={t("expansionsField.loading")} />;
+  return <View style={styles.field}>
+    {options.length > 0 ? <ExpansionChips options={options} {...chips} />
+      : external !== "unavailable" && <Text style={type.caption}>{t("expansionsField.none")}</Text>}
+    {external === "unavailable" && <View style={styles.field}>
+      <Text style={type.caption}>{t(options.length ? "expansionsField.partial" : "expansionsField.unavailable")}</Text>
+      <Button size="sm" variant="plain" title={t("expansionsField.retry")} onPress={onRetry} />
+    </View>}
+  </View>;
+}

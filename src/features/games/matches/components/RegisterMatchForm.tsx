@@ -44,7 +44,8 @@ import Sheet from "@/src/ui/Sheet";
 import PlayerTokens, { Person, peoplePool, usePersonTints } from "./PlayerTokens";
 import RatingControl from "./RatingControl";
 import DurationField from "./DurationField";
-import ExpansionChips, { ExpansionOption, toExpansionOptions } from "./ExpansionChips";
+import { ExpansionsField, ExpansionOption, toExpansionOptions } from "./ExpansionChips";
+import type { ExternalReach } from "../../catalog/services/gameService";
 import { hasCompleteScores } from "../utils/registrationScores";
 import MatchDateFields from "./MatchDateFields";
 import { initialSessionMatchDate } from "../utils/registrationDate";
@@ -58,7 +59,7 @@ import { GameSession, gameSessionGuards } from "../../sessions/types/GameSession
 import { sessionPlayerGuards } from "../../sessions/types/GameSessionPlayer";
 import {
   getAvailableModes, getDefaultMode,
-  GameMode, AvailableModes, GameSuggestion,
+  GameMode, AvailableModes,
 } from "../../catalog/types/GameSuggestion";
 
 type Props = {
@@ -229,16 +230,19 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
     // Expansions only add modes: choosing them never resets the mode or the result already chosen.
   }, [selectedGame?.id]);
 
-  // The expansions this game can have in a match; yours are offered first.
+  // The expansions this game can have in a match (MeepleBoard's and BoardGameGeek's); yours are offered first.
+  // «BoardGameGeek not reached» is kept apart from «no expansions», with «Tentar de novo».
+  const [expansionsExternal, setExpansionsExternal] = useState<ExternalReach>("off");
+  const [expansionsAttempt, setExpansionsAttempt] = useState(0);
   useEffect(() => {
     let on = true;
     setExpansionOptions(null);
-    if (!selectedGame?.id || selectedGame.isExpansion) { setExpansionOptions([]); return; }
-    Promise.resolve().then(() => gameService.getMatchExpansions(selectedGame.id))
-      .then((list: GameSuggestion[] | undefined) => { if (on) setExpansionOptions(toExpansionOptions(list ?? [])); })
-      .catch(() => { if (on) setExpansionOptions([]); });
+    if (!selectedGame?.id || selectedGame.isExpansion) { setExpansionOptions([]); setExpansionsExternal("off"); return; }
+    Promise.resolve().then(() => gameService.getMatchExpansionOptions(selectedGame.id))
+      .then(result => { if (on) { setExpansionOptions(toExpansionOptions(result?.expansions ?? [])); setExpansionsExternal(result?.external ?? "off"); } })
+      .catch(() => { if (on) { setExpansionOptions([]); setExpansionsExternal("unavailable"); } });
     return () => { on = false; };
-  }, [selectedGame?.id]);
+  }, [selectedGame?.id, expansionsAttempt]);
   const ownedExpansion = (e: ExpansionOption) => ownedLibrary.some(l => l.gameId === e.id || (!!e.bggId && l.bggId === e.bggId));
   const ownedExpansions = (expansionOptions ?? []).filter(ownedExpansion);
 
@@ -576,8 +580,9 @@ export default function RegisterMatchForm({ sessionId, currentUser, onRegistered
             </Section>
 
             {selectedGame && <>
-            {!selectedGame.isExpansion && !!expansionOptions?.length && <Section title={t("picker.expansionsUsed")}>
-              <ExpansionChips options={expansionOptions} selected={selectedExpansions} onChange={setSelectedExpansions} owned={ownedExpansion} />
+            {!selectedGame.isExpansion && <Section title={t("picker.expansionsUsed")}>
+              <ExpansionsField options={expansionOptions} external={expansionsExternal} onRetry={() => setExpansionsAttempt(n => n + 1)}
+                selected={selectedExpansions} onChange={setSelectedExpansions} owned={ownedExpansion} />
               {!selectedExpansions.length && ownedExpansions.length > 0 &&
                 <Note>{t("picker.ownedExpansionsQuestion", { count: ownedExpansions.length, names: ownedExpansions.map(e => e.name).join(", ") })}</Note>}
             </Section>}

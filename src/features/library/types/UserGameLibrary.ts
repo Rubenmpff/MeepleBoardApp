@@ -66,6 +66,13 @@ export interface PlayedGame {
   isExpansion?: boolean;
   isCooperative?: boolean;
   supportsSoloMode?: boolean;
+  averageWeight?: number | null;
+  /** Phase 3: BGG community player counts ("3", "8+"), poll votes (null = not read from BGG yet), categories and mechanics. */
+  bestPlayers?: string[];
+  recommendedPlayers?: string[];
+  playerPollVotes?: number | null;
+  categories?: string[];
+  mechanics?: string[];
   timesPlayed: number;
   lastPlayedAt?: string;
   inLibrary: boolean;

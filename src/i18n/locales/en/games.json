@@ -6,8 +6,8 @@
     "empty": "No games found for this search.",
     "openDetailsErrorTitle": "Unable to open game",
     "openDetailsErrorDescription": "The game details could not be opened.",
-    "importErrorTitle": "Unable to import game",
-    "importErrorDescription": "The game could not be imported."
+    "importErrorTitle": "Unable to open the game",
+    "importErrorDescription": "Try again in a moment."
   },
   "selector": {
     "placeholder": "Search for a base game",
@@ -26,8 +26,7 @@
     "manageAccessibility": "Manage {{name}} in your library",
     "addAccessibility": "Add {{name}} to your library",
     "meepleBoardRating": "★ {{value}} MeepleBoard",
-    "bggRating": "★ {{value}} BGG",
-    "fromBgg": "not imported yet"
+    "bggRating": "★ {{value}} BGG"
   },
   "rating": {
     "none": "No rating",
@@ -245,7 +244,36 @@
       "contributesOff": "Off · Change in Settings → Privacy",
       "bggNote": "The BGG duration ({{value}}) comes from the BoardGameGeek entry and is not used in these calculations."
     },
-    "inThisGame": "In this game"
+    "inThisGame": "In this game",
+    "community": {
+      "title": "Number of players",
+      "box": "On the box",
+      "best": "Best with",
+      "recommended": "Recommended with",
+      "notEnough": "The BGG community does not have enough votes yet to recommend a number of players.",
+      "votes_one": "{{count}} vote in the BGG community",
+      "votes_other": "{{count}} votes in the BGG community",
+      "seeVotes": "See votes",
+      "votesTitle": "BGG community votes",
+      "close": "Close",
+      "answerBest": "Best",
+      "answerRecommended": "Recommended",
+      "answerNot": "Not recommended",
+      "players": "{{n}} players",
+      "rowA11y": "{{players}}: {{best}} best, {{recommended}} recommended, {{not}} not recommended",
+      "few": "few votes",
+      "rules": "«Best with N»: Best has more votes than each other answer. «Recommended with N»: Best and Recommended together have more votes than Not recommended. A tie does not count, and a player count only counts with at least {{min}} votes (a MeepleBoard criterion). «N+» means more than N."
+    },
+    "terms": {
+      "title": "On BGG",
+      "note": "BGG's original names, in English.",
+      "categories": "Categories",
+      "mechanics": "Mechanics",
+      "designers": "Designers",
+      "publishers": "Publishers",
+      "all": "See all ({{count}})",
+      "fewer": "See fewer"
+    }
   },
   "ui": {
     "searchTitle": "Search games",
@@ -627,5 +655,15 @@
     "winsCount_zero": "0 wins",
     "ofMatches_one": "of {{count}}",
     "ofMatches_other": "of {{count}}"
+  },
+  "searchMore": {
+    "button": "Load more games",
+    "progress": "{{shown}} of {{total}}",
+    "external_unavailable": "BoardGameGeek could not be reached right now. There may be more games: try again in a moment.",
+    "excluded_one": "{{count}} BoardGameGeek game is not shown with this filter, as BoardGameGeek's search does not give players or rating. Remove the filter to see it.",
+    "excluded_other": "{{count}} BoardGameGeek games are not shown with this filter, as BoardGameGeek's search does not give players or rating. Remove the filter to see them.",
+    "unsorted_one": "{{count}} BoardGameGeek game is shown last, as BoardGameGeek's search does not give popularity or rating.",
+    "unsorted_other": "{{count}} BoardGameGeek games are shown last, as BoardGameGeek's search does not give popularity or rating.",
+    "truncated": "BoardGameGeek found too many games. Type a fuller name to see the rest."
   }
 }

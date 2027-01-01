@@ -49,6 +49,8 @@ export interface GameSession {
   inviteAvailable?: boolean;
 
   players: GameSessionPlayer[];
+  /** Who left or was removed; sessionService merges them into `players` (SESS-COMPAT01). */
+  formerPlayers?: GameSessionPlayer[];
   /** Only in the detail; the list leaves it empty. */
   matches: MatchDto[];
   /** S-LIST02: matches the reader played in this session, counted by the API (zero included), in the list and the detail. */

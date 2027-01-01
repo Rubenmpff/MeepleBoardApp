@@ -1,6 +1,7 @@
 // src/features/library/utils/collectionHelpers.ts
 import { UserGameLibrary, PlayedGame } from "../types/UserGameLibrary";
 import { GameLibraryStatus } from "../types/GameLibraryStatus";
+import { playerFit, hasPlayerVotes } from "./playerFit";
 
 export interface CollectionEntry {
   gameId: string;
@@ -17,6 +18,12 @@ export interface CollectionEntry {
   isExpansion?: boolean;
   isCooperative?: boolean;
   supportsSoloMode?: boolean;
+  /** Phase 3: BGG community player counts ("3", "8+"), poll votes (null = not read from BGG yet), categories and mechanics. */
+  bestPlayers?: string[];
+  recommendedPlayers?: string[];
+  playerPollVotes?: number | null;
+  categories?: string[];
+  mechanics?: string[];
   status?: GameLibraryStatus;
   pricePaid?: number;
   timesPlayed: number;
@@ -53,6 +60,12 @@ export function buildCollectionEntries(
       isExpansion: p.isExpansion,
       isCooperative: p.isCooperative,
       supportsSoloMode: p.supportsSoloMode,
+      averageWeight: p.averageWeight ?? undefined,
+      bestPlayers: p.bestPlayers,
+      recommendedPlayers: p.recommendedPlayers,
+      playerPollVotes: p.playerPollVotes,
+      categories: p.categories,
+      mechanics: p.mechanics,
       status: undefined,
       pricePaid: p.pricePaid,
       timesPlayed: p.timesPlayed,
@@ -73,7 +86,7 @@ export function buildCollectionEntries(
       gameImageUrl: entry.gameImageUrl,
       bggId: entry.bggId,
       averageRating: entry.game?.averageRating,
-      averageWeight: entry.game?.averageWeight ?? undefined,
+      averageWeight: entry.game?.averageWeight ?? played?.averageWeight ?? undefined,
       minPlayers: entry.game?.minPlayers,
       maxPlayers: entry.game?.maxPlayers,
       minPlayTime: entry.game?.minPlayTime ?? played?.minPlayTime,
@@ -81,6 +94,11 @@ export function buildCollectionEntries(
       isExpansion: entry.game?.isExpansion,
       isCooperative: entry.game?.isCooperative,
       supportsSoloMode: entry.game?.supportsSoloMode,
+      bestPlayers: entry.game?.bestPlayers ?? played?.bestPlayers,
+      recommendedPlayers: entry.game?.recommendedPlayers ?? played?.recommendedPlayers,
+      playerPollVotes: entry.game?.playerPollVotes ?? played?.playerPollVotes,
+      categories: entry.game?.categories ?? played?.categories,
+      mechanics: entry.game?.mechanics ?? played?.mechanics,
       status: entry.status,
       pricePaid: entry.pricePaid,
       timesPlayed: entry.totalTimesPlayed ?? played?.timesPlayed ?? 0,
@@ -135,8 +153,20 @@ export interface CollectionFilters {
   /** 7.4: personal tags (own collection only), matching any (default) or all of them. */
   tagIds?: string[];
   tagMatch?: TagMatch;
+  /** Phase 5: the BGG weight, in three bands (see weightBand); several match any of them. */
+  weights?: WeightBand[];
+  /** Phase 3: with «Vamos ser N», how the count is judged: the box (default), or the BGG community's recommendation. */
+  playerLevel?: "recommended" | "best";
+  /** Phase 3: BGG categories and mechanics (original names); inside each group, any of them. */
+  categories?: string[];
+  mechanics?: string[];
 }
 export type TagMatch = "any" | "all";
+export type WeightBand = "light" | "medium" | "heavy";
+export const WEIGHT_BANDS: WeightBand[] = ["light", "medium", "heavy"];
+/** BGG weight (1–5) in three bands: light below 2, medium from 2 to below 3, heavy from 3. Unknown when BGG has none. */
+export const weightBand = (weight?: number | null): WeightBand | null =>
+  weight == null || !(weight >= 1) ? null : weight < 2 ? "light" : weight < 3 ? "medium" : "heavy";
 
 /** The game's usual length: the catalogue maximum, or its minimum when only that is known. */
 export const typicalMinutes = (e: Pick<CollectionEntry, "minPlayTime" | "maxPlayTime">): number | null => {
@@ -156,19 +186,16 @@ export function countActiveFilters(filters: CollectionFilters): number {
   if (filters.history != null) count++;
   if (filters.duration && (filters.duration.min != null || filters.duration.max != null)) count++;
   if (filters.tagIds?.length) count++;
+  if (filters.weights?.length) count++;
+  if (filters.categories?.length) count++;
+  if (filters.mechanics?.length) count++;
   return count;
 }
 
 const knownPlayers = (e: CollectionEntry) => e.minPlayers != null || e.maxPlayers != null;
 
 function matches(e: CollectionEntry, filters: CollectionFilters): boolean {
-  if (filters.playerCount != null) {
-    if (!knownPlayers(e)) return false;
-    const min = e.minPlayers ?? e.maxPlayers!;
-    const max = e.maxPlayers ?? e.minPlayers!;
-    const target = filters.playerCount;
-    if (!(target === 5 ? max >= 5 : target >= min && target <= max)) return false;
-  }
+  if (filters.playerCount != null && playerFit(e, filters.playerCount, filters.playerLevel ?? "box", filters.playerCount === 5).fit !== "yes") return false;
   if (filters.minBggRating != null && !(e.averageRating && e.averageRating >= filters.minBggRating)) return false;
   if (filters.modes?.length) {
     const known: ModeFilter[] = [];
@@ -188,6 +215,12 @@ function matches(e: CollectionEntry, filters: CollectionFilters): boolean {
     if (filters.duration.min != null && minutes < filters.duration.min) return false;
     if (filters.duration.max != null && minutes > filters.duration.max) return false;
   }
+  if (filters.weights?.length) {
+    const band = weightBand(e.averageWeight);
+    if (!band || !filters.weights.includes(band)) return false;
+  }
+  if (filters.categories?.length && !filters.categories.some(c => e.categories?.includes(c))) return false;
+  if (filters.mechanics?.length && !filters.mechanics.some(m => e.mechanics?.includes(m))) return false;
   if (filters.tagIds?.length) {
     const own = e.tagIds ?? [];
     const has = (id: string) => own.includes(id);
@@ -208,11 +241,33 @@ export function applyFilters(entries: CollectionEntry[], filters: CollectionFilt
   return entries.filter(e => matches(e, filters));
 }
 
-/** Games left out only because they lack the data a filter needs (player count, BGG rating or playing time). */
+/** Read from BGG since categories, mechanics and votes are kept (before that, the game has none of them yet). */
+export const bggTermsKnown = (e: CollectionEntry) => e.playerPollVotes != null;
+
+/**
+ * Games left out only because they lack the data a filter needs (player count, BGG rating, playing time, weight, or
+ * categories and mechanics not read from BGG yet).
+ */
 export function unknownForFilters(entries: CollectionEntry[], filters: CollectionFilters): number {
   const duration = !!filters.duration && (filters.duration.min != null || filters.duration.max != null);
+  const terms = !!filters.categories?.length || !!filters.mechanics?.length;
   return entries.filter(e => (filters.playerCount != null && !knownPlayers(e)) || (filters.minBggRating != null && !e.averageRating)
-    || (duration && typicalMinutes(e) == null)).length;
+    || (duration && typicalMinutes(e) == null) || (!!filters.weights?.length && weightBand(e.averageWeight) == null)
+    || (terms && !bggTermsKnown(e))).length;
+}
+
+/** Shown games judged by the box because the BGG community has no conclusion for them (only with a community level). */
+export function judgedByBox(shown: CollectionEntry[], filters: CollectionFilters): number {
+  if (filters.playerCount == null || !filters.playerLevel) return 0;
+  return shown.filter(e => !hasPlayerVotes(e)).length;
+}
+
+export interface TermOption { name: string; count: number }
+/** The categories or mechanics present in these games, the most frequent first (only terms already stored). */
+export function termOptions(entries: CollectionEntry[], key: "categories" | "mechanics"): TermOption[] {
+  const counts = new Map<string, number>();
+  for (const e of entries) for (const name of new Set(e[key] ?? [])) counts.set(name, (counts.get(name) ?? 0) + 1);
+  return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
 /** BL01: the value registered counts only the games you have («Tenho»); how many of them have a price. */

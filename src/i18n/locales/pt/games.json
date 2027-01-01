@@ -6,8 +6,8 @@
     "empty": "Não foram encontrados jogos para esta pesquisa.",
     "openDetailsErrorTitle": "Não foi possível abrir o jogo",
     "openDetailsErrorDescription": "Não foi possível abrir os detalhes do jogo.",
-    "importErrorTitle": "Não foi possível importar o jogo",
-    "importErrorDescription": "Não foi possível importar o jogo."
+    "importErrorTitle": "Não foi possível abrir o jogo",
+    "importErrorDescription": "Tenta de novo daqui a pouco."
   },
   "selector": {
     "placeholder": "Pesquisar um jogo base",
@@ -26,8 +26,7 @@
     "manageAccessibility": "Gerir {{name}} na tua biblioteca",
     "addAccessibility": "Adicionar {{name}} à tua biblioteca",
     "meepleBoardRating": "★ {{value}} MeepleBoard",
-    "bggRating": "★ {{value}} BGG",
-    "fromBgg": "ainda não importado"
+    "bggRating": "★ {{value}} BGG"
   },
   "rating": {
     "none": "Sem avaliação",
@@ -245,7 +244,36 @@
       "contributesOff": "Desligado · Alterar em Definições → Privacidade",
       "bggNote": "A duração do BGG ({{value}}) é da ficha do BoardGameGeek e não entra nestes cálculos."
     },
-    "inThisGame": "Neste jogo"
+    "inThisGame": "Neste jogo",
+    "community": {
+      "title": "Número de jogadores",
+      "box": "Na caixa",
+      "best": "Melhor com",
+      "recommended": "Recomendado com",
+      "notEnough": "A comunidade BGG ainda não tem votos suficientes para recomendar um número de jogadores.",
+      "votes_one": "{{count}} voto na comunidade BGG",
+      "votes_other": "{{count}} votos na comunidade BGG",
+      "seeVotes": "Ver votos",
+      "votesTitle": "Votos da comunidade BGG",
+      "close": "Fechar",
+      "answerBest": "Melhor",
+      "answerRecommended": "Recomendado",
+      "answerNot": "Não recomendado",
+      "players": "{{n}} jogadores",
+      "rowA11y": "{{players}}: {{best}} melhor, {{recommended}} recomendado, {{not}} não recomendado",
+      "few": "poucos votos",
+      "rules": "«Melhor com N»: «Melhor» tem mais votos do que cada uma das outras respostas. «Recomendado com N»: «Melhor» e «Recomendado» juntos têm mais votos do que «Não recomendado». Um empate não conta, e um número de jogadores só conta com pelo menos {{min}} votos (critério da MeepleBoard). «N+» quer dizer mais de N."
+    },
+    "terms": {
+      "title": "No BGG",
+      "note": "Nomes originais do BGG, em inglês.",
+      "categories": "Categorias",
+      "mechanics": "Mecânicas",
+      "designers": "Autores",
+      "publishers": "Editoras",
+      "all": "Ver todas ({{count}})",
+      "fewer": "Ver menos"
+    }
   },
   "ui": {
     "searchTitle": "Pesquisar jogos",
@@ -627,5 +655,15 @@
     "winsCount_zero": "0 vitórias",
     "ofMatches_one": "de {{count}}",
     "ofMatches_other": "de {{count}}"
+  },
+  "searchMore": {
+    "button": "Carregar mais jogos",
+    "progress": "{{shown}} de {{total}}",
+    "external_unavailable": "Não foi possível consultar o BoardGameGeek agora. Podem existir mais jogos: tenta de novo daqui a pouco.",
+    "excluded_one": "{{count}} jogo do BoardGameGeek não aparece com este filtro, porque a pesquisa do BoardGameGeek não indica jogadores nem nota. Retira o filtro para o veres.",
+    "excluded_other": "{{count}} jogos do BoardGameGeek não aparecem com este filtro, porque a pesquisa do BoardGameGeek não indica jogadores nem nota. Retira o filtro para os veres.",
+    "unsorted_one": "{{count}} jogo do BoardGameGeek aparece no fim, porque a pesquisa do BoardGameGeek não indica a popularidade nem a nota.",
+    "unsorted_other": "{{count}} jogos do BoardGameGeek aparecem no fim, porque a pesquisa do BoardGameGeek não indica a popularidade nem a nota.",
+    "truncated": "O BoardGameGeek encontrou demasiados jogos. Escreve um nome mais completo para veres os restantes."
   }
 }

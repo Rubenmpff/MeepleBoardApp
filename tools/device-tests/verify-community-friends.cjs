@@ -19,8 +19,10 @@ run({ label: 'community', people: [{ role: 'autor' }, { role: 'participante' }, 
     return { status: r.status, data };
   };
   const ok = (r, what) => assert.ok(r.status >= 200 && r.status < 300, `${what} → ${r.status} ${JSON.stringify(r.data)}`);
-  const host = await renderNative('src/features/games/matches/components/QuickRegister.tsx', 'default', { onExpand() {} });
-  const { emptyDraft, quickForm, startingPlayers } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  const host = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
+  const { emptyDraft, startingPlayers, draftToForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  // As the 3-step registration sends «Avaliar depois» with «Não sei» for the duration (the quick registration is gone).
+  const registerLater = d => draftToForm(d, { scoresEnabled: false, ratingDeferred: true, durationMethod: 'Unknown' });
   const { mapMatchFormToRequest } = host.load('src/features/games/matches/utils/mapMatchFormToRequest.ts');
   const [A, P, M, X] = await Promise.all(['autor', 'participante', 'membro', 'alheio'].map(r => world.login(r)));
   const tokens = Object.fromEntries([A, P, M, X].map(u => [u.name, `ExponentPushToken[dt-${world.stamp}-${u.name}]`]));
@@ -81,10 +83,10 @@ run({ label: 'community', people: [{ role: 'autor' }, { role: 'participante' }, 
   // 5. A match registered from the profile: you first, the friend preselected; someone not a friend is refused.
   const draft = players => ({ ...emptyDraft(), game: { id: g.game.id, name: g.game.name }, matchDate: new Date(Date.now() - 3600e3), competitiveResult: 'Undefined', players });
   const withFriend = startingPlayers({ id: A.id, userName: A.name }, [{ id: P.id, userName: P.name }]);
-  ok(await call(A, 'POST', '/matches', mapMatchFormToRequest(quickForm(draft(withFriend)))), 'match with the friend');
+  ok(await call(A, 'POST', '/matches', mapMatchFormToRequest(registerLater(draft(withFriend)))), 'match with the friend');
   const together = (await call(A, 'GET', `/friendships/${P.id}/matches?page=0&pageSize=50`)).data;
   assert.equal(together.totalCount, 1); assert.equal(together.items[0].gameId, g.game.id, '«Já jogaram juntos»');
-  assert.ok((await call(A, 'POST', '/matches', mapMatchFormToRequest(quickForm(draft(startingPlayers({ id: A.id, userName: A.name }, [{ id: X.id, userName: X.name }])))))).status >= 400, 'not with someone who is not a friend');
+  assert.ok((await call(A, 'POST', '/matches', mapMatchFormToRequest(registerLater(draft(startingPlayers({ id: A.id, userName: A.name }, [{ id: X.id, userName: X.name }])))))).status >= 400, 'not with someone who is not a friend');
   assert.ok((await sent(P)).includes('match_created'), 'participante is told of the match (match activity on)');
   pass('«O que podemos jogar» from both libraries and the shared matches; a match with a friend from the profile');
 }).catch(error => { console.error('FAIL ' + error.message); process.exitCode = 1; });

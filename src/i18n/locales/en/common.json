@@ -55,5 +55,10 @@
   },
   "server": {
     "preparing": "Getting things ready…"
+  },
+  "bgg": {
+    "attribution": "Game data from BoardGameGeek",
+    "logo": "Powered by BGG. Open BoardGameGeek",
+    "openHint": "Opens boardgamegeek.com in the browser"
   }
 }

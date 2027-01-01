@@ -40,6 +40,8 @@ export interface CreateMatchRequest {
   sharedVictoryAllowed?: boolean;
   /** Expansions of the game used in the match; only compatible ones are accepted. */
   expansionIds?: string[];
+  /** Expansions not in MeepleBoard yet, by BGG id (listed by BGG for this game); imported when the match is saved. */
+  expansionBggIds?: number[];
 
   // ── Diário de partida ──────────────────────────────────────────────────
   /** Avaliação pessoal (0–10). */
@@ -149,6 +151,7 @@ export function mapMatchFormToRequest(form: MatchFormData): CreateMatchRequest {
     resultPlayerIds: form.resultPlayerIds,
     sharedVictoryAllowed: form.sharedVictoryAllowed,
     expansionIds: form.expansionIds?.length ? form.expansionIds : undefined,
+    expansionBggIds: form.expansionBggIds?.length ? form.expansionBggIds : undefined,
 
     // ── Diário ─────────────────────────────────────────────────────────
     personalRating: form.personalRating,

@@ -7,6 +7,7 @@ import { JournalEntry, UpsertJournalEntryPayload } from "../../campaigns/types/C
 import { mapMatchFormToRequest } from "../utils/mapMatchFormToRequest";
 import type { ShareCardData } from "../share/model";
 import type { DurationMethod } from "../utils/matchDuration";
+import { expansionRequest } from "../utils/expansionKeys";
 
 /** «Quem ganha» over your matches of one game (explicit results only; see the API's WhoWinsDto). */
 export type WhoWins = {
@@ -181,8 +182,16 @@ const matchService = {
    */
   /** Corrects the duration of a match and how it was obtained; only its creator may do it. */
   /** Corrects the expansions used (creator only); an empty list removes them. */
-  async updateExpansions(matchId: string, expansionIds: string[]): Promise<void> {
-    await api.patch(`/matches/${matchId}/expansions`, { expansionIds });
+  /** Whoever registered corrects who played and the result together (PUT /matches/{id}/players). */
+  async updatePlayers(matchId: string, body: {
+    playerIds: string[]; gameMode: string; result: string; resultPlayerIds: string[]; sharedVictoryAllowed: boolean;
+    scoresEnabled: boolean; playerScores?: { userId: string; score: number }[];
+  }): Promise<MatchDto> {
+    return (await api.put<MatchDto>(`/matches/${matchId}/players`, body)).data;
+  },
+
+  async updateExpansions(matchId: string, expansions: { id: string }[]): Promise<void> {
+    await api.patch(`/matches/${matchId}/expansions`, expansionRequest(expansions));
   },
 
   async updateDuration(matchId: string, durationInMinutes: number | null, durationMethod: DurationMethod | null): Promise<void> {

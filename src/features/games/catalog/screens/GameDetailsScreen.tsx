@@ -37,6 +37,7 @@ import resourceService from "@/src/features/games/resources/services/resourceSer
 import gameService, { GameFriendOwner } from "../services/gameService";
 import friendRankingsService from "@/src/features/games/friend-rankings/service";
 import GameHero, { GameFacts } from "../components/GameHero";
+import { GameBggTerms, GamePlayerCommunity } from "../components/GameBggCommunity";
 import GameExperience from "../components/GameExperience";
 import WhoWins from "../components/WhoWins";
 import GameDurationsSection, { bggDuration } from "@/src/features/games/durations/components/GameDurationsSection";
@@ -189,6 +190,8 @@ export default function GameDetailsScreen() {
 
   const openHistory = () => router.push({ pathname: ROUTES.PLAY, params: { area: "matches", gameId: game.id } } as never);
   const about = <>
+    <GamePlayerCommunity game={game} />
+
     <WhoWins data={whoWins} me={currentUser?.id} />
 
     <GameExperience gameName={game.name} language={language} userId={currentUser?.id} matches={matches} historyLoading={historyLoading} historyError={historyError}
@@ -212,6 +215,8 @@ export default function GameDetailsScreen() {
 
     <FriendOwners owners={friendOwners} loading={friendsLoading} error={friendsError} onRetry={() => { void fetchFriends(); }}
       onOpen={userId => router.push({ pathname: ROUTES.USER_PROFILE, params: { id: userId } } as never)} />
+
+    <GameBggTerms game={game} />
 
     {!!game.description && <Section title={t("details.descriptionTitle")}>
       <View style={styles.description}>

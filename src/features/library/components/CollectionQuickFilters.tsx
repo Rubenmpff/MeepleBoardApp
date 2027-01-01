@@ -43,8 +43,8 @@ export function CollectionQuickFilters({ filters, onChange, showDuration }: Prop
     <Sheet visible={sheet === "players"} title={t("ui.weArePlayers")} onClose={() => setSheet(null)} closeLabel={t("ui.close")}
       right={{ label: t("ui.done"), bold: true, onPress: () => setSheet(null) }}>
       <OptionGroup title={t("ui.weArePlayers")} options={[1, 2, 3, 4, 5].map(n => ({ key: n, label: n === 5 ? "5+" : String(n) }))}
-        selected={players != null ? [players] : []} onChange={next => { onChange({ ...filters, playerCount: next[0] }); if (next[0] != null) setSheet(null); }} />
-      {players != null && <Button variant="plain" title={t("ui.anyPlayers")} onPress={() => { onChange({ ...filters, playerCount: undefined }); setSheet(null); }} />}
+        selected={players != null ? [players] : []} onChange={next => { onChange({ ...filters, playerCount: next[0], playerLevel: next[0] == null ? undefined : filters.playerLevel }); if (next[0] != null) setSheet(null); }} />
+      {players != null && <Button variant="plain" title={t("ui.anyPlayers")} onPress={() => { onChange({ ...filters, playerCount: undefined, playerLevel: undefined }); setSheet(null); }} />}
     </Sheet>
     <Sheet visible={sheet === "duration"} title={t("ui.duration")} onClose={() => setSheet(null)} closeLabel={t("ui.close")}
       right={{ label: t("ui.done"), bold: true, onPress: () => setSheet(null) }}>

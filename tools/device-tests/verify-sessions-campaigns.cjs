@@ -21,14 +21,16 @@ run({ label: 'sessions-campaigns', people: [{ role: 'autor' }, { role: 'particip
     const t = await r.text(); let data = null; try { data = t ? JSON.parse(t) : null; } catch { data = t; }
     return { status: r.status, data };
   };
-  const host = await renderNative('src/features/games/matches/components/QuickRegister.tsx', 'default', { onExpand() {} });
-  const { emptyDraft, quickForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  const host = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
+  const { emptyDraft, draftToForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  // As the 3-step registration sends «Avaliar depois» with «Não sei» for the duration (the quick registration is gone).
+  const registerLater = d => draftToForm(d, { scoresEnabled: false, ratingDeferred: true, durationMethod: 'Unknown' });
   const { mapMatchFormToRequest } = host.load('src/features/games/matches/utils/mapMatchFormToRequest.ts');
   const { gameSessionGuards } = host.load('src/features/games/sessions/types/GameSession.ts');
   const [A, P, M, X] = await Promise.all(['autor', 'participante', 'membro', 'alheio'].map(r => world.login(r)));
   const g = await (await fetch(`${base}/device-test/disposable/match-records-games`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ author: A.id }) })).json();
   const person = u => ({ id: u.id, username: u.name, isWinner: false });
-  const inSession = (sessionId, matchDate, players = [A, P]) => mapMatchFormToRequest(quickForm({ ...emptyDraft(sessionId), game: { id: g.game.id, name: g.game.name }, matchDate, competitiveResult: 'Undefined', players: players.map(person) }));
+  const inSession = (sessionId, matchDate, players = [A, P]) => mapMatchFormToRequest(registerLater({ ...emptyDraft(sessionId), game: { id: g.game.id, name: g.game.name }, matchDate, competitiveResult: 'Undefined', players: players.map(person) }));
 
   // 1. SESS-CANCEL: cancelled, not deleted; in «as minhas» for organizer and guest; no answers afterwards.
   const later = (await call(A, 'POST', '/session', { name: 'Sessão de teste · cancelada', scheduledStartDate: new Date(Date.now() + 2 * 24 * HOUR).toISOString(), playerIds: [P.id, M.id] })).data;
@@ -92,7 +94,7 @@ run({ label: 'sessions-campaigns', people: [{ role: 'autor' }, { role: 'particip
 
   // 4. C-LIST01: the lists say the real number of encounters (also zero).
   await call(P, 'POST', `/campaigns/${campaign.id}/members/respond`, true);
-  for (const h of [30, 2]) assert.equal((await call(A, 'POST', '/matches', mapMatchFormToRequest({ ...quickForm({ ...emptyDraft(), game: { id: g.game.id, name: g.game.name }, matchDate: new Date(Date.now() - h * HOUR), competitiveResult: 'Undefined', players: [person(A), person(P)] }), campaignId: campaign.id, addToCampaign: true }))).status, 201);
+  for (const h of [30, 2]) assert.equal((await call(A, 'POST', '/matches', mapMatchFormToRequest({ ...registerLater({ ...emptyDraft(), game: { id: g.game.id, name: g.game.name }, matchDate: new Date(Date.now() - h * HOUR), competitiveResult: 'Undefined', players: [person(A), person(P)] }), campaignId: campaign.id, addToCampaign: true }))).status, 201);
   const empty = (await call(A, 'POST', '/campaigns', { name: 'Campanha de teste · vazia', gameId: g.game.id })).data;
   for (const route of ['/campaigns/mine', `/campaigns/game/${g.game.id}`]) {
     const list = (await call(A, 'GET', route)).data;
@@ -104,7 +106,7 @@ run({ label: 'sessions-campaigns', people: [{ role: 'autor' }, { role: 'particip
   // 5. A completed or abandoned campaign takes no new encounters, invitations or members; its history stays.
   await call(A, 'POST', `/campaigns/${campaign.id}/members/invite`, { userId: M.id });
   assert.ok([200, 204].includes((await call(A, 'POST', `/campaigns/${campaign.id}/complete`)).status));
-  const closing = mapMatchFormToRequest({ ...quickForm({ ...emptyDraft(), game: { id: g.game.id, name: g.game.name }, matchDate: new Date(), competitiveResult: 'Undefined', players: [person(A), person(P)] }), campaignId: campaign.id, addToCampaign: true });
+  const closing = mapMatchFormToRequest({ ...registerLater({ ...emptyDraft(), game: { id: g.game.id, name: g.game.name }, matchDate: new Date(), competitiveResult: 'Undefined', players: [person(A), person(P)] }), campaignId: campaign.id, addToCampaign: true });
   const refused = await call(A, 'POST', '/matches', closing);
   assert.equal(refused.status, 409, 'no new encounter'); assert.match(refused.data.message, /concluída/);
   const loose = await call(A, 'POST', '/matches', { ...closing, campaignId: undefined, addToCampaign: false, clientRequestId: undefined });

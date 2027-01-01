@@ -27,7 +27,7 @@ import { matchResultText } from "../utils/matchResultKey";
 import { useSelector } from "react-redux";
 import sessionService from "@/src/features/games/sessions/services/sessionService";
 import { GameSession, gameSessionGuards } from "@/src/features/games/sessions/types/GameSession";
-import { normalizeInviteStatus } from "@/src/features/games/sessions/types/GameSessionPlayer";
+import { GameSessionPlayer, normalizeInviteStatus } from "@/src/features/games/sessions/types/GameSessionPlayer";
 import { RootState } from "@/src/store/store";
 import SessionAttendance from "../components/SessionAttendance";
 import SessionInvitations from "../components/SessionInvitations";
@@ -128,6 +128,38 @@ export default function GameSessionDetailScreen() {
       ]
     );
   };
+  const acceptedGuests = (session?.players ?? []).filter(p => !p.isOrganizer && normalizeInviteStatus(p.status) === "Accepted").length;
+  const handleRemove = (player: GameSessionPlayer) => {
+    const name = player.userName || t("sessions.playerNameUnavailable");
+    // A running session keeps its last confirmed guest: ending it is the organizer's choice.
+    if (isActive && normalizeInviteStatus(player.status) === "Accepted" && acceptedGuests === 1) {
+      Alert.alert(t("sessions.removeTitle"), t("sessions.removeLastGuest", { name }));
+      return;
+    }
+    Alert.alert(t("sessions.removeTitle"), t("sessions.removeConfirm", { name }), [
+      { text: t("sessions.no"), style: "cancel" },
+      { text: t("sessions.yesRemove"), style: "destructive", onPress: async () => {
+        if (!id) return;
+        setActionLoading(true);
+        try { await sessionService.removePlayer(id, player.userId); await fetchSession({ silent: true }); }
+        catch (err: any) { Alert.alert(t("sessions.error"), err?.response?.data?.message ?? t("sessions.removeError")); }
+        finally { setActionLoading(false); }
+      } },
+    ]);
+  };
+  const handleLeave = () => {
+    const last = isActive && acceptedGuests === 1;
+    Alert.alert(t("sessions.leaveTitle"), t(last ? "sessions.leaveConfirmLast" : "sessions.leaveConfirm"), [
+      { text: t("sessions.no"), style: "cancel" },
+      { text: t("sessions.yesLeave"), style: "destructive", onPress: async () => {
+        if (!id) return;
+        setActionLoading(true);
+        try { await sessionService.leave(id); await fetchSession({ silent: true }); }
+        catch (err: any) { Alert.alert(t("sessions.error"), err?.response?.data?.message ?? t("sessions.leaveError")); }
+        finally { setActionLoading(false); }
+      } },
+    ]);
+  };
   const handleClose = () => {
     Alert.alert(
       t("sessions.closeTitle"),
@@ -212,17 +244,23 @@ export default function GameSessionDetailScreen() {
         </View>}
         {isActive && myStatus === "Accepted" && <Button variant="primary" title={t("sessions.registerMatchHere")} icon="plus"
           disabled={actionLoading} onPress={() => router.push({ pathname: "/games/sessions/register", params: { sessionId: session.id, ...(session.plannedGameId ? { gameId: session.plannedGameId } : {}) } })} />}
-        {isUpcoming && <Note inset>{t("sessions.upcomingHint")}</Note>}
+        {isUpcoming && myStatus !== "Left" && myStatus !== "Removed" && <Note inset>{t("sessions.upcomingHint")}</Note>}
+        {(myStatus === "Left" || myStatus === "Removed") && <Note inset>{t(myStatus === "Left" ? "sessions.youLeft" : "sessions.youWereRemoved")}</Note>}
         <SessionEndTime session={session} canChange={isOrganizer} onChanged={setSession} />
 
         <Section title={t("sessions.who")} note={String(session.players?.length ?? 0)}>
           <List>
             {session.players?.map((p, index) => {
               const status = statusOf(p.status);
+              // Whoever organises may take out an invitation or a participant while the session is open.
+              const removable = isOrganizer && (isActive || isUpcoming) && !p.isOrganizer && (status === "Accepted" || status === "Pending");
+              const name = p.userName || t("sessions.playerNameUnavailable");
               return <Row key={p.userId} first={index === 0} inset={68} strongTitle lead={<Avatar name={p.userName || "?"} tint={tint(p.userId)} />}
-                title={p.userName || t("sessions.playerNameUnavailable")} subtitle={p.isOrganizer ? t("sessions.organizerRole") : undefined}
-                detail={<Badge label={t(status === "Accepted" ? "sessions.accepted" : status === "Declined" ? "sessions.declined" : "sessions.pending")}
-                  tone={status === "Accepted" ? "primary" : status === "Declined" ? "danger" : "pending"} />} />;
+                title={name} subtitle={p.isOrganizer ? t("sessions.organizerRole") : undefined}
+                onPress={removable && !actionLoading ? () => handleRemove(p) : undefined}
+                accessibilityLabel={removable ? `${name}, ${t(STATUS_LABEL[status])}. ${t("sessions.removeTitle")}` : undefined}
+                accessibilityHint={removable ? t("sessions.removeHint") : undefined}
+                detail={<Badge label={t(STATUS_LABEL[status])} tone={STATUS_TONE[status]} />} />;
             })}
           </List>
           {isOrganizer && isUpcoming && <SessionInvitations session={session} />}
@@ -241,6 +279,12 @@ export default function GameSessionDetailScreen() {
           </List>}
         </Section>
 
+        {!isOrganizer && myStatus === "Accepted" && (isActive || isUpcoming) && <Section title={t("sessions.participation")}>
+          <List>
+            <Row first title={t("sessions.leaveTitle")} tone="danger" end="none" onPress={actionLoading ? undefined : handleLeave} accessibilityLabel={t("sessions.leaveTitle")} />
+          </List>
+        </Section>}
+
         {isOrganizer && (isActive || isUpcoming) && <Section title={t("sessions.manage")}>
           <List>
             {isActive && <Row first title={t("sessions.closeTitle")} tone="danger" end="none" onPress={handleClose} accessibilityLabel={t("sessions.closeTitle")} />}
@@ -253,6 +297,12 @@ export default function GameSessionDetailScreen() {
     </ScreenLayout>
   );
 }
+const STATUS_LABEL: Record<string, string> = {
+  Accepted: "sessions.accepted", Declined: "sessions.declined", Pending: "sessions.pending", Left: "sessions.left", Removed: "sessions.removed",
+};
+const STATUS_TONE: Record<string, "primary" | "danger" | "pending" | "neutral"> = {
+  Accepted: "primary", Declined: "danger", Pending: "pending", Left: "neutral", Removed: "neutral",
+};
 function matchTime(value: string | undefined, language: string) {
   const date = value ? new Date(value) : null;
   return date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit" }).format(date) : null;

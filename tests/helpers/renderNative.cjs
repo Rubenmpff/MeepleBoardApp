@@ -114,6 +114,8 @@ async function renderNative(source, exportName, props = {}, options = {}) {
       create: async name => { calls.push(['createTag', name]); return { id: 'new-tag', name, gameIds: [] }; }, rename: async (...a) => calls.push(['renameTag', ...a]),
       remove: async id => calls.push(['removeTag', id]), setGameTags: async (...a) => calls.push(['setGameTags', ...a]) }),
     useSuggestionTotal: (query, filters, enabled) => enabled ? (options.suggestionTotal ?? null) : null,
+    useSuggestionSummary: (query, filters, enabled) => enabled && options.suggestionTotal != null
+      ? { total: options.suggestionTotal, external: 'ok', excludedByFilters: 0, withoutSortData: 0, truncated: false, ...(options.suggestionSummary || {}) } : null,
     useFriends: () => ({ friends: options.friends || [], loading: !!options.friendsLoading, error: options.friendsError,
       refetch: async force => calls.push(['refetchFriends', force]) }),
     useGameSearch: () => ({ searchGame: async name => { calls.push(['searchGame', name]); return options.searchResult ?? null; }, loading: false }),
@@ -157,6 +159,8 @@ async function renderNative(source, exportName, props = {}, options = {}) {
       const hook = id.split('/').pop();
       if (!options.realReportHook && id.endsWith('/hooks/useReport')) return { __esModule:true, default: (key) => { calls.push(['reportKey',key]); return { data: options.statisticsReport || null, busy:!!options.reportBusy, error:!!options.reportError, refresh:()=>calls.push(['refreshReport']) }; } };
       if (!options.realStatisticsHook && id.endsWith('/hooks/useStatistics')) return { __esModule: true, default: query => { calls.push(['statisticsQuery',query]); return { data: options.statisticsSummary || null, loading: !!options.statisticsLoading, error: !!options.statisticsError, refetch: () => calls.push(['refetchStatistics']) }; } };
+      // useSuggestionTotal's module also exports useSuggestionSummary (the total and what the search could not do).
+      if (id.includes('/hooks/') && hook === 'useSuggestionTotal') return { useSuggestionTotal: hooks.useSuggestionTotal, useSuggestionSummary: hooks.useSuggestionSummary };
       if (id.includes('/hooks/') && hooks[hook]) return { [hook]: hooks[hook], invalidateFriendsCache: () => calls.push(['invalidateFriendsCache']) };
       // Pure helpers of src/services (no requests) are the real ones.
       if (/\/services\/(dataRevision|networkError)$/.test(id)) return load(path.join(root, 'src/services/' + id.split('/').pop() + '.ts'));

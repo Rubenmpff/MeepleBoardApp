@@ -23,7 +23,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import sessionService from "@/src/features/games/sessions/services/sessionService";
 import { GameSession, sessionMatchCount } from "@/src/features/games/sessions/types/GameSession";
-import { sessionPlayerGuards } from "@/src/features/games/sessions/types/GameSessionPlayer";
+import { normalizeInviteStatus, sessionPlayerGuards } from "@/src/features/games/sessions/types/GameSessionPlayer";
 import SessionAttendance from "../components/SessionAttendance";
 import { GameThumb } from "../components/PlannedGame";
 import { RootState } from "@/src/store/store";
@@ -31,7 +31,13 @@ type TabKey = "Active" | "Upcoming" | "Closed" | "Invites";
 // D9: what is happening now first, then the invitations waiting for an answer, then what is planned and what ended.
 const TABS: TabKey[] = ["Active", "Invites", "Upcoming", "Closed"];
 // «Terminadas» holds the sessions that ended and the ones cancelled.
-const inTab = (s: GameSession, tab: TabKey) => tab === "Closed" ? s.status === "Closed" || s.status === "Cancelled" : s.status === tab;
+// A session the reader left or was removed from is history for them, whatever its state.
+const outOf = (s: GameSession, me?: string) => {
+  const link = s.players?.find(p => p.userId === me);
+  return !!link && ["Left", "Removed"].includes(normalizeInviteStatus(link.status));
+};
+const inTab = (s: GameSession, tab: TabKey, me?: string) => outOf(s, me) ? tab === "Closed"
+  : tab === "Closed" ? s.status === "Closed" || s.status === "Cancelled" : s.status === tab;
 export default function SessionsListScreen() {
   useThemeScheme();
   const { t, i18n } = useTranslation("matches");
@@ -98,14 +104,14 @@ export default function SessionsListScreen() {
     if (!sessions) return [];
     // Sessões onde fui convidado (não sou organizer) e ainda não respondi; saem de Agendadas para não aparecerem duas vezes.
     if (tab === "Invites") return sessions.filter(awaitingMe);
-    return sessions.filter((s) => inTab(s, tab) && !(tab === "Upcoming" && awaitingMe(s)));
+    return sessions.filter((s) => inTab(s, tab, currentUser?.id) && !(tab === "Upcoming" && awaitingMe(s)));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [narrowed, tab, currentUser?.id]);
   const inviteCount = narrowed.filter(awaitingMe).length;
   const goCreate = () => router.push("/(app)/games/sessions/create");
   const goDetail = (id: string) => router.push(`/(app)/games/sessions/${id}`);
   if (loading && !sessions.length) return <ScreenLayout title={t("sessions.title")}><ScreenState loading message={t("ui.loading")} /></ScreenLayout>;
-  const countFor = (key: TabKey) => key === "Invites" ? inviteCount : narrowed.filter(s => inTab(s, key) && !(key === "Upcoming" && awaitingMe(s))).length;
+  const countFor = (key: TabKey) => key === "Invites" ? inviteCount : narrowed.filter(s => inTab(s, key, currentUser?.id) && !(key === "Upcoming" && awaitingMe(s))).length;
   if (loaded && !tabSettled) {
     setTabSettled(true);
     const first = countFor(tab) === 0 ? (["Active", "Invites", "Upcoming"] as TabKey[]).find(key => countFor(key) > 0) : undefined;

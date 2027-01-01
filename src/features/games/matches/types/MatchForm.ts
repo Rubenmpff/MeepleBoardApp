@@ -44,6 +44,8 @@ export interface MatchFormData {
   sharedVictoryAllowed?: boolean;
   /** Expansions of the game used in the match (EXP01). */
   expansionIds?: string[];
+  /** Expansions BoardGameGeek lists for this game that are not in MeepleBoard yet; imported when saving. */
+  expansionBggIds?: number[];
 
   // ── Diário de partida ──────────────────────────────────────────────────
   /** Avaliação pessoal (0–10). A média dá o rating pessoal do jogo. */
@@ -72,6 +74,10 @@ export interface MatchDto {
   createdAt?: string;
   id: string;
   creatorId?: string | null;
+  /** The session it was registered in, if any: who may be added are its accepted participants. */
+  gameSessionId?: string | null;
+  /** On the detail only: its campaign, if any: who may be added are its members. */
+  campaignId?: string | null;
   matchDate: string;
   gameId: string;
   gameName: string;

@@ -29,19 +29,14 @@ test('C7: duration tiers and a custom range use the catalogue time; games withou
   assert.deepEqual(ids({ duration: { max: 120 }, playerCount: 3, modes: ['solo', 'cooperative'] }), [], 'every group must match');
 });
 
-test('C2: «Escolher o que jogar» picks only games you have from the filtered list, never repeating the last one', async () => {
-  const h = await helpers();
-  const entries = h.buildCollectionEntries(library, []);
-  const picks = new Set(Array.from({ length: 40 }, (_, i) => h.pickToPlay(entries, null, () => (i % 10) / 10)?.gameId));
-  assert.ok(!picks.has('w'), 'a wish is not offered'); assert.ok([...picks].every(Boolean));
-  assert.notEqual(h.pickToPlay(entries, 'a', () => 0)?.gameId, 'a', 'another one when there is another');
-  assert.equal(h.pickToPlay([entries[0]], 'a')?.gameId, 'a', 'the only one stays');
-  assert.equal(h.pickToPlay([], null), null);
-  const r = await renderNative(screen, 'default', {}, { library, states: { filters: { duration: { max: 60 } }, chosen: h.buildCollectionEntries(library, [])[0] } });
-  assert.match(r.html, /Que tal este\?/); assert.match(r.html, /O único jogo da tua coleção com estes filtros · Até 60 min/);
-  assert.ok(r.controls.some(c => c.accessibilityLabel === 'Ver jogo'));
-  assert.equal(r.controls.some(c => c.accessibilityLabel === 'Outra sugestão'), false, 'no «another» with a single game');
-});
+test('C2 → phase 6: the library opens «Escolher um jogo» over every game you have, with its own criteria', async () => {
+  const r = await renderNative(screen, 'default', {}, { library, states: { filters: { duration: { max: 60 } }, choosing: true } });
+  assert.match(r.html, /Tem de ser/); assert.match(r.html, /De preferência/);
+  assert.ok(r.controls.some(c => /^Ver sugestões · \d+ jogos? serve/.test(c.accessibilityLabel ?? '')), 'the count of games that fit');
+  const closed = await renderNative(screen, 'default', {}, { library });
+  await closed.press('Escolher um jogo');
+  assert.ok(closed.updates.some(([k, v]) => k === 'choosing' && v === true));
+}); 
 
 test('C6 quick filters toggle at once; selected chips show what is applied; duration only when the catalogue gives it', async () => {
   const changes = [];
@@ -58,7 +53,7 @@ test('C6 quick filters toggle at once; selected chips show what is applied; dura
 
 test('C1 on the collection: count always shown, applied filters removable, what lacked data said; BL01 value of «Tenho»; D5', async () => {
   const all = await renderNative(screen, 'default', {}, { library });
-  assert.match(all.html, /5 jogos/); assert.ok(all.controls.some(c => c.accessibilityLabel === 'Escolher o que jogar'));
+  assert.match(all.html, /5 jogos/); assert.ok(all.controls.some(c => c.accessibilityLabel === 'Escolher um jogo'));
   assert.doesNotMatch(all.html, /Registar|Jogar novamente/, 'no registration on the cards');
   const priced = library.map((e, i) => i === 0 ? { ...e, pricePaid: 30 } : i === 1 ? { ...e, pricePaid: 0 } : e);
   const owned = await renderNative(screen, 'default', {}, { library: priced, states: { activeTab: 1 } });

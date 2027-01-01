@@ -99,3 +99,39 @@ test('expansions: yours of this game first; their ids are sent', async () => {
   await r.press('Guardar partida');
   assert.deepEqual(submitted(r)[0].expansionIds, ['e1']);
 });
+
+test('expansions not in MeepleBoard yet (listed by BoardGameGeek) are offered by BGG id, several at once, and sent apart', async () => {
+  const chips = await renderNative('src/features/games/matches/components/ExpansionChips.tsx', 'default', { options: [], selected: [], onChange() {} });
+  const { toExpansionOptions, expansionRequest } = chips.load('src/features/games/matches/components/ExpansionChips.tsx');
+  const options = toExpansionOptions([{ id: 'e1', name: 'Europa', bggId: 1 }, { id: null, name: 'Oceania', bggId: 926 }, { id: null, name: 'Sem id', bggId: 0 }]);
+  assert.deepEqual(options.map(o => o.id), ['e1', 'bgg:926'], 'local by id, BGG ones by «bgg:» key, nothing without either');
+  assert.deepEqual(expansionRequest(options), { expansionIds: ['e1'], expansionBggIds: [926] });
+  const r = await renderNative(form, 'default', { currentUser: me }, { states: { ...review, selectedExpansions: options } });
+  assert.match(r.html, /com Europa, Oceania/);
+  await r.press('Guardar partida');
+  assert.deepEqual([submitted(r)[0].expansionIds, submitted(r)[0].expansionBggIds], [['e1'], [926]]);
+});
+
+test('expansions field: loading, the chips, «none known», and «BoardGameGeek not reached» with a retry are told apart', async () => {
+  const file = 'src/features/games/matches/components/ExpansionChips.tsx';
+  const field = props => renderNative(file, 'ExpansionsField', { selected: [], onChange() {}, external: 'ok', onRetry() {}, ...props });
+  const loading = await field({ options: null });
+  assert.doesNotMatch(loading.html, /Sem expansões conhecidas|Tentar de novo/, 'while loading, no answer is shown yet');
+  const none = await field({ options: [] });
+  assert.match(none.html, /Sem expansões conhecidas/); assert.doesNotMatch(none.html, /Tentar de novo/);
+  const retried = [];
+  const down = await field({ options: [], external: 'unavailable', onRetry: () => retried.push(1) });
+  assert.match(down.html, /Não foi possível consultar as expansões no BoardGameGeek/); assert.doesNotMatch(down.html, /Sem expansões conhecidas/, '«not reached» is never «none»');
+  await down.press('Tentar de novo'); assert.equal(retried.length, 1);
+  const partial = await field({ options: [{ id: 'e1', name: 'Europa' }], external: 'unavailable' });
+  assert.match(partial.html, /Europa/); assert.match(partial.html, /podem existir mais expansões/);
+  const r = await renderNative(form, 'default', { currentUser: me }, { states: { ...review, step: 0, expansionOptions: [], expansionsExternal: 'ok' } });
+  assert.match(r.html, /Expansões usadas/, 'the section is always there for a base game');
+});
+
+test('the same key with other data: the match already saved is offered instead of a second one', async () => {
+  const r = await renderNative(form, 'default', { currentUser: me }, { states: { ...review, requestId: 'key-1' }, error: 'Conflito', registerHook: { savedMatchId: 'm-saved' } });
+  assert.match(r.html, /Esta partida já ficou guardada antes, com outros dados/);
+  await r.press('Abrir a partida guardada');
+  assert.deepEqual(r.routes.at(-1), ['replace', { pathname: '/games/matches/[id]', params: { id: 'm-saved' } }]);
+});

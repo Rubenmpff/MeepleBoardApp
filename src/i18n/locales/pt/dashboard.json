@@ -91,7 +91,16 @@
     "register": "Registar a primeira partida",
     "registerHint": "Escolhe o jogo e quem jogou; o resto pode esperar.",
     "friends": "Encontrar amigos",
-    "friendsHint": "Para registar partidas e combinar sessões juntos."
+    "friendsHint": "Para registar partidas e combinar sessões juntos.",
+    "progress": "{{done}} de {{total}} feitos.",
+    "games": "Adicionar jogos à coleção",
+    "gamesHint": "Os que tens ou queres ter",
+    "gamesDone_one": "Feito · 1 jogo",
+    "gamesDone_other": "Feito · {{count}} jogos",
+    "friendsDone_one": "Feito · 1 amigo",
+    "friendsDone_other": "Feito · {{count}} amigos",
+    "step": "Passo {{n}}",
+    "done": "Feito"
   },
   "recent": {
     "title": "Recente",
@@ -101,5 +110,13 @@
   "checkFailed": {
     "offline": "Sem ligação: não foi possível ver os teus convites e avaliações.",
     "other": "Não foi possível ver os teus convites e avaliações."
+  },
+  "toPlay": {
+    "title": "Para jogar",
+    "choose": "Escolher um jogo",
+    "never": "Nunca jogado",
+    "last": "Última vez {{when}}",
+    "played_one": "Jogado 1 vez",
+    "played_other": "Jogado {{count}} vezes"
   }
 }

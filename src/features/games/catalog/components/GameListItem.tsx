@@ -19,9 +19,6 @@ type Props = {
   onManageLibrary?: () => void;
 };
 
-const EMPTY_GUID = "00000000-0000-0000-0000-000000000000";
-const isLocal = (game: Game | GameSuggestion) => "id" in game && typeof game.id === "string" && game.id.length > 0 && game.id !== EMPTY_GUID;
-
 // Catalogue result (the same row as the collection): what the game is, its ratings with their source, whether it is yours, one action.
 export function GameListItem({ game, inLibrary, libraryStatus, timesPlayed = 0, onPress, onAdd, onManageLibrary }: Props) {
   useThemeScheme();
@@ -49,7 +46,7 @@ export function GameListItem({ game, inLibrary, libraryStatus, timesPlayed = 0, 
       <View style={styles.main}>
         <Text style={[type.body, styles.name]} numberOfLines={3}>{name}</Text>
         <Text style={type.caption}>{facts}</Text>
-        <Text style={type.caption}>{ratings}{isLocal(game) ? "" : ` · ${t("listItem.fromBgg")}`}</Text>
+        <Text style={type.caption}>{ratings}</Text>
         {(status || timesPlayed > 0) && <View style={styles.meta}>
           {status && <Badge label={status} tone={libraryStatus === GameLibraryStatus.Wishlist ? "info" : "primary"} />}
           {timesPlayed > 0 && <Text style={type.caption}>{t("ui.matchesCount", { count: timesPlayed })}</Text>}
