@@ -20,13 +20,15 @@ run({ label: 'statistics-origin', people: [{ role: 'autor' }, { role: 'participa
     const t = await r.text(); let data = null; try { data = t ? JSON.parse(t) : null; } catch { data = t; }
     return { status: r.status, data };
   };
-  const host = await renderNative('src/features/games/matches/components/QuickRegister.tsx', 'default', { onExpand() {} });
-  const { emptyDraft, quickForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  const host = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
+  const { emptyDraft, draftToForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  // As the 3-step registration sends «Avaliar depois» with «Não sei» for the duration (the quick registration is gone).
+  const registerLater = d => draftToForm(d, { scoresEnabled: false, ratingDeferred: true, durationMethod: 'Unknown' });
   const { mapMatchFormToRequest } = host.load('src/features/games/matches/utils/mapMatchFormToRequest.ts');
   const [A, P, X] = await Promise.all(['autor', 'participante', 'alheio'].map(r => world.login(r)));
   const g = await (await fetch(`${base}/device-test/disposable/match-records-games`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ author: A.id }) })).json();
   const person = u => ({ id: u.id, username: u.name, isWinner: false });
-  const match = (extra = {}, sessionId) => mapMatchFormToRequest({ ...quickForm({ ...emptyDraft(sessionId), game: { id: g.game.id, name: g.game.name }, matchDate: new Date(Date.now() - HOUR), competitiveResult: 'Undefined', players: [person(A), person(P)] }), ...extra });
+  const match = (extra = {}, sessionId) => mapMatchFormToRequest({ ...registerLater({ ...emptyDraft(sessionId), game: { id: g.game.id, name: g.game.name }, matchDate: new Date(Date.now() - HOUR), competitiveResult: 'Undefined', players: [person(A), person(P)] }), ...extra });
   const created = async (u, body, label) => { const r = await call(u, 'POST', '/matches', body); assert.equal(r.status, 201, label + ': ' + JSON.stringify(r.data).slice(0, 200)); return r.data; };
 
   // Two matches outside sessions and campaigns.
@@ -37,14 +39,14 @@ run({ label: 'statistics-origin', people: [{ role: 'autor' }, { role: 'participa
   let state; for (let i = 0; i < 20; i++) { state = (await call(A, 'GET', `/session/${s.id}`)).data; if (state.status === 'Active') break; await sleep(1500); }
   assert.equal(state.status, 'Active', 'the session started');
   const sessionDate = new Date(Math.max(Date.parse(state.scheduledStartDate), Date.now() - HOUR));
-  await created(A, mapMatchFormToRequest(quickForm({ ...emptyDraft(s.id), game: { id: g.game.id, name: g.game.name }, matchDate: sessionDate, competitiveResult: 'Undefined', players: [person(A), person(P)] })), 'session match');
+  await created(A, mapMatchFormToRequest(registerLater({ ...emptyDraft(s.id), game: { id: g.game.id, name: g.game.name }, matchDate: sessionDate, competitiveResult: 'Undefined', players: [person(A), person(P)] })), 'session match');
   // One campaign match outside sessions.
   const campaign = (await call(A, 'POST', '/campaigns', { name: 'Campanha de teste · origem', gameId: g.game.id })).data;
   assert.ok([200, 204].includes((await call(A, 'POST', `/campaigns/${campaign.id}/members/invite`, { userId: P.id })).status));
   await call(P, 'POST', `/campaigns/${campaign.id}/members/respond`, true);
   await created(A, match({ campaignId: campaign.id, addToCampaign: true }), 'campaign match');
   // A campaign encounter played inside the session, when the API allows one match to be both.
-  const both = await call(A, 'POST', '/matches', mapMatchFormToRequest({ ...quickForm({ ...emptyDraft(s.id), game: { id: g.game.id, name: g.game.name }, matchDate: sessionDate, competitiveResult: 'Undefined', players: [person(A), person(P)] }), campaignId: campaign.id, addToCampaign: true }));
+  const both = await call(A, 'POST', '/matches', mapMatchFormToRequest({ ...registerLater({ ...emptyDraft(s.id), game: { id: g.game.id, name: g.game.name }, matchDate: sessionDate, competitiveResult: 'Undefined', players: [person(A), person(P)] }), campaignId: campaign.id, addToCampaign: true }));
   const inBoth = both.status === 201 ? 1 : 0;
   console.log(inBoth ? 'NOTE a campaign encounter can be registered inside a session: it counts in both' : `NOTE the API refused a campaign encounter inside a session (HTTP ${both.status}); none is in both`);
 

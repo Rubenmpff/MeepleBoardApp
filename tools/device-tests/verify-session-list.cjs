@@ -21,8 +21,10 @@ run({ label: 'session-list', people: [{ role: 'autor' }, { role: 'participante' 
     const t = await r.text(); let data = null; try { data = t ? JSON.parse(t) : null; } catch { data = t; }
     return { status: r.status, data };
   };
-  const host = await renderNative('src/features/games/matches/components/QuickRegister.tsx', 'default', { onExpand() {} });
-  const { emptyDraft, quickForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  const host = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
+  const { emptyDraft, draftToForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  // As the 3-step registration sends «Avaliar depois» with «Não sei» for the duration (the quick registration is gone).
+  const registerLater = d => draftToForm(d, { scoresEnabled: false, ratingDeferred: true, durationMethod: 'Unknown' });
   const { mapMatchFormToRequest } = host.load('src/features/games/matches/utils/mapMatchFormToRequest.ts');
   const [A, P, M] = await Promise.all(['autor', 'participante', 'membro'].map(r => world.login(r)));
   const names = Object.fromEntries(['autor', 'participante', 'membro'].map(r => [world.people[r].id, world.people[r].userName]));
@@ -36,7 +38,7 @@ run({ label: 'session-list', people: [{ role: 'autor' }, { role: 'participante' 
   assert.equal(state.status, 'Active', 'the session started');
   const date = new Date(Math.max(Date.parse(state.scheduledStartDate), Date.now() - HOUR));
   for (const other of [P, M]) {
-    const body = mapMatchFormToRequest(quickForm({ ...emptyDraft(s.id), game: { id: g.game.id, name: g.game.name }, matchDate: date, competitiveResult: 'Undefined', players: [person(A), person(other)] }));
+    const body = mapMatchFormToRequest(registerLater({ ...emptyDraft(s.id), game: { id: g.game.id, name: g.game.name }, matchDate: date, competitiveResult: 'Undefined', players: [person(A), person(other)] }));
     const r = await call(A, 'POST', '/matches', body); assert.equal(r.status, 201, 'session match: ' + JSON.stringify(r.data).slice(0, 200));
   }
   const empty = (await call(A, 'POST', '/session', { name: 'Sessão de teste · sem partidas', scheduledStartDate: new Date(Date.now() + 48 * HOUR).toISOString(), playerIds: [P.id] })).data;

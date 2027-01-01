@@ -18,8 +18,10 @@ run({ label: 'match-expansions', people: [{ role: 'autor' }, { role: 'participan
     if (expected) assert.equal(r.status, expected, `${method} ${route} → ${r.status} ${await r.clone().text()}`);
     return r.status === 204 ? null : r.headers.get('content-type')?.includes('json') ? r.json() : r.text();
   };
-  const host = await renderNative('src/features/games/matches/components/QuickRegister.tsx', 'default', { onExpand() {} });
-  const { emptyDraft, quickForm, draftToForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  const host = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
+  const { emptyDraft, draftToForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  // As the 3-step registration sends «Avaliar depois» with «Não sei» for the duration (the quick registration is gone).
+  const registerLater = d => draftToForm(d, { scoresEnabled: false, ratingDeferred: true, durationMethod: 'Unknown' });
   const { mapMatchFormToRequest } = host.load('src/features/games/matches/utils/mapMatchFormToRequest.ts');
   const { toExpansionOptions } = host.load('src/features/games/matches/components/ExpansionChips.tsx');
   const [A, P, X] = await Promise.all(['autor', 'participante', 'alheio'].map(r => world.login(r)));
@@ -35,7 +37,7 @@ run({ label: 'match-expansions', people: [{ role: 'autor' }, { role: 'participan
   // 2. Chosen in the quick registration and continued in the full one: the same ids reach the API and are stored.
   const draft = { ...emptyDraft(), game: { id: g.game.id, name: g.game.name }, competitiveResult: 'Undefined', matchDate: new Date(Date.now() - 3600e3),
     players: [{ id: A.id, username: A.name, isWinner: false }, { id: P.id, username: P.name, isWinner: false }], expansions: options.slice(0, 1) };
-  const quick = await call(A, 'POST', '/matches', mapMatchFormToRequest(quickForm(draft)), 201);
+  const quick = await call(A, 'POST', '/matches', mapMatchFormToRequest(registerLater(draft)), 201);
   assert.deepEqual(quick.expansions.map(e => e.id), [options[0].id]);
   const full = await call(A, 'POST', '/matches', mapMatchFormToRequest(draftToForm({ ...draft, requestId: emptyDraft().requestId, expansions: options },
     { scoresEnabled: false, personalRating: 6, durationMethod: 'Unknown' })), 201);

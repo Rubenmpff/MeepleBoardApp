@@ -32,7 +32,7 @@ run({ label: 'campaign-encounters', people: [{ role: 'autor' }, { role: 'partici
       res => { res.destroy(); resolve(); });
     req.on('error', () => resolve()); req.end(data);
   });
-  const host = await renderNative('src/features/games/matches/components/QuickRegister.tsx', 'default', { onExpand() {} });
+  const host = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
   const { emptyDraft, draftToForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
   const { mapMatchFormToRequest } = host.load('src/features/games/matches/utils/mapMatchFormToRequest.ts');
   const [A, P, M, X] = await Promise.all(['autor', 'participante', 'membro', 'alheio'].map(r => world.login(r)));

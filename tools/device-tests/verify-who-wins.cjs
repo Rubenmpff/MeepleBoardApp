@@ -18,13 +18,15 @@ run({ label: 'who-wins', people: [{ role: 'autor' }, { role: 'participante' }, {
     if (expected) assert.equal(r.status, expected, `${method} ${route} → ${r.status} ${await r.clone().text()}`);
     return r.status === 204 ? null : r.headers.get('content-type')?.includes('json') ? r.json() : r.text();
   };
-  const host = await renderNative('src/features/games/matches/components/QuickRegister.tsx', 'default', { onExpand() {} });
-  const { emptyDraft, quickForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  const host = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
+  const { emptyDraft, draftToForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  // As the 3-step registration sends «Avaliar depois» with «Não sei» for the duration (the quick registration is gone).
+  const registerLater = d => draftToForm(d, { scoresEnabled: false, ratingDeferred: true, durationMethod: 'Unknown' });
   const { mapMatchFormToRequest } = host.load('src/features/games/matches/utils/mapMatchFormToRequest.ts');
   const [A, P, M, X] = await Promise.all(['autor', 'participante', 'membro', 'alheio'].map(r => world.login(r)));
   const g = await (await fetch(`${base}/device-test/disposable/match-records-games`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ author: A.id }) })).json();
   const person = (u, isWinner = false) => ({ id: u.id, username: u.name, isWinner });
-  const save = extra => call(A, 'POST', '/matches', mapMatchFormToRequest(quickForm({ ...emptyDraft(), game: { id: g.game.id, name: g.game.name },
+  const save = extra => call(A, 'POST', '/matches', mapMatchFormToRequest(registerLater({ ...emptyDraft(), game: { id: g.game.id, name: g.game.name },
     matchDate: new Date(Date.now() - 3600e3), competitiveResult: 'Win', ...extra })), 201);
 
   await save({ players: [person(A, true), person(P)] });                                                   // A wins

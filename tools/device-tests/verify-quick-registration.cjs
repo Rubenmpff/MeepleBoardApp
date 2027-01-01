@@ -1,4 +1,5 @@
-// DeviceTests only: the quick registration (stage 5.2) against the real API (5.1). The requests are built by the app's
+// DeviceTests only: registering with «Avaliar depois» in the 3-step registration (which replaced the quick registration
+// of stage 5.2 on 2026-12-25) against the real API. The requests are built by the app's
 // own code (utils/matchDraft + mapMatchFormToRequest), then sent as the app sends them.
 //   node tools/device-tests/verify-quick-registration.cjs          (API on 127.0.0.1:5099; MEEPLE_API_DIR for the API repo)
 // Fresh people and games (the API's disposable.cjs); everything is removed at the end. Never the iPhone accounts; never
@@ -17,8 +18,10 @@ run({ label: 'quick-registration', people: [{ role: 'autor' }, { role: 'particip
     if (expected) assert.equal(r.status, expected, `${method} ${route} → ${r.status} ${await r.clone().text()}`);
     return r.status === 204 ? null : r.headers.get('content-type')?.includes('json') ? r.json() : r.text();
   };
-  const host = await renderNative('src/features/games/matches/components/QuickRegister.tsx', 'default', { onExpand() {} });
-  const { quickForm, draftToForm, draftProblem } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  const host = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
+  const { draftToForm, draftProblem } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  // As the 3-step registration sends «Avaliar depois» with «Não sei» for the duration (the quick registration is gone).
+  const registerLater = d => draftToForm(d, { scoresEnabled: false, ratingDeferred: true, durationMethod: 'Unknown' });
   const { mapMatchFormToRequest } = host.load('src/features/games/matches/utils/mapMatchFormToRequest.ts');
   const [A, P, M] = await Promise.all(['autor', 'participante', 'membro'].map(r => world.login(r)));
   const g = await (await fetch(`${base}/device-test/disposable/match-records-games`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ author: A.id }) })).json();
@@ -26,19 +29,19 @@ run({ label: 'quick-registration', people: [{ role: 'autor' }, { role: 'particip
   const person = (u, isWinner = false) => ({ id: u.id, username: u.name, isWinner });
   const draft = extra => ({ game, mode: 'multiplayer', competitiveResult: 'Win', soloResult: 'none', teamResult: null, sharedVictoryAllowed: false,
     matchDate: new Date(Date.now() - 3600e3), players: [person(A, true), person(P)], ...extra });
-  const save = async d => { assert.equal(draftProblem(d), null); return call(A, 'POST', '/matches', mapMatchFormToRequest(quickForm(d)), 201); };
+  const save = async d => { assert.equal(draftProblem(d), null); return call(A, 'POST', '/matches', mapMatchFormToRequest(registerLater(d)), 201); };
   const detail = id => call(A, 'GET', `/matches/${id}`, null, 200);
   const pending = async () => ((await call(A, 'GET', '/matches/pending-journal')) || []).map(m => m.id);
 
-  // 1. Competitive: winner chosen, rating later, duration «por indicar», no scores.
+  // 1. Competitive: winner chosen, rating later, duration «Não sei», no scores.
   const c = await detail((await save(draft())).id);
   assert.equal(c.gameMode, 'COMPETITIVE'); assert.equal(c.result, 'Win'); assert.deepEqual(c.winnerIds, [A.id]);
   assert.equal(c.players.find(p => p.userId === P.id).outcome, 'Loss');
   assert.equal(c.ratingDeferred, true); assert.equal(c.personalRating, null);
-  assert.equal(c.durationMethod, 'Pending'); assert.equal(c.durationInMinutes, null);
+  assert.equal(c.durationMethod, 'Unknown'); assert.equal(c.durationInMinutes, null);
   assert.ok(c.players.every(p => p.score == null)); assert.deepEqual(c.expansions, []);
   assert.ok((await pending()).includes(c.id));
-  pass('competitive quick registration: winner, rating in the pending ratings, duration «por indicar», no scores');
+  pass('competitive registration with «Avaliar depois»: winner, rating in the pending ratings, duration «Não sei», no scores');
 
   // 2. Tie for first, «Não definido», cooperative and solo.
   const tie = await detail((await save(draft({ competitiveResult: 'Draw', players: [person(A, true), person(P, true), person(M)] }))).id);

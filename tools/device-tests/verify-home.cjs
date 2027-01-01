@@ -18,8 +18,10 @@ run({ label: 'home', people: [{ role: 'autor' }, { role: 'participante' }, { rol
     const t = await r.text(); let data = null; try { data = t ? JSON.parse(t) : null; } catch { data = t; }
     return { status: r.status, data };
   };
-  const host = await renderNative('src/features/games/matches/components/QuickRegister.tsx', 'default', { onExpand() {} });
-  const { emptyDraft, quickForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  const host = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
+  const { emptyDraft, draftToForm } = host.load('src/features/games/matches/utils/matchDraft.ts');
+  // As the 3-step registration sends «Avaliar depois» with «Não sei» for the duration (the quick registration is gone).
+  const registerLater = d => draftToForm(d, { scoresEnabled: false, ratingDeferred: true, durationMethod: 'Unknown' });
   const { mapMatchFormToRequest } = host.load('src/features/games/matches/utils/mapMatchFormToRequest.ts');
   const { rangeQuery } = host.load('src/features/games/matches/screens/MatchHistoryScreen.tsx');
   const [A, P, M] = await Promise.all(['autor', 'participante', 'membro'].map(r => world.login(r)));
@@ -46,7 +48,7 @@ run({ label: 'home', people: [{ role: 'autor' }, { role: 'participante' }, { rol
   pass('invitations to answer carry their deadlines; answering in place works');
 
   // Matches: three registered quickly (to rate); «Recente» asks for two and is told the total.
-  for (const h of [50, 26, 2]) assert.equal((await call(A, 'POST', '/matches', mapMatchFormToRequest(quickForm({ ...emptyDraft(), game: { id: g.game.id, name: g.game.name },
+  for (const h of [50, 26, 2]) assert.equal((await call(A, 'POST', '/matches', mapMatchFormToRequest(registerLater({ ...emptyDraft(), game: { id: g.game.id, name: g.game.name },
     matchDate: new Date(Date.now() - h * 3600e3), competitiveResult: 'Win', players: [person(A, true), person(P)] })))).status, 201);
   const recent = (await call(A, 'GET', `/statistics/me/matches?${new URLSearchParams({ ...rangeQuery('all', 'Europe/Lisbon'), metric: 'all', offset: '0', limit: '2' })}`)).data;
   assert.equal(recent.items.length, 2, 'only two'); assert.equal(recent.total, 3, 'the total for «Histórico (3)»');
