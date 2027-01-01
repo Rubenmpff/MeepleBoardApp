@@ -98,3 +98,37 @@ test('correcting players: only whoever registered; saving sends the correction a
   assert.ok(refused.updates.some(([k, v]) => k === 'error' && /amizade aceite/.test(v)), 'the API reason is shown');
   assert.match((await renderNative('src/features/games/matches/screens/MatchDetailScreen.tsx', 'default', {}, { params: { id: 'm1' }, states: { match, loading: false } })).html, /Corrigir jogadores e resultado/);
 });
+
+// SESS-COMPAT01: the API sends whoever left (3) or was removed (4) in `formerPlayers`, apart from `players`.
+const apiSession = { ...base, status: 'Upcoming',
+  players: [{ userId: 'me', userName: 'Test player', isOrganizer: true, status: 1 }, { userId: 'g1', userName: 'Guest one', status: 1 }, { userId: 'g2', userName: 'Guest two', status: 2 }],
+  formerPlayers: [{ userId: 'g3', userName: 'Guest three', status: 3 }, { userId: 'g4', userName: 'Guest four', status: 4 }] };
+
+test('SESS-COMPAT01: the previous APK reads only statuses it knows and never crashes on the new session JSON', () => {
+  // normalizeInviteStatus and the invite screen's label exactly as in the APK before this release.
+  const oldNormalize = s => s === 0 ? 'Pending' : s === 1 ? 'Accepted' : s === 2 ? 'Declined' : s;
+  const labels = apiSession.players.map(p => 'sessions.' + oldNormalize(p.status).toLowerCase());
+  assert.deepEqual(labels, ['sessions.accepted', 'sessions.accepted', 'sessions.declined']);
+  assert.throws(() => apiSession.formerPlayers.map(p => oldNormalize(p.status).toLowerCase()), TypeError, 'what the old APK would have met before');
+});
+
+test('SESS-COMPAT01: this app merges former players back, so it still says «Saiu» and «Removido»', async () => {
+  const host = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
+  const { withFormerPlayers } = host.load('src/features/games/sessions/services/sessionService.ts');
+  const merged = withFormerPlayers(apiSession);
+  assert.deepEqual(merged.players.map(p => [p.userId, p.status]), [['me', 1], ['g1', 1], ['g2', 2], ['g3', 3], ['g4', 4]]);
+  assert.deepEqual(withFormerPlayers({ ...base, players: [] }).players, [], 'an API without the field still works');
+  const r = await detail({ ...merged, players: merged.players.map(p => ({ ...p, leftAt: p.status > 2 ? new Date().toISOString() : null })) });
+  assert.ok(r.html.includes('Saiu') && r.html.includes('Removido'), 'former players keep their status on screen');
+});
+
+test('whoever left or was removed can be invited again; pending, accepted and declined links cannot', async () => {
+  const host = await renderNative('src/features/library/components/CollectionTabs.tsx', 'CollectionTabs', { active: 'ALL', onChange() {} });
+  const { sendSessionInvitations } = host.load('src/features/games/sessions/utils/sendSessionInvitations.ts');
+  const { withFormerPlayers } = host.load('src/features/games/sessions/services/sessionService.ts');
+  const session = withFormerPlayers(apiSession);
+  const sent = [];
+  const out = await sendSessionInvitations('s1', ['g1', 'g2', 'g3', 'g4'], 'me', async () => session, async (_, id) => { sent.push(id); });
+  assert.deepEqual(sent, ['g3', 'g4']);
+  assert.deepEqual(out.results.map(x => [x.userId, x.status]), [['g1', 'alreadyInvited'], ['g2', 'alreadyInvited'], ['g3', 'sent'], ['g4', 'sent']]);
+});

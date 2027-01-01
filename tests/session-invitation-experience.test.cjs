@@ -1,6 +1,5 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs'), vm = require('node:vm'), ts = require('typescript');
 const { renderNative } = require('./helpers/renderNative.cjs');
 const base = 'src/features/games/sessions/';
 const selector = base + 'components/FriendSelector.tsx';
@@ -10,9 +9,12 @@ const session = { id: 'session', name: 'Session real fixture', organizerId: 'me'
   { userId: 'old', userName: 'Old friend', isOrganizer: false, status: 2 },
 ], matches: [] };
 const friends = [{ id: 'good', userName: 'José' }, { id: 'bad', userName: 'Ana' }, { id: 'old', userName: 'Old friend' }];
-const moduleFixture = { exports: {} };
-vm.runInNewContext(ts.transpileModule(fs.readFileSync(base + 'utils/sendSessionInvitations.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, { module: moduleFixture, exports: moduleFixture.exports });
-const batch = moduleFixture.exports.sendSessionInvitations;
+// Loaded with the suite's loader, which resolves the helper's own imports (GameSessionPlayer).
+let loaded;
+const batch = async (...args) => {
+  loaded ??= (await renderNative(selector, 'default', { friends: [], loading: false, selectedIds: [], onChange() {}, onRetry() {}, onFriends() {}, emptyMessage: '' })).load(base + 'utils/sendSessionInvitations.ts');
+  return loaded.sendSessionInvitations(...args);
+};
 const plain = value => JSON.parse(JSON.stringify(value));
 
 test('friend search ignores accents, retains selected summary and supports removing hidden selections', async () => {

@@ -15,6 +15,16 @@ export type CreateSessionPayload = {
   plannedGameId?: string | null;
 };
 
+/**
+ * SESS-COMPAT01: the API lists whoever left or was removed apart (`formerPlayers`), so an app that predates those
+ * statuses never meets them. This app keeps them in `players`, where its screens say «Saiu» or «Removido».
+ */
+export function withFormerPlayers(session: GameSession): GameSession {
+  if (!session) return session;
+  const former = (session.formerPlayers ?? []).filter(f => !(session.players ?? []).some(p => p.userId === f.userId));
+  return { ...session, players: [...(session.players ?? []), ...former] };
+}
+
 function assertId(id: string, label: string) {
   if (!id || typeof id !== "string") {
     throw new Error(`${label} inválido.`);
@@ -25,20 +35,20 @@ const sessionService = {
   /** Lista as minhas sessões (organizer + convidado), sem canceladas */
   async getMine(): Promise<GameSession[]> {
     const res = await api.get<GameSession[]>(`${BASE_URL}/mine`);
-    return res.data ?? [];
+    return (res.data ?? []).map(withFormerPlayers);
   },
 
   /** Debug/admin: lista todas as sessões */
   async getAll(): Promise<GameSession[]> {
     const res = await api.get<GameSession[]>(BASE_URL);
-    return res.data ?? [];
+    return (res.data ?? []).map(withFormerPlayers);
   },
 
   /** Detalhe de uma sessão */
   async getById(id: string): Promise<GameSession> {
     assertId(id, "sessionId");
     const res = await api.get<GameSession>(`${BASE_URL}/${id}`);
-    return res.data;
+    return withFormerPlayers(res.data);
   },
 
   /** Cria sessão + convites iniciais (Pending) */
@@ -57,7 +67,7 @@ const sessionService = {
     };
 
     const res = await api.post<GameSession>(BASE_URL, body);
-    return res.data;
+    return withFormerPlayers(res.data);
   },
 
   /** Fecha sessão com sucesso (só organizer) */
@@ -70,14 +80,14 @@ const sessionService = {
   async setCloseTime(id: string, closesAt: Date): Promise<GameSession> {
     assertId(id, "sessionId");
     const res = await api.put<GameSession>(`${BASE_URL}/${id}/close-time`, { closesAt: closesAt.toISOString() });
-    return res.data;
+    return withFormerPlayers(res.data);
   },
 
   /** Organizer define, altera ou retira (null) o jogo previsto; partidas, prazo e horas não mudam. */
   async setPlannedGame(id: string, gameId: string | null): Promise<GameSession> {
     assertId(id, "sessionId");
     const res = await api.put<GameSession>(`${BASE_URL}/${id}/planned-game`, { gameId });
-    return res.data;
+    return withFormerPlayers(res.data);
   },
 
   /** ✅ NOVO — Cancela sessão (só organizer, só Upcoming) */

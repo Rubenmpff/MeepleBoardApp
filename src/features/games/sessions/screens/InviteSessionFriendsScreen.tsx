@@ -16,7 +16,7 @@ import FriendSelector from "../components/FriendSelector";
 import sessionService from "../services/sessionService";
 import { InvitationResult, sendSessionInvitations } from "../utils/sendSessionInvitations";
 import { GameSession } from "../types/GameSession";
-import { normalizeInviteStatus } from "../types/GameSessionPlayer";
+import { alreadyInvited, normalizeInviteStatus } from "../types/GameSessionPlayer";
 
 export default function InviteSessionFriendsScreen() {
   useThemeScheme();
@@ -47,7 +47,7 @@ export default function InviteSessionFriendsScreen() {
   }, [sessionId]);
   useEffect(() => { void load(); }, [load]);
   const unavailable: Record<string, string> = {};
-  for (const player of session?.players ?? []) unavailable[player.userId] = t("sessions." + normalizeInviteStatus(player.status).toLowerCase());
+  for (const player of (session?.players ?? []).filter(alreadyInvited)) unavailable[player.userId] = t("sessions." + normalizeInviteStatus(player.status).toLowerCase());
   for (const result of results) if (result.status !== "failed" && !unavailable[result.userId]) unavailable[result.userId] = t("sessions.pending");
   async function submit() {
     if (sending.current || !selected.length || !user || friends.loading || friends.error) return;

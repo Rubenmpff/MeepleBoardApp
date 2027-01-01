@@ -48,6 +48,9 @@ export function normalizeInviteStatus(
 /**
  * Helpers profissionais para evitar lógica repetida no UI
  */
+/** Whoever left or was removed may be invited again; a pending, accepted or declined link already counts as invited. */
+export const alreadyInvited = (p: GameSessionPlayer) => !["Left", "Removed"].includes(normalizeInviteStatus(p.status));
+
 export const sessionPlayerGuards = {
   isAccepted: (p: GameSessionPlayer) =>
     normalizeInviteStatus(p.status) === "Accepted",
